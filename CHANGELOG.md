@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- S6 Generation: `generate <api>` writes the Datasheet from the latest registry with the LLM,
+  validates it in code (header, key names, units, periods, references, conflicts, numbers
+  without a fact) and sends the errors back up to 5 times.
+
+- S5 Merge: `merge <api>` drops unverified facts, maps endpoint, metric and context strings to
+  canonical names in one LLM call, and merges facts by key; different values are kept as
+  conflicts.
+
 - S4 Extraction: `extract <api>` runs E1 (pricing) and then E2–E4 page by page on the routed
   pages, with plan vocabulary from E1 and checks of quote, kind and plan per fact.
 

@@ -15,8 +15,8 @@ API name (+ optional seed URLs)
   S2 Snapshot ......... code                                      → snapshots/<api>/<date>/
   S3 Routing .......... code or 1 LLM call per page               → routing.json
   S4 Extraction ....... E1 first, then E2–E4 in parallel          → facts/<extractor>.json
-  S5 Fact merge ....... code                                      → registry.json
-  S6 Generation ....... LLM or code (decision D1) + validation    → datasheet.yaml
+  S5 Fact merge ....... code + one LLM call (canonical names)     → registry.json
+  S6 Generation ....... LLM (decision D1-a) + validation in code  → datasheet.yaml
   S7 Run log .......... code, during the whole run                → run.json
 ```
 
@@ -129,35 +129,48 @@ Four extractors, with prompts derived from the v1 skills:
   are not extracted (D8). Each fact is flagged `verified` (quote in the page), `kind_ok` and
   `plan_known`; nothing is dropped at this stage.
 
-### S5 Fact merge (code)
+### S5 Fact merge (code + one LLM call)
 
-- **Normalise.** Numbers (`1,000` → `1000`), units (`per day` → `DAY`), plan names
-  (against the E1 vocabulary) and endpoint paths (`/v1/email` → `v1/email`).
-- **Key.** `(field, scope, unit, period)`.
+- **Input.** The facts of the latest extraction run. Unverified facts (quote not found in
+  the page), facts of the wrong kind and facts with errors are dropped.
+- **Canonical names (LLM, one call).** S4 writes endpoints, metrics and contexts in free
+  text. One call (`prompts/merge/canonicalize.md`) maps every distinct string to a
+  canonical name: `METHOD /path`, `ALL`, `ALL_EXCEPT:`, `CHANNEL:` for endpoints; plural
+  lower-case metrics; snake_case contexts, `none` or `informational`. A string the model
+  leaves unmapped keeps its own name in lower case. Output: `canonical_names.json`.
+- **Key.** `(kind, plan, endpoint, context, metric, period, per, currency)`. Facts with
+  context `informational` are not merged.
 - **Same key, same value.** One fact, with all its evidences.
-- **Same key, different value.** A conflict. Both values are kept with their sources;
-  nothing is chosen. Example: the annual price of MailerSend Hobby, $5.60 in one page
-  and $6.30 in another.
-- **Output.** `registry.json` (facts and conflicts).
+- **Same key, different value.** A conflict. All values are kept with their pages;
+  nothing is chosen. Example: the annual price of a plan given as two different numbers
+  on two pages.
+- **Output.** `registry.json`: facts with ids `F001…`, values, evidences and a conflict flag.
 
-### S6 Generation and validation
+### S6 Generation and validation (decision D1-a)
 
 - **Purpose.** Build the Datasheet from the registry, and nothing else.
-- **Option D1-a, LLM.** Haiku maps the registry to ACM2YAML 0.3, then the result is
-  validated; the errors are sent back to the model, up to 5 times (as in A-MINT).
-- **Option D1-b, code.** A deterministic assembler builds the YAML from the registry:
-  key names follow the conventions of the spec, endpoints that share limits are
-  grouped under `/*`, and aliases come from the `alias` scope of the facts.
-- **Validation (both options).**
-  1. JSON Schema of ACM2YAML 0.3 (`schemas/acm2yaml-0.3.schema.json`).
-  2. Semantic checks: every `quota` and `rate` reference exists in `capacity` or
-     `max_power`; every unit is declared in `consumption_units`; values are positive
-     or `custom`; every plan has a price.
-  3. Every value in the Datasheet comes from a verified fact. The link is kept in
-     `provenance.json` (Datasheet path → fact ids), so the YAML stays clean.
-- **Conflicts** are copied to a `conflicts` block. They are not resolved.
-- **Output.** `datasheet.yaml`, `provenance.json` and a validity flag. A Datasheet
-  that is still invalid after the last iteration is reported as invalid.
+- **Generation (LLM).** Haiku receives the registry (one JSON line per fact) and the
+  ACM2YAML 0.3 structure written without examples from real APIs
+  (`prompts/generation/datasheet.md`). It writes the YAML with a `# Fxxx` comment after
+  every value, so each value can be traced to its facts.
+- **Validation (code).**
+  1. The YAML parses and has the header fields; `type` is a valid value.
+  2. `capacity` keys start with `quota_`, `max_power` keys with `rate_`, and no key has
+     numbers in its name.
+  3. Every quota and rate has a value, a unit declared in `consumption_units`, a period
+     with a valid unit and, if present, a valid `window_type`.
+  4. Every plan has a price; every `quota` and `rate` reference (plan, endpoint, alias)
+     exists in `capacity` or `max_power`; workload units are declared.
+  5. Every fact with a conflict appears in the `conflicts` block.
+  6. Warning only: numbers of `capacity`, `max_power` and `plans` not found in any fact
+     (derived or invented).
+- **Correction loop.** The errors (not the warnings) are sent back with the previous
+  answer, up to 5 times (as in A-MINT). A Datasheet that is still invalid after the last
+  round is reported as invalid.
+- **Output.** `datasheet.yaml` and `validation.json` (validity, rounds, errors and
+  warnings of every round).
+- **Not implemented.** A JSON Schema of ACM2YAML 0.3 (the checks above are in code) and
+  option D1-b (deterministic assembler).
 
 ### S7 Run log
 

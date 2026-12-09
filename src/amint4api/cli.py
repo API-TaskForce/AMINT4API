@@ -16,6 +16,8 @@ from .config import EVALUATION_DIR, SEARCH_TOOLS, Settings
 from .discovery import discover
 from .runlog import Run
 from .extraction import extract
+from .generation import generate
+from .merge import run_merge
 from .recall import routing_recall
 from .routing import route
 from .snapshot import snapshot
@@ -124,6 +126,58 @@ def run_extract(slug: str, effort: str | None) -> None:
           f"time: {totals['seconds']}s")
 
 
+def latest_with(slug: str, filename: str, hint: str) -> Path:
+    runs = sorted(d for d in (EVALUATION_DIR / "runs").glob(f"*/{slug}/*") if (d / filename).exists())
+    if not runs:
+        sys.exit(f"No run with {filename} for '{slug}'. Run: python -m amint4api.cli {hint} {slug}")
+    return runs[-1]
+
+
+def run_merge_cmd(slug: str) -> None:
+    load_api(slug)
+    settings = Settings()
+    extract_dir = latest_with(slug, "facts/summary.json", "extract")
+    run = Run(slug, settings, label="merge")
+    run.meta["extract_run"] = str(extract_dir.relative_to(EVALUATION_DIR))
+    try:
+        reg = run_merge(extract_dir, settings, run)
+    finally:
+        path = run.close()
+    totals = json.loads(path.read_text(encoding="utf-8"))["totals"]
+    st = reg["stats"]
+    print(f"Run: {run.dir}")
+    print(f"From extraction run: {extract_dir.name}")
+    print(f"Facts in: {st['input_facts']}  dropped: {st['dropped']}")
+    print(f"Merged facts: {st['merged']}  with conflicting values: {st['conflicts']}")
+    print(f"By kind: {st['by_kind']}")
+    print(f"Cost: ${totals['cost_usd']:.4f}  time: {totals['seconds']}s")
+
+
+def run_generate_cmd(slug: str) -> None:
+    api = load_api(slug)
+    settings = Settings()
+    merge_dir = latest_with(slug, "registry.json", "merge")
+    registry = json.loads((merge_dir / "registry.json").read_text(encoding="utf-8"))
+    date = latest_snapshot(slug).name
+    run = Run(slug, settings, label="generate")
+    run.meta["merge_run"] = str(merge_dir.relative_to(EVALUATION_DIR))
+    try:
+        result = generate(registry, api, date, settings, run)
+    finally:
+        path = run.close()
+    totals = json.loads(path.read_text(encoding="utf-8"))["totals"]
+    print(f"Run: {run.dir}")
+    print(f"From merge run: {merge_dir.name}")
+    print(f"Datasheet: {run.dir / 'datasheet.yaml'}")
+    print(f"Valid: {result['valid']}  correction rounds: {result['fix_attempts']}")
+    for e in result["errors"][:15]:
+        print(f"    error: {e}")
+    for w in result["warnings"]:
+        print(f"    warning: {w[:400]}")
+    print(f"Cost: ${totals['cost_usd']:.4f}  long-tier requests: {totals['long_tier_requests']}  "
+          f"time: {totals['seconds']}s")
+
+
 def main(argv: list[str] | None = None) -> None:
     load_dotenv()
     p = argparse.ArgumentParser(prog="amint4api")
@@ -145,7 +199,15 @@ def main(argv: list[str] | None = None) -> None:
     e = sub.add_parser("extract", help="S4: extract facts from the pages of the latest routing run")
     e.add_argument("api", help="slug in evaluation/apis.yaml")
     e.add_argument("--effort", choices=["low", "medium", "high"], help="override the effort setting")
+    m = sub.add_parser("merge", help="S5: merge the facts of the latest extraction run")
+    m.add_argument("api", help="slug in evaluation/apis.yaml")
+    g = sub.add_parser("generate", help="S6: write and validate the Datasheet from the latest registry")
+    g.add_argument("api", help="slug in evaluation/apis.yaml")
     args = p.parse_args(argv)
+    if args.cmd == "generate":
+        return run_generate_cmd(args.api)
+    if args.cmd == "merge":
+        return run_merge_cmd(args.api)
     if args.cmd == "extract":
         return run_extract(args.api, args.effort)
     if args.cmd == "snapshot":
