@@ -31,3 +31,23 @@ def test_names_do_not_matter_values_do():
     r = score(gen, REF)
     assert r["blocks"]["capacity"]["tp"] == 1 and r["blocks"]["plans"]["tp"] == 1
     assert r["blocks"]["max_power"]["recall"] == 0.0 and r["blocks"]["max_power"]["precision"] is None
+
+
+def test_disputed_elements_are_neither_hit_nor_miss():
+    ref = dict(REF, scoring={"exclude": [{"block": "max_power", "plan": "Basic", "endpoint": "/v1/send"}]})
+    gen = {"max_power": {"r": {"value": 99, "unit": "requests", "period": {"value": 1, "unit": "MIN"}}},
+           "plans": {"basic": {"endpoints": {"v1/send": {"rate": "r"}}}}}
+    r = score(gen, ref)
+    assert r["blocks"]["max_power"]["fp"] == 0 and r["excluded_as_disputed"] == 2
+
+
+def test_unit_alignment_only_when_unambiguous():
+    ref = {"capacity": {"a": {"value": 1, "unit": "verification_credits", "period": {"value": 1, "unit": "MONTH"}},
+                        "b": {"value": 2, "unit": "whatsapp_messages", "period": {"value": 1, "unit": "MONTH"}}},
+           "plans": {"p": {"quota": ["a", "b"]}}}
+    gen = {"capacity": {"a": {"value": 1, "unit": "email verification credits", "period": {"value": 1, "unit": "MONTH"}},
+                        "b": {"value": 2, "unit": "messages", "period": {"value": 1, "unit": "MONTH"}}},
+           "plans": {"p": {"quota": ["a", "b"]}}}
+    r = score(gen, ref)
+    assert r["units_aligned"] == {"email_verification_credit": "verification_credit"}
+    assert r["blocks"]["capacity"]["tp"] == 1 and r["blocks"]["capacity"]["fp"] == 1

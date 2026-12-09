@@ -179,8 +179,21 @@ def run_generate_cmd(slug: str) -> None:
           f"time: {totals['seconds']}s")
 
 
-def run_score_cmd(slug: str) -> None:
-    gen_dir = latest_with(slug, "datasheet.yaml", "generate")
+def run_score_cmd(slug: str, all_runs: bool = False) -> None:
+    if all_runs:
+        dirs = sorted(p.parent for p in (EVALUATION_DIR / "runs").glob(f"*/{slug}/*/datasheet.yaml"))
+        for d in dirs:
+            val = d / "validation.json"
+            if val.exists() and not json.loads(val.read_text(encoding="utf-8")).get("valid"):
+                print(f"Skipped {d.name}: its Datasheet is not valid\n")
+                continue
+            _score_one(slug, d)
+            print()
+        return
+    _score_one(slug, latest_with(slug, "datasheet.yaml", "generate"))
+
+
+def _score_one(slug: str, gen_dir: Path) -> None:
     reference = EVALUATION_DIR / "references" / slug / "datasheet.yaml"
     result = score_files(gen_dir / "datasheet.yaml", reference)
     result["generated"] = str(gen_dir.relative_to(EVALUATION_DIR))
@@ -221,9 +234,10 @@ def main(argv: list[str] | None = None) -> None:
     g.add_argument("api", help="slug in evaluation/apis.yaml")
     sc = sub.add_parser("score", help="RQ1: score the latest generated Datasheet against the reference")
     sc.add_argument("api", help="slug in evaluation/apis.yaml")
+    sc.add_argument("--all", action="store_true", help="score every generate run of the API, not only the latest")
     args = p.parse_args(argv)
     if args.cmd == "score":
-        return run_score_cmd(args.api)
+        return run_score_cmd(args.api, args.all)
     if args.cmd == "generate":
         return run_generate_cmd(args.api)
     if args.cmd == "merge":

@@ -26,12 +26,27 @@ Not scored: `type` (decision D11) and `extensions`. The `conflicts` blocks are o
 Notes for the paper:
 
 - Elements are expanded per plan, so a limit shared by every plan counts once per plan.
-- False positives are adjudicated against the snapshot (pooling, as for the source list). A
-  reference error found this way is fixed in the reference with a dated note in its header,
-  and every score is recomputed.
+- False positives are adjudicated against the snapshot (pooling, as for the source list). Only
+  factual errors of the reference are corrected (a value a page states that the reference
+  missed or got wrong), with a dated note in its header; modelling choices made blind are not
+  changed. Every score is then recomputed. Record: `references/<api>/adjudication_<date>.md`.
+- Elements that the reference's own `conflicts` leave open are listed in `scoring.exclude` and
+  count as neither hit nor miss.
 
 ## Development log (MailerSend only)
 
 | Iteration | Commit | Generate run | P | R | F1 | Change |
 |---|---|---|---|---|---|---|
 | 1 | e30e0f3 | 20261209T181732Z-generate | 0.66 | 0.23 | 0.34 | first valid Datasheet |
+| 2 | ff3a78c | 20261209T184400Z-generate | 0.54 | 0.75 | 0.63 | S4 re-run (parameters, purchasable volume, UTC midnight); S5 vote and no window conflicts; S6 plan-wide facts. `git_dirty` is true only because `evaluation/scores/` was untracked (excluded since) |
+
+Scores in this table are against the reference as it was when each run was scored; after an
+adjudication every run is re-scored with `score <api> --all`.
+
+Re-scored on 9 Dec against the revised reference (adjudication 1 + convention C1) and with
+unit alignment in the scorer:
+
+| Iteration | P | R | F1 | Note |
+|---|---|---|---|---|
+| 1 | 0.70 | 0.19 | 0.29 | |
+| 2 | 0.75 | 0.81 | 0.78 | 15 of the 114 hits come from convention C1, which was fixed after seeing this run's output (D13): report it |

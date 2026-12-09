@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- Scoring: unit alignment (a generated unit is renamed to the reference unit that shares most
+  tokens, only when unambiguous). MailerSend reference revised: Professional SMS overage
+  (factual error), `scoring.exclude` for its open conflicts, convention C1 for consuming endpoints.
+  Decisions D12–D15 (pooling, changes to references, stopping rule, evaluation protocol).
+
+- Scoring: `scoring.exclude` in a reference removes disputed elements from both sides;
+  `score <api> --all` re-scores every valid generate run. Adjudication record for MailerSend.
+- S6: units must name the channel when several channels count the same item; endpoints of a
+  unit only in plans that include or can buy it. `evaluation/scores/` no longer marks runs dirty.
+
 - RQ1 scoring: `score <api>` flattens the generated and the reference Datasheet into elements
   per block and reports precision, recall and F1 (`docs/evaluation.md`).
 - S5: the window type is no longer part of the value (no false conflicts), and the value stated

@@ -18,6 +18,11 @@ Scored blocks
 Not scored: `type` (ill-defined in ACM2YAML 0.3), `extensions`. The `conflicts` blocks are only
 counted and reported apart.
 
+Disputed elements: the reference may list, under `scoring.exclude`, patterns of elements that its
+own `conflicts` leave open, e.g. `{block: max_power, plan: free, endpoint: v1/bulk-email}`. An
+element that matches every field of a pattern is removed from both sides: neither hit nor miss.
+The number removed is reported.
+
 Normalisation (declared in the paper, the same for every API)
   plan      lower case, spaces -> `_`
   unit      lower case, tokens split on `_ - space`, each token singular (trailing `s` removed);
@@ -25,6 +30,11 @@ Normalisation (declared in the paper, the same for every API)
   endpoint  HTTP method and leading `/` removed, lower case; `/*` and `*` -> `*`
   period    SECOND, MIN, HOUR, DAY, WEEK converted to seconds; MONTH and YEAR kept as they are
   numbers   rounded to 4 decimals; `custom`, `unlimited` lower case; null values are not elements
+  unit alignment  a generated unit that is not a reference unit is renamed to a reference unit
+            when the tokens of one contain the tokens of the other; among those, the one that
+            shares most tokens, if it is the only one (`email_verification_credit` ->
+            `verification_credit`, not `email`); a tie or an unrelated unit (`message` vs
+            `whatsapp`) is left as it is
 """
 from __future__ import annotations
 
@@ -33,6 +43,13 @@ import re
 import yaml
 
 BLOCKS = ("plans", "capacity", "overage", "window", "max_power", "endpoints", "workload")
+FIELDS = {"plans": ("plan", "price"), "capacity": ("plan", "unit", "value", "period"),
+          "overage": ("plan", "unit", "price", "per"), "window": ("plan", "unit", "value", "window_type"),
+          "max_power": ("plan", "endpoint", "value", "period"), "endpoints": ("plan", "endpoint"),
+          "workload": ("plan", "endpoint", "unit", "max")}
+NORM = {"plan": lambda v: norm_plan(v), "unit": lambda v: norm_unit(v), "endpoint": lambda v: norm_endpoint(v),
+        "value": lambda v: norm_value(v), "price": lambda v: norm_value(v), "per": lambda v: norm_value(v),
+        "max": lambda v: norm_value(v), "window_type": lambda v: str(v).lower()}
 SECONDS = {"SECOND": 1, "SEC": 1, "MIN": 60, "MINUTE": 60, "HOUR": 3600, "DAY": 86400, "WEEK": 604800}
 METHODS = re.compile(r"^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+", re.I)
 
@@ -143,8 +160,46 @@ def _prf(tp: int, fp: int, fn: int) -> dict:
     return {"tp": tp, "fp": fp, "fn": fn, "precision": p, "recall": r, "f1": f1}
 
 
+def _excluded(block: str, element: tuple, patterns: list[dict]) -> bool:
+    named = dict(zip(FIELDS[block], element))
+    for p in patterns:
+        if p.get("block") != block:
+            continue
+        if all(k == "block" or (k in named and named[k] == NORM.get(k, lambda x: x)(v)) for k, v in p.items()):
+            return True
+    return False
+
+
+UNIT_POS = {"capacity": 1, "overage": 1, "window": 1, "workload": 2}
+
+
+def align_units(g: dict[str, set], r: dict[str, set]) -> dict[str, str]:
+    units = lambda side: {e[i] for b, i in UNIT_POS.items() for e in side[b] if e[i]}  # noqa: E731
+    ref_units = units(r)
+    mapping = {}
+    for u in units(g) - ref_units:
+        tu = set(u.split("_"))
+        cands = [ru for ru in ref_units if tu >= set(ru.split("_")) or tu <= set(ru.split("_"))]
+        overlap = {ru: len(tu & set(ru.split("_"))) for ru in cands}
+        best = max(overlap.values(), default=0)
+        top = [ru for ru, n in overlap.items() if n == best]
+        if len(top) == 1:
+            mapping[u] = top[0]
+    for b, i in UNIT_POS.items():
+        g[b] = {e[:i] + (mapping.get(e[i], e[i]),) + e[i + 1:] for e in g[b]}
+    return mapping
+
+
 def score(generated: dict, reference: dict) -> dict:
     g, r = flatten(generated), flatten(reference)
+    unit_map = align_units(g, r)
+    patterns = ((reference.get("scoring") or {}).get("exclude")) or []
+    removed = 0
+    for b in BLOCKS:
+        for side in (g, r):
+            keep = {e for e in side[b] if not _excluded(b, e, patterns)}
+            removed += len(side[b]) - len(keep)
+            side[b] = keep
     blocks, tot = {}, [0, 0, 0]
     for b in BLOCKS:
         tp, fp, fn = len(g[b] & r[b]), len(g[b] - r[b]), len(r[b] - g[b])
@@ -155,7 +210,9 @@ def score(generated: dict, reference: dict) -> dict:
     return {"overall": _prf(*tot), "blocks": blocks,
             "conflicts": {"generated": len(generated.get("conflicts") or []),
                           "reference": len(reference.get("conflicts") or [])},
-            "not_scored": ["type", "extensions"]}
+            "excluded_as_disputed": removed,
+            "units_aligned": unit_map,
+            "not_scored": ["type", "extensions", "scoring.exclude"]}
 
 
 def score_files(generated_path, reference_path) -> dict:
@@ -170,5 +227,6 @@ def table(result: dict) -> str:
         rows.append(f"{name:<11}{s['tp']:>4}{s['fp']:>4}{s['fn']:>4}  {fmt(s['precision'])}  "
                     f"{fmt(s['recall'])}  {fmt(s['f1'])}")
     c = result["conflicts"]
-    rows.append(f"conflicts (not scored): generated {c['generated']}, reference {c['reference']}")
+    rows.append(f"conflicts (not scored): generated {c['generated']}, reference {c['reference']}; "
+                f"elements excluded as disputed: {result.get('excluded_as_disputed', 0)}")
     return "\n".join(rows)

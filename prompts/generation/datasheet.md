@@ -72,7 +72,13 @@ extensions:                    # facts the structure above cannot hold
   several facts, say so in `description` and cite the facts.
 - Facts about concurrency, consumption rules, add-on prices, discounts, request size limits and
   non-HTTP channels go to `extensions`.
-- Scope of a fact: a fact with no `plan` applies to every plan, so write it in every plan. A fact
+- Units: each unit in `consumption_units` must say what is counted without ambiguity. When the
+  API counts messages (or another item) of more than one channel or product, put the channel in
+  the unit (for example `channel_a_messages`), and use the same unit everywhere.
+- Scope of a fact: a fact with no `plan` applies to every plan, so write it in every plan, with
+  one exception: an endpoint that consumes a unit appears only in the plans that include that
+  unit, or that can buy it, according to the facts. A plan with no allowance, price or add-on
+  for a unit does not get the endpoints that consume it. A fact
   with endpoint `ALL` goes under `/*`; with `ALL_EXCEPT:<path>` it goes under `/*` and the
   excluded path gets its own entry. A fact with an endpoint goes under that path. A fact whose
   context is a state of the request or of the account that changes the limit (not a plan) goes
