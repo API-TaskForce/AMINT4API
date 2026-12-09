@@ -47,3 +47,21 @@ def test_errors_are_found():
 
 def test_cut_answer_without_closing_fence():
     assert extract_yaml("Here it is:\n```yaml\na: 1\nb: [2") == "a: 1\nb: [2"
+
+
+def test_placement_checks():
+    from amint4api.generation import placement_errors
+    reg = {"facts": [
+        {"id": "F1", "kind": "rate", "plan": None, "endpoint": "GET /v1/list", "context": None, "metric": "requests",
+         "period": {"value": 1, "unit": "MINUTE"}, "conflict": False, "values": [{"value": 10.0}]},
+        {"id": "F2", "kind": "request_limit", "plan": "Pro", "endpoint": "POST /v1/batch", "context": None,
+         "metric": "widgets per request", "period": None, "conflict": False, "values": [{"value": 900.0}]},
+        {"id": "F3", "kind": "request_limit", "plan": None, "endpoint": "POST /v1/batch", "context": None,
+         "metric": "widget objects", "period": None, "conflict": False, "values": [{"value": 30.0}]},
+    ]}
+    ds = {"max_power": {}, "plans": {"pro": {"endpoints": {
+        "v1/batch": {"workload": {"unit": "widgets", "min": 1, "max": 30}}}}}}
+    text = " | ".join(placement_errors(ds, reg))
+    assert "rate F1" in text                       # rate only cited elsewhere
+    assert "must have `max: 900`" in text          # stated total of the consumed unit
+    assert "comes from F3" in text                 # max taken from a count of containers

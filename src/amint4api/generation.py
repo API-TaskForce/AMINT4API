@@ -14,6 +14,7 @@ import yaml
 from .config import PROMPTS_DIR, Settings
 from .llm import LLMClient
 from .runlog import Run
+from .score import norm_endpoint, norm_period, norm_plan, norm_unit, norm_value
 
 TYPES = {"full_saas", "partial_saas", "api_first"}
 PERIOD_UNITS = {"SECOND", "MIN", "MINUTE", "HOUR", "DAY", "WEEK", "MONTH", "YEAR"}
@@ -138,11 +139,108 @@ def validate(text: str, registry: dict) -> tuple[dict | None, list[str], list[st
                 known.add(float(f[k]))
         if f.get("period") and isinstance(f["period"].get("value"), (int, float)):
             known.add(float(f["period"]["value"]))
+    errors += placement_errors(ds, registry)
     core = {"capacity": cap, "max_power": mp, "plans": plans}
     untraceable = sorted({f"{p} = {n:g}" for p, n in _numbers(core) if n not in known and n not in (0.0, 1.0)})
     if untraceable:
         warnings.append("numbers not found in any fact (derived or invented): " + "; ".join(untraceable[:40]))
     return ds, errors, warnings
+
+
+CONTAINER_WORDS = {"object", "item", "record", "entry", "batch", "list", "element", "recipient",
+                   "contact", "address", "field"}
+
+
+def _tokens(metric) -> set[str]:
+    return set((norm_unit(metric) or "").split("_")) - {"per", "request", "in", ""}
+
+
+def _fact_value(f: dict):
+    """The value a fact contributes: its only value, or the chosen one; None if open."""
+    if not f["conflict"]:
+        return norm_value(f["values"][0].get("value"))
+    ch = f.get("chosen")
+    return norm_value(ch.get("value")) if ch else None
+
+
+def _fact_paths(f: dict) -> list[str]:
+    ep = f.get("endpoint") or ""
+    if not ep or ep.startswith("CHANNEL:"):
+        return []
+    if ep == "ALL" or ep.startswith("ALL_EXCEPT"):
+        return ["*"]
+    return [norm_endpoint(p) for p in ep.split(" + ") if "/" in p]
+
+
+def placement_errors(ds: dict, registry: dict) -> list[str]:
+    """Checks that facts a Datasheet must hold are where they belong, not only cited in a
+    description or in `extensions`. Only facts with no context and an agreed value are checked."""
+    mp = ds.get("max_power") or {}
+    plans = {norm_plan(k): v for k, v in (ds.get("plans") or {}).items() if isinstance(v, dict)}
+    # endpoint view per plan: path -> (rates as (value, period), workloads)
+    view = {}
+    for p, plan in plans.items():
+        eps = {}
+        plan_rates = {(norm_value(mp[k].get("value")), norm_period(mp[k].get("period")))
+                      for k in _refs(plan.get("rate")) if isinstance(mp.get(k), dict)}
+        for path, ep in (plan.get("endpoints") or {}).items():
+            if not isinstance(ep, dict):
+                continue
+            nodes = [ep] + [v for k, v in ep.items() if k not in ("quota", "rate", "workload") and isinstance(v, dict)]
+            rates = {(norm_value(mp[k].get("value")), norm_period(mp[k].get("period")))
+                     for n in nodes for k in _refs(n.get("rate")) if isinstance(mp.get(k), dict)}
+            wls = [n["workload"] for n in nodes if isinstance(n.get("workload"), dict)]
+            eps[norm_endpoint(path)] = (rates, wls)
+        eps.setdefault("*", (set(), []))
+        eps["*"] = (eps["*"][0] | plan_rates, eps["*"][1])
+        view[p] = eps
+    errors = []
+    for f in registry["facts"]:
+        if f.get("context") or f.get("kind") not in ("rate", "request_limit"):
+            continue
+        value, paths = _fact_value(f), _fact_paths(f)
+        if value is None or not paths or not isinstance(value, float):
+            continue
+        scope = [norm_plan(f["plan"])] if f.get("plan") and norm_plan(f["plan"]) in view else list(view)
+        if f["kind"] == "rate":
+            period = norm_period(f.get("period"))
+            for path in paths:
+                if not any(path in view[p] and (value, period) in view[p][path][0] for p in scope):
+                    errors.append(f"rate {f['id']} ({value:g} {f.get('metric')} per {f['period']['value']} "
+                                  f"{f['period']['unit']}, {f['endpoint']}) is not modelled: no plan has `{path}` "
+                                  f"with that rate in `max_power` (it is only cited elsewhere)")
+        else:  # a stated total in the consumed unit must be the workload max
+            toks = _tokens(f.get("metric"))
+            if not toks or toks & CONTAINER_WORDS:
+                continue
+            # A fact of a plan wins over a fact without plan for that plan.
+            if not f.get("plan"):
+                scope = [p for p in scope if not any(
+                    g is not f and g.get("kind") == "request_limit" and not g.get("context")
+                    and g.get("plan") and norm_plan(g["plan"]) == p and _tokens(g.get("metric")) == toks
+                    and set(_fact_paths(g)) & set(paths) for g in registry["facts"])]
+            for p in scope:
+                for path in paths:
+                    for wl in (view[p].get(path, (set(), []))[1]):
+                        if _tokens(wl.get("unit")) == toks and norm_value(wl.get("max")) != value:
+                            errors.append(f"{f['id']} states that one request to `{path}` can consume {value:g} "
+                                          f"{wl.get('unit')}: plan `{p}` must have `max: {value:g}` in that workload")
+    # a workload max taken from a count of containers or recipients, not of the consumed unit
+    for p, eps in view.items():
+        for path, (_, wls) in eps.items():
+            for wl in wls:
+                mx = norm_value(wl.get("max"))
+                if not isinstance(mx, float) or mx <= 1:
+                    continue
+                same = [f for f in registry["facts"] if f.get("kind") == "request_limit" and path in _fact_paths(f)
+                        and _fact_value(f) == mx]
+                if same and all(_tokens(f.get("metric")) & CONTAINER_WORDS
+                                or not _tokens(f.get("metric")) & _tokens(wl.get("unit")) for f in same):
+                    ids = ", ".join(f["id"] for f in same)
+                    errors.append(f"plan `{p}`, `{path}`: workload `max: {mx:g}` {wl.get('unit')} comes from {ids}, "
+                                  f"which counts {same[0].get('metric')}, not {wl.get('unit')}; use a total stated in "
+                                  f"{wl.get('unit')} or `max: null`")
+    return sorted(set(errors))
 
 
 def generate(registry: dict, api: dict, date: str, settings: Settings, run: Run, max_fixes: int = 5) -> dict:

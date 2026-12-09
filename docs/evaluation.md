@@ -78,3 +78,17 @@ verification endpoints and the WhatsApp add-on allowances in `extensions` (43 FN
 modelled as endpoints and quotas in earlier runs from the same kind of facts. The S6 prompt
 never stated conventions C1 and C3, so each run chose. Iteration 6 states them in the prompt
 (generate only).
+
+Iteration 6 (6ed2e36, three `generate` runs on the same registry 20261209T194558Z-merge):
+F1 0.87, 0.94, 0.95 (mean 0.92 ± 0.04). C1 and C3 hold in the three runs, but each run
+misplaces different facts: they are cited, yet only in a description or in `extensions`
+(only 4–15 of 367 facts are not cited at all, none of them behind an error).
+
+Iteration 7, attempt 1 of at most 2 (decided by the author): placement checks in code in the
+S6 validator, sent back through the correction loop: (a) a rate with no condition and an HTTP
+endpoint must be modelled at that endpoint in `max_power`; (b) a total stated in the consumed
+unit must be the workload `max` (a fact of the plan wins over one without plan); (c) a
+workload `max` may not come from a count of containers or recipients. Canonical contexts: a
+remark on how a limit is shared is not a condition. Checked on the three Datasheets of
+iteration 6: every message points at a real error, and none is a false alarm. Not caught:
+endpoints missing in one plan when their facts are tied to a reputation state.

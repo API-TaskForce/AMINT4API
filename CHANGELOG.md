@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- S6 validator: placement checks (rates at their endpoint in `max_power`; stated totals as
+  workload `max`; no `max` from containers or recipients). Canonical contexts: remarks on how a
+  limit is shared map to `none`.
+
 - S6 prompt states conventions C1 (consuming endpoints always in `endpoints`) and C3 (add-on
   allowances are quotas referenced from the consuming endpoints).
 

@@ -28,7 +28,8 @@ canonical name, so that strings that mean the same thing get the same name.
   addresses a unit goes to (recipients, contacts) are not the unit itself.
 - contexts: a short snake_case label for the condition, merging synonyms (for example
   `account_not_approved`, `billed_yearly`, `trial`). Use `none` when the string adds no
-  condition. Use `informational` when it only says that a value is for information (for
+  condition: a remark on how a limit is shared or counted ("shared between endpoints",
+  "counted per account") is not a condition. Use `informational` when it only says that a value is for information (for
   example a price shown in another currency that is not charged).
 
 Return every input string exactly once, as a key.
