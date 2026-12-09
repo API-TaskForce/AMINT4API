@@ -101,7 +101,8 @@ extensions:                    # facts the structure above cannot hold
   `extensions`, not in `capacity`.
 - An endpoint that consumes a unit the API sells always goes in `endpoints`, with its
   `workload`, even when the quota of that unit cannot go in `capacity` (for example because no
-  period is stated). Only the quota goes to `extensions` then, not the endpoint.
+  period is stated). Only the quota goes to `extensions` then, not the endpoint. An endpoint
+  whose requests consume nothing (not counted) is not added for that reason.
 - An allowance bought as an add-on or package (a monthly allowance with its own price) is a
   quota: put it in `capacity` with its `overage_cost`, and reference it from the endpoints that
   consume it, in every plan that can buy it. Its price goes to `extensions`.

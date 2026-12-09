@@ -65,3 +65,17 @@ def test_placement_checks():
     assert "rate F1" in text                       # rate only cited elsewhere
     assert "must have `max: 900`" in text          # stated total of the consumed unit
     assert "comes from F3" in text                 # max taken from a count of containers
+
+
+def test_specific_rate_facts_win_over_general_ones():
+    from amint4api.generation import placement_errors
+    rate = lambda i, ep, v, plan=None: {"id": i, "kind": "rate", "plan": plan, "endpoint": ep, "context": None,
+                                        "metric": "requests", "period": {"value": 1, "unit": "MINUTE"},
+                                        "conflict": False, "values": [{"value": v}]}
+    reg = {"facts": [rate("F1", "POST /v1/a + POST /v1/b", 120.0), rate("F2", "POST /v1/b", 15.0, "Pro"),
+                     rate("F3", "POST /v1/a", 120.0)]}
+    r15 = {"value": 15, "unit": "requests", "period": {"value": 1, "unit": "MIN"}}
+    r120 = {"value": 120, "unit": "requests", "period": {"value": 1, "unit": "MIN"}}
+    ds = {"max_power": {"b": r15, "a": r120},
+          "plans": {"pro": {"endpoints": {"v1/a": {"rate": "a"}, "v1/b": {"rate": "b"}}}}}
+    assert placement_errors(ds, reg) == []

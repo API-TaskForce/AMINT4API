@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- S6 placement check: a rate fact about one endpoint or one plan wins over a fact naming several
+  endpoints or no plan. C1 in the prompt: an endpoint that consumes nothing is not added.
+
 - S5: a price per month that is a twelfth of a yearly price on the same page is relabelled
   `billed_yearly_per_month` when the plan has another monthly price. Scoring: an alias whose
   only rate repeats its endpoint's rate is ignored.

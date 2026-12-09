@@ -205,6 +205,13 @@ def placement_errors(ds: dict, registry: dict) -> list[str]:
         if f["kind"] == "rate":
             period = norm_period(f.get("period"))
             for path in paths:
+                # A fact about this endpoint alone, or about this plan, is more specific: a fact
+                # that names several endpoints, or no plan, does not override it.
+                specific = [g for g in registry["facts"] if g is not f and g.get("kind") == "rate"
+                            and not g.get("context") and path in _fact_paths(g)
+                            and (len(_fact_paths(g)) < len(paths) or (g.get("plan") and not f.get("plan")))]
+                if specific:
+                    continue
                 if not any(path in view[p] and (value, period) in view[p][path][0] for p in scope):
                     errors.append(f"rate {f['id']} ({value:g} {f.get('metric')} per {f['period']['value']} "
                                   f"{f['period']['unit']}, {f['endpoint']}) is not modelled: no plan has `{path}` "

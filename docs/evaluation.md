@@ -104,3 +104,19 @@ yearly price on the same page as `billed_yearly_per_month`, when the plan has an
 month (on this registry: Starter 28 and Professional 88). Scorer: an alias whose only rate
 repeats the rate of its endpoint or of `*` is ignored on both sides (an alias exists to state a
 different limit). With this scorer, attempt 1 scores 0.98, 0.96, 0.98.
+
+Result of attempt 2 (2063b21, merge 20261209T204641Z, three `generate`): F1 0.92, 0.95, 0.98
+(0.95 ± 0.03). The price relabelling works (plans 5/0/0 in the three runs). Two new errors:
+(1) a bug in placement check (a): a rate stated for "email endpoints" (F240, 120/min, two
+paths, no plan) was demanded on the bulk endpoint, which has its own rates per plan; one run
+never converged (invalid after 5 rounds) and two added a 120/min alias to bulk (5 FP each);
+(2) an endpoint whose requests are not counted (`v1/api-quota`, workload 0) was added as a
+consuming endpoint (10 FP in two runs). Fixed without a new development run: the check now
+lets a fact about one endpoint, or about one plan, win over a fact naming several endpoints or
+no plan (as check (b) already did); the C1 sentence of the prompt says that an endpoint that
+consumes nothing is not added for that reason. On the three Datasheets of attempt 1 the
+corrected check raises no message.
+
+End of development on MailerSend. Across attempts 1 and 2 the six runs score between 0.92 and
+0.98; what is left is run-to-run variance, not a systematic error. The pipeline is frozen as
+v2.0.0 with these two fixes; the three full runs of v2.0.0 on MailerSend are its measurement.
