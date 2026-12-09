@@ -1,0 +1,527 @@
+associated_saas: MailerSend
+type: full_saas  # no fact states the type; assumed from the plans, in-app features and dashboard (F164, F204)
+url: https://www.mailersend.com/pricing
+syntax_version: 0.3
+date: 2026-12-09
+currency: USD
+consumption_units: [api_requests, emails, whatsapp_messages, sms_messages, email_verification_credits]
+
+capacity:
+  quota_api_requests_day_free:
+    value: 100  # F182, F187
+    unit: api_requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight  # F182, F187
+  quota_api_requests_day_hobby:
+    value: 1000  # F188, F193
+    unit: api_requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight  # F188, F193
+  quota_api_requests_day_starter:
+    value: 100000  # F211, F216
+    unit: api_requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight  # F211, F216
+  quota_api_requests_day_professional:
+    value: 500000  # F196, F201
+    unit: api_requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight  # F196, F201
+  quota_api_requests_day_enterprise:
+    value: 500000  # F177, F181
+    unit: api_requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight  # F177, F181
+  quota_emails_day_free:
+    value: 100  # F185
+    unit: emails
+    period: {value: 1, unit: DAY}
+  quota_emails_month_free:
+    value: 500  # F124, F129, F186
+    unit: emails
+    period: {value: 1, unit: MONTH}
+  quota_emails_month_hobby:
+    value: 5000  # F191, F135
+    unit: emails
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 1.5, value: 1000}  # F098, F099
+  quota_emails_month_starter:
+    value: 50000  # F152, F210, F215 (chosen value, see conflicts)
+    unit: emails
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 1.3, value: 1000}  # F115, F119 (starting rate, decremental)
+  quota_emails_month_professional:
+    value: 50000  # F145, F200 (chosen value, see conflicts)
+    unit: emails
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 1.3, value: 1000}  # F105, F109
+  quota_sms_messages_month_starter:
+    value: 100  # F175, F217
+    unit: sms_messages
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 1.4, value: 100}  # F116, F118
+  quota_sms_messages_month_professional:
+    value: 150  # F202
+    unit: sms_messages
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 1.4, value: 100}  # F106, F108
+  quota_whatsapp_messages_month_small:
+    value: 1000  # F168, F057 (add-on bundle, see extensions for price)
+    unit: whatsapp_messages
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 2.5, value: 1000}  # F090, F093, F101, F111, F121
+  quota_whatsapp_messages_month_medium:
+    value: 10000  # F167, F037
+    unit: whatsapp_messages
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 0.5, value: 1000}  # F089, F092, F100, F110, F120
+  quota_whatsapp_messages_month_large:
+    value: 50000  # F169, F039
+    unit: whatsapp_messages
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 0.2, value: 1000}  # F091, F094, F102, F112, F122
+
+max_power:
+  rate_api_requests_general_all:
+    value: 60  # F222, F224, F231, F232
+    unit: api_requests
+    period: {value: 1, unit: MIN}
+  rate_api_requests_email_all:
+    value: 120  # F237, F238, F240
+    unit: api_requests
+    period: {value: 1, unit: MIN}
+  rate_api_requests_email_under_review:
+    value: 10  # F239, F230
+    unit: api_requests
+    period: {value: 1, unit: MIN}
+  rate_api_requests_bulk_under_review:
+    value: 1  # F236
+    unit: api_requests
+    period: {value: 1, unit: MIN}
+  rate_api_requests_bulk_free:
+    value: 10  # F243
+    unit: api_requests
+    period: {value: 1, unit: MIN}
+  rate_api_requests_bulk_hobby:
+    value: 10  # F244, F245
+    unit: api_requests
+    period: {value: 1, unit: MIN}
+  rate_api_requests_bulk_starter:
+    value: 15  # F250, F251
+    unit: api_requests
+    period: {value: 1, unit: MIN}
+  rate_api_requests_bulk_professional:
+    value: 30  # F246, F247
+    unit: api_requests
+    period: {value: 1, unit: MIN}
+  rate_api_requests_bulk_enterprise:
+    value: 60  # F241, F242
+    unit: api_requests
+    period: {value: 1, unit: MIN}
+  rate_api_requests_activity_emails_all:
+    value: 10  # F227, F228 (shared budget)
+    unit: api_requests
+    period: {value: 1, unit: MIN}
+
+plans:
+  free:
+    price: 0  # F129, F131
+    period: {value: 1, unit: MONTH}  # F129
+    quota: quota_api_requests_day_free  # F182, F187
+    endpoints:
+      "/*": {rate: rate_api_requests_general_all}  # F222, F231
+      v1/email:
+        quota: [quota_emails_month_free, quota_emails_day_free]  # F185, F186
+        rate: rate_api_requests_email_all  # F237, F240
+        under_review_reputation: {rate: rate_api_requests_email_under_review}  # F239, F230
+        workload: {unit: emails, min: 1, max: null, description: "One email object per request; TO/CC/BCC limits by account state are in extensions (F270-F289, F315-F316)."}
+      v1/bulk-email:
+        quota: [quota_emails_month_free, quota_emails_day_free]  # F185, F186
+        rate: rate_api_requests_bulk_free  # F243
+        default_email_endpoint: {rate: rate_api_requests_email_all}  # F240 general default for email endpoints; conflicts with plan value (see conflicts)
+        under_review_reputation: {rate: rate_api_requests_bulk_under_review}  # F236
+        workload: {unit: emails, min: 1, max: 500, description: "Up to 500 email objects in a single request (F266, F267)."}
+      v1/email-verification/verify:
+        workload: {unit: email_verification_credits, min: 1, max: 1, description: "One credit per verified email (F080, F085); credits required: 1 (F254)."}
+      v1/email-verification/verify-async:
+        workload: {unit: email_verification_credits, min: 1, max: 1, description: "One credit per verified email (F080, F085); credits required: 1 (F255)."}
+      v1/email-verification:
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "Up to 10000 email items per request (F296); each email is one credit (F080)."}
+      v1/activity:
+        rate: rate_api_requests_activity_emails_all  # F227, F228
+      v1/emails:
+        rate: rate_api_requests_activity_emails_all  # F227, F228
+
+  hobby:
+    price: 7.0  # F135, F138 (chosen value, see conflicts)
+    period: {value: 1, unit: MONTH}  # F135
+    quota: quota_api_requests_day_hobby  # F188, F193
+    endpoints:
+      "/*": {rate: rate_api_requests_general_all}  # F222, F231
+      v1/email:
+        quota: [quota_emails_month_hobby]  # F191
+        rate: rate_api_requests_email_all  # F237, F240
+        under_review_reputation: {rate: rate_api_requests_email_under_review}  # F239
+        workload: {unit: emails, min: 1, max: null, description: "One email object per request; recipient limits in extensions (F322, F323, F324)."}
+      v1/bulk-email:
+        quota: [quota_emails_month_hobby]  # F191
+        rate: rate_api_requests_bulk_hobby  # F244, F245
+        default_email_endpoint: {rate: rate_api_requests_email_all}  # F240 general default for email endpoints; conflicts with plan value (see conflicts)
+        under_review_reputation: {rate: rate_api_requests_bulk_under_review}  # F236
+        workload: {unit: emails, min: 1, max: 35000, description: "500 email objects per request, each with up to 50 TO recipients (F317-F322); emails per request stated as 35000 (F321)."}
+      v1/email-verification/verify:
+        workload: {unit: email_verification_credits, min: 1, max: 1, description: "One credit per email (F080, F254)."}
+      v1/email-verification/verify-async:
+        workload: {unit: email_verification_credits, min: 1, max: 1, description: "One credit per email (F080, F255)."}
+      v1/email-verification:
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "Up to 10000 email items per request (F296)."}
+      v1/whatsapp/send:
+        quota: [quota_whatsapp_messages_month_small, quota_whatsapp_messages_month_medium, quota_whatsapp_messages_month_large]  # F167-F169, alternative bundles (F037-F039)
+        workload: {unit: whatsapp_messages, min: 1, max: null, description: "Up to 10 recipients per request, delivery to each tracked as an item (F303, F304, F305)."}
+      v1/activity:
+        rate: rate_api_requests_activity_emails_all  # F227, F228
+      v1/emails:
+        rate: rate_api_requests_activity_emails_all  # F227, F228
+
+  starter:
+    price: 35.0  # F152 (monthly price, "start from $35 a month")
+    period: {value: 1, unit: MONTH}  # F152
+    quota: quota_api_requests_day_starter  # F211, F216
+    endpoints:
+      "/*": {rate: rate_api_requests_general_all}  # F222, F231
+      v1/email:
+        quota: [quota_emails_month_starter]  # F215, F210
+        rate: rate_api_requests_email_all  # F237, F240
+        under_review_reputation: {rate: rate_api_requests_email_under_review}  # F239
+        workload: {unit: emails, min: 1, max: null, description: "One email object per request; recipient limits in extensions (F343, F344)."}
+      v1/bulk-email:
+        quota: [quota_emails_month_starter]  # F215, F210
+        rate: rate_api_requests_bulk_starter  # F250, F251
+        default_email_endpoint: {rate: rate_api_requests_email_all}  # F240 general default for email endpoints; conflicts with plan value (see conflicts)
+        under_review_reputation: {rate: rate_api_requests_bulk_under_review}  # F236
+        workload: {unit: emails, min: 1, max: 35000, description: "500 email objects per request (F339, F340); emails per request stated as 35000 (F341)."}
+      v1/email-verification/verify:
+        workload: {unit: email_verification_credits, min: 1, max: 1, description: "One credit per email (F080, F254)."}
+      v1/email-verification/verify-async:
+        workload: {unit: email_verification_credits, min: 1, max: 1, description: "One credit per email (F080, F255)."}
+      v1/email-verification:
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "Up to 10000 email items per request (F296)."}
+      v1/sms:
+        quota: [quota_sms_messages_month_starter]  # F217
+        workload: {unit: sms_messages, min: 1, max: null, description: "Up to 50 recipients per request (F300, F301); billed by segment (F257); unit conflict in conflicts."}
+      v1/whatsapp/send:
+        quota: [quota_whatsapp_messages_month_small, quota_whatsapp_messages_month_medium, quota_whatsapp_messages_month_large]  # F167-F169
+        workload: {unit: whatsapp_messages, min: 1, max: null, description: "Up to 10 recipients per request (F303, F304, F305)."}
+      v1/activity:
+        rate: rate_api_requests_activity_emails_all  # F227, F228
+      v1/emails:
+        rate: rate_api_requests_activity_emails_all  # F227, F228
+
+  professional:
+    price: 110  # F145 (monthly price, "start at $110 a month")
+    period: {value: 1, unit: MONTH}  # F145
+    quota: quota_api_requests_day_professional  # F196, F201
+    endpoints:
+      "/*": {rate: rate_api_requests_general_all}  # F222, F231
+      v1/email:
+        quota: [quota_emails_month_professional]  # F200, F145
+        rate: rate_api_requests_email_all  # F237, F240
+        under_review_reputation: {rate: rate_api_requests_email_under_review}  # F239
+        workload: {unit: emails, min: 1, max: null, description: "One email object per request; recipient limits in extensions (F332, F333)."}
+      v1/bulk-email:
+        quota: [quota_emails_month_professional]  # F200, F145
+        rate: rate_api_requests_bulk_professional  # F246, F247
+        default_email_endpoint: {rate: rate_api_requests_email_all}  # F240 general default for email endpoints; conflicts with plan value (see conflicts)
+        under_review_reputation: {rate: rate_api_requests_bulk_under_review}  # F236
+        workload: {unit: emails, min: 1, max: 35000, description: "500 email objects per request (F325-F328); emails per request stated as 35000 (F329)."}
+      v1/email-verification/verify:
+        workload: {unit: email_verification_credits, min: 1, max: 1, description: "One credit per email (F080, F254)."}
+      v1/email-verification/verify-async:
+        workload: {unit: email_verification_credits, min: 1, max: 1, description: "One credit per email (F080, F255)."}
+      v1/email-verification:
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "Up to 10000 email items per request (F296)."}
+      v1/sms:
+        quota: [quota_sms_messages_month_professional]  # F202
+        workload: {unit: sms_messages, min: 1, max: null, description: "Up to 50 recipients per request (F300, F301); billed by segment (F257); unit conflict in conflicts."}
+      v1/whatsapp/send:
+        quota: [quota_whatsapp_messages_month_small, quota_whatsapp_messages_month_medium, quota_whatsapp_messages_month_large]  # F167-F169
+        workload: {unit: whatsapp_messages, min: 1, max: null, description: "Up to 10 recipients per request (F303, F304, F305)."}
+      v1/activity:
+        rate: rate_api_requests_activity_emails_all  # F227, F228
+      v1/emails:
+        rate: rate_api_requests_activity_emails_all  # F227, F228
+
+  enterprise:
+    price: custom  # F127, F128
+    quota: quota_api_requests_day_enterprise  # F177, F181
+    endpoints:
+      "/*": {rate: rate_api_requests_general_all}  # F222, F231
+      v1/email:
+        rate: rate_api_requests_email_all  # F237, F240
+        under_review_reputation: {rate: rate_api_requests_email_under_review}  # F239
+        workload: {unit: emails, min: 1, max: null, description: "Email allowance is custom (F127, F128); recipient limits in extensions (F313, F314)."}
+      v1/bulk-email:
+        rate: rate_api_requests_bulk_enterprise  # F241, F242
+        default_email_endpoint: {rate: rate_api_requests_email_all}  # F240 general default for email endpoints; conflicts with plan value (see conflicts)
+        under_review_reputation: {rate: rate_api_requests_bulk_under_review}  # F236
+        workload: {unit: emails, min: 1, max: 500, description: "Up to 500 emails in a single request (F267); 500 email objects per request for Enterprise (F311, F312)."}
+      v1/email-verification/verify:
+        workload: {unit: email_verification_credits, min: 1, max: 1, description: "One credit per email (F080, F254)."}
+      v1/email-verification/verify-async:
+        workload: {unit: email_verification_credits, min: 1, max: 1, description: "One credit per email (F080, F255)."}
+      v1/email-verification:
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "Up to 10000 email items per request (F296)."}
+      v1/activity:
+        rate: rate_api_requests_activity_emails_all  # F227, F228
+      v1/emails:
+        rate: rate_api_requests_activity_emails_all  # F227, F228
+
+conflicts:
+  - field: Hobby monthly price, USD (chosen 7.0)
+    values:
+      - {value: 7.0, facts: [F138]}
+      - {value: 5.6, facts: [F138]}
+  - field: Hobby price billed yearly, USD per month (chosen 5.6)
+    values:
+      - {value: 5.6, facts: [F134]}
+      - {value: 6.3, facts: [F134]}
+  - field: Hobby monthly price, EUR (chosen 6.44)
+    values:
+      - {value: 6.44, facts: [F136]}
+      - {value: 5.15, facts: [F136]}
+  - field: Hobby monthly price, GBP (chosen 5.53)
+    values:
+      - {value: 5.53, facts: [F137]}
+      - {value: 4.43, facts: [F137]}
+  - field: Professional annual plan, USD per month
+    values:
+      - {value: 88.0, facts: [F143, F148]}
+      - {value: 99.0, facts: [F144]}
+  - field: Starter annual plan, USD per month
+    values:
+      - {value: 28.0, facts: [F150, F155]}
+      - {value: 31.5, facts: [F151]}
+  - field: Professional emails per month (chosen 50000)
+    values:
+      - {value: 50000, facts: [F200]}
+      - {value: "custom, min 50000", facts: [F200]}
+      - {value: 2000000, facts: [F200]}
+  - field: Starter emails per month (chosen 50000)
+    values:
+      - {value: 50000, facts: [F215]}
+      - {value: 100000, facts: [F215]}
+      - {value: "custom, min 50000", facts: [F215]}
+      - {value: 500000, facts: [F215]}
+  - field: Hobby free plan emails allowance
+    values:
+      - {value: 5000, facts: [F191]}
+      - {value: 3000, facts: [F142, F192]}
+  - field: Unique phone numbers, automatic scaling (no chosen value)
+    values:
+      - {value: 10000, facts: [F157]}
+      - {value: 100000, facts: [F157]}
+      - {value: "unlimited", facts: [F157]}
+  - field: Domains quota, Enterprise (metric split, no chosen value)
+    values:
+      - {value: 5000, facts: [F179], metric_as_written: "domains"}
+      - {value: 50, facts: [F179], metric_as_written: "additional domains"}
+  - field: Domains quota, Professional (metric split, no chosen value)
+    values:
+      - {value: 1000, facts: [F198], metric_as_written: "domains"}
+      - {value: 50, facts: [F198], metric_as_written: "additional domains"}
+  - field: Domains quota, Starter (metric split, no chosen value)
+    values:
+      - {value: 10, facts: [F213], metric_as_written: "domains"}
+      - {value: 50, facts: [F213], metric_as_written: "additional domains"}
+  - field: Requests counted for GET v1/api-quota (metric split, no chosen value)
+    values:
+      - {value: "not stated", facts: [F075], metric_as_written: "api requests"}
+      - {value: "custom", facts: [F075], metric_as_written: "api request"}
+  - field: Rate of non-email endpoints while a domain is under review
+    values:
+      - {value: 60, facts: [F225]}
+      - {value: 10, facts: [F230]}
+  - field: Rate of POST v1/bulk-email (general)
+    values:
+      - {value: 10, facts: [F235]}
+      - {value: 120, facts: [F240]}
+  - field: Emails per bulk request
+    values:
+      - {value: 500, facts: [F267]}
+      - {value: 35000, facts: [F321, F329, F341]}
+  - field: Bulk email objects per request, Enterprise
+    values:
+      - {value: 500, facts: [F311]}
+      - {value: 5, facts: [F269]}
+  - field: SMS consumption unit
+    values:
+      - {value: "segments", facts: [F256, F257, F259]}
+      - {value: "messages", facts: [F095, F175, F202, F217]}
+  - field: WhatsApp sandbox daily messages
+    values:
+      - {value: 50, facts: [F170]}
+      - {value: 20, facts: [F171]}
+
+extensions:
+  prices_addons:
+    activity_retention_usd_per_month:
+      "30d": {50000: 5, 100000: 10, 250000: 25, 500000: 50, 1000000: 100, 1500000: 150, 2000000: 200, 2500000: 250}  # F015, F009, F013, F016, F010, F011, F012, F014
+      "90d": {50000: 10, 100000: 20, 250000: 50, 500000: 100, 1000000: 150, 1500000: 225, 2000000: 300, 2500000: 375}  # F032, F026, F030, F033, F027, F028, F029, F031
+      "180d": {50000: 12.5, 100000: 25, 250000: 62.5, 500000: 125, 1000000: 200, 1500000: 300, 2000000: 400, 2500000: 500}  # F007, F001, F005, F008, F002, F003, F004, F006
+      "365d": {50000: 15, 100000: 30, 250000: 75, 500000: 150, 1000000: 250, 1500000: 375, 2000000: 500, 2500000: 625}  # F024, F018, F022, F025, F019, F020, F021, F023
+      "365d_extension_from": 5  # F017 (no period stated)
+    email_verification_usd_per_credit:
+      "1K-5K": 0.01  # F046
+      "5K-10K": 0.009  # F053
+      "10K-25K": 0.008  # F045
+      "25K-50K": 0.007  # F049
+      "50K-100K": 0.006  # F052
+      "100K-250K": 0.005  # F044
+      "250K-500K": 0.004  # F048
+      "500K-1M": 0.003  # F051
+      "1M-2M": 0.002  # F047
+      "2M+": 0.001  # F050
+      currency_note: "no currency stated in these facts"
+    additional_domain_usd_per_month: 4  # F036, F043, F062; F035 beyond allowance, no period
+    dmarc_monitor_slot_usd_per_month: 2  # F034; F042 over 10 domains
+    dedicated_ip_usd_per_month: 50  # F040, F041 (Professional and Enterprise per IP)
+    us_canada_phone_number_usd_per_month: 2  # F054, F055
+    whatsapp_addon_prices_usd_per_month:
+      hobby: {small: 5, medium: 10, large: 20}  # F057, F056, F058
+      starter: {small: 5, medium: 10, large: 20}  # F064, F063, F065
+      professional: {small: 5, medium: 10, large: 20}  # F060, F059, F061
+    whatsapp_addon_available_for: [hobby, starter, professional]  # F194, F207, F219
+    plan_upgrade_from_usd_per_month: 7  # F123, F124, F125, F126, F135
+  plan_prices_other_currencies:
+    hobby_billed_yearly_eur_per_month: 5.15  # F132
+    hobby_billed_yearly_gbp_per_month: 4.43  # F133
+    hobby_billed_yearly_usd_per_month: 5.6  # F134 (chosen, see conflicts)
+    hobby_annual_eur: 61.83  # F139
+    hobby_annual_gbp: 53.18  # F140
+    hobby_annual_usd: 67.2  # F141
+    professional_eur_per_month: 25  # F146
+    professional_gbp_per_month: 25  # F147
+    professional_annual_usd: 1056  # F149
+    starter_eur_per_month: 25  # F153
+    starter_gbp_per_month: 25  # F154
+    starter_annual_usd: 336  # F156
+  overage_other_currencies:
+    hobby_emails_per_1000: {EUR: 1.5, GBP: 1.5}  # F096, F097
+    professional_emails_per_1000: {EUR: 1.2, GBP: 1.03}  # F103, F104
+    starter_emails_per_1000: {EUR: 1.2, GBP: 1.03}  # F113, F114
+    sms_per_100: {EUR: 1.4, GBP: 1.4, USD: 1.4}  # F106, F107, F108, F116, F117, F118
+    starter_emails_decremental_note: "additional emails charged at decremental rates starting at $1.30 per 1000"  # F119
+  base_plan:
+    sms_messages_included: 100  # F175
+    sms_overage_usd_per_100: 1.4  # F095
+    emails_overage_limit: "monthly sending overage limit, custom, fixed billing cycle"  # F176
+    note: "'base plan' is not linked to a named plan price in the facts"
+  enterprise:
+    dedicated_ips_included: 1  # F178 (no period stated)
+    email_allowance: custom  # F127, F128
+    smtp_concurrent_connections: 50  # F066
+  quotas_without_period:
+    email_verification_credits_included:
+      free: 10  # F184
+      hobby: 100  # F190
+      starter: 100  # F214
+      professional: 400  # F199, F203
+      enterprise: 400  # F180
+    domains:
+      free: 1  # F183
+      hobby: 1  # F189
+      starter: 10  # F213 (metric split, see conflicts)
+      professional: 1000  # F198 (metric split, see conflicts)
+      enterprise: 5000  # F179 (metric split, see conflicts)
+    dmarc_monitors:
+      starter_max_purchasable: 10  # F212
+      professional_included: 10  # F197
+    dedicated_ips_enterprise: 1  # F178
+    email_verification_credit_upgrade_not_in_monthly_limit: true  # F084
+  trial_and_sandbox_states:
+    sandbox:
+      emails_month: 100  # F163
+      api_requests_day: 100  # F165, F209
+      messages_day: 20  # F164 (channel not stated)
+      domains: 1  # F208
+      bulk_email_objects_per_request: 5  # F335, F336
+      bulk_email_requests_per_minute: 10  # F249
+      whatsapp_messages_day: 20  # F174
+      whatsapp_recipients_per_request: 1  # F306, F174
+    trial_after_approval_emails: 100  # F166
+    professional_trial:
+      emails_month: 500  # F204
+      api_requests_day: 100  # F205, F206
+      bulk_email_requests_per_minute: 30  # F248
+      bulk_email_objects_per_request: 500  # F331
+    trial:
+      api_requests_day: 100  # F220, F221
+    starter_trial_dmarc: {domains: 1, period_days: 30}  # F218
+    whatsapp_sandbox_messages_day: 50  # F170
+    whatsapp_sandbox_before_addon_messages_day: 20  # F171
+    whatsapp_sandbox_not_counted_against_monthly_cap: true  # F088
+    whatsapp_no_meta_payment_templated_messages_day: 250  # F161
+    meta_daily_messaging_limit: 250  # F159, F162
+  unique_phone_numbers_rolling_24h:
+    new_business_portfolios: 250  # F160
+    whatsapp_scaling_path: 2000  # F172
+    automatic_scaling: null  # F157, see conflicts
+    customer_initiated_conversation_messages: unlimited  # F158
+  consumption_rules:
+    account_approved_counts_sent_and_received_emails: true  # F073
+    account_sms_usage_fields: "sent and received in current cycle against limit"  # F074
+    inbound_forwarded_or_posted_counts: true  # F077
+    inbound_multiple_destinations_counted_each: true  # F078
+    invalid_email_addresses_count_towards_sending: true  # F079
+    unknown_status_not_charged: true  # F087
+    email_verification_one_email_one_credit: true  # F080, F085
+    api_quota_endpoint_not_counted: [GET v1/api-quota]  # F252
+    blocklist_cidr_child_monitors: "one parent and one child monitor per IP in range"  # F253
+    smtp_each_message_counts_as_request: true  # F086
+    daily_requests_reset_midnight_utc: true  # F076, F081
+    sms_segment_rules: "GSM-7 160 chars, UCS-2 70 chars per segment; 355 chars = 3 segments GSM-7, 6 UCS-2"  # F256, F258, F259
+    sms_billed_by_segment: true  # F257
+    dmarc_additional_monitors_over_10_domains_usd: 2  # F042
+    bulk_payload_limit_mb: 50  # F268
+  request_limits:
+    email_recipients_account_approved:
+      to_max: 50  # F274, F289
+      cc_max: 10  # F272
+      bcc_max: 10  # F270
+      enterprise_cc_bcc_max: 50  # F313, F314
+    email_recipients_account_not_approved:
+      to_max: 1  # F281, F282
+      cc_max: 1  # F277, F278
+      bcc_max: 1  # F275, F276
+    attachments_mb_total: 25  # F283, F290, F291, F293
+    attachments_mb_trial_domain: 10  # F284
+    email_tags_max: 5  # F294
+    smtp_tags_max: 5  # F260
+    template_tags_max: 5  # F302, F310
+    recipients_per_message: 10  # F265
+    recipients_per_request_general: 50  # F232
+    sms_recipients_per_request: 50  # F300, F301
+    analytics_recipients_per_request: 50  # F261, F262, F263, F264
+    whatsapp_personalization_items_max: 10  # F303
+    whatsapp_sandbox_recipients: 1  # F306
+    inbound_filter_items_max: 5  # F297, F298, F299, F307, F308, F309
+    email_verification_items_max: 10000  # F296
+    bulk_email_objects_not_hobby_starter_professional: 5  # F269
+  concurrency_and_channel_smtp:
+    concurrent_connections_by_plan:
+      sandbox: 5  # F071
+      free: 5  # F067
+      hobby: 5  # F068
+      starter: 5  # F072
+      professional: 50  # F070
+      professional_trial: 50  # F069
+      enterprise: 50  # F066
+    connections_per_ip_per_minute: 300  # F233
+    login_requests_per_username: {value: 120, period: 60 SECOND}  # F226
+    smtp_requests_per_minute: 120  # F234
+    throughput_emails_per_minute_when_configured: 600  # F229
+  rate_states_not_in_plans:
+    healthy_reputation_general: 60  # F223, F224 (equal to base)
+  whatsapp_customer_service:
+    outside_customer_service_window_rolling_24h: true  # F083
+    shared_portfolio_limits: true  # F082
