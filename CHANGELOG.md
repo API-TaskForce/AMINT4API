@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- S2 Snapshot: `snapshot <api>` downloads and cleans the sources of the latest discovery run.
+
 - Optional crawl in discovery (`--crawl`): links of the seed page and sitemaps of the official
   domains, selected by the LLM from their paths; reference source list for MailerSend.
 

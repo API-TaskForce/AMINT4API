@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 import yaml
 from dotenv import load_dotenv
@@ -14,6 +15,7 @@ from dotenv import load_dotenv
 from .config import EVALUATION_DIR, SEARCH_TOOLS, Settings
 from .discovery import discover
 from .runlog import Run
+from .snapshot import snapshot
 
 
 def load_api(slug: str) -> dict:
@@ -22,6 +24,27 @@ def load_api(slug: str) -> dict:
         if api["slug"] == slug:
             return api
     sys.exit(f"Unknown API '{slug}'. Known: {', '.join(a['slug'] for a in apis)}")
+
+
+def latest_run(slug: str) -> Path:
+    runs = sorted(d for d in (EVALUATION_DIR / "runs").glob(f"*/{slug}/*") if (d / "sourcemap.json").exists())
+    if not runs:
+        sys.exit(f"No discovery run with a sourcemap for '{slug}'. Run: python -m amint4api.cli discover {slug}")
+    return runs[-1]
+
+
+def run_snapshot(slug: str) -> None:
+    load_api(slug)
+    run_dir = latest_run(slug)
+    sm = json.loads((run_dir / "sourcemap.json").read_text(encoding="utf-8"))
+    out_dir, index = snapshot(sm, slug)
+    (out_dir / "source_run.txt").write_text(str(run_dir.relative_to(EVALUATION_DIR)), encoding="utf-8")
+    st = index["stats"]
+    print(f"Snapshot: {out_dir}")
+    print(f"From run: {run_dir.name}")
+    print(f"Pages: {st['sources']}  ok: {st['ok']}  failed: {st['failed']}  "
+          f"possibly empty (need a browser): {st['needs_render']}  "
+          f"text: ~{st['approx_tokens']:,} tokens  time: {st['seconds']}s")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -37,7 +60,11 @@ def main(argv: list[str] | None = None) -> None:
     d.add_argument("--crawl", action="store_true",
                    help="also collect URLs from the seed page and the sitemaps, classified by the LLM")
     d.add_argument("--label", help="short tag added to the run folder name, e.g. dynfilter")
+    s = sub.add_parser("snapshot", help="S2: download and clean the sources of the latest discovery run")
+    s.add_argument("api", help="slug in evaluation/apis.yaml")
     args = p.parse_args(argv)
+    if args.cmd == "snapshot":
+        return run_snapshot(args.api)
 
     settings = Settings()
     if args.effort:

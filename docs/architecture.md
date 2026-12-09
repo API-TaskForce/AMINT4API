@@ -66,9 +66,11 @@ Fixed settings (declared in the paper):
 ### S2 Snapshot
 
 - **Purpose.** Freeze the input, so that the reference and the pipeline read the same text.
-- **Process (code).** For each URL: HTTP GET, store the raw HTML, clean it (remove
-  scripts, styles, navigation and footers; keep tables) and convert it to Markdown.
-- **Output.** `snapshots/<api>/<date>/<page-id>.{html,md}` and `index.json` with
+- **Process (code).** `python -m amint4api.cli snapshot <api>` takes the latest discovery run
+  of the API. For each source: HTTP GET, store the raw HTML gzipped, clean it (remove scripts,
+  styles, navigation, headers, footers and hidden elements; keep the main content and its
+  tables) and convert it to Markdown. A snapshot is never overwritten.
+- **Output.** `snapshots/<api>/<date>/<page-id>.{html.gz,md}` and `index.json` with
   `url`, `fetched_at`, HTTP status and SHA-256 of the raw HTML.
 - **Modes.** `live` fetches and saves. `frozen` reads an existing snapshot and makes
   no request. The evaluation always runs in `frozen` mode.
