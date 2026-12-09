@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- S4: no reset deduced from "monthly" wording. S6: workload `max` only in the consumed unit, no
+  computed totals. MailerSend reference: Free bulk workload added to `scoring.exclude`.
+
 - Scoring: unit alignment (a generated unit is renamed to the reference unit that shares most
   tokens, only when unambiguous). MailerSend reference revised: Professional SMS overage
   (factual error), `scoring.exclude` for its open conflicts, convention C1 for consuming endpoints.

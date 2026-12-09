@@ -67,9 +67,12 @@ extensions:                    # facts the structure above cannot hold
   Prices for other billing periods, other currencies or chosen volumes go to `extensions`.
 - Paths: write them as the API reference does, without the HTTP method and without the leading
   slash (for example `v1/things`), and use them consistently.
-- `workload` describes how many units one request consumes. Use `max: null` when the facts give
-  only a limit on items per request but not the units consumed. If you derive a maximum from
-  several facts, say so in `description` and cite the facts.
+- `workload` describes how many units of `unit` one request consumes; `unit` is the metric
+  the request consumes (the one its quota counts). `max` is a number of those units: a limit on
+  items, objects or recipients per request is not a `max` unless it is expressed in that unit.
+  When a fact states the total a request can consume in that unit, use it. Otherwise use
+  `max: null` and write the item limits in `description`, citing the facts. Do not compute a
+  total from several facts.
 - Facts about concurrency, consumption rules, add-on prices, discounts, request size limits and
   non-HTTP channels go to `extensions`.
 - Units: each unit in `consumption_units` must say what is counted without ambiguity. When the

@@ -50,3 +50,9 @@ unit alignment in the scorer:
 |---|---|---|---|---|
 | 1 | 0.70 | 0.19 | 0.29 | |
 | 2 | 0.75 | 0.81 | 0.78 | 15 of the 114 hits come from convention C1, which was fixed after seeing this run's output (D13): report it |
+| 3 (commit 19fb91e, 20261209T191244Z-generate) | 0.89 | 0.94 | 0.92 | S6 only: units name their channel; channel endpoints only in plans that include the channel. Remaining: 9 deduced WhatsApp windows, workloads in items instead of units, 70 and 35,000 not produced |
+
+Iteration 4 (last one, D14): S4 does not deduce a reset from "monthly"; S6 writes workload `max`
+only in consumed units and never computes a total. The `scoring.exclude` of the reference was
+completed with the Free bulk workload (same conflict as the two patterns already there; omitted
+by mistake), so iterations 1–3 are re-scored too.
