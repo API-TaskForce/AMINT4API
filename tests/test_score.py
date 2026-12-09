@@ -64,3 +64,10 @@ def test_a_rate_in_the_wrong_alias_is_an_error():
     mp = r["blocks"]["max_power"]
     # 120 at the endpoint level matches the healthy alias; 10 in review matches; 120 in review is wrong
     assert (mp["tp"], mp["fp"], mp["fn"]) == (2, 1, 0)
+
+
+def test_alias_equal_to_the_endpoint_rate_is_ignored():
+    mp = {"r": {"value": 60, "unit": "requests", "period": {"value": 1, "unit": "MIN"}}}
+    ref = {"max_power": mp, "plans": {"p": {"endpoints": {"/*": {"rate": "r"}}}}}
+    gen = {"max_power": mp, "plans": {"p": {"endpoints": {"/*": {"rate": "r", "review": {"rate": "r"}}}}}}
+    assert score(gen, ref)["blocks"]["max_power"]["fp"] == 0

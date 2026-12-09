@@ -87,6 +87,29 @@ def vote(values: list[dict]) -> dict | None:
     return {k: ranked[0][k] for k in ("value", "min", "max")}
 
 
+def mark_yearly_equivalents(registry: list[dict]) -> int:
+    """A price per month with no condition that is exactly a twelfth of a yearly price stated on
+    the same page is the yearly price shown per month, not the price of monthly billing. It is
+    relabelled only when the same plan has another price per month (the monthly billing one)."""
+    def price(f):
+        return f["values"][0]["value"] if not f["conflict"] and isinstance(f["values"][0]["value"], float) else None
+    prices = [f for f in registry if f["kind"] == "plan_price" and price(f) is not None and f.get("period")]
+    n = 0
+    for f in prices:
+        if f.get("context") or str(f["period"].get("unit")).upper() != "MONTH" or f["period"].get("value") != 1:
+            continue
+        same = [g for g in prices if g is not f and g["plan"] == f["plan"] and g.get("currency") == f.get("currency")]
+        yearly = [g for g in same if not g.get("context") and str(g["period"].get("unit")).upper() == "YEAR"
+                  and abs(price(g) - 12 * price(f)) < 0.01
+                  and set(g["values"][0]["pages"]) & set(f["values"][0]["pages"])]
+        other_monthly = [g for g in same if str(g["period"].get("unit")).upper() == "MONTH" and price(g) != price(f)]
+        if yearly and other_monthly:
+            f["context"] = "billed_yearly_per_month"
+            f["relabelled"] = f"a twelfth of the yearly price {yearly[0]['id']} on the same page"
+            n += 1
+    return n
+
+
 def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
     display = {plan_key(p): p for p in plans}
     groups: dict[tuple, dict] = {}
@@ -146,8 +169,10 @@ def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
             "window_conflict": windows if len(windows) > 1 else None,
             "evidence": g["evidence"],
         })
+    relabelled = mark_yearly_equivalents(registry)
     return {"facts": registry,
             "stats": {"merged": len(registry), "conflicts": sum(r["conflict"] for r in registry),
+                      "yearly_equivalents_relabelled": relabelled,
                       "chosen_by_vote": sum(r["conflict"] and r["chosen"] is not None for r in registry),
                       "metric_splits": sum(r["metric_split"] for r in registry),
                       "conflicts_tied": sum(r["conflict"] and r["chosen"] is None and not r["metric_split"]

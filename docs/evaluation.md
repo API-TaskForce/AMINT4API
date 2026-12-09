@@ -92,3 +92,15 @@ workload `max` may not come from a count of containers or recipients. Canonical 
 remark on how a limit is shared is not a condition. Checked on the three Datasheets of
 iteration 6: every message points at a real error, and none is a false alarm. Not caught:
 endpoints missing in one plan when their facts are tied to a reputation state.
+
+Result of attempt 1 (e67b682, merge 20261209T202354Z, three `generate`): F1 0.96, 0.95, 0.97
+(old scorer), with 1–2 correction rounds each. Workload 13/0/0 in the three runs. Remaining:
+Starter and Professional priced at 28 and 88 in two runs (the price per month of yearly
+billing, shown on plan cards next to "billed yearly" and extracted with no context), and a
+global under-review alias that repeats the global rate (60/min).
+
+Attempt 2 (last): S5 relabels a price per month with no context that is exactly a twelfth of a
+yearly price on the same page as `billed_yearly_per_month`, when the plan has another price per
+month (on this registry: Starter 28 and Professional 88). Scorer: an alias whose only rate
+repeats the rate of its endpoint or of `*` is ignored on both sides (an alias exists to state a
+different limit). With this scorer, attempt 1 scores 0.98, 0.96, 0.98.

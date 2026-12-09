@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- S5: a price per month that is a twelfth of a yearly price on the same page is relabelled
+  `billed_yearly_per_month` when the plan has another monthly price. Scoring: an alias whose
+  only rate repeats its endpoint's rate is ignored.
+
 - S6 validator: placement checks (rates at their endpoint in `max_power`; stated totals as
   workload `max`; no `max` from containers or recipients). Canonical contexts: remarks on how a
   limit is shared map to `none`.

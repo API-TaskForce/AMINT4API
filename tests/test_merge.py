@@ -60,3 +60,14 @@ def test_container_and_units_joined_by_names_are_not_voted():
     assert {v["value"]: v["metric_as_written"] for v in r["values"]} == {500.0: ["widget objects"],
                                                                          35000.0: ["widgets per request"]}
     assert reg["stats"]["metric_splits"] == 1 and reg["stats"]["conflicts_tied"] == 0
+
+
+def test_monthly_equivalent_of_a_yearly_price_is_relabelled():
+    facts = [fact(kind="plan_price", plan="Pro", metric=None, value=88, period={"value": 1, "unit": "MONTH"}, page_id="S01"),
+             fact(kind="plan_price", plan="Pro", metric=None, value=1056, period={"value": 1, "unit": "YEAR"}, page_id="S01"),
+             fact(kind="plan_price", plan="Pro", metric=None, value=110, period={"value": 1, "unit": "MONTH"},
+                  context="monthly billing", page_id="S02")]
+    reg = mg.merge(facts, {"endpoints": {}, "metrics": {}, "contexts": {"monthly billing": "monthly_billing"}}, ["Pro"])
+    by_value = {r["values"][0]["value"]: r for r in reg["facts"]}
+    assert by_value[88.0]["context"] == "billed_yearly_per_month" and by_value[110.0]["context"] == "monthly_billing"
+    assert reg["stats"]["yearly_equivalents_relabelled"] == 1
