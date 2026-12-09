@@ -21,6 +21,11 @@
 #       S105, S122, S123 and S130, was missing.
 #     - `scoring.exclude` added for the elements that `conflicts` leaves open (Free bulk endpoint,
 #       Enterprise bulk workload).
+#   The scorer reads this file as it is; every revision re-scores every run (score --all).
+#   2026-12-09 (convention C2, decision D13): a workload `max` is written only when a page states
+#     the total a request can consume in that unit; a total derived from several facts is not
+#     written (it stays in `description`). `max: 70` of v1/email and `max: 10000` of
+#     v1/email-verification became null; `max: 35000` of v1/bulk-email stays (stated by S50).
 #   2026-12-09 (convention C1, decision D13): every endpoint that consumes a metric the API sells
 #     is listed in `endpoints` with its workload, even when its quota cannot be expressed in
 #     `capacity`. The three email verification endpoints were moved from
@@ -116,7 +121,7 @@ plans:
       /*: {rate: rate_requests_global}
       v1/email:
         quota: [quota_email_free, quota_email_daily_free]
-        workload: {unit: emails, min: 1, max: 70, description: "up to 50 to, 10 cc, 10 bcc for approved accounts, 1 each before approval [S01][S03]; each recipient counts as one email [S50]"}
+        workload: {unit: emails, min: 1, max: null, description: "derived total 70 not given by any page (convention C2); up to 50 to, 10 cc, 10 bcc for approved accounts, 1 each before approval [S01][S03]; each recipient counts as one email [S50]"}
         healthy_reputation: {rate: rate_email_healthy}
         under_review_reputation: {rate: rate_email_under_review}
       # v1/bulk-email: access disputed (conflicts)
@@ -127,7 +132,7 @@ plans:
       v1/email-verification/verify-async:    # convention C1; [S11][S23]
         workload: {unit: verification_credits, min: 1, max: 1, description: "one credit per address verified"}
       v1/email-verification:                 # convention C1; [S11][S23]
-        workload: {unit: verification_credits, min: 1, max: 10000, description: "one credit per address when the list is verified; 1 to 10,000 addresses per list [S11]"}
+        workload: {unit: verification_credits, min: 1, max: null, description: "derived total not given by any page (convention C2); one credit per address when the list is verified; 1 to 10,000 addresses per list [S11]"}
 
   hobby:
     price: 7.00                                    # [S07]; yearly price in conflicts
@@ -137,12 +142,12 @@ plans:
       /*: {rate: rate_requests_global}
       v1/email:
         quota: quota_email_hobby
-        workload: {unit: emails, min: 1, max: 70, description: "up to 50 to, 10 cc, 10 bcc [S01][S03][S50]"}
+        workload: {unit: emails, min: 1, max: null, description: "derived total 70 not given by any page (convention C2); up to 50 to, 10 cc, 10 bcc [S01][S03][S50]"}
         healthy_reputation: {rate: rate_email_healthy}
         under_review_reputation: {rate: rate_email_under_review}
       v1/bulk-email:
         quota: quota_email_hobby
-        workload: {unit: emails, min: 1, max: 35000, description: "500 email objects x 70 recipients, 35,000 emails [S50][S03]"}
+        workload: {unit: emails, min: 1, max: 35000, description: "stated by S50: \"for a total of 35,000 emails\" [S50][S03]"}
         healthy_reputation: {rate: rate_bulk_healthy_hobby}
         under_review_reputation: {rate: rate_bulk_under_review}
       v1/whatsapp/send:
@@ -155,7 +160,7 @@ plans:
       v1/email-verification/verify-async:    # convention C1; [S11][S23]
         workload: {unit: verification_credits, min: 1, max: 1, description: "one credit per address verified"}
       v1/email-verification:                 # convention C1; [S11][S23]
-        workload: {unit: verification_credits, min: 1, max: 10000, description: "one credit per address when the list is verified; 1 to 10,000 addresses per list [S11]"}
+        workload: {unit: verification_credits, min: 1, max: null, description: "derived total not given by any page (convention C2); one credit per address when the list is verified; 1 to 10,000 addresses per list [S11]"}
 
   starter:
     price: 35.00                                   # smallest size, 50,000 emails [S07]; 100,000 emails for $68 [S02]
@@ -165,7 +170,7 @@ plans:
       /*: {rate: rate_requests_global}
       v1/email:
         quota: quota_email_starter
-        workload: {unit: emails, min: 1, max: 70, description: "up to 50 to, 10 cc, 10 bcc [S01][S03][S50]"}
+        workload: {unit: emails, min: 1, max: null, description: "derived total 70 not given by any page (convention C2); up to 50 to, 10 cc, 10 bcc [S01][S03][S50]"}
         healthy_reputation: {rate: rate_email_healthy}
         under_review_reputation: {rate: rate_email_under_review}
       v1/bulk-email:
@@ -186,7 +191,7 @@ plans:
       v1/email-verification/verify-async:    # convention C1; [S11][S23]
         workload: {unit: verification_credits, min: 1, max: 1, description: "one credit per address verified"}
       v1/email-verification:                 # convention C1; [S11][S23]
-        workload: {unit: verification_credits, min: 1, max: 10000, description: "one credit per address when the list is verified; 1 to 10,000 addresses per list [S11]"}
+        workload: {unit: verification_credits, min: 1, max: null, description: "derived total not given by any page (convention C2); one credit per address when the list is verified; 1 to 10,000 addresses per list [S11]"}
 
   professional:
     price: 110.00                                  # smallest size, 50,000 emails [S07]
@@ -196,7 +201,7 @@ plans:
       /*: {rate: rate_requests_global}
       v1/email:
         quota: quota_email_professional
-        workload: {unit: emails, min: 1, max: 70, description: "up to 50 to, 10 cc, 10 bcc [S01][S03][S50]"}
+        workload: {unit: emails, min: 1, max: null, description: "derived total 70 not given by any page (convention C2); up to 50 to, 10 cc, 10 bcc [S01][S03][S50]"}
         healthy_reputation: {rate: rate_email_healthy}
         under_review_reputation: {rate: rate_email_under_review}
       v1/bulk-email:
@@ -217,7 +222,7 @@ plans:
       v1/email-verification/verify-async:    # convention C1; [S11][S23]
         workload: {unit: verification_credits, min: 1, max: 1, description: "one credit per address verified"}
       v1/email-verification:                 # convention C1; [S11][S23]
-        workload: {unit: verification_credits, min: 1, max: 10000, description: "one credit per address when the list is verified; 1 to 10,000 addresses per list [S11]"}
+        workload: {unit: verification_credits, min: 1, max: null, description: "derived total not given by any page (convention C2); one credit per address when the list is verified; 1 to 10,000 addresses per list [S11]"}
 
   enterprise:
     price: custom                                  # "custom Enterprise plan ... contact us" [S07]; billing period not stated
@@ -225,7 +230,7 @@ plans:
     endpoints:
       /*: {rate: rate_requests_global}
       v1/email:
-        workload: {unit: emails, min: 1, max: 70, description: "up to 50 to, 10 cc, 10 bcc [S01][S03]"}
+        workload: {unit: emails, min: 1, max: null, description: "derived total 70 not given by any page (convention C2); up to 50 to, 10 cc, 10 bcc [S01][S03]"}
         healthy_reputation: {rate: rate_email_healthy}
         under_review_reputation: {rate: rate_email_under_review}
       v1/bulk-email:
@@ -239,7 +244,7 @@ plans:
       v1/email-verification/verify-async:    # convention C1; [S11][S23]
         workload: {unit: verification_credits, min: 1, max: 1, description: "one credit per address verified"}
       v1/email-verification:                 # convention C1; [S11][S23]
-        workload: {unit: verification_credits, min: 1, max: 10000, description: "one credit per address when the list is verified; 1 to 10,000 addresses per list [S11]"}
+        workload: {unit: verification_credits, min: 1, max: null, description: "derived total not given by any page (convention C2); one credit per address when the list is verified; 1 to 10,000 addresses per list [S11]"}
 
 # Contradictions between official pages. Both values are kept with their sources.
 conflicts:
