@@ -23,6 +23,16 @@ which kinds of capacity or pricing facts the page states.
 - A page belongs to a block only if it states at least one concrete fact for it: a number, a
   price, or an explicit rule. A page that only mentions the topic, or links to it, does not.
 - A page may belong to several blocks, or to none.
+- These are NOT capacity facts, and do not make a page belong to any block:
+  - pagination and list parameters (how many results a list or search returns per page);
+  - validation of fields (maximum length of a name, a subject or a description);
+  - which features or options each plan includes, when no amount or price is given;
+  - how many objects an account can create or keep (users, domains, templates, webhooks,
+    keys), and how long data is retained;
+  - generic error messages that give no number or rule.
+- Return no blocks for a page that is a translation of the site into another language, a
+  dated announcement (blog post, news item, release note, roadmap item) or a sign-up or
+  account form: these pages repeat or predate the current documentation.
 - If you are unsure whether a concrete fact is relevant, include the block: a missed page
   cannot be recovered later.
 - For each block you select, copy one short literal quote (at most 200 characters) from the

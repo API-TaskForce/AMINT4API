@@ -41,5 +41,6 @@ def test_recall(tmp_path, monkeypatch):
     (d / "sourcemap.json").write_text('{"sources": [{"url": "https://x.com/pricing", "found_by": ["core"]},'
                                       '{"url": "https://x.com/other", "found_by": ["crawl"]}]}')
     r = rec.recall(d)
-    assert r["recall_A"] == "1/2" and r["recall_B"] == "0/1" and r["precision"] == 0.5
+    assert r["recall_A"] == "1/2" and r["recall_essential"] == "1/2"
+    assert r["recall_B"] == "0/1" and r["precision"] == 0.5
     assert r["missing_A"] == ["https://docs.x.com/a"]

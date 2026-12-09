@@ -27,6 +27,15 @@ Excluded on purpose: provisioning limits (domains, templates, webhooks, users, t
 data retention, uptime, and pagination limits of list endpoints (results per request: the
 `limit` parameter appears in every list endpoint and is not listed page by page).
 
+Clarifications added in the pooling review (2026-12-09), before the router was changed:
+
+- Also excluded: which features each plan includes (that is plan content, not capacity);
+  translations of the site into other languages (the Datasheet is built for one locale and
+  currency); dated announcements (blog posts, news, release notes, "what's new", roadmap),
+  which describe the state at their publication date; sign-up and account forms.
+- A tier-A page is `essential: false` when every fact it states also appears in another
+  reference page. Recall is reported on the essential pages and on all tier-A pages.
+
 ## Procedure
 
 1. Read the pricing page (`seed_url`) and follow its links to the provider's help and
@@ -35,6 +44,11 @@ data retention, uptime, and pagination limits of list endpoints (results per req
 3. Screen every page of the developer documentation, taken from its sitemap, for numeric
    limits; then read the candidates.
 4. Record, for each included page, its tier, its categories and the facts that justify it.
+
+5. Pooling review: once a pipeline run has produced candidate pages, every candidate kept by
+   the pipeline that is not in the list is checked against the criterion, with the quote the
+   pipeline gave, and added if it qualifies. This is the pooling method of IR evaluation
+   (for example TREC). Added pages are marked in the file.
 
 The list is dated: pages change. It must be built without looking at pipeline outputs
 for that API. Deviations are recorded in the file of each API.

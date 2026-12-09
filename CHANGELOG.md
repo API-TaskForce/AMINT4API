@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Routing prompt aligned with the reference criterion (no pagination, field validation, plan
+  features, account objects, translations or dated announcements); MailerSend reference
+  completed by pooling review; recall reported on essential pages.
+
 - S3 Routing: `route <api>` classifies each snapshot page by its content and reports the
   reference pages kept. URLs ending in .html are now merged with the same URL without it.
 

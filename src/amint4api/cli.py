@@ -77,9 +77,10 @@ def run_route(slug: str, effort: str | None) -> None:
     print(f"Unverified quotes: {st['unverified_quotes']}  pages with errors: {st['pages_with_errors']}")
     rr = routing_recall(routing, api["slug"])
     if rr:
-        print(f"Reference pages kept: A {rr['kept_A']}  B {rr['kept_B']}  precision of kept: {rr['precision_kept']}")
+        print(f"Reference pages kept: essential {rr['kept_essential']}  A {rr['kept_A']}  B {rr['kept_B']}  "
+              f"precision of kept: {rr['precision_kept']}")
         for u in rr["dropped_A"]:
-            print(f"    dropped A: {u}")
+            print(f"    dropped essential: {u}")
     print(f"Cost: ${totals['cost_usd']:.4f}  long-tier requests: {totals['long_tier_requests']}  "
           f"time: {totals['seconds']}s")
 
