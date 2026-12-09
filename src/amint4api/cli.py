@@ -15,6 +15,7 @@ from dotenv import load_dotenv
 from .config import EVALUATION_DIR, SEARCH_TOOLS, Settings
 from .discovery import discover
 from .runlog import Run
+from .extraction import extract
 from .recall import routing_recall
 from .routing import route
 from .snapshot import snapshot
@@ -85,6 +86,44 @@ def run_route(slug: str, effort: str | None) -> None:
           f"time: {totals['seconds']}s")
 
 
+def latest_routing(slug: str) -> Path:
+    runs = sorted(d for d in (EVALUATION_DIR / "runs").glob(f"*/{slug}/*") if (d / "routing.json").exists())
+    if not runs:
+        sys.exit(f"No routing run for '{slug}'. Run: python -m amint4api.cli route {slug}")
+    return runs[-1]
+
+
+def run_extract(slug: str, effort: str | None) -> None:
+    load_api(slug)
+    settings = Settings()
+    if effort:
+        settings.llm.effort = effort
+    route_dir = latest_routing(slug)
+    routing = json.loads((route_dir / "routing.json").read_text(encoding="utf-8"))
+    snap = Path(routing["snapshot"])
+    if not snap.is_absolute():
+        snap = EVALUATION_DIR.parent / snap
+    if not (snap / "index.json").exists():      # routing.json written on another machine
+        snap = EVALUATION_DIR / "snapshots" / slug / Path(routing["snapshot"]).name
+    run = Run(slug, settings, label="extract")
+    run.meta["routing_run"] = str(route_dir.relative_to(EVALUATION_DIR))
+    run.meta["snapshot"] = str(snap.relative_to(EVALUATION_DIR))
+    try:
+        summary = extract(routing, snap, settings, run)
+    finally:
+        path = run.close()
+    totals = json.loads(path.read_text(encoding="utf-8"))["totals"]
+    print(f"Run: {run.dir}")
+    print(f"From routing run: {route_dir.name}")
+    print(f"Plans found by E1: {summary['plans']}")
+    for name, st in summary["stats"].items():
+        print(f"  {name:12} pages {st['pages']:3}  facts {st['facts']:4}  unverified {st['unverified']:3}  "
+              f"wrong kind {st['wrong_kind']:2}  unknown plan {st['unknown_plan']:3}  page errors {st['page_errors']}")
+    print(f"Calls: {totals['calls']}  tokens in/out: {totals['input_tokens']:,}/{totals['output_tokens']:,}  "
+          f"long-tier requests: {totals['long_tier_requests']}  cost: ${totals['cost_usd']:.4f}  "
+          f"time: {totals['seconds']}s")
+
+
 def main(argv: list[str] | None = None) -> None:
     load_dotenv()
     p = argparse.ArgumentParser(prog="amint4api")
@@ -103,7 +142,12 @@ def main(argv: list[str] | None = None) -> None:
     r = sub.add_parser("route", help="S3: classify the pages of the latest snapshot by content")
     r.add_argument("api", help="slug in evaluation/apis.yaml")
     r.add_argument("--effort", choices=["low", "medium", "high"], help="override the effort setting")
+    e = sub.add_parser("extract", help="S4: extract facts from the pages of the latest routing run")
+    e.add_argument("api", help="slug in evaluation/apis.yaml")
+    e.add_argument("--effort", choices=["low", "medium", "high"], help="override the effort setting")
     args = p.parse_args(argv)
+    if args.cmd == "extract":
+        return run_extract(args.api, args.effort)
     if args.cmd == "snapshot":
         return run_snapshot(args.api)
     if args.cmd == "route":

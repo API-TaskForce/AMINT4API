@@ -120,8 +120,14 @@ Four extractors, with prompts derived from the v1 skills:
   3. `evidence` appears in the cleaned text of that page (after normalising spaces).
      A fact that fails this check is kept with `verified: false` and does not reach
      the Datasheet. This is the main protection against invented values.
-- **Long pages.** If the pages of one extractor do not fit in one call, they are
-  split by page, and the facts are joined in S5.
+- **Implemented:** `python -m amint4api.cli extract <api>` on the latest routing run. One
+  call per page and extractor (only the extractors of the page's blocks), 8 in parallel, so no
+  call gets near the 100K price tier. Prompts in `prompts/extraction/` take the scope of the v1
+  extractor skills, rewritten with the ACM concepts and no real examples. Fact kinds: E1
+  `plan_price`, `overage_price`, `addon_price`; E2 `quota`, `consumption_rule`; E3 `rate`,
+  `burst`, `concurrency`; E4 `request_consumption`, `request_limit`. Results per pagination
+  are not extracted (D8). Each fact is flagged `verified` (quote in the page), `kind_ok` and
+  `plan_known`; nothing is dropped at this stage.
 
 ### S5 Fact merge (code)
 

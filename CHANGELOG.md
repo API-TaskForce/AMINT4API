@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- S4 Extraction: `extract <api>` runs E1 (pricing) and then E2–E4 page by page on the routed
+  pages, with plan vocabulary from E1 and checks of quote, kind and plan per fact.
+
 - Routing prompt aligned with the reference criterion (no pagination, field validation, plan
   features, account objects, translations or dated announcements); MailerSend reference
   completed by pooling review; recall reported on essential pages.
