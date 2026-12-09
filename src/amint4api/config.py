@@ -44,6 +44,10 @@ class DiscoverySettings:
     web_search_tool: str = "web_search_20250305"
     max_searches_per_call: int = 8
     max_pause_turns: int = 5
+    # Crawl of the seed page and the sitemaps of the official domains (D9).
+    crawl: bool = False
+    crawl_max_urls: int = 5000
+    crawl_batch_size: int = 800
     restrict_to_official_domains: bool = True
 
 

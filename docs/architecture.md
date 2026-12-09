@@ -43,6 +43,11 @@ Fixed settings (declared in the paper):
 - **Output of each call.** A list of `{url, categories[], justification, confidence}`.
   `categories` takes one or more of `plans`, `quotas`, `rate_limits`, `endpoints`,
   `auth`, `general`.
+- **Crawl (optional, `--crawl`, decision D9).** Code collects the links of the seed page and
+  the URLs of the sitemaps (from robots.txt, or /sitemap.xml) of every official host linked
+  from it. One LLM call per batch of URLs selects the relevant ones by their path only, with a
+  prompt built on the ACM concepts (`prompts/discovery/crawl.md`). Selected URLs must be in the
+  candidate list. The crawl result is merged like a fourth agent.
 - **Merge (code).** Normalise each URL (lower-case host, drop fragment, tracking
   parameters and trailing slash), remove duplicates and join their categories.
 - **Prompts.** Derived from the v1 skills, keeping their structure. Every domain-specific
@@ -53,7 +58,7 @@ Fixed settings (declared in the paper):
 - **Rules.** Official domains only. High recall: a missing page cannot be recovered later.
 - **Output.** `sourcemap.json`.
 - **Checks in code.** Schema of each answer (one repair call if it fails); each URL
-  is flagged `seen_in_search` (it appeared in the search results of the run) and
+  is flagged `seen_in_search` (it appeared in the search results or in the crawl candidates of the run) and
   `on_official_domain`.
 - **Known behaviour.** Not reproducible: web search results change. For this reason
   discovery is evaluated apart (recall of URLs against the reference source list).
@@ -165,4 +170,5 @@ evaluation/runs/<pipeline-version>/<api>/<run-id>/
 | D6 | Max searches per discovery agent | First run (MailerSend, 9 Dec): agents used 3, 2 and 5 of 8, so the limit is not binding |
 | D7 | Search tool | Basic (`web_search_20250305`) or dynamic filtering (`web_search_20260209`). First run: each basic search adds about 25K input tokens; the endpoints agent reached 130K and paid the long-prompt rate |
 | D8 | Concurrency (CR) and results per request (RPR) | Not in ACM2YAML 0.3. Discovery already looks for them; decide whether extraction captures them (extend the syntax) or reports them apart |
+| D9 | Crawl in discovery | Search only, or search plus crawl of seed links and sitemaps. Motivation: on MailerSend, search alone never found the SMS, WhatsApp and add-on pages (recall of tier A: 5–7 of 13 in four runs). Note: the crawl resembles the procedure used to build the reference list; the pipeline only sees URL paths |
 | D4 | Extra blocks of the v1 generator (`shared_limits`, `cooling_period`, `segmentation`, `extra_fields`) | Drop them (not in the 0.3 spec), or add them to the spec |

@@ -34,6 +34,8 @@ def main(argv: list[str] | None = None) -> None:
     d.add_argument("--max-searches", type=int, help="override max searches per agent")
     d.add_argument("--search-tool", choices=SEARCH_TOOLS,
                    help="web search tool version (web_search_20260209 = dynamic filtering)")
+    d.add_argument("--crawl", action="store_true",
+                   help="also collect URLs from the seed page and the sitemaps, classified by the LLM")
     d.add_argument("--label", help="short tag added to the run folder name, e.g. dynfilter")
     args = p.parse_args(argv)
 
@@ -42,6 +44,8 @@ def main(argv: list[str] | None = None) -> None:
         settings.llm.effort = args.effort
     if args.max_searches:
         settings.discovery.max_searches_per_call = args.max_searches
+    if args.crawl:
+        settings.discovery.crawl = True
     if args.search_tool:
         settings.discovery.web_search_tool = args.search_tool
 

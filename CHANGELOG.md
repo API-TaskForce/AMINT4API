@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Optional crawl in discovery (`--crawl`): links of the seed page and sitemaps of the official
+  domains, selected by the LLM from their paths; reference source list for MailerSend.
+
 - Discovery prompts rewritten without domain-specific examples; they now use the ACM
   concepts (metric, quota, rate, concurrency, results per request, CRF, scope).
 
