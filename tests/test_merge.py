@@ -34,3 +34,16 @@ def test_endpoint_synonyms_and_informational_context():
     r = reg["facts"][0]
     assert r["endpoint"] == "POST /v1/send" and r["metric"] == "requests" and r["period"]["unit"] == "MINUTE"
     assert len(r["evidence"]) == 2
+
+
+def test_window_is_not_a_conflict_and_vote_picks_the_most_pages():
+    facts = [fact(plan="Pro", page_id="S01"), fact(plan="Pro", page_id="S02", window_type="rolling"),
+             fact(plan="Pro", page_id="S03"), fact(plan="Pro", value=900, page_id="S04"),
+             fact(plan="Basic plan", value=1, page_id="S01"), fact(plan="Basic plan", value=2, page_id="S02")]
+    reg = mg.merge(facts, MAPPING, ["Basic plan", "Pro"])
+    by_plan = {r["plan"]: r for r in reg["facts"]}
+    pro = by_plan["Pro"]
+    assert pro["window_type"] == "rolling" and pro["window_conflict"] is None
+    assert pro["conflict"] and pro["chosen"]["value"] == 100.0
+    assert by_plan["Basic plan"]["conflict"] and by_plan["Basic plan"]["chosen"] is None
+    assert reg["stats"]["chosen_by_vote"] == 1 and reg["stats"]["conflicts_tied"] == 1

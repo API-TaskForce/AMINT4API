@@ -72,6 +72,19 @@ extensions:                    # facts the structure above cannot hold
   several facts, say so in `description` and cite the facts.
 - Facts about concurrency, consumption rules, add-on prices, discounts, request size limits and
   non-HTTP channels go to `extensions`.
+- Scope of a fact: a fact with no `plan` applies to every plan, so write it in every plan. A fact
+  with endpoint `ALL` goes under `/*`; with `ALL_EXCEPT:<path>` it goes under `/*` and the
+  excluded path gets its own entry. A fact with an endpoint goes under that path. A fact whose
+  context is a state of the request or of the account that changes the limit (not a plan) goes
+  under an alias of its endpoint.
+- Conflicts: a fact with `"conflict": true` has several values. Use its `chosen` value wherever
+  the fact belongs (capacity, max_power, plans, workload), and list all its values in
+  `conflicts`. If `chosen` is null, leave the fact out of those blocks and list it only in
+  `conflicts`. A fact with `window_conflict` is listed in `conflicts` too.
+- `window_type`: write it only when the fact gives `rolling`, `fixed_utc_midnight` or
+  `fixed_billing_cycle`. Any other reset goes to `extensions`.
+- A quota with context `maximum_purchasable_volume` is not an allowance of the plan: put it in
+  `extensions`, not in `capacity`.
 - Every fact with `"conflict": true` must appear in `conflicts`.
 - After each value, write a YAML comment with the ids of the facts that support it, for example
   `value: 10  # F012, F031`.

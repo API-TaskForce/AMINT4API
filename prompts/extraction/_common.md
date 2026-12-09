@@ -41,7 +41,7 @@ Return ONLY one JSON object, with no text before or after it:
       "min": <number or null>,
       "max": <number or null>,
       "period": {"value": <number>, "unit": "<SECOND, MINUTE, HOUR, DAY, WEEK, MONTH, YEAR or BILLING_CYCLE>"} or null,
-      "window_type": "<rolling, fixed_calendar, fixed_billing_cycle, or null>",
+      "window_type": "<rolling, fixed_utc_midnight, fixed_calendar, fixed_billing_cycle, or null>",
       "currency": "<ISO code, or null>",
       "per": <number of units a price applies to, or null>,
       "quote": "<literal quote from the page>",

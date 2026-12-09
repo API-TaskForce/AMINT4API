@@ -79,6 +79,14 @@ def _value(v):
     return float(v) if isinstance(v, (int, float)) else v
 
 
+def vote(values: list[dict]) -> dict | None:
+    """The value stated by more distinct pages; None on a tie (decision D10)."""
+    ranked = sorted(values, key=lambda v: len(v["pages"]), reverse=True)
+    if len(ranked) > 1 and len(ranked[0]["pages"]) == len(ranked[1]["pages"]):
+        return None
+    return {k: ranked[0][k] for k in ("value", "min", "max")}
+
+
 def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
     display = {plan_key(p): p for p in plans}
     groups: dict[tuple, dict] = {}
@@ -97,17 +105,22 @@ def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
             f.get("per"),
             (f.get("currency") or "").upper() or None,
         )
-        g = groups.setdefault(key, {"values": {}, "evidence": []})
-        val = (_value(f.get("value")), f.get("min"), f.get("max"), f.get("window_type"))
+        g = groups.setdefault(key, {"values": {}, "windows": {}, "evidence": []})
+        # The window is not part of the value: a page that does not state it does not contradict
+        # a page that does.
+        val = (_value(f.get("value")), f.get("min"), f.get("max"))
         g["values"].setdefault(val, []).append(f["page_id"])
+        if f.get("window_type"):
+            g["windows"].setdefault(f["window_type"], []).append(f["page_id"])
         g["evidence"].append({"page_id": f["page_id"], "url": f["url"], "quote": f["quote"],
                               "extractor": f["extractor"]})
 
     registry = []
     for i, (key, g) in enumerate(sorted(groups.items(), key=lambda kv: [str(x) for x in kv[0]]), 1):
         kind, pk, endpoint, ctx, metric, period, per, currency = key
-        values = [{"value": v[0], "min": v[1], "max": v[2], "window_type": v[3], "pages": sorted(set(p))}
+        values = [{"value": v[0], "min": v[1], "max": v[2], "pages": sorted(set(p))}
                   for v, p in g["values"].items()]
+        windows = {w: sorted(set(p)) for w, p in g["windows"].items()}
         registry.append({
             "id": f"F{i:03d}",
             "kind": kind,
@@ -120,10 +133,16 @@ def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
             "currency": currency,
             "values": values,
             "conflict": len(values) > 1,
+            "chosen": vote(values),
+            "window_type": next(iter(windows)) if len(windows) == 1 else None,
+            "window_conflict": windows if len(windows) > 1 else None,
             "evidence": g["evidence"],
         })
     return {"facts": registry,
             "stats": {"merged": len(registry), "conflicts": sum(r["conflict"] for r in registry),
+                      "chosen_by_vote": sum(r["conflict"] and r["chosen"] is not None for r in registry),
+                      "conflicts_tied": sum(r["conflict"] and r["chosen"] is None for r in registry),
+                      "window_conflicts": sum(r["window_conflict"] is not None for r in registry),
                       "by_kind": {k: sum(r["kind"] == k for r in registry)
                                   for k in sorted({r["kind"] for r in registry})}}}
 

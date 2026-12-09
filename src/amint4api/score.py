@@ -1,0 +1,174 @@
+"""RQ1 scoring: a generated Datasheet against the reference Datasheet of the same API.
+
+Both documents are flattened into sets of elements, block by block, after the same
+normalisation; then precision, recall and F1 are computed per block and over all scored blocks
+(micro average). Key names are not compared: a quota is identified by what it says (plan, unit,
+amount, period), not by how it is named.
+
+Scored blocks
+  plans       (plan, price)
+  capacity    (plan, unit, value, period)             every quota a plan reaches, at any level
+  overage     (plan, unit, price, units covered)
+  window      (plan, unit, value, window_type)        only quotas that state a window
+  max_power   (plan, endpoint, value, period)         plan rate -> endpoint `*`; alias rates count
+                                                       for their endpoint
+  endpoints   (plan, endpoint)                        every path but `*`
+  workload    (plan, endpoint, unit, max)             only workloads with a maximum
+
+Not scored: `type` (ill-defined in ACM2YAML 0.3), `extensions`. The `conflicts` blocks are only
+counted and reported apart.
+
+Normalisation (declared in the paper, the same for every API)
+  plan      lower case, spaces -> `_`
+  unit      lower case, tokens split on `_ - space`, each token singular (trailing `s` removed);
+            the token `message` is dropped when other tokens remain (`sms_messages` -> `sms`)
+  endpoint  HTTP method and leading `/` removed, lower case; `/*` and `*` -> `*`
+  period    SECOND, MIN, HOUR, DAY, WEEK converted to seconds; MONTH and YEAR kept as they are
+  numbers   rounded to 4 decimals; `custom`, `unlimited` lower case; null values are not elements
+"""
+from __future__ import annotations
+
+import re
+
+import yaml
+
+BLOCKS = ("plans", "capacity", "overage", "window", "max_power", "endpoints", "workload")
+SECONDS = {"SECOND": 1, "SEC": 1, "MIN": 60, "MINUTE": 60, "HOUR": 3600, "DAY": 86400, "WEEK": 604800}
+METHODS = re.compile(r"^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+", re.I)
+
+
+def norm_plan(p) -> str:
+    return re.sub(r"\s+", "_", str(p).strip().lower())
+
+
+def norm_unit(u) -> str | None:
+    if u is None:
+        return None
+    toks = [t for t in re.split(r"[_\-\s]+", str(u).strip().lower()) if t]
+    toks = [t[:-1] if len(t) > 3 and t.endswith("s") else t for t in toks]
+    if len(toks) > 1:
+        toks = [t for t in toks if t != "message"]
+    return "_".join(toks)
+
+
+def norm_endpoint(e) -> str:
+    e = METHODS.sub("", str(e).strip()).strip().lower().lstrip("/").rstrip("/")
+    return "*" if e in ("*", "") else e
+
+
+def norm_period(p) -> tuple | None:
+    if not isinstance(p, dict):
+        return None
+    unit = str(p.get("unit", "")).upper()
+    try:
+        value = float(p.get("value", 1))
+    except (TypeError, ValueError):
+        return None
+    if unit in SECONDS:
+        return ("s", round(value * SECONDS[unit], 4))
+    return (unit, round(value, 4))
+
+
+def norm_value(v):
+    if isinstance(v, bool) or v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return round(float(v), 4)
+    try:
+        return round(float(str(v).replace(",", "")), 4)
+    except ValueError:
+        s = str(v).strip().lower()
+        return s or None
+
+
+def _refs(v) -> list:
+    return v if isinstance(v, list) else [v] if v else []
+
+
+def flatten(ds: dict) -> dict[str, set]:
+    out = {b: set() for b in BLOCKS}
+    cap, mp = ds.get("capacity") or {}, ds.get("max_power") or {}
+
+    def add_quota(plan, key):
+        q = cap.get(key)
+        if not isinstance(q, dict):
+            return
+        unit, value = norm_unit(q.get("unit")), norm_value(q.get("value"))
+        if value is not None:
+            out["capacity"].add((plan, unit, value, norm_period(q.get("period"))))
+            if q.get("window_type"):
+                out["window"].add((plan, unit, value, str(q["window_type"]).lower()))
+        oc = q.get("overage_cost")
+        if isinstance(oc, dict) and norm_value(oc.get("price")) is not None:
+            out["overage"].add((plan, unit, norm_value(oc.get("price")), norm_value(oc.get("value"))))
+
+    def add_rate(plan, endpoint, key):
+        r = mp.get(key)
+        if isinstance(r, dict) and norm_value(r.get("value")) is not None:
+            out["max_power"].add((plan, endpoint, norm_value(r.get("value")), norm_period(r.get("period"))))
+
+    for pname, plan in (ds.get("plans") or {}).items():
+        if not isinstance(plan, dict):
+            continue
+        p = norm_plan(pname)
+        price = norm_value(plan.get("price"))
+        if price is not None:
+            out["plans"].add((p, price))
+        for k in _refs(plan.get("quota")):
+            add_quota(p, k)
+        for k in _refs(plan.get("rate")):
+            add_rate(p, "*", k)
+        for path, ep in (plan.get("endpoints") or {}).items():
+            e = norm_endpoint(path)
+            if e != "*":
+                out["endpoints"].add((p, e))
+            if not isinstance(ep, dict):
+                continue
+            for node in [ep] + [v for k, v in ep.items()
+                                if k not in ("quota", "rate", "workload") and isinstance(v, dict)]:
+                for k in _refs(node.get("quota")):
+                    add_quota(p, k)
+                for k in _refs(node.get("rate")):
+                    add_rate(p, e, k)
+                wl = node.get("workload")
+                if isinstance(wl, dict) and norm_value(wl.get("max")) is not None:
+                    out["workload"].add((p, e, norm_unit(wl.get("unit")), norm_value(wl.get("max"))))
+    return out
+
+
+def _prf(tp: int, fp: int, fn: int) -> dict:
+    p = tp / (tp + fp) if tp + fp else None
+    r = tp / (tp + fn) if tp + fn else None
+    f1 = 2 * p * r / (p + r) if p and r else (0.0 if p is not None and r is not None else None)
+    return {"tp": tp, "fp": fp, "fn": fn, "precision": p, "recall": r, "f1": f1}
+
+
+def score(generated: dict, reference: dict) -> dict:
+    g, r = flatten(generated), flatten(reference)
+    blocks, tot = {}, [0, 0, 0]
+    for b in BLOCKS:
+        tp, fp, fn = len(g[b] & r[b]), len(g[b] - r[b]), len(r[b] - g[b])
+        blocks[b] = {**_prf(tp, fp, fn),
+                     "false_positives": sorted(map(str, g[b] - r[b])),
+                     "false_negatives": sorted(map(str, r[b] - g[b]))}
+        tot = [tot[0] + tp, tot[1] + fp, tot[2] + fn]
+    return {"overall": _prf(*tot), "blocks": blocks,
+            "conflicts": {"generated": len(generated.get("conflicts") or []),
+                          "reference": len(reference.get("conflicts") or [])},
+            "not_scored": ["type", "extensions"]}
+
+
+def score_files(generated_path, reference_path) -> dict:
+    load = lambda p: yaml.safe_load(open(p, encoding="utf-8"))  # noqa: E731
+    return score(load(generated_path), load(reference_path))
+
+
+def table(result: dict) -> str:
+    fmt = lambda x: "  -  " if x is None else f"{x:.2f}"  # noqa: E731
+    rows = [f"{'block':<11}{'TP':>4}{'FP':>4}{'FN':>4}   P     R     F1"]
+    for name, s in list(result["blocks"].items()) + [("OVERALL", result["overall"])]:
+        rows.append(f"{name:<11}{s['tp']:>4}{s['fp']:>4}{s['fn']:>4}  {fmt(s['precision'])}  "
+                    f"{fmt(s['recall'])}  {fmt(s['f1'])}")
+    c = result["conflicts"]
+    rows.append(f"conflicts (not scored): generated {c['generated']}, reference {c['reference']}")
+    return "\n".join(rows)

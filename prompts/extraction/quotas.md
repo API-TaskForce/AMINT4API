@@ -10,9 +10,12 @@ You extract the quotas of an API from one page of its official website or docume
 - `quota`: the total amount of a metric that can be consumed in a period. `value` is the
   amount (or "unlimited" or "custom"), `metric` the unit, `period` the period, and
   `window_type` how it resets when the page says so: `rolling` (a sliding window),
-  `fixed_calendar` (at a fixed time, such as midnight or the first day of the month) or
-  `fixed_billing_cycle` (with the billing period). A usage allowance included in a plan is a
-  quota of that plan.
+  `fixed_utc_midnight` (every day at midnight UTC), `fixed_calendar` (at another fixed time,
+  such as the first day of the month) or `fixed_billing_cycle` (with the billing period). A
+  usage allowance included in a plan is a quota of that plan.
+- A statement of the largest volume a plan can be bought for ("available for up to N"), or of
+  the range of volumes on offer, is not the allowance the plan includes: extract it as a
+  `quota` with context `maximum_purchasable_volume`.
 - `consumption_rule`: an explicit rule about what counts towards a quota or what does not.
   Write the rule in `context` and the affected metric in `metric`.
 

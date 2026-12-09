@@ -25,9 +25,12 @@ def compact_facts(registry: dict) -> str:
     lines = []
     for f in registry["facts"]:
         item = {k: f[k] for k in ("id", "kind", "plan", "endpoint", "context", "metric", "period",
-                                  "per", "currency", "conflict") if f.get(k) not in (None, False)}
-        item["values"] = [{k: v[k] for k in ("value", "min", "max", "window_type") if v.get(k) is not None}
-                          for v in f["values"]]
+                                  "per", "currency", "window_type", "window_conflict", "conflict")
+                if f.get(k) not in (None, False)}
+        item["values"] = [{**{k: v[k] for k in ("value", "min", "max") if v.get(k) is not None},
+                           "pages": len(v["pages"])} for v in f["values"]]
+        if f["conflict"]:
+            item["chosen"] = f.get("chosen")
         item["quote"] = f["evidence"][0]["quote"][:160]
         lines.append(json.dumps(item, ensure_ascii=False))
     return "\n".join(lines)
@@ -114,7 +117,7 @@ def validate(text: str, registry: dict) -> tuple[dict | None, list[str], list[st
                 if alias not in ("quota", "rate", "workload") and isinstance(sub, dict):
                     check_refs(f"plan `{pname}` endpoint `{path}` alias `{alias}`", sub)
 
-    conflict_ids = {f["id"] for f in registry["facts"] if f["conflict"]}
+    conflict_ids = {f["id"] for f in registry["facts"] if f["conflict"] or f.get("window_conflict")}
     conflicts_text = yaml.safe_dump(ds.get("conflicts") or [], allow_unicode=True)
     missing = sorted(i for i in conflict_ids if i not in conflicts_text)
     if missing:

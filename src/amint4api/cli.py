@@ -20,6 +20,7 @@ from .generation import generate
 from .merge import run_merge
 from .recall import routing_recall
 from .routing import route
+from .score import score_files, table
 from .snapshot import snapshot
 
 
@@ -178,6 +179,21 @@ def run_generate_cmd(slug: str) -> None:
           f"time: {totals['seconds']}s")
 
 
+def run_score_cmd(slug: str) -> None:
+    gen_dir = latest_with(slug, "datasheet.yaml", "generate")
+    reference = EVALUATION_DIR / "references" / slug / "datasheet.yaml"
+    result = score_files(gen_dir / "datasheet.yaml", reference)
+    result["generated"] = str(gen_dir.relative_to(EVALUATION_DIR))
+    result["reference"] = str(reference.relative_to(EVALUATION_DIR))
+    out = EVALUATION_DIR / "scores" / gen_dir.relative_to(EVALUATION_DIR / "runs")
+    out = out.with_name(out.name + ".json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Generated: {gen_dir.name}")
+    print(table(result))
+    print(f"Score file: {out}")
+
+
 def main(argv: list[str] | None = None) -> None:
     load_dotenv()
     p = argparse.ArgumentParser(prog="amint4api")
@@ -203,7 +219,11 @@ def main(argv: list[str] | None = None) -> None:
     m.add_argument("api", help="slug in evaluation/apis.yaml")
     g = sub.add_parser("generate", help="S6: write and validate the Datasheet from the latest registry")
     g.add_argument("api", help="slug in evaluation/apis.yaml")
+    sc = sub.add_parser("score", help="RQ1: score the latest generated Datasheet against the reference")
+    sc.add_argument("api", help="slug in evaluation/apis.yaml")
     args = p.parse_args(argv)
+    if args.cmd == "score":
+        return run_score_cmd(args.api)
     if args.cmd == "generate":
         return run_generate_cmd(args.api)
     if args.cmd == "merge":

@@ -14,7 +14,8 @@ canonical name, so that strings that mean the same thing get the same name.
   the host (for example `POST /v1/things`). If the method is not known, use only the path. Use
   `ALL` for "every endpoint" or "general API requests", `ALL_EXCEPT:<path>` when some endpoints
   are excluded, and `CHANNEL:<name>` for a non-HTTP access channel. If several endpoints are
-  named together, keep them in one name joined by ` + `. Map a description of an operation
+  named together, keep them in one name joined by ` + `. Map a shortened or partial path to
+  the full path when exactly one full path in the list matches it. Map a description of an operation
   (such as "send operation") to the path of that operation when another string in the list
   clearly names it; otherwise keep the description in lower case.
 - metrics: a short plural noun in lower case for the unit counted, priced or limited (for

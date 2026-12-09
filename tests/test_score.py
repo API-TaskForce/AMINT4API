@@ -1,0 +1,33 @@
+from amint4api.score import flatten, norm_endpoint, norm_unit, score
+
+REF = {
+    "capacity": {"quota_a": {"value": 100, "unit": "sms_messages", "period": {"value": 1, "unit": "MONTH"},
+                             "window_type": "rolling", "overage_cost": {"price": 1.4, "value": 100}}},
+    "max_power": {"rate_a": {"value": 60, "unit": "requests", "period": {"value": 1, "unit": "MIN"}},
+                  "rate_b": {"value": 10, "unit": "requests", "period": {"value": 60, "unit": "SECOND"}}},
+    "plans": {"Basic": {"price": 7, "quota": "quota_a", "endpoints": {
+        "/*": {"rate": "rate_a"},
+        "v1/send": {"workload": {"unit": "sms", "min": 1, "max": 50}, "slow": {"rate": "rate_b"}}}}},
+}
+
+
+def test_normalisation():
+    assert norm_unit("sms_messages") == "sms" and norm_unit("Emails") == "email"
+    assert norm_endpoint("POST /v1/send/") == "v1/send" and norm_endpoint("/*") == "*"
+
+
+def test_flatten_reaches_every_level():
+    f = flatten(REF)
+    assert f["plans"] == {("basic", 7.0)}
+    assert ("basic", "*", 60.0, ("s", 60.0)) in f["max_power"]
+    assert ("basic", "v1/send", 10.0, ("s", 60.0)) in f["max_power"]  # alias rate, 60 SECOND == 1 MIN
+    assert f["workload"] == {("basic", "v1/send", "sms", 50.0)}
+    assert f["window"] and f["overage"] and f["endpoints"] == {("basic", "v1/send")}
+
+
+def test_names_do_not_matter_values_do():
+    gen = {"capacity": {"quota_other_name": {"value": 100, "unit": "sms", "period": {"value": 1, "unit": "MONTH"}}},
+           "max_power": {}, "plans": {"basic": {"price": 7.0, "quota": ["quota_other_name"]}}}
+    r = score(gen, REF)
+    assert r["blocks"]["capacity"]["tp"] == 1 and r["blocks"]["plans"]["tp"] == 1
+    assert r["blocks"]["max_power"]["recall"] == 0.0 and r["blocks"]["max_power"]["precision"] is None

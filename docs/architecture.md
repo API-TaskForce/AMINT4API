@@ -142,14 +142,19 @@ Four extractors, with prompts derived from the v1 skills:
 - **Key.** `(kind, plan, endpoint, context, metric, period, per, currency)`. Facts with
   context `informational` are not merged.
 - **Same key, same value.** One fact, with all its evidences.
-- **Same key, different value.** A conflict. All values are kept with their pages;
-  nothing is chosen. Example: the annual price of a plan given as two different numbers
-  on two pages.
+- **Same key, different value.** A conflict. All values are kept with their pages, and the
+  value stated by more distinct pages is marked `chosen` (decision D10); on a tie `chosen` is
+  null. Example: the annual price of a plan given as two different numbers on two pages.
+- **Window type.** It is not part of the value: a page that does not state the reset does
+  not contradict one that does. Two different stated windows are a `window_conflict`.
 - **Output.** `registry.json`: facts with ids `F001…`, values, evidences and a conflict flag.
 
 ### S6 Generation and validation (decision D1-a)
 
 - **Purpose.** Build the Datasheet from the registry, and nothing else.
+- **Scope.** A fact without plan applies to every plan; `ALL` goes under `/*`; a state of the
+  request or account that changes a limit is an alias. Facts in conflict use their `chosen`
+  value. Quotas marked `maximum_purchasable_volume` go to `extensions`.
 - **Generation (LLM).** Haiku receives the registry (one JSON line per fact) and the
   ACM2YAML 0.3 structure written without examples from real APIs
   (`prompts/generation/datasheet.md`). It writes the YAML with a `# Fxxx` comment after
@@ -184,7 +189,8 @@ records the time of each stage and the totals per API. RQ2 is computed from this
 ```
 evaluation/runs/<pipeline-version>/<api>/<run-id>/
   sourcemap.json  routing.json  facts/  registry.json
-  datasheet.yaml  provenance.json  validation.json  run.json
+  datasheet.yaml  validation.json  run.json
+evaluation/scores/<pipeline-version>/<api>/<run-id>.json     RQ1 score of a generate run
 ```
 
 ## 4. Open decisions (to settle on MailerSend only)
@@ -199,4 +205,6 @@ evaluation/runs/<pipeline-version>/<api>/<run-id>/
 | D7 | Search tool | Basic (`web_search_20250305`) or dynamic filtering (`web_search_20260209`). First run: each basic search adds about 25K input tokens; the endpoints agent reached 130K and paid the long-prompt rate |
 | D8 | Concurrency (CR) and results per request (RPR) | Not in ACM2YAML 0.3. Discovery already looks for them; decide whether extraction captures them (extend the syntax) or reports them apart |
 | D9 | Crawl in discovery | Search only, or search plus crawl of seed links and sitemaps. Motivation: on MailerSend, search alone never found the SMS, WhatsApp and add-on pages (recall of tier A: 5–7 of 13 in four runs). Note: the crawl resembles the procedure used to build the reference list; the pipeline only sees URL paths |
+| D10 | Value used when pages disagree | **Settled (9 Dec): vote by pages.** The value stated by more distinct pages goes to `capacity`, `max_power`, `plans` and `workload`; a tie leaves the fact out of them. Every value stays in `conflicts` with its pages. Same rule as the reference Datasheet. Risk: an old value copied on several pages can win; the number of values chosen by vote is reported (`chosen_by_vote`) |
+| D11 | `type` of the Datasheet | **Settled (9 Dec): not scored.** ACM2YAML 0.3 groups "API-First / Partial SaaS" in one case and does not define the three values; the field is still written and validated |
 | D4 | Extra blocks of the v1 generator (`shared_limits`, `cooling_period`, `segmentation`, `extra_fields`) | Drop them (not in the 0.3 spec), or add them to the spec |

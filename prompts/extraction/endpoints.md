@@ -15,6 +15,12 @@ from one page of its official website or documentation.
   items, recipients or messages, or a maximum size. `value` is the maximum, `metric` what is
   counted (or the size unit), `endpoint` the operation. Use `context` for a condition that
   changes it.
+- When a limit belongs to one parameter or field of the request, name that parameter in
+  `metric` (for example `items in field_a`), even if the quote shows only the number and the
+  parameter name is given nearby on the page (a table row or a heading). Limits of different
+  parameters are different facts.
+- When the page states the total a request can reach (for example items per request times
+  recipients per item), extract that total as its own `request_limit` with its own metric.
 
 Only operations that consume units of a metric the API counts, limits or bills. Do NOT extract
 pagination of lists, the maximum length of text fields, prices, quotas or rate limits.

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- RQ1 scoring: `score <api>` flattens the generated and the reference Datasheet into elements
+  per block and reports precision, recall and F1 (`docs/evaluation.md`).
+- S5: the window type is no longer part of the value (no false conflicts), and the value stated
+  by more pages is marked `chosen` (decision D10). S6 uses it and applies facts without plan to
+  every plan.
+- S4: reset `fixed_utc_midnight`; "available for up to N" is extracted as
+  `maximum_purchasable_volume`; limits of different request parameters are kept apart.
+
 - `max_tokens` raised from 16 000 to 64 000: Haiku 5.5 thinks by default and its thinking counts
   toward the limit, so S5 and S6 answers were cut. Runs now count calls cut at `max_tokens`
   (`truncated_calls`) and warn; S6 stops the correction loop on a cut answer. Repair calls are
