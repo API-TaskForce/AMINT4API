@@ -71,3 +71,10 @@ canonical names joined both into `emails`, and the page vote chose 500. Fix: can
 keep containers and recipients apart from the unit; a conflict whose values never share an
 original metric (`metric_split`) is not voted and S6 picks by unit. S4 unchanged, so only
 merge and generate are re-run.
+
+Result of iteration 5 (4220eeb, 20261209T194755Z-generate): P 1.00, R 0.67, F1 0.80. The fix
+works (bulk `max: 35000` emails; no `500 emails`; no WhatsApp `max: 10`), but S6 put the
+verification endpoints and the WhatsApp add-on allowances in `extensions` (43 FN), which it had
+modelled as endpoints and quotas in earlier runs from the same kind of facts. The S6 prompt
+never stated conventions C1 and C3, so each run chose. Iteration 6 states them in the prompt
+(generate only).

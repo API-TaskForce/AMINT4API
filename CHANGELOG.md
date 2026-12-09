@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- S6 prompt states conventions C1 (consuming endpoints always in `endpoints`) and C3 (add-on
+  allowances are quotas referenced from the consuming endpoints).
+
 - S5: canonical names keep containers (objects, items, records) and recipients apart from the
   unit; each value keeps the metric as written, and a conflict whose values never share it
   (`metric_split`) is not voted. S6 picks such values by unit.

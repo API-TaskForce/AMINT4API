@@ -99,6 +99,12 @@ extensions:                    # facts the structure above cannot hold
   `fixed_billing_cycle`. Any other reset goes to `extensions`.
 - A quota with context `maximum_purchasable_volume` is not an allowance of the plan: put it in
   `extensions`, not in `capacity`.
+- An endpoint that consumes a unit the API sells always goes in `endpoints`, with its
+  `workload`, even when the quota of that unit cannot go in `capacity` (for example because no
+  period is stated). Only the quota goes to `extensions` then, not the endpoint.
+- An allowance bought as an add-on or package (a monthly allowance with its own price) is a
+  quota: put it in `capacity` with its `overage_cost`, and reference it from the endpoints that
+  consume it, in every plan that can buy it. Its price goes to `extensions`.
 - Every fact with `"conflict": true` must appear in `conflicts`.
 - After each value, write a YAML comment with the ids of the facts that support it, for example
   `value: 10  # F012, F031`.
