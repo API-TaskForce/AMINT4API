@@ -44,3 +44,20 @@ def test_crawl_agent_keeps_only_listed_urls(monkeypatch):
                                     Settings(), llm, run)
     assert [s["url"] for s in out["parsed"]["sources"]] == ["https://example.com/help/plans"]
     assert any("not in the candidate list" in e for e in out["errors"])
+
+
+def test_discover_with_crawl_writes_stage(monkeypatch, tmp_path):
+    """Regression: the crawl stats contain 'seconds', which clashed with Run.stage()."""
+    from amint4api.runlog import Run
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    monkeypatch.setattr(discovery, "LLMClient", lambda s: None)
+    empty = {"agent": "x", "parsed": {"api_name": "X", "sources": []}, "errors": [], "searched_urls": []}
+    monkeypatch.setattr(discovery, "run_agent", lambda a, api, s, llm, run: dict(empty, agent=a))
+    monkeypatch.setattr(discovery, "run_crawl_agent", lambda api, s, llm, run: dict(
+        empty, agent="crawl", crawl={"seconds": 1.0, "seconds_total": 2.0, "candidates": 3, "sitemaps_read": []}))
+    settings = Settings()
+    settings.discovery.crawl = True
+    run = Run("x", settings, runs_dir=tmp_path)
+    discovery.discover({"slug": "x", "name": "X", "seed_url": SEED, "domains": ["example.com"]}, settings, run)
+    assert run.stages["S1_crawl"]["seconds"] == 2.0
+    assert run.stages["S1_crawl"]["candidates"] == 3

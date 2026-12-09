@@ -157,8 +157,10 @@ def discover(api: dict, settings: Settings, run: Run) -> dict:
     for agent, r in results.items():
         run.write_json(f"discovery/{agent}.json", r)
     if "crawl" in results:
-        run.stage("S1_crawl", results["crawl"]["crawl"].get("seconds_total", 0),
-                  **{k: v for k, v in results["crawl"]["crawl"].items() if k != "sitemaps_read"})
+        stats = results["crawl"]["crawl"]
+        run.stage("S1_crawl", stats.get("seconds_total", 0),
+                  **{k: v for k, v in stats.items() if k not in ("sitemaps_read", "seconds", "seconds_total")},
+                  fetch_seconds=stats.get("seconds"))
 
     ok = {a: r["parsed"] for a, r in results.items() if r["parsed"]}
     sourcemap = merge_sources(ok, {a: r.get("searched_urls", []) for a, r in results.items()},
