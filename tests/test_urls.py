@@ -36,3 +36,17 @@ def test_merge_joins_duplicates_and_categories():
     assert pricing["seen_in_search"] is True
     assert sm["stats"]["not_seen_in_search"] == 1
     assert sm["sources"][0]["id"] == "S01"
+
+
+def test_apis_yaml_domains_follow_the_rule():
+    """domains == host of seed_url without 'www.' (no domain chosen by hand)."""
+    from urllib.parse import urlsplit
+
+    import yaml
+
+    from amint4api.config import EVALUATION_DIR
+    apis = yaml.safe_load((EVALUATION_DIR / "apis.yaml").read_text(encoding="utf-8"))["apis"]
+    assert sum(a["split"] == "development" for a in apis) == 1
+    for a in apis:
+        host = urlsplit(a["seed_url"]).hostname.removeprefix("www.")
+        assert a["domains"] == [host], a["slug"]
