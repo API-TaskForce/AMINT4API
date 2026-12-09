@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- v2, S1 Discovery: three agents with web search (prompts derived from the v1
+  discovery skills), JSON output checked against a schema, merge in code, and a run
+  log with tokens, searches and cost.
+
 ## [1.0.0]
 
 - First version of A-MINT4API as ten Claude Skills (`v1-skills/`).

@@ -1,0 +1,160 @@
+# A-MINT4API v2 — Architecture
+
+Status: draft, 9 December 2026. Target format: ACM2YAML 0.3 (`docs/acm2yaml-0.3.md`).
+
+## 1. Overview
+
+A-MINT4API takes the name of a Product API and returns its Datasheet in
+ACM2YAML 0.3. The LLM is used only where text must be understood. Everything that
+can be checked or computed is done in code.
+
+```
+API name (+ optional seed URLs)
+  │
+  S1 Discovery ........ 3 LLM calls in parallel + merge in code  → sourcemap.json
+  S2 Snapshot ......... code                                      → snapshots/<api>/<date>/
+  S3 Routing .......... code or 1 LLM call per page               → routing.json
+  S4 Extraction ....... E1 first, then E2–E4 in parallel          → facts/<extractor>.json
+  S5 Fact merge ....... code                                      → registry.json
+  S6 Generation ....... LLM or code (decision D1) + validation    → datasheet.yaml
+  S7 Run log .......... code, during the whole run                → run.json
+```
+
+Fixed settings (declared in the paper):
+
+| Setting | Value |
+|---|---|
+| Model | `claude-haiku-5-5` |
+| Effort (`output_config.effort`) | `medium` (as in A-MINT R2b); temperature is not sent |
+| Max correction iterations | 5 |
+| Runs per API in the evaluation | 3 |
+
+## 2. Stages
+
+### S1 Discovery
+
+- **Purpose.** Find every official page that may hold pricing or consumption information.
+- **Input.** API name and, optionally, seed URLs.
+- **LLM calls.** Three independent calls, run in parallel, each with the basic web
+  search tool (`web_search_20250305`, at most 8 searches per call, restricted to the
+  official domains of the API; subdomains are included).
+  Prompts derived from the v1 skills `api-core-discovery`, `api-rate-limit-discovery`
+  and `api-endpoint-discovery`.
+- **Output of each call.** A list of `{url, categories[], justification, confidence}`.
+  `categories` takes one or more of `plans`, `quotas`, `rate_limits`, `endpoints`,
+  `auth`, `general`.
+- **Merge (code).** Normalise each URL (lower-case host, drop fragment, tracking
+  parameters and trailing slash), remove duplicates and join their categories.
+- **Rules.** Official domains only. High recall: a missing page cannot be recovered later.
+- **Output.** `sourcemap.json`.
+- **Checks in code.** Schema of each answer (one repair call if it fails); each URL
+  is flagged `seen_in_search` (it appeared in the search results of the run) and
+  `on_official_domain`.
+- **Known behaviour.** Not reproducible: web search results change. For this reason
+  discovery is evaluated apart (recall of URLs against the reference source list).
+
+### S2 Snapshot
+
+- **Purpose.** Freeze the input, so that the reference and the pipeline read the same text.
+- **Process (code).** For each URL: HTTP GET, store the raw HTML, clean it (remove
+  scripts, styles, navigation and footers; keep tables) and convert it to Markdown.
+- **Output.** `snapshots/<api>/<date>/<page-id>.{html,md}` and `index.json` with
+  `url`, `fetched_at`, HTTP status and SHA-256 of the raw HTML.
+- **Modes.** `live` fetches and saves. `frozen` reads an existing snapshot and makes
+  no request. The evaluation always runs in `frozen` mode.
+- **Failure cases.** A 4xx or 5xx status is recorded and the page is skipped.
+  Pages rendered by JavaScript may come out empty; these are listed for a manual
+  check, and a headless browser is added only if this happens often.
+
+### S3 Routing
+
+- **Purpose.** Decide which pages each extractor reads. One page may go to several
+  extractors (a pricing page also holds quotas).
+- **Mode A, `all`.** Every page goes to every extractor. No page can be misrouted,
+  but the cost is about four times higher and only fits if all pages fit in the context.
+- **Mode B, `content`.** One cheap LLM call per page reads the cleaned text and returns
+  the blocks it contains. Rule: if in doubt, include the block.
+- **Output.** `routing.json`: for each extractor, the list of page ids.
+- **Decision.** Both modes are tried on MailerSend; the one with better recall at a
+  reasonable cost is kept for the evaluation.
+
+### S4 Extraction
+
+Four extractors, with prompts derived from the v1 skills:
+
+| Id | Extractor | ACM2YAML target |
+|---|---|---|
+| E1 | `pricing-plans` | header (`currency`, `type`), `plans.<plan>.price/period`, `overage_cost` |
+| E2 | `quota-capacity` | `capacity`, `plans.<plan>.quota`, endpoint quotas |
+| E3 | `rate-limits` | `max_power`, `plans.<plan>.rate`, endpoint rates, aliases by account state |
+| E4 | `endpoint` | `endpoints`, `workload`, aliases by method or mode |
+
+- **Order.** E1 runs first. Its list of plans is passed to E2, E3 and E4 as a fixed
+  vocabulary, so that all of them name the plans in the same way. E2, E3 and E4 run
+  in parallel.
+- **Output.** Structured output that follows `schemas/facts.schema.json`. Each fact has:
+  `id`, `field`, `scope` (`global`, `plan:<name>`, `endpoint:<path>`, optionally
+  `alias:<name>`), `value`, `unit`, `period`, `evidence` (a literal quote),
+  `source_url` and `confidence`.
+- **Checks in code, after each call.**
+  1. The output follows the schema. If not, the call is repeated once with the error.
+  2. `source_url` is one of the pages the extractor received.
+  3. `evidence` appears in the cleaned text of that page (after normalising spaces).
+     A fact that fails this check is kept with `verified: false` and does not reach
+     the Datasheet. This is the main protection against invented values.
+- **Long pages.** If the pages of one extractor do not fit in one call, they are
+  split by page, and the facts are joined in S5.
+
+### S5 Fact merge (code)
+
+- **Normalise.** Numbers (`1,000` → `1000`), units (`per day` → `DAY`), plan names
+  (against the E1 vocabulary) and endpoint paths (`/v1/email` → `v1/email`).
+- **Key.** `(field, scope, unit, period)`.
+- **Same key, same value.** One fact, with all its evidences.
+- **Same key, different value.** A conflict. Both values are kept with their sources;
+  nothing is chosen. Example: the annual price of MailerSend Hobby, $5.60 in one page
+  and $6.30 in another.
+- **Output.** `registry.json` (facts and conflicts).
+
+### S6 Generation and validation
+
+- **Purpose.** Build the Datasheet from the registry, and nothing else.
+- **Option D1-a, LLM.** Haiku maps the registry to ACM2YAML 0.3, then the result is
+  validated; the errors are sent back to the model, up to 5 times (as in A-MINT).
+- **Option D1-b, code.** A deterministic assembler builds the YAML from the registry:
+  key names follow the conventions of the spec, endpoints that share limits are
+  grouped under `/*`, and aliases come from the `alias` scope of the facts.
+- **Validation (both options).**
+  1. JSON Schema of ACM2YAML 0.3 (`schemas/acm2yaml-0.3.schema.json`).
+  2. Semantic checks: every `quota` and `rate` reference exists in `capacity` or
+     `max_power`; every unit is declared in `consumption_units`; values are positive
+     or `custom`; every plan has a price.
+  3. Every value in the Datasheet comes from a verified fact. The link is kept in
+     `provenance.json` (Datasheet path → fact ids), so the YAML stays clean.
+- **Conflicts** are copied to a `conflicts` block. They are not resolved.
+- **Output.** `datasheet.yaml`, `provenance.json` and a validity flag. A Datasheet
+  that is still invalid after the last iteration is reported as invalid.
+
+### S7 Run log
+
+`run.json` records the git commit, the configuration and, for each LLM call, the
+stage, the prompt version, input and output tokens, cost and latency. It also
+records the time of each stage and the totals per API. RQ2 is computed from this file.
+
+## 3. Run layout
+
+```
+evaluation/runs/<pipeline-version>/<api>/<run-id>/
+  sourcemap.json  routing.json  facts/  registry.json
+  datasheet.yaml  provenance.json  validation.json  run.json
+```
+
+## 4. Open decisions (to settle on MailerSend only)
+
+| Id | Decision | Options |
+|---|---|---|
+| D1 | How the Datasheet is generated | LLM with validation loop, or code |
+| D2 | Routing mode | `all` or `content` |
+| D3 | Effort | `low`, `medium` or `high` |
+| D5 | Discovery reads pages | Web search only, or web search plus the web fetch tool (more recall, more tokens) |
+| D4 | Extra blocks of the v1 generator (`shared_limits`, `cooling_period`, `segmentation`, `extra_fields`) | Drop them (not in the 0.3 spec), or add them to the spec |
