@@ -31,6 +31,10 @@ def compact_facts(registry: dict) -> str:
                            "pages": len(v["pages"])} for v in f["values"]]
         if f["conflict"]:
             item["chosen"] = f.get("chosen")
+            if f.get("metric_split"):
+                item["metric_split"] = True
+                for out, v in zip(item["values"], f["values"]):
+                    out["metric_as_written"] = v.get("metric_as_written")
         item["quote"] = f["evidence"][0]["quote"][:160]
         lines.append(json.dumps(item, ensure_ascii=False))
     return "\n".join(lines)

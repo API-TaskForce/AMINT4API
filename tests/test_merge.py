@@ -47,3 +47,16 @@ def test_window_is_not_a_conflict_and_vote_picks_the_most_pages():
     assert pro["conflict"] and pro["chosen"]["value"] == 100.0
     assert by_plan["Basic plan"]["conflict"] and by_plan["Basic plan"]["chosen"] is None
     assert reg["stats"]["chosen_by_vote"] == 1 and reg["stats"]["conflicts_tied"] == 1
+
+
+def test_container_and_units_joined_by_names_are_not_voted():
+    m = {"endpoints": {}, "metrics": {"widget objects": "widgets", "widgets per request": "widgets"}, "contexts": {}}
+    facts = [fact(kind="request_limit", metric="widget objects", value=500, period=None, page_id="S01"),
+             fact(kind="request_limit", metric="widget objects", value=500, period=None, page_id="S02"),
+             fact(kind="request_limit", metric="widgets per request", value=35000, period=None, page_id="S02")]
+    reg = mg.merge(facts, m, [])
+    r = reg["facts"][0]
+    assert r["conflict"] and r["metric_split"] and r["chosen"] is None
+    assert {v["value"]: v["metric_as_written"] for v in r["values"]} == {500.0: ["widget objects"],
+                                                                         35000.0: ["widgets per request"]}
+    assert reg["stats"]["metric_splits"] == 1 and reg["stats"]["conflicts_tied"] == 0

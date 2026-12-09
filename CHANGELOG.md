@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- S5: canonical names keep containers (objects, items, records) and recipients apart from the
+  unit; each value keeps the metric as written, and a conflict whose values never share it
+  (`metric_split`) is not voted. S6 picks such values by unit.
+
+- Scoring: `max_power` elements carry their alias; alias names are aligned like units, and the
+  endpoint level matches the same rate in any alias of that endpoint. MailerSend reference:
+  convention C2 (workload `max` only when stated; `70` and `10000` became null).
+
 - S4: no reset deduced from "monthly" wording. S6: workload `max` only in the consumed unit, no
   computed totals. MailerSend reference: Free bulk workload added to `scoring.exclude`.
 

@@ -43,16 +43,31 @@ Notes for the paper:
 Scores in this table are against the reference as it was when each run was scored; after an
 adjudication every run is re-scored with `score <api> --all`.
 
-Re-scored on 9 Dec against the revised reference (adjudication 1 + convention C1) and with
-unit alignment in the scorer:
+Re-scored on 9 Dec (evening) against the final development reference (adjudication 1,
+conventions C1 and C2, completed `scoring.exclude`) and the final scorer (unit and alias
+alignment; the endpoint level matches the same rate in any alias of that endpoint):
 
-| Iteration | P | R | F1 | Note |
-|---|---|---|---|---|
-| 1 | 0.70 | 0.19 | 0.29 | |
-| 2 | 0.75 | 0.81 | 0.78 | 15 of the 114 hits come from convention C1, which was fixed after seeing this run's output (D13): report it |
-| 3 (commit 19fb91e, 20261209T191244Z-generate) | 0.89 | 0.94 | 0.92 | S6 only: units name their channel; channel endpoints only in plans that include the channel. Remaining: 9 deduced WhatsApp windows, workloads in items instead of units, 70 and 35,000 not produced |
+| Iteration | Commit | Generate run | P | R | F1 | Change |
+|---|---|---|---|---|---|---|
+| 1 | e30e0f3 | 20261209T181732Z | 0.70 | 0.20 | 0.31 | first valid Datasheet |
+| 2 | ff3a78c | 20261209T184400Z | 0.66 | 0.77 | 0.71 | S4 re-run; S5 vote, no window conflicts; S6 plan-wide facts |
+| 3 | 19fb91e | 20261209T191244Z | 0.80 | 0.91 | 0.85 | S6: units with channel; channel endpoints only where the plan has the channel |
+| 4 | 91425c4 | 20261209T192332Z | 0.95 | 0.84 | 0.89 | S4: no deduced reset; S6: workload max only in consumed units, no computed totals |
 
-Iteration 4 (last one, D14): S4 does not deduce a reset from "monthly"; S6 writes workload `max`
-only in consumed units and never computes a total. The `scoring.exclude` of the reference was
-completed with the Free bulk workload (same conflict as the two patterns already there; omitted
-by mistake), so iterations 1–3 are re-scored too.
+Caveats for the paper:
+- One run per iteration: part of each difference is run-to-run variance. Example: the WhatsApp
+  bundles are quotas in iteration 3 and are missing from `capacity` in iteration 4 (18 elements)
+  with no change that explains it.
+- The reference and the scorer were also settled during these iterations (C1, C2, alias
+  matching), always on the development API and before any evaluation reference.
+- Remaining errors of iteration 4: WhatsApp bundles not in `capacity` (18 FN); `max: 500`
+  email objects written as emails (3 FP); the stated total of 35,000 not produced (3 FN);
+  `max: 10` WhatsApp messages deduced from recipients (3 FP).
+
+Iteration 5 (exception to D14, decided by the author on 9 Dec): the error "500 objects as
+500 emails" is generic (any batch endpoint has containers holding units of another metric).
+Cause: S4 extracted 500 `email objects` and 35,000 `emails per request` correctly, but S5's
+canonical names joined both into `emails`, and the page vote chose 500. Fix: canonical names
+keep containers and recipients apart from the unit; a conflict whose values never share an
+original metric (`metric_split`) is not voted and S6 picks by unit. S4 unchanged, so only
+merge and generate are re-run.

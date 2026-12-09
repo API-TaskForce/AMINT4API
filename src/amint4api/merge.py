@@ -105,11 +105,12 @@ def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
             f.get("per"),
             (f.get("currency") or "").upper() or None,
         )
-        g = groups.setdefault(key, {"values": {}, "windows": {}, "evidence": []})
+        g = groups.setdefault(key, {"values": {}, "windows": {}, "written": {}, "evidence": []})
         # The window is not part of the value: a page that does not state it does not contradict
         # a page that does.
         val = (_value(f.get("value")), f.get("min"), f.get("max"))
         g["values"].setdefault(val, []).append(f["page_id"])
+        g["written"].setdefault(val, set()).add(str(f.get("metric") or "").strip().lower())
         if f.get("window_type"):
             g["windows"].setdefault(f["window_type"], []).append(f["page_id"])
         g["evidence"].append({"page_id": f["page_id"], "url": f["url"], "quote": f["quote"],
@@ -118,8 +119,14 @@ def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
     registry = []
     for i, (key, g) in enumerate(sorted(groups.items(), key=lambda kv: [str(x) for x in kv[0]]), 1):
         kind, pk, endpoint, ctx, metric, period, per, currency = key
-        values = [{"value": v[0], "min": v[1], "max": v[2], "pages": sorted(set(p))}
+        values = [{"value": v[0], "min": v[1], "max": v[2], "pages": sorted(set(p)),
+                   "metric_as_written": sorted(g["written"][v])}
                   for v, p in g["values"].items()]
+        # Values that never share an original metric string may be two different measures that
+        # canonical names joined (a container and its units), not a contradiction: no vote.
+        written = [set(v["metric_as_written"]) for v in values]
+        metric_split = len(values) > 1 and all(not (a & b) for i, a in enumerate(written)
+                                                for b in written[i + 1:])
         windows = {w: sorted(set(p)) for w, p in g["windows"].items()}
         registry.append({
             "id": f"F{i:03d}",
@@ -133,7 +140,8 @@ def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
             "currency": currency,
             "values": values,
             "conflict": len(values) > 1,
-            "chosen": vote(values),
+            "metric_split": metric_split,
+            "chosen": None if metric_split else vote(values),
             "window_type": next(iter(windows)) if len(windows) == 1 else None,
             "window_conflict": windows if len(windows) > 1 else None,
             "evidence": g["evidence"],
@@ -141,7 +149,9 @@ def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
     return {"facts": registry,
             "stats": {"merged": len(registry), "conflicts": sum(r["conflict"] for r in registry),
                       "chosen_by_vote": sum(r["conflict"] and r["chosen"] is not None for r in registry),
-                      "conflicts_tied": sum(r["conflict"] and r["chosen"] is None for r in registry),
+                      "metric_splits": sum(r["metric_split"] for r in registry),
+                      "conflicts_tied": sum(r["conflict"] and r["chosen"] is None and not r["metric_split"]
+                                            for r in registry),
                       "window_conflicts": sum(r["window_conflict"] is not None for r in registry),
                       "by_kind": {k: sum(r["kind"] == k for r in registry)
                                   for k in sorted({r["kind"] for r in registry})}}}

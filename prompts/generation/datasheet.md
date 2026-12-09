@@ -90,6 +90,11 @@ extensions:                    # facts the structure above cannot hold
   the fact belongs (capacity, max_power, plans, workload), and list all its values in
   `conflicts`. If `chosen` is null, leave the fact out of those blocks and list it only in
   `conflicts`. A fact with `window_conflict` is listed in `conflicts` too.
+- A fact with `"metric_split": true` has values that were written with different metrics
+  (`metric_as_written`); they may be different measures (for example a number of containers
+  and the number of units they hold), not a contradiction, so it has no `chosen` value. In each
+  block use the value whose `metric_as_written` is that block's unit (for a workload, the
+  consumed unit, never a number of containers or recipients), and list the fact in `conflicts`.
 - `window_type`: write it only when the fact gives `rolling`, `fixed_utc_midnight` or
   `fixed_billing_cycle`. Any other reset goes to `extensions`.
 - A quota with context `maximum_purchasable_volume` is not an allowance of the plan: put it in

@@ -22,6 +22,10 @@ canonical name, so that strings that mean the same thing get the same name.
   example `requests`, `messages`, `credits`, `mb`). Merge singular and plural forms and
   synonyms ("api calls" and "api requests" are `requests`). Keep a qualifier only when it
   changes what is counted (for example `cc recipients` and `to recipients` stay apart).
+  A container is not the unit it contains: words such as object, item, record, entry, batch,
+  list or element change what is counted, so `widget objects` and `widgets` stay apart, and
+  so do `widgets per request` and `widget objects per request`. Likewise, the people or
+  addresses a unit goes to (recipients, contacts) are not the unit itself.
 - contexts: a short snake_case label for the condition, merging synonyms (for example
   `account_not_approved`, `billed_yearly`, `trial`). Use `none` when the string adds no
   condition. Use `informational` when it only says that a value is for information (for
