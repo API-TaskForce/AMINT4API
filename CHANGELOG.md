@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- S3 Routing: `route <api>` classifies each snapshot page by its content and reports the
+  reference pages kept. URLs ending in .html are now merged with the same URL without it.
+
 - S2 Snapshot: `snapshot <api>` downloads and cleans the sources of the latest discovery run.
 
 - Optional crawl in discovery (`--crawl`): links of the seed page and sitemaps of the official

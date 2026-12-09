@@ -15,6 +15,8 @@ from dotenv import load_dotenv
 from .config import EVALUATION_DIR, SEARCH_TOOLS, Settings
 from .discovery import discover
 from .runlog import Run
+from .recall import routing_recall
+from .routing import route
 from .snapshot import snapshot
 
 
@@ -47,6 +49,41 @@ def run_snapshot(slug: str) -> None:
           f"text: ~{st['approx_tokens']:,} tokens  time: {st['seconds']}s")
 
 
+def latest_snapshot(slug: str) -> Path:
+    snaps = sorted(d for d in (EVALUATION_DIR / "snapshots" / slug).glob("*") if (d / "index.json").exists())
+    if not snaps:
+        sys.exit(f"No snapshot for '{slug}'. Run: python -m amint4api.cli snapshot {slug}")
+    return snaps[-1]
+
+
+def run_route(slug: str, effort: str | None) -> None:
+    api = load_api(slug)
+    settings = Settings()
+    if effort:
+        settings.llm.effort = effort
+    snap = latest_snapshot(slug)
+    run = Run(slug, settings, label="route")
+    run.meta["snapshot"] = str(snap.relative_to(EVALUATION_DIR))
+    try:
+        routing = route(snap, settings, run)
+    finally:
+        path = run.close()
+    totals = json.loads(path.read_text(encoding="utf-8"))["totals"]
+    st = routing["stats"]
+    print(f"Run: {run.dir}")
+    print(f"Snapshot: {snap.name}  pages: {st['pages']}  kept: {st['kept']}  "
+          f"tokens kept: ~{st['kept_tokens']:,} of ~{st['all_tokens']:,}")
+    print(f"Tokens per extractor: {st['tokens_per_extractor']}")
+    print(f"Unverified quotes: {st['unverified_quotes']}  pages with errors: {st['pages_with_errors']}")
+    rr = routing_recall(routing, api["slug"])
+    if rr:
+        print(f"Reference pages kept: A {rr['kept_A']}  B {rr['kept_B']}  precision of kept: {rr['precision_kept']}")
+        for u in rr["dropped_A"]:
+            print(f"    dropped A: {u}")
+    print(f"Cost: ${totals['cost_usd']:.4f}  long-tier requests: {totals['long_tier_requests']}  "
+          f"time: {totals['seconds']}s")
+
+
 def main(argv: list[str] | None = None) -> None:
     load_dotenv()
     p = argparse.ArgumentParser(prog="amint4api")
@@ -62,9 +99,14 @@ def main(argv: list[str] | None = None) -> None:
     d.add_argument("--label", help="short tag added to the run folder name, e.g. dynfilter")
     s = sub.add_parser("snapshot", help="S2: download and clean the sources of the latest discovery run")
     s.add_argument("api", help="slug in evaluation/apis.yaml")
+    r = sub.add_parser("route", help="S3: classify the pages of the latest snapshot by content")
+    r.add_argument("api", help="slug in evaluation/apis.yaml")
+    r.add_argument("--effort", choices=["low", "medium", "high"], help="override the effort setting")
     args = p.parse_args(argv)
     if args.cmd == "snapshot":
         return run_snapshot(args.api)
+    if args.cmd == "route":
+        return run_route(args.api, args.effort)
 
     settings = Settings()
     if args.effort:

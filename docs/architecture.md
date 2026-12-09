@@ -86,7 +86,13 @@ Fixed settings (declared in the paper):
   but the cost is about four times higher and only fits if all pages fit in the context.
 - **Mode B, `content`.** One cheap LLM call per page reads the cleaned text and returns
   the blocks it contains. Rule: if in doubt, include the block.
-- **Output.** `routing.json`: for each extractor, the list of page ids.
+- **Implemented:** mode B, `python -m amint4api.cli route <api>` on the latest snapshot. One
+  call per page (`prompts/routing/classify.md`, ACM concepts, no real examples), 8 in parallel.
+  A block counts only with a concrete fact, and each block brings a literal quote that code
+  checks against the page. A page that cannot be classified is kept for every extractor.
+- **Output.** `routing.json`: for each extractor, the list of page ids; per page, its blocks and
+  quotes; tokens per extractor. With a reference list, the command also reports which
+  reference pages were kept.
 - **Decision.** Both modes are tried on MailerSend; the one with better recall at a
   reasonable cost is kept for the evaluation.
 

@@ -23,6 +23,8 @@ def normalize_url(url: str) -> str:
     path = parts.path or "/"
     if len(path) > 1:
         path = path.rstrip("/")
+    if path.endswith(".html"):          # /a and /a.html are served as the same page by most sites
+        path = path[:-5] or "/"
     query = [
         (k, v)
         for k, v in parse_qsl(parts.query, keep_blank_values=True)

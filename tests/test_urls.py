@@ -4,7 +4,7 @@ from amint4api.urls import merge_sources, normalize_url, on_domains
 def test_normalize_url():
     assert normalize_url("http://www.MailerSend.com/pricing/") == "https://mailersend.com/pricing"
     assert normalize_url("https://developers.mailersend.com/api/v1/email.html#send-an-email") == \
-        "https://developers.mailersend.com/api/v1/email.html"
+        "https://developers.mailersend.com/api/v1/email"
     assert normalize_url("https://mailersend.com/pricing?utm_source=x&plan=b&a=1") == \
         "https://mailersend.com/pricing?a=1&plan=b"
     assert normalize_url("https://mailersend.com/") == "https://mailersend.com/"

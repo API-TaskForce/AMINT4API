@@ -42,6 +42,23 @@ def recall(run_dir: Path) -> dict:
     }
 
 
+def routing_recall(routing: dict, api_slug: str) -> dict:
+    """Which reference pages S3 kept, and how much of what it kept is in the reference."""
+    ref_file = EVALUATION_DIR / "references" / api_slug / "sources.yaml"
+    if not ref_file.exists():
+        return {}
+    ref = yaml.safe_load(ref_file.read_text(encoding="utf-8"))
+    tiers = {t: {_key(s["url"]) for s in ref["sources"] if s["tier"] == t} for t in ("A", "B")}
+    kept = {_key(p["url"]) for p in routing["pages"] if p["blocks"]}
+    seen = {_key(p["url"]) for p in routing["pages"]}
+    return {
+        "kept_A": f"{len(tiers['A'] & kept)}/{len(tiers['A'] & seen)}",
+        "kept_B": f"{len(tiers['B'] & kept)}/{len(tiers['B'] & seen)}",
+        "precision_kept": round(len((tiers["A"] | tiers["B"]) & kept) / len(kept), 2) if kept else 0.0,
+        "dropped_A": sorted((tiers["A"] & seen) - kept),
+    }
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="amint4api.recall")
     p.add_argument("runs", nargs="+", help="an API slug, or run folders")
