@@ -1,0 +1,66 @@
+"""Run directory and run.json (S7)."""
+from __future__ import annotations
+
+import json
+import platform
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+
+from . import __version__
+from .config import EVALUATION_DIR, REPO_ROOT, Settings
+
+
+def _git(*args: str) -> str | None:
+    try:
+        return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True,
+                              check=True).stdout.strip()
+    except Exception:
+        return None
+
+
+class Run:
+    def __init__(self, api_slug: str, settings: Settings, runs_dir: Path | None = None):
+        self.started = datetime.now(timezone.utc)
+        self.run_id = self.started.strftime("%Y%m%dT%H%M%SZ")
+        base = runs_dir or EVALUATION_DIR / "runs"
+        self.dir = base / __version__ / api_slug / self.run_id
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.calls: list[dict] = []
+        self.stages: dict[str, dict] = {}
+        self.meta = {
+            "pipeline_version": __version__,
+            "git_commit": _git("rev-parse", "HEAD"),
+            "git_dirty": bool(_git("status", "--porcelain")),
+            "api": api_slug,
+            "run_id": self.run_id,
+            "started_utc": self.started.isoformat(),
+            "python": platform.python_version(),
+            "settings": settings.as_dict(),
+        }
+
+    def write_json(self, relpath: str, obj) -> Path:
+        path = self.dir / relpath
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(obj, indent=2, ensure_ascii=False), encoding="utf-8")
+        return path
+
+    def add_call(self, record) -> None:
+        self.calls.append(record.as_dict())
+
+    def stage(self, name: str, seconds: float, **extra) -> None:
+        self.stages[name] = {"seconds": round(seconds, 3), **extra}
+
+    def close(self) -> Path:
+        totals = {
+            "calls": len(self.calls),
+            "requests": sum(c["requests"] for c in self.calls),
+            "input_tokens": sum(c["input_tokens"] for c in self.calls),
+            "output_tokens": sum(c["output_tokens"] for c in self.calls),
+            "web_search_requests": sum(c["web_search_requests"] for c in self.calls),
+            "long_tier_requests": sum(c["long_tier_requests"] for c in self.calls),
+            "cost_usd": round(sum(c["cost_usd"] for c in self.calls), 6),
+            "seconds": round((datetime.now(timezone.utc) - self.started).total_seconds(), 3),
+        }
+        return self.write_json("run.json", {**self.meta, "stages": self.stages, "calls": self.calls,
+                                            "totals": totals})

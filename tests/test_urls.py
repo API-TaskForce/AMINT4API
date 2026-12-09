@@ -1,0 +1,38 @@
+from amint4api.urls import merge_sources, normalize_url, on_domains
+
+
+def test_normalize_url():
+    assert normalize_url("http://www.MailerSend.com/pricing/") == "https://mailersend.com/pricing"
+    assert normalize_url("https://developers.mailersend.com/api/v1/email.html#send-an-email") == \
+        "https://developers.mailersend.com/api/v1/email.html"
+    assert normalize_url("https://mailersend.com/pricing?utm_source=x&plan=b&a=1") == \
+        "https://mailersend.com/pricing?a=1&plan=b"
+    assert normalize_url("https://mailersend.com/") == "https://mailersend.com/"
+
+
+def test_on_domains():
+    assert on_domains("https://developers.mailersend.com/x", ["mailersend.com"])
+    assert not on_domains("https://notmailersend.com/x", ["mailersend.com"])
+
+
+def test_merge_joins_duplicates_and_categories():
+    outputs = {
+        "core": {"api_name": "M", "sources": [
+            {"url": "https://www.mailersend.com/pricing/", "categories": ["pricing", "quotas"],
+             "reason": "plans", "confidence": 0.9}]},
+        "rate_limits": {"api_name": "M", "sources": [
+            {"url": "https://mailersend.com/pricing", "categories": ["rate_limits"],
+             "reason": "daily limits", "confidence": 0.6},
+            {"url": "https://developers.mailersend.com/general.html#rate-limits",
+             "categories": ["rate_limits"], "reason": "429", "confidence": 0.95}]},
+    }
+    searched = {"core": ["https://www.mailersend.com/pricing"], "rate_limits": []}
+    sm = merge_sources(outputs, searched, ["mailersend.com"])
+    assert sm["stats"]["total"] == 2
+    pricing = next(s for s in sm["sources"] if s["url"] == "https://mailersend.com/pricing")
+    assert pricing["categories"] == ["pricing", "quotas", "rate_limits"]
+    assert pricing["found_by"] == ["core", "rate_limits"]
+    assert pricing["confidence"] == 0.9
+    assert pricing["seen_in_search"] is True
+    assert sm["stats"]["not_seen_in_search"] == 1
+    assert sm["sources"][0]["id"] == "S01"

@@ -1,0 +1,58 @@
+"""Fixed settings of the pipeline. Every run copies them into run.json."""
+from __future__ import annotations
+
+import os
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+PROMPTS_DIR = REPO_ROOT / "prompts"
+SCHEMAS_DIR = REPO_ROOT / "schemas"
+EVALUATION_DIR = REPO_ROOT / "evaluation"
+
+# Prices in USD per million tokens. Source: Claude pricing page, checked 2026-12-09.
+# Claude Haiku 5.5 has two rates: one for prompts up to 100,000 tokens and one,
+# five times higher, for longer prompts.
+PRICES = {
+    "claude-haiku-5-5": {
+        "tier_limit_tokens": 100_000,
+        "input": 0.10, "output": 0.50,              # prompt <= 100K tokens
+        "input_long": 0.50, "output_long": 2.50,    # prompt > 100K tokens (TODO: verify on the pricing page)
+    },
+}
+WEB_SEARCH_PRICE_PER_SEARCH = 10.0 / 1000      # USD 10 per 1,000 searches (web search tool docs)
+
+DISCOVERY_CATEGORIES = ["pricing", "api_docs", "quotas", "authentication", "rate_limits", "endpoints"]
+
+
+@dataclass
+class LLMSettings:
+    model: str = "claude-haiku-5-5"
+    effort: str | None = "medium"      # output_config.effort, as in A-MINT (R2b); None = model default
+    max_tokens: int = 16_000
+    http_timeout_s: float = 600.0
+    http_max_retries: int = 2
+
+
+@dataclass
+class DiscoverySettings:
+    web_search_tool: str = "web_search_20250305"   # basic search, direct calls, no dynamic filtering
+    max_searches_per_call: int = 8
+    max_pause_turns: int = 5
+    restrict_to_official_domains: bool = True
+
+
+@dataclass
+class Settings:
+    llm: LLMSettings = field(default_factory=LLMSettings)
+    discovery: DiscoverySettings = field(default_factory=DiscoverySettings)
+
+    def as_dict(self) -> dict:
+        return asdict(self)
+
+
+def api_key() -> str:
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        raise RuntimeError("ANTHROPIC_API_KEY is not set (see .env.example).")
+    return key
