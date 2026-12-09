@@ -14,6 +14,17 @@
 #   default). Contradictions between official pages are in `conflicts`.
 # Accepted deviations from 0.3: an endpoint may list several quotas; `max: null` in a workload
 #   means the page gives no maximum; `window_type` is left out when no page states the reset.
+# Revisions after the blind version (commit c676ecc); each one is dated and none changes a
+#   modelling choice except under a convention fixed before any evaluation reference is written:
+#   2026-12-09 (adjudication of dev iteration 2, references/mailersend/adjudication_2026-12-09.md)
+#     - Factual error fixed: Professional SMS overage, stated on the plan cards of S68, S69,
+#       S105, S122, S123 and S130, was missing.
+#     - `scoring.exclude` added for the elements that `conflicts` leaves open (Free bulk endpoint,
+#       Enterprise bulk workload).
+#   2026-12-09 (convention C1, decision D13): every endpoint that consumes a metric the API sells
+#     is listed in `endpoints` with its workload, even when its quota cannot be expressed in
+#     `capacity`. The three email verification endpoints were moved from
+#     `extensions.request_consumption` and `extensions.request_limits`, values unchanged.
 
 associated_saas: MailerSend
 type: partial_saas         # spec Sect. 2, case B names MailerSend
@@ -62,7 +73,11 @@ capacity:
     unit: sms
     period: {value: 1, unit: MONTH}
     overage_cost: {price: 1.40, value: 100}    # [S47] "base plan includes 100 SMS"; the plan is identified by its 100 SMS [S02]
-  quota_sms_professional:       {value: 150, unit: sms, period: {value: 1, unit: MONTH}}       # [S02]; overage not stated
+  quota_sms_professional:
+    value: 150                                 # [S02]
+    unit: sms
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 1.40, value: 100}    # [S68][S69][S105] Professional card, "Extra usage"; added 2026-12-09
 
   # --- WhatsApp add-on, one bundle per account (Hobby, Starter, Professional) [S56][S84]
   quota_whatsapp_bundle_small:
@@ -107,6 +122,12 @@ plans:
       # v1/bulk-email: access disputed (conflicts)
       v1/activity: {rate: rate_activity_shared}
       v1/emails: {rate: rate_activity_shared}
+      v1/email-verification/verify:          # convention C1; [S11][S23]
+        workload: {unit: verification_credits, min: 1, max: 1, description: "one credit per address verified"}
+      v1/email-verification/verify-async:    # convention C1; [S11][S23]
+        workload: {unit: verification_credits, min: 1, max: 1, description: "one credit per address verified"}
+      v1/email-verification:                 # convention C1; [S11][S23]
+        workload: {unit: verification_credits, min: 1, max: 10000, description: "one credit per address when the list is verified; 1 to 10,000 addresses per list [S11]"}
 
   hobby:
     price: 7.00                                    # [S07]; yearly price in conflicts
@@ -129,6 +150,12 @@ plans:
         workload: {unit: whatsapp_messages, min: 1, max: null, description: "up to 10 recipients per request [S31]; how recipients count against the cap is not stated"}
       v1/activity: {rate: rate_activity_shared}
       v1/emails: {rate: rate_activity_shared}
+      v1/email-verification/verify:          # convention C1; [S11][S23]
+        workload: {unit: verification_credits, min: 1, max: 1, description: "one credit per address verified"}
+      v1/email-verification/verify-async:    # convention C1; [S11][S23]
+        workload: {unit: verification_credits, min: 1, max: 1, description: "one credit per address verified"}
+      v1/email-verification:                 # convention C1; [S11][S23]
+        workload: {unit: verification_credits, min: 1, max: 10000, description: "one credit per address when the list is verified; 1 to 10,000 addresses per list [S11]"}
 
   starter:
     price: 35.00                                   # smallest size, 50,000 emails [S07]; 100,000 emails for $68 [S02]
@@ -154,6 +181,12 @@ plans:
         workload: {unit: whatsapp_messages, min: 1, max: null, description: "up to 10 recipients per request [S31]; how recipients count against the cap is not stated"}
       v1/activity: {rate: rate_activity_shared}
       v1/emails: {rate: rate_activity_shared}
+      v1/email-verification/verify:          # convention C1; [S11][S23]
+        workload: {unit: verification_credits, min: 1, max: 1, description: "one credit per address verified"}
+      v1/email-verification/verify-async:    # convention C1; [S11][S23]
+        workload: {unit: verification_credits, min: 1, max: 1, description: "one credit per address verified"}
+      v1/email-verification:                 # convention C1; [S11][S23]
+        workload: {unit: verification_credits, min: 1, max: 10000, description: "one credit per address when the list is verified; 1 to 10,000 addresses per list [S11]"}
 
   professional:
     price: 110.00                                  # smallest size, 50,000 emails [S07]
@@ -179,6 +212,12 @@ plans:
         workload: {unit: whatsapp_messages, min: 1, max: null, description: "up to 10 recipients per request [S31]; how recipients count against the cap is not stated"}
       v1/activity: {rate: rate_activity_shared}
       v1/emails: {rate: rate_activity_shared}
+      v1/email-verification/verify:          # convention C1; [S11][S23]
+        workload: {unit: verification_credits, min: 1, max: 1, description: "one credit per address verified"}
+      v1/email-verification/verify-async:    # convention C1; [S11][S23]
+        workload: {unit: verification_credits, min: 1, max: 1, description: "one credit per address verified"}
+      v1/email-verification:                 # convention C1; [S11][S23]
+        workload: {unit: verification_credits, min: 1, max: 10000, description: "one credit per address when the list is verified; 1 to 10,000 addresses per list [S11]"}
 
   enterprise:
     price: custom                                  # "custom Enterprise plan ... contact us" [S07]; billing period not stated
@@ -195,6 +234,12 @@ plans:
         under_review_reputation: {rate: rate_bulk_under_review}
       v1/activity: {rate: rate_activity_shared}
       v1/emails: {rate: rate_activity_shared}
+      v1/email-verification/verify:          # convention C1; [S11][S23]
+        workload: {unit: verification_credits, min: 1, max: 1, description: "one credit per address verified"}
+      v1/email-verification/verify-async:    # convention C1; [S11][S23]
+        workload: {unit: verification_credits, min: 1, max: 1, description: "one credit per address verified"}
+      v1/email-verification:                 # convention C1; [S11][S23]
+        workload: {unit: verification_credits, min: 1, max: 10000, description: "one credit per address when the list is verified; 1 to 10,000 addresses per list [S11]"}
 
 # Contradictions between official pages. Both values are kept with their sources.
 conflicts:
@@ -303,9 +348,7 @@ extensions:
       professional: {value: 400, source: [S23, S07]}
       enterprise: {value: 400, source: S23}
   request_consumption:
-    - {endpoint: "POST v1/email-verification/verify", unit: verification_credits, value: 1, source: [S11, S23]}
-    - {endpoint: "POST v1/email-verification/verify-async", unit: verification_credits, value: 1, source: [S11, S23]}
-    - {endpoint: "POST v1/email-verification (with verify: true) and GET v1/email-verification/{id}/verify", unit: verification_credits, rule: "one credit per address in the list", source: [S11, S23]}
+    # The three email verification endpoints moved to `plans.*.endpoints` (convention C1, 2026-12-09).
   consumption_rules:
     - {rule: "Inbound emails are free to receive; each forward or post to an endpoint counts as one sent email", source: S102}
     - {rule: "Every API and SMTP request counts against the daily request quota", source: [S01, S05]}
@@ -318,9 +361,15 @@ extensions:
     - {endpoint: v1/email, what: text or html body, value: 2, unit: MB, source: S03}
     - {endpoint: v1/bulk-email, what: JSON payload, value: 50, unit: MB, source: S03}
     - {endpoint: v1/sms, what: text, value: 2048, unit: characters, source: S29}
-    - {endpoint: "POST v1/email-verification", what: addresses per list upload, min: 1, max: 10000, source: S11}
   whatsapp_meta_limit:
     - {value: 250, unit: templated messages per day, context: "before adding a payment method on Meta Business Manager", source: S84}
+
+# Elements left open by `conflicts`: neither hit nor miss in RQ1 (src/amint4api/score.py).
+scoring:
+  exclude:
+    - {block: max_power, plan: free, endpoint: v1/bulk-email}     # conflict "bulk endpoint on the Free plan"
+    - {block: endpoints, plan: free, endpoint: v1/bulk-email}     # same conflict
+    - {block: workload, plan: enterprise, endpoint: v1/bulk-email}  # conflict "bulk email objects per request"
 
 metadata:
   sources_visited:
