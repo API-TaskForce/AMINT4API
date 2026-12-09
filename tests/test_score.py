@@ -19,8 +19,8 @@ def test_normalisation():
 def test_flatten_reaches_every_level():
     f = flatten(REF)
     assert f["plans"] == {("basic", 7.0)}
-    assert ("basic", "*", 60.0, ("s", 60.0)) in f["max_power"]
-    assert ("basic", "v1/send", 10.0, ("s", 60.0)) in f["max_power"]  # alias rate, 60 SECOND == 1 MIN
+    assert ("basic", "*", "", 60.0, ("s", 60.0)) in f["max_power"]
+    assert ("basic", "v1/send", "slow", 10.0, ("s", 60.0)) in f["max_power"]  # alias rate, 60 SECOND == 1 MIN
     assert f["workload"] == {("basic", "v1/send", "sms", 50.0)}
     assert f["window"] and f["overage"] and f["endpoints"] == {("basic", "v1/send")}
 
@@ -51,3 +51,16 @@ def test_unit_alignment_only_when_unambiguous():
     r = score(gen, ref)
     assert r["units_aligned"] == {"email_verification_credit": "verification_credit"}
     assert r["blocks"]["capacity"]["tp"] == 1 and r["blocks"]["capacity"]["fp"] == 1
+
+
+def test_a_rate_in_the_wrong_alias_is_an_error():
+    ref = {"max_power": {"fast": {"value": 120, "unit": "requests", "period": {"value": 1, "unit": "MIN"}},
+                         "slow": {"value": 10, "unit": "requests", "period": {"value": 1, "unit": "MIN"}}},
+           "plans": {"p": {"endpoints": {"v1/x": {"healthy_state": {"rate": "fast"}, "review_state": {"rate": "slow"}}}}}}
+    gen = {"max_power": ref["max_power"],
+           "plans": {"p": {"endpoints": {"v1/x": {"rate": "fast", "review": {"rate": ["slow", "fast"]}}}}}}
+    r = score(gen, ref)
+    assert r["aliases_aligned"] == {"review": "review_state"}
+    mp = r["blocks"]["max_power"]
+    # 120 at the endpoint level matches the healthy alias; 10 in review matches; 120 in review is wrong
+    assert (mp["tp"], mp["fp"], mp["fn"]) == (2, 1, 0)

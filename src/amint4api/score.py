@@ -10,8 +10,12 @@ Scored blocks
   capacity    (plan, unit, value, period)             every quota a plan reaches, at any level
   overage     (plan, unit, price, units covered)
   window      (plan, unit, value, window_type)        only quotas that state a window
-  max_power   (plan, endpoint, value, period)         plan rate -> endpoint `*`; alias rates count
-                                                       for their endpoint
+  max_power   (plan, endpoint, alias, value, period)  plan rate -> endpoint `*`; alias "" is the
+                                                       endpoint level and matches the same rate
+                                                       in any alias of that endpoint; named
+                                                       aliases are aligned like units
+                                                       (`under_review` -> `under_review_reputation`)
+                                                       and must match
   endpoints   (plan, endpoint)                        every path but `*`
   workload    (plan, endpoint, unit, max)             only workloads with a maximum
 
@@ -45,7 +49,7 @@ import yaml
 BLOCKS = ("plans", "capacity", "overage", "window", "max_power", "endpoints", "workload")
 FIELDS = {"plans": ("plan", "price"), "capacity": ("plan", "unit", "value", "period"),
           "overage": ("plan", "unit", "price", "per"), "window": ("plan", "unit", "value", "window_type"),
-          "max_power": ("plan", "endpoint", "value", "period"), "endpoints": ("plan", "endpoint"),
+          "max_power": ("plan", "endpoint", "alias", "value", "period"), "endpoints": ("plan", "endpoint"),
           "workload": ("plan", "endpoint", "unit", "max")}
 NORM = {"plan": lambda v: norm_plan(v), "unit": lambda v: norm_unit(v), "endpoint": lambda v: norm_endpoint(v),
         "value": lambda v: norm_value(v), "price": lambda v: norm_value(v), "per": lambda v: norm_value(v),
@@ -71,6 +75,10 @@ def norm_unit(u) -> str | None:
 def norm_endpoint(e) -> str:
     e = METHODS.sub("", str(e).strip()).strip().lower().lstrip("/").rstrip("/")
     return "*" if e in ("*", "") else e
+
+
+def norm_alias(a) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", str(a).strip().lower()).strip("_")
 
 
 def norm_period(p) -> tuple | None:
@@ -119,10 +127,10 @@ def flatten(ds: dict) -> dict[str, set]:
         if isinstance(oc, dict) and norm_value(oc.get("price")) is not None:
             out["overage"].add((plan, unit, norm_value(oc.get("price")), norm_value(oc.get("value"))))
 
-    def add_rate(plan, endpoint, key):
+    def add_rate(plan, endpoint, alias, key):
         r = mp.get(key)
         if isinstance(r, dict) and norm_value(r.get("value")) is not None:
-            out["max_power"].add((plan, endpoint, norm_value(r.get("value")), norm_period(r.get("period"))))
+            out["max_power"].add((plan, endpoint, alias, norm_value(r.get("value")), norm_period(r.get("period"))))
 
     for pname, plan in (ds.get("plans") or {}).items():
         if not isinstance(plan, dict):
@@ -134,19 +142,20 @@ def flatten(ds: dict) -> dict[str, set]:
         for k in _refs(plan.get("quota")):
             add_quota(p, k)
         for k in _refs(plan.get("rate")):
-            add_rate(p, "*", k)
+            add_rate(p, "*", "", k)
         for path, ep in (plan.get("endpoints") or {}).items():
             e = norm_endpoint(path)
             if e != "*":
                 out["endpoints"].add((p, e))
             if not isinstance(ep, dict):
                 continue
-            for node in [ep] + [v for k, v in ep.items()
-                                if k not in ("quota", "rate", "workload") and isinstance(v, dict)]:
+            nodes = [("", ep)] + [(norm_alias(k), v) for k, v in ep.items()
+                                  if k not in ("quota", "rate", "workload") and isinstance(v, dict)]
+            for alias, node in nodes:
                 for k in _refs(node.get("quota")):
                     add_quota(p, k)
                 for k in _refs(node.get("rate")):
-                    add_rate(p, e, k)
+                    add_rate(p, e, alias, k)
                 wl = node.get("workload")
                 if isinstance(wl, dict) and norm_value(wl.get("max")) is not None:
                     out["workload"].add((p, e, norm_unit(wl.get("unit")), norm_value(wl.get("max"))))
@@ -171,10 +180,12 @@ def _excluded(block: str, element: tuple, patterns: list[dict]) -> bool:
 
 
 UNIT_POS = {"capacity": 1, "overage": 1, "window": 1, "workload": 2}
+ALIAS_POS = {"max_power": 2}
 
 
-def align_units(g: dict[str, set], r: dict[str, set]) -> dict[str, str]:
-    units = lambda side: {e[i] for b, i in UNIT_POS.items() for e in side[b] if e[i]}  # noqa: E731
+def align_units(g: dict[str, set], r: dict[str, set], pos: dict = UNIT_POS) -> dict[str, str]:
+    """Also used for alias names (pos=ALIAS_POS); the endpoint level ("") is never renamed."""
+    units = lambda side: {e[i] for b, i in pos.items() for e in side[b] if e[i]}  # noqa: E731
     ref_units = units(r)
     mapping = {}
     for u in units(g) - ref_units:
@@ -185,14 +196,31 @@ def align_units(g: dict[str, set], r: dict[str, set]) -> dict[str, str]:
         top = [ru for ru, n in overlap.items() if n == best]
         if len(top) == 1:
             mapping[u] = top[0]
-    for b, i in UNIT_POS.items():
+    for b, i in pos.items():
         g[b] = {e[:i] + (mapping.get(e[i], e[i]),) + e[i + 1:] for e in g[b]}
     return mapping
+
+
+def match_rates(g: set, r: set) -> tuple[set, set]:
+    """Exact matches first; then the endpoint level (alias "") on either side matches the same
+    rate in any alias of the same endpoint, because "default rate at the endpoint, exception in
+    an alias" and "every state in its own alias" say the same thing. A rate in a named alias
+    that is not the reference's alias stays an error. Returns (false positives, false negatives)."""
+    fps, fns = set(g - r), set(r - g)
+    strip = lambda e: (e[0], e[1], e[3], e[4])  # noqa: E731
+    for wild_side, other_side in ((fps, fns), (fns, fps)):
+        for e in sorted(x for x in wild_side if x[2] == ""):
+            match = next((o for o in sorted(other_side) if strip(o) == strip(e)), None)
+            if match is not None:
+                wild_side.discard(e)
+                other_side.discard(match)
+    return fps, fns
 
 
 def score(generated: dict, reference: dict) -> dict:
     g, r = flatten(generated), flatten(reference)
     unit_map = align_units(g, r)
+    alias_map = align_units(g, r, ALIAS_POS)
     patterns = ((reference.get("scoring") or {}).get("exclude")) or []
     removed = 0
     for b in BLOCKS:
@@ -202,16 +230,18 @@ def score(generated: dict, reference: dict) -> dict:
             side[b] = keep
     blocks, tot = {}, [0, 0, 0]
     for b in BLOCKS:
-        tp, fp, fn = len(g[b] & r[b]), len(g[b] - r[b]), len(r[b] - g[b])
+        fps, fns = match_rates(g[b], r[b]) if b == "max_power" else (g[b] - r[b], r[b] - g[b])
+        tp, fp, fn = len(g[b]) - len(fps), len(fps), len(fns)
         blocks[b] = {**_prf(tp, fp, fn),
-                     "false_positives": sorted(map(str, g[b] - r[b])),
-                     "false_negatives": sorted(map(str, r[b] - g[b]))}
+                     "false_positives": sorted(map(str, fps)),
+                     "false_negatives": sorted(map(str, fns))}
         tot = [tot[0] + tp, tot[1] + fp, tot[2] + fn]
     return {"overall": _prf(*tot), "blocks": blocks,
             "conflicts": {"generated": len(generated.get("conflicts") or []),
                           "reference": len(reference.get("conflicts") or [])},
             "excluded_as_disputed": removed,
             "units_aligned": unit_map,
+            "aliases_aligned": alias_map,
             "not_scored": ["type", "extensions", "scoring.exclude"]}
 
 
