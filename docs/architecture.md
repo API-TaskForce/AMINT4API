@@ -157,4 +157,6 @@ evaluation/runs/<pipeline-version>/<api>/<run-id>/
 | D2 | Routing mode | `all` or `content` |
 | D3 | Effort | `low`, `medium` or `high` |
 | D5 | Discovery reads pages | Web search only, or web search plus the web fetch tool (more recall, more tokens) |
+| D6 | Max searches per discovery agent | First run (MailerSend, 9 Dec): agents used 3, 2 and 5 of 8, so the limit is not binding |
+| D7 | Search tool | Basic (`web_search_20250305`) or dynamic filtering (`web_search_20260209`). First run: each basic search adds about 25K input tokens; the endpoints agent reached 130K and paid the long-prompt rate |
 | D4 | Extra blocks of the v1 generator (`shared_limits`, `cooling_period`, `segmentation`, `extra_fields`) | Drop them (not in the 0.3 spec), or add them to the spec |

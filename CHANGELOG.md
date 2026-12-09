@@ -5,6 +5,8 @@
 - v2, S1 Discovery: three agents with web search (prompts derived from the v1
   discovery skills), JSON output checked against a schema, merge in code, and a run
   log with tokens, searches and cost.
+- `--search-tool` to choose basic web search or dynamic filtering, `--label` to tag a
+  run folder, and `python -m amint4api.compare` to compare the source maps of two runs.
 
 ## [1.0.0]
 
