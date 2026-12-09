@@ -1,0 +1,455 @@
+associated_saas: MailerSend
+type: api_first  # PLACEHOLDER: no fact states the type; schema requires one of api_first, full_saas, partial_saas. Confirm before use.
+url: https://www.mailersend.com/pricing
+syntax_version: 0.3
+date: 2026-12-09
+currency: USD
+consumption_units: [emails, requests, sms_messages]
+
+capacity:
+  quota_emails_monthly_free:
+    value: 500  # F181, F183
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F181, F183
+    # window type: see conflicts (F183)
+  quota_emails_daily_free:
+    value: 100  # F180, F181
+    unit: emails
+    period: {value: 1, unit: DAY}  # F180
+  quota_requests_daily_free:
+    value: 100  # F182, F184, F214
+    unit: requests
+    period: {value: 1, unit: DAY}  # F182, F184, F214
+    # window type: see conflicts (F184)
+  quota_emails_monthly_hobby:
+    value: null  # conflicting values 5000 and 3000, see conflicts (F188)
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F187, F188
+    # window type: see conflicts (F187)
+    overage_cost: {price: 1.5, value: 1000}  # F096, F097, F098
+  quota_requests_daily_hobby:
+    value: 1000  # F186, F189
+    unit: requests
+    period: {value: 1, unit: DAY}  # F186, F189
+    # window type: see conflicts (F189)
+  quota_emails_monthly_starter:
+    value: null  # conflicting values 50000 and 500000, see conflicts (F207)
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F207, F147
+    # window type: see conflicts (F207)
+    overage_cost: {price: 1.3, value: 1000}  # F106, F109
+  quota_requests_daily_starter:
+    value: 100000  # F206, F208
+    unit: requests
+    period: {value: 1, unit: DAY}  # F206, F208
+    # window type: see conflicts (F208)
+  quota_sms_messages_monthly_starter:
+    value: 100  # F209
+    unit: sms_messages
+    period: {value: 1, unit: MONTH}  # F209
+    overage_cost: {price: 1.4, value: 100}  # F112
+  quota_emails_monthly_professional:
+    value: null  # conflicting values 50000 and 2000000, see conflicts (F196)
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F196, F139
+    # window type: see conflicts (F196)
+    overage_cost: {price: 1.3, value: 1000}  # F099, F102
+  quota_requests_daily_professional:
+    value: 500000  # F193, F197
+    unit: requests
+    period: {value: 1, unit: DAY}  # F193, F197
+    # window type: see conflicts (F197)
+  quota_sms_messages_monthly_professional:
+    value: 150  # F198
+    unit: sms_messages
+    period: {value: 1, unit: MONTH}  # F198
+    overage_cost: {price: 1.4, value: 100}  # F105
+  quota_emails_monthly_enterprise:
+    value: custom  # F176, F177, F118
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F176
+  quota_requests_daily_enterprise:
+    value: 500000  # F175, F178
+    unit: requests
+    period: {value: 1, unit: DAY}  # F175, F178
+    # window type: see conflicts (F178)
+
+max_power:
+  rate_requests_bulk_free:
+    value: 10  # F238
+    unit: requests
+    period: {value: 1, unit: MIN}  # F238
+  rate_requests_bulk_hobby:
+    value: 10  # F239
+    unit: requests
+    period: {value: 1, unit: MIN}  # F239
+  rate_requests_bulk_email_hobby:
+    value: 10  # F240, F245
+    unit: requests
+    period: {value: 1, unit: MIN}  # F240
+  rate_requests_bulk_starter:
+    value: 15  # F246
+    unit: requests
+    period: {value: 1, unit: MIN}  # F246
+  rate_requests_bulk_email_starter:
+    value: 15  # F247
+    unit: requests
+    period: {value: 1, unit: MIN}  # F247
+  rate_requests_bulk_professional:
+    value: 30  # F241
+    unit: requests
+    period: {value: 1, unit: MIN}  # F241
+  rate_requests_bulk_email_professional:
+    value: 30  # F243, F244
+    unit: requests
+    period: {value: 1, unit: MIN}  # F243, F244
+  rate_requests_bulk_enterprise:
+    value: 60  # F236
+    unit: requests
+    period: {value: 1, unit: MIN}  # F236
+  rate_requests_bulk_email_enterprise:
+    value: 60  # F237
+    unit: requests
+    period: {value: 1, unit: MIN}  # F237
+
+plans:
+  free:
+    price: 0  # F120, F121
+    quota: [quota_emails_monthly_free, quota_emails_daily_free, quota_requests_daily_free]  # F181, F180, F182
+    endpoints:
+      v1/bulk:
+        rate: rate_requests_bulk_free  # F238
+  hobby:
+    price: null  # conflicting monthly prices 7.00 and 5.60, see conflicts (F134)
+    period: {value: 1, unit: MONTH}  # F125, F134
+    quota: [quota_emails_monthly_hobby, quota_requests_daily_hobby]  # F187, F186
+    endpoints:
+      v1/bulk:
+        rate: rate_requests_bulk_hobby  # F239
+      v1/bulk-email:
+        rate: rate_requests_bulk_email_hobby  # F240
+        workload: {unit: emails, min: null, max: null, description: "Max 500 email objects per request (F308), but F309 also gives 35000; see conflicts"}  # F308, F309
+  starter:
+    price: 35  # F147, F148
+    period: {value: 1, unit: MONTH}  # F147
+    quota: [quota_emails_monthly_starter, quota_requests_daily_starter, quota_sms_messages_monthly_starter]  # F207, F206, F209
+    endpoints:
+      v1/bulk:
+        rate: rate_requests_bulk_starter  # F246
+      v1/bulk-email:
+        rate: rate_requests_bulk_email_starter  # F247
+        workload: {unit: emails, min: null, max: null, description: "Max 500 email objects per request (F324), but F325 also gives 35000; see conflicts"}  # F324, F325
+  professional:
+    price: 110  # F138, F139
+    period: {value: 1, unit: MONTH}  # F138
+    quota: [quota_emails_monthly_professional, quota_requests_daily_professional, quota_sms_messages_monthly_professional]  # F196, F193, F198
+    endpoints:
+      v1/bulk:
+        rate: rate_requests_bulk_professional  # F241
+      v1/bulk-email:
+        rate: rate_requests_bulk_email_professional  # F243, F244
+        workload: {unit: emails, min: null, max: null, description: "Max 500 email objects per request (F315), but F316 also gives 35000; see conflicts"}  # F315, F316
+  enterprise:
+    price: custom  # F117
+    quota: [quota_emails_monthly_enterprise, quota_requests_daily_enterprise]  # F176, F175
+    endpoints:
+      v1/bulk:
+        rate: rate_requests_bulk_enterprise  # F236
+      v1/bulk-email:
+        rate: rate_requests_bulk_email_enterprise  # F237
+        workload: {unit: emails, min: null, max: 500, description: "Up to 500 email objects per request"}  # F301, F270
+
+conflicts:
+  - field: Hobby monthly price, USD
+    values:
+      - {value: 7.00, facts: [F125, F134]}
+      - {value: 5.60, facts: [F134]}
+  - field: Hobby price billed yearly, USD per month
+    values:
+      - {value: 5.60, facts: [F128]}
+      - {value: 6.30, facts: [F128]}
+  - field: Hobby monthly price, EUR
+    values:
+      - {value: 6.44, facts: [F132, F123]}
+      - {value: 5.15, facts: [F132, F126]}
+  - field: Hobby monthly price, GBP
+    values:
+      - {value: 5.53, facts: [F133, F124]}
+      - {value: 4.43, facts: [F133, F127]}
+  - field: Hobby monthly email allowance
+    values:
+      - {value: 5000, facts: [F187, F122]}
+      - {value: 3000, facts: [F188]}
+  - field: window type of Hobby monthly email quota
+    values:
+      - {value: fixed_billing_cycle, facts: [F187]}
+      - {value: not stated, facts: [F187]}
+  - field: window type of Free monthly email quota
+    values:
+      - {value: fixed_billing_cycle, facts: [F183]}
+      - {value: not stated, facts: [F183]}
+  - field: window type of Free daily request quota
+    values:
+      - {value: fixed_calendar, facts: [F182, F184, F214]}
+      - {value: not stated, facts: [F184]}
+  - field: window type of Hobby daily request quota
+    values:
+      - {value: fixed_calendar, facts: [F186, F189]}
+      - {value: not stated, facts: [F189]}
+  - field: window type of Starter daily request quota
+    values:
+      - {value: fixed_calendar, facts: [F206, F208]}
+      - {value: not stated, facts: [F208]}
+  - field: window type of Professional daily request quota
+    values:
+      - {value: fixed_calendar, facts: [F193, F197]}
+      - {value: not stated, facts: [F197]}
+  - field: window type of Professional trial daily request quota
+    values:
+      - {value: fixed_calendar, facts: [F202]}
+      - {value: not stated, facts: [F202]}
+  - field: window type of Enterprise daily request quota
+    values:
+      - {value: fixed_calendar, facts: [F175, F178]}
+      - {value: not stated, facts: [F178]}
+  - field: Professional monthly email quota
+    values:
+      - {value: 50000, facts: [F196, F139]}
+      - {value: 2000000, facts: [F196]}
+  - field: window type of Professional monthly email quota
+    values:
+      - {value: fixed_billing_cycle, facts: [F196]}
+      - {value: not stated, facts: [F196]}
+  - field: Starter monthly email quota
+    values:
+      - {value: 50000, facts: [F207, F147, F148]}
+      - {value: 500000, facts: [F207]}
+  - field: window type of Starter monthly email quota
+    values:
+      - {value: fixed_billing_cycle, facts: [F207]}
+      - {value: not stated, facts: [F207]}
+  - field: sandbox test messages per day
+    values:
+      - {value: 20, facts: [F166, F164]}
+      - {value: 50, facts: [F166]}
+  - field: WhatsApp messages per 24 h outside service window (automatic scaling)
+    values:
+      - {value: 10000, facts: [F160]}
+      - {value: 100000, facts: [F160]}
+      - {value: unlimited, facts: [F160]}
+  - field: WhatsApp add-on monthly message allowance
+    values:
+      - {value: 1000, facts: [F192, F203, F212]}
+      - {value: 10000, facts: [F192, F203, F212]}
+      - {value: 50000, facts: [F192, F203, F212]}
+  - field: verification credits per email address
+    values:
+      - {value: 1 credit, facts: [F077]}
+      - {value: custom (not stated), facts: [F077]}
+  - field: counting window of API and SMTP relay requests
+    values:
+      - {value: counted, reset daily at midnight UTC, facts: [F072, F075]}
+      - {value: not stated, facts: [F072]}
+  - field: recipients per POST v1/email
+    values:
+      - {value: 50, facts: [F284, F286]}
+      - {value: 10, facts: [F284, F281]}
+  - field: Hobby bulk email objects per request
+    values:
+      - {value: 500, facts: [F309, F308]}
+      - {value: 35000, facts: [F309]}
+  - field: Professional bulk email objects per request
+    values:
+      - {value: 500, facts: [F316, F315]}
+      - {value: 35000, facts: [F316]}
+  - field: Starter bulk email objects per request
+    values:
+      - {value: 500, facts: [F325, F324]}
+      - {value: 35000, facts: [F325]}
+
+extensions:
+  account_states:
+    sandbox:
+      emails_per_month: {value: 100, facts: [F163]}
+      requests_per_day: {value: 100, facts: [F163, F165, F204, F205, F228]}
+      whatsapp_messages_per_day: {value: 20, facts: [F164, F167, F173]}
+      whatsapp_recipients_per_request: {value: 1, facts: [F296, F173]}
+      whatsapp_sandbox_messages_outside_monthly_cap: {facts: [F083]}
+      bulk_email_rate_per_min: {value: 10, facts: [F245, F240]}
+      bulk_email_objects_per_request: {value: 5, facts: [F321, F318]}
+    trial_professional_14_days:
+      emails_per_month: {value: 500, facts: [F201]}
+      requests_per_day: {value: 100, window: fixed_calendar, facts: [F194, F213, F214, F242]}
+      bulk_email_rate_per_min: {value: 30, facts: [F243, F244]}
+      bulk_email_objects_per_request: {value: 500, facts: [F318]}
+    trial_after_approval:
+      emails_total: {value: 100, facts: [F168]}
+    not_approved:
+      emails_counted: {rule: lifetime total, facts: [F071]}
+      recipients_per_email: {to: 1, cc: 1, bcc: 1, facts: [F258, F259, F260, F275, F276, F277, F278]}
+    approved:
+      emails_counted: {rule: sent and received both count, facts: [F070]}
+      recipients_per_email: {to: 50, cc: 10, bcc: 10, facts: [F255, F256, F257, F273, F274, F286]}
+
+  plan_prices_and_billing:
+    free_starting_price_text: {value: 0, facts: [F120, F121]}
+    starting_price_unnamed_plan: {value: 7, period: MONTH, currency: USD, facts: [F113, F114, F116]}
+    hobby_allowance_text: {value: 5000 emails at 7 USD per month, facts: [F122]}
+    hobby_yearly_usd: {value: 67.20, period: YEAR, facts: [F131, F137]}
+    hobby_yearly_eur: {value: 61.83, period: YEAR, facts: [F129, F135]}
+    hobby_yearly_gbp: {value: 53.18, period: YEAR, facts: [F130, F136]}
+    hobby_monthly_eur_text: {facts: [F123, F126]}
+    professional_yearly_usd: {value: 1056.00, period: YEAR, facts: [F141, F146]}
+    professional_yearly_per_month_usd: {value: 88.00, facts: [F140]}
+    professional_yearly_discount_per_month_usd: {value: 99, facts: [F142]}
+    professional_unlabeled_usd_88: {value: 88.00, facts: [F145]}
+    professional_eur_per_month: {value: 25, facts: [F143]}
+    professional_gbp_per_month: {value: 25, facts: [F144]}
+    starter_yearly_usd: {value: 336.00, period: YEAR, facts: [F150, F155]}
+    starter_yearly_per_month_usd: {value: 28.00, facts: [F149]}
+    starter_yearly_discount_per_month_usd: {value: 31.50, facts: [F151]}
+    starter_unlabeled_usd_28: {value: 28.00, facts: [F154]}
+    starter_eur_per_month: {value: 25, facts: [F152]}
+    starter_gbp_per_month: {value: 25, facts: [F153]}
+    enterprise_custom_note: {facts: [F117, F118, F119]}
+    high_volume_negotiated_price: {value: custom, facts: [F040]}
+
+  overage_other_currencies:
+    hobby_emails_per_1000: {EUR: 1.5, GBP: 1.5, facts: [F094, F095]}
+    professional_emails_per_1000: {EUR: 1.2, GBP: 1.03, facts: [F100, F101]}
+    starter_emails_per_1000: {EUR: 1.2, GBP: 1.03, facts: [F107, F108]}
+    professional_sms_per_100: {EUR: 1.4, GBP: 1.4, facts: [F103, F104, F105]}
+    starter_sms_per_100: {EUR: 1.4, GBP: 1.4, facts: [F110, F111, F112]}
+    base_plan_sms_overage_per_100: {value: 1.4, facts: [F093]}
+    base_plan_sms_included: {value: 100, facts: [F174]}
+
+  verification_credits:
+    note: "Plan allowances, no period stated; not in capacity"
+    free: {value: 10, facts: [F185]}
+    hobby: {value: 100, facts: [F190, F191]}
+    starter: {value: 100, facts: [F210, F211]}
+    professional: {value: 400, facts: [F195, F199, F200]}
+    enterprise: {value: 400, facts: [F179]}
+    credit_price_tiers_usd:
+      - {min: 1000, max: 5000, price: 0.01, facts: [F043]}
+      - {min: 5000, max: 10000, price: 0.009, facts: [F050]}
+      - {min: 10000, max: 25000, price: 0.008, facts: [F042]}
+      - {min: 25000, max: 50000, price: 0.007, facts: [F046]}
+      - {min: 50000, max: 100000, price: 0.006, facts: [F049]}
+      - {min: 100000, max: 250000, price: 0.005, facts: [F041]}
+      - {min: 250000, max: 500000, price: 0.004, facts: [F045]}
+      - {min: 500000, max: 1000000, price: 0.003, facts: [F048]}
+      - {min: 1000000, max: 2000000, price: 0.002, facts: [F044]}
+      - {min: 2000000, price: 0.001, facts: [F047]}
+    credit_price_available_to: "Hobby or above"
+    unit_per_credit_note: {facts: [F079, F082]}
+    upgrade_credits_outside_plan_limits: {facts: [F079]}
+    unknown_status_not_charged: {facts: [F082]}
+
+  add_ons:
+    dedicated_ip_usd_per_month: {value: 50, facts: [F038]}
+    dedicated_ip_professional_excluding_trial_usd_per_month: {value: 50, facts: [F060]}
+    dedicated_ip_enterprise_usd_per_month: {value: 50, included: 1, facts: [F059]}
+    additional_domain_usd_per_month: {value: 4, facts: [F035, F036, F037, F061]}
+    dmarc_monitor_usd_per_month_starter_professional: {value: 2, facts: [F034]}
+    dmarc_monitor_over_10_domains_usd: {value: 2, facts: [F039]}
+    phone_numbers_usa_canada_usd_per_month: {value: 2, facts: [F051, F052]}
+    activity_retention_extension_365d_from_usd: {value: 5, facts: [F033]}
+    activity_retention_monthly_usd_by_volume:
+      note: "Volume unit and plan column not labeled in the quotes; values as given by each fact"
+      retention_30d: {50000: 5, 100000: 10, 250000: 25, 500000: 50, 1000000: 100, 1500000: 150, 2000000: 200, 2500000: 250, facts: [F015, F009, F013, F016, F010, F011, F012, F014]}
+      retention_90d: {50000: 10, 100000: 20, 250000: 50, 500000: 100, 1000000: 150, 1500000: 225, 2000000: 300, 2500000: 375, facts: [F031, F025, F029, F032, F026, F027, F028, F030]}
+      retention_180d: {50000: 12.5, 100000: 25, 250000: 62.5, 500000: 125, 1000000: 200, 1500000: 300, 2000000: 400, 2500000: 500, facts: [F007, F001, F005, F008, F002, F003, F004, F006]}
+      retention_365d: {50000: 15, 100000: 30, 250000: 75, 500000: 150, 1000000: 250, 1500000: 375, 2000000: 500, 2500000: 625, facts: [F023, F017, F021, F024, F018, F019, F020, F022]}
+
+  whatsapp:
+    bundles_monthly_usd:
+      - {messages: 1000, price: 5, overage_per_1000: 2.5, facts: [F053, F054, F085, F088, F091]}
+      - {messages: 10000, price: 10, overage_per_1000: 0.5, facts: [F055, F056, F084, F087, F090]}
+      - {messages: 50000, price: 20, overage_per_1000: 0.2, facts: [F057, F058, F086, F089, F092]}
+    add_on_allowance_monthly: {values: [1000, 10000, 50000], facts: [F169, F170, F171]}
+    outside_service_window_24h_rolling:
+      new_portfolio: {value: 250, facts: [F162]}
+      manual_scaling: {value: 2000, facts: [F161]}
+      automatic_scaling: "see conflicts (F160)"
+    daily_messaging_limit_before_scaling: {value: 250, facts: [F156]}
+    templated_messages_per_day_without_payment_method: {value: 250, facts: [F159]}
+    customer_initiated_24h_window: {value: unlimited, facts: [F158]}
+    limits_shared_across_portfolio: {facts: [F080]}
+    endpoint_send_limits: {personalization_max: 10, recipients_per_message_max: 10, facts: [F294, F295, F297]}
+
+  smtp_channel:
+    concurrent_connections:
+      - {plan: Free, value: 5, facts: [F063]}
+      - {plan: Hobby, value: 5, facts: [F064]}
+      - {plan: Starter, value: 5, facts: [F067]}
+      - {plan: Professional, value: 50, facts: [F065]}
+      - {plan: Enterprise, value: 50, facts: [F062]}
+      - {plan: sandbox, value: 5, facts: [F066]}
+    requests_per_min: {value: 120, facts: [F220, F229]}
+    connections_per_ip: {value: 300, period: {value: 60, unit: SECOND}, facts: [F221]}
+    login_requests_per_username: {value: 120, period: {value: 60, unit: SECOND}, facts: [F222]}
+    emails_per_min_when_configured: {value: 600, facts: [F230]}
+    transactions_per_connection: {value: 5, facts: [F263]}
+    tags_per_message: {value: 5, facts: [F262]}
+    daily_request_quota_per_message: {value: custom, facts: [F081]}
+
+  general_rates:
+    default_general_endpoints: {value: 60, period: {value: 1, unit: MIN}, facts: [F216, F217, F218, F226, F227]}
+    default_email_endpoints: {value: 120, period: {value: 1, unit: MIN}, facts: [F216, F232, F233, F235]}
+    post_v1_email_under_review: {value: 10, period: {value: 1, unit: MIN}, facts: [F234]}
+    general_endpoints_under_review: {value: 60, period: {value: 1, unit: MIN}, facts: [F219]}
+    v1_bulk_under_review: {value: 1, period: {value: 1, unit: MIN}, facts: [F215]}
+    shared_get_activity_and_emails: {value: 10, period: {value: 1, unit: MIN}, facts: [F223, F224]}
+    domain_under_review: {value: 10, period: {value: 1, unit: MIN}, facts: [F225]}
+
+  endpoint_workloads_and_limits:
+    v1/sms:
+      sms_segments_gsm7_355_chars: {value: 3, facts: [F252]}
+      sms_segments_ucs2_355_chars: {value: 6, facts: [F254]}
+      billing: {rule: billed per segment, min: 1, facts: [F253]}
+      recipients_max: {value: 50, facts: [F293]}
+    v1/email-verification/verify:
+      verification_credits_per_request: {value: 1, facts: [F250]}
+    v1/email-verification/verify-async:
+      verification_credits_per_request: {value: 1, facts: [F251]}
+    v1/email-verification:
+      emails_per_request: {min: 1, max: 10000, facts: [F289]}
+    v1/identities/{identity_id}/resend:
+      max_resends: {value: 3, facts: [F172]}
+    v1/api-quota:
+      counts_toward_quota: false  # facts: F068, F069, F248
+    v1/blocklist-monitoring:
+      cidr_block_monitors: {rule: one parent plus one child per IP in range, facts: [F249]}
+    v1/analytics:
+      recipients_max: {value: 50, facts: [F264, F265, F266, F267]}
+    v1/inbound:
+      filters_per_request_max: {value: 5, facts: [F290, F292]}
+      forwards_per_request: {min: 1, max: 5, facts: [F291]}
+      update_limits: {facts: [F298, F299, F300]}
+
+  email_send_limits:
+    post_v1_email:
+      attachments_total_mb: {value: 25, facts: [F279, F283]}
+      attachments_trial_domain_mb: {value: 10, facts: [F287, F288]}
+      attachment_threshold_error_mb: {value: 10, facts: [F280], note: "error message wording, not flagged"}
+      tags_max: {value: 5, facts: [F285]}
+      recipients_not_approved: {to: 1, cc: 1, bcc: 1, facts: [F277, F278, F275, F276]}
+    legacy_email_endpoint:
+      attachments_mb: {value: 25, facts: [F261]}
+    bulk_email_general:
+      email_objects_max_per_request: {value: 500, facts: [F269, F270]}
+      json_payload_mb: {value: 50, facts: [F268, F271]}
+      email_objects_other_plans: {value: 5, facts: [F272]}
+      per_email_object_hobby_starter_professional: {to: 50, cc: 10, bcc: 10, facts: [F306, F307, F310, F313, F314, F317, F322, F323, F326]}
+
+  consumption_rules:
+    inbound_emails: {rule: free to receive, counted when forwarded or posted to endpoint, facts: [F073, F078]}
+    invalid_addresses_count: {facts: [F074]}
+    sms_counted: {rule: sent and received in current usage cycle, facts: [F076]}
+    shared_portfolio_limits: {facts: [F080]}
+    smtp_request_rule: {facts: [F081]}
+
+  custom_quotas:
+    custom_domain_emails_per_month: {value: 500, facts: [F157]}
+    enterprise_over_2m_emails: {value: custom, facts: [F118, F119]}
