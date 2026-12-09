@@ -54,3 +54,9 @@ def test_pause_turn_loop_usage_and_cost(client):
     # 50K*0.10 + 100*0.50 + 120K*0.50 + 2K*2.50 (per MTok) + 3 searches * $0.01
     expected = (50_000 * 0.10 + 100 * 0.50 + 120_000 * 0.50 + 2_000 * 2.50) / 1e6 + 0.03
     assert r.cost_usd == pytest.approx(expected, abs=1e-6)
+
+
+def test_server_tool_counters_are_kept(client):
+    c, fake = client
+    res = c.call("p", stage="S1", agent="core", prompt_version="v", tools=[{"type": "x"}])
+    assert res.record.server_tool_use == {"web_search_requests": 3}

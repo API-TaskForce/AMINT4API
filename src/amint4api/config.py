@@ -22,6 +22,8 @@ PRICES = {
 }
 WEB_SEARCH_PRICE_PER_SEARCH = 10.0 / 1000      # USD 10 per 1,000 searches (web search tool docs)
 
+SEARCH_TOOLS = ["web_search_20250305", "web_search_20260209"]
+
 DISCOVERY_CATEGORIES = ["pricing", "api_docs", "quotas", "authentication", "rate_limits", "endpoints"]
 
 
@@ -36,7 +38,10 @@ class LLMSettings:
 
 @dataclass
 class DiscoverySettings:
-    web_search_tool: str = "web_search_20250305"   # basic search, direct calls, no dynamic filtering
+    # web_search_20250305: basic search, results go straight into the context.
+    # web_search_20260209: dynamic filtering, the model filters the results with code
+    #                      execution before they reach the context (decision D7).
+    web_search_tool: str = "web_search_20250305"
     max_searches_per_call: int = 8
     max_pause_turns: int = 5
     restrict_to_official_domains: bool = True

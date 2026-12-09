@@ -11,7 +11,7 @@ import sys
 import yaml
 from dotenv import load_dotenv
 
-from .config import EVALUATION_DIR, Settings
+from .config import EVALUATION_DIR, SEARCH_TOOLS, Settings
 from .discovery import discover
 from .runlog import Run
 
@@ -32,6 +32,9 @@ def main(argv: list[str] | None = None) -> None:
     d.add_argument("api", help="slug in evaluation/apis.yaml")
     d.add_argument("--effort", choices=["low", "medium", "high"], help="override the effort setting")
     d.add_argument("--max-searches", type=int, help="override max searches per agent")
+    d.add_argument("--search-tool", choices=SEARCH_TOOLS,
+                   help="web search tool version (web_search_20260209 = dynamic filtering)")
+    d.add_argument("--label", help="short tag added to the run folder name, e.g. dynfilter")
     args = p.parse_args(argv)
 
     settings = Settings()
@@ -39,11 +42,13 @@ def main(argv: list[str] | None = None) -> None:
         settings.llm.effort = args.effort
     if args.max_searches:
         settings.discovery.max_searches_per_call = args.max_searches
+    if args.search_tool:
+        settings.discovery.web_search_tool = args.search_tool
 
     api = load_api(args.api)
     if api.get("split") == "evaluation":
         print("WARNING: this API is in the evaluation set. Run it only with a frozen version.")
-    run = Run(api["slug"], settings)
+    run = Run(api["slug"], settings, label=args.label)
     try:
         sm = discover(api, settings, run)
     finally:

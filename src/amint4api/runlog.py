@@ -20,9 +20,10 @@ def _git(*args: str) -> str | None:
 
 
 class Run:
-    def __init__(self, api_slug: str, settings: Settings, runs_dir: Path | None = None):
+    def __init__(self, api_slug: str, settings: Settings, runs_dir: Path | None = None,
+                 label: str | None = None):
         self.started = datetime.now(timezone.utc)
-        self.run_id = self.started.strftime("%Y%m%dT%H%M%SZ")
+        self.run_id = self.started.strftime("%Y%m%dT%H%M%SZ") + (f"-{label}" if label else "")
         base = runs_dir or EVALUATION_DIR / "runs"
         self.dir = base / __version__ / api_slug / self.run_id
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -34,6 +35,7 @@ class Run:
             "git_dirty": bool(_git("status", "--porcelain")),
             "api": api_slug,
             "run_id": self.run_id,
+            "label": label,
             "started_utc": self.started.isoformat(),
             "python": platform.python_version(),
             "settings": settings.as_dict(),

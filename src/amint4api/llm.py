@@ -33,6 +33,7 @@ class CallRecord:
     cache_read_input_tokens: int = 0
     cache_creation_input_tokens: int = 0
     web_search_requests: int = 0
+    server_tool_use: dict = field(default_factory=dict)   # every counter the API reports
     max_request_input_tokens: int = 0     # largest single request, to see the 100K price tier
     long_tier_requests: int = 0
     cost_usd: float = 0.0
@@ -121,6 +122,11 @@ class LLMClient:
                 rec.cache_creation_input_tokens += getattr(u, "cache_creation_input_tokens", 0) or 0
                 stu = getattr(u, "server_tool_use", None)
                 rec.web_search_requests += (getattr(stu, "web_search_requests", 0) or 0) if stu else 0
+                if stu is not None:
+                    counters = stu.model_dump() if hasattr(stu, "model_dump") else vars(stu)
+                    for k, v in counters.items():
+                        if isinstance(v, (int, float)):
+                            rec.server_tool_use[k] = rec.server_tool_use.get(k, 0) + v
                 cost, prompt_tokens, long_tier = _request_cost(self.s.model, u)
                 rec.cost_usd += cost
                 rec.max_request_input_tokens = max(rec.max_request_input_tokens, prompt_tokens)
