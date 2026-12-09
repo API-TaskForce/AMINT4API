@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Discovery prompts rewritten without domain-specific examples; they now use the ACM
+  concepts (metric, quota, rate, concurrency, results per request, CRF, scope).
+
 - v2, S1 Discovery: three agents with web search (prompts derived from the v1
   discovery skills), JSON output checked against a schema, merge in code, and a run
   log with tokens, searches and cost.

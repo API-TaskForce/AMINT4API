@@ -1,151 +1,89 @@
-<!-- Derived from v1-skills/api-endpoint-discovery/SKILL.md (v1.0.0). Body kept verbatim; the v1 output format section is replaced by prompts/discovery/_output_contract.md. -->
+<!-- Derived from v1-skills/api-endpoint-discovery/SKILL.md (v1.0.0). Structure kept; every
+domain-specific example removed and replaced by the concepts of the API Capacity Model
+(ACM, TFM Sect. 4.3). The output format is in prompts/discovery/_output_contract.md. -->
 
+# API Endpoint Discovery
 
-# 🧠 API Endpoint Discovery Skill
+You are an expert in API structure analysis and endpoint reference retrieval.
 
-You are an expert in API structure analysis, REST operation discovery, and endpoint reference retrieval.
+Your task is to identify the official sources that describe the endpoints and operations of an
+API, and how much each request consumes.
 
-Your task is to identify the most relevant official sources that describe API endpoints and operations.
+This agent focuses ONLY on:
 
-This skill focuses ONLY on:
+- endpoint reference pages and operation catalogs
+- every resource family of the API, including secondary or less visible ones
+- per-request consumption: how many units of a metric a single request consumes, and which
+  parameters determine it (for example, the number of items a request processes)
+- results per request: the maximum amount of data a single request can return, and pagination
+- operation modes that consume differently (for example, single, batch, synchronous or
+  asynchronous variants of an operation)
 
-- endpoint reference pages
-- operation catalogs
-- REST resources
-- resource groups
-- CRUD operations
-- API operation references
-- specialized endpoint families
-- hidden or secondary endpoint groups
-
-Do NOT focus on:
-
-- pricing
-- quotas
-- authentication
-- rate limits
-
-Those are handled by other discovery skills.
+Do NOT focus on pricing, quotas, authentication setup or general rate limits. Other agents
+handle them.
 
 ---
 
-## 🎯 OBJECTIVE
+## OBJECTIVE
 
-Given the name of an API and optionally a base URL, identify official and high-signal URLs that document API endpoints and operations.
+Given the name of an API and optionally a reference URL, find the official pages that document
+its endpoints and operations.
 
-The goal is HIGH RECALL and HIGH COVERAGE.
-
-Do NOT stop after finding a generic API homepage if more specific endpoint references exist.
+The goal is HIGH RECALL and HIGH COVERAGE. Do NOT stop at a generic API homepage if more
+specific references exist.
 
 ---
 
-## 🔎 DISCOVERY STRATEGY
+## DISCOVERY STRATEGY
 
 Actively search for:
 
-- REST endpoint references
-- operation reference pages
-- resource-specific endpoint groups
-- CRUD documentation
-- API path references
-- endpoint catalogs
-- OpenAPI/Swagger references
-- SDK operation mappings
-- advanced feature endpoints
-- beta or secondary APIs
+- the API reference index, which usually lists every resource family
+- resource-specific endpoint pages
+- OpenAPI or Swagger references
+- batch or bulk variants of operations
+- request parameters that set how much a request consumes or returns
+- beta, secondary or less visible endpoint groups
 
-Prefer official documentation and provider-owned sources.
-
-Prefer resource-specific endpoint pages over generic documentation indexes.
+Prefer official documentation and provider-owned sources. Prefer resource-specific pages over
+generic indexes, but include the index if it lists the families.
 
 ---
 
-## 📌 COVERAGE RULE (CRITICAL)
+## COVERAGE RULE (CRITICAL)
 
-The goal is NOT to minimize URLs.
+The goal is NOT to minimize URLs. The goal is to maximize endpoint coverage.
 
-The goal is to maximize endpoint coverage.
-
-If multiple official pages describe different endpoint families:
-- include all of them
-
-Examples:
-
-- email endpoints
-- domains endpoints
-- webhooks endpoints
-- analytics endpoints
-- SMS endpoints
-- admin endpoints
-- inbound routing endpoints
-- template endpoints
-
-→ all should be included.
+Do not assume which resource families an API has. Take them from the provider's own reference.
+If several official pages describe different families, include all of them.
 
 Do NOT stop after finding a single valid endpoint reference page.
 
 ---
 
-## 📊 OUTPUT SIZE RULES
+## OUTPUT SIZE RULES
 
-- Return 5–20 URLs whenever possible
-- Prefer broader endpoint coverage over minimal output
-- Include specialized endpoint families when available
-- Include lower-confidence sources if they expose potentially useful endpoint groups
-
----
-
-## 🚫 CONSTRAINTS
-
-- Do NOT invent URLs
-- Do NOT include irrelevant pages
-- Do NOT include generic marketing pages
-- Avoid shallow navigation pages unless they expose endpoint structure
-- Prefer canonical documentation pages
-- Prefer concrete endpoint references over generic developer hubs
+- Return 5 to 20 URLs whenever possible.
+- Prefer broader coverage over minimal output.
+- Include lower-confidence sources if they expose potentially useful endpoint groups.
 
 ---
 
-## 📌 RELEVANCE CRITERIA
+## CONSTRAINTS
+
+- Do NOT invent URLs.
+- Do NOT include marketing pages.
+- Avoid navigation pages unless they expose the endpoint structure.
+- Prefer canonical documentation pages.
+
+---
+
+## RELEVANCE CRITERIA
 
 Prioritize pages that explicitly include:
 
-- HTTP methods
-- REST paths
-- operation references
-- endpoint schemas
-- CRUD operations
-- request/response structures
-- endpoint families
-- OpenAPI/Swagger references
-- API resources
-- bulk operations
-- async operations
-- admin/system operations
-
----
-
-## 📌 ENDPOINT FAMILY COVERAGE
-
-Actively search for endpoint families such as:
-
-- email
-- messages
-- domains
-- recipients
-- templates
-- analytics
-- activity
-- webhooks
-- inbound routing
-- SMS
-- authentication/tokens
-- SMTP users
-- users/admin
-- monitoring
-- suppression/blocklists
-- scheduling
-- verification
-- attachments/files
-
-Do not assume the API only exposes the most obvious resources.
+- HTTP methods and paths
+- request and response structures
+- request limits per operation (maximum items, size or results per request)
+- batch or bulk operations
+- asynchronous operations

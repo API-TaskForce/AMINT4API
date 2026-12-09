@@ -45,6 +45,11 @@ Fixed settings (declared in the paper):
   `auth`, `general`.
 - **Merge (code).** Normalise each URL (lower-case host, drop fragment, tracking
   parameters and trailing slash), remove duplicates and join their categories.
+- **Prompts.** Derived from the v1 skills, keeping their structure. Every domain-specific
+  example (protocols, resource families, provider-specific account states) was removed and
+  replaced by the concepts of the ACM (TFM Sect. 4.3): metric, quota, rate, concurrency,
+  results per request, CRF and scope. Prompts must not contain examples from real APIs,
+  so that results on the development API are not inflated and the evaluation APIs get no hints.
 - **Rules.** Official domains only. High recall: a missing page cannot be recovered later.
 - **Output.** `sourcemap.json`.
 - **Checks in code.** Schema of each answer (one repair call if it fails); each URL
@@ -159,4 +164,5 @@ evaluation/runs/<pipeline-version>/<api>/<run-id>/
 | D5 | Discovery reads pages | Web search only, or web search plus the web fetch tool (more recall, more tokens) |
 | D6 | Max searches per discovery agent | First run (MailerSend, 9 Dec): agents used 3, 2 and 5 of 8, so the limit is not binding |
 | D7 | Search tool | Basic (`web_search_20250305`) or dynamic filtering (`web_search_20260209`). First run: each basic search adds about 25K input tokens; the endpoints agent reached 130K and paid the long-prompt rate |
+| D8 | Concurrency (CR) and results per request (RPR) | Not in ACM2YAML 0.3. Discovery already looks for them; decide whether extraction captures them (extend the syntax) or reports them apart |
 | D4 | Extra blocks of the v1 generator (`shared_limits`, `cooling_period`, `segmentation`, `extra_fields`) | Drop them (not in the 0.3 spec), or add them to the spec |
