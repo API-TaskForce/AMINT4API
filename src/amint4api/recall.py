@@ -1,5 +1,6 @@
 """Recall of S1 against the reference source list of the API.
 
+    python -m amint4api.recall mailersend              (every run of that API)
     python -m amint4api.recall <run_dir> [<run_dir> ...]
 """
 from __future__ import annotations
@@ -43,8 +44,18 @@ def recall(run_dir: Path) -> dict:
 
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="amint4api.recall")
-    p.add_argument("runs", nargs="+", type=Path)
-    for r in p.parse_args(argv).runs:
+    p.add_argument("runs", nargs="+", help="an API slug, or run folders")
+    args = p.parse_args(argv).runs
+    runs: list[Path] = []
+    for a in args:
+        if Path(a).is_dir():
+            runs.append(Path(a))
+        else:   # an API slug: every run of that API, oldest first
+            runs.extend(sorted(d for d in (EVALUATION_DIR / "runs").glob(f"*/{a}/*")
+                               if (d / "sourcemap.json").exists()))
+    if not runs:
+        raise SystemExit(f"No runs found for {args}")
+    for r in runs:
         res = recall(r)
         print(f"{res['run']}: found {res['found']}  recall A {res['recall_A']}  recall B {res['recall_B']}  "
               f"precision {res['precision']}  A by agent {res['A_by_agent']}")

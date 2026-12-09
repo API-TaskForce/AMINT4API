@@ -61,6 +61,7 @@ def main(argv: list[str] | None = None) -> None:
     print(f"Run: {run.dir}")
     print(f"Sources: {sm['stats']['total']}  by agent: {sm['stats']['by_agent']}  "
           f"not seen in search: {sm['stats']['not_seen_in_search']}  off domain: {sm['stats']['off_domain']}")
+    print(f"Next: python -m amint4api.recall {api['slug']}")
     if sm["agents_failed"]:
         print(f"Agents failed: {sm['agents_failed']} (see discovery/<agent>.json)")
     print(f"Searches: {totals['web_search_requests']}  tokens in/out: {totals['input_tokens']}/"
