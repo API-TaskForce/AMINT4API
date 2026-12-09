@@ -1,0 +1,353 @@
+# Reference Datasheet of MailerSend (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-09), revised after an independent check by another model
+#   (ChatGPT, 41 findings, triaged in references/mailersend/review_2026-12-09.md), to be reviewed
+#   by Daniel Ruiz López.
+# Sources: only the pages of evaluation/references/mailersend/sources.yaml, read from the frozen
+#   snapshot evaluation/snapshots/mailersend/2026-12-09/ (what the pipeline reads). Page ids are
+#   given as [Sxx]; the id-to-URL table is in `metadata`. Only the snapshot counts: the live
+#   pricing page renders more prices with JavaScript.
+# Blind: written before anyone looked at the facts of the S4 run of 2026-12-09.
+#   The TFM Datasheet of MailerSend was not used.
+# Scope: every metric the API sells (emails, requests, SMS, WhatsApp messages, verification
+#   credits). Facts that ACM2YAML 0.3 cannot express are in `extensions` (reported, not scored by
+#   default). Contradictions between official pages are in `conflicts`.
+# Accepted deviations from 0.3: an endpoint may list several quotas; `max: null` in a workload
+#   means the page gives no maximum; `window_type` is left out when no page states the reset.
+
+associated_saas: MailerSend
+type: partial_saas         # spec Sect. 2, case B names MailerSend
+url: https://www.mailersend.com/pricing
+syntax_version: 0.3
+date: 2026-12-09
+currency: USD              # [S02] "All billing invoices will be charged in US dollars."
+consumption_units:
+  - emails
+  - requests
+  - sms
+  - whatsapp_messages
+  - verification_credits
+
+capacity:
+  # --- Monthly emails. Reset: "every 30 days" [S07][S02] vs "next billing day" [S32] (conflicts),
+  #     so window_type is not set.
+  quota_email_free:             {value: 500, unit: emails, period: {value: 1, unit: MONTH}}   # [S07][S02][S33]
+  quota_email_daily_free:       {value: 100, unit: emails, period: {value: 1, unit: DAY}}     # [S07] "daily limit of 100 emails"
+  quota_email_hobby:
+    value: 5000                                                                               # [S07][S02][S33]
+    unit: emails
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 1.50, value: 1000}                                                  # [S07][S02][S33]
+  quota_email_starter:
+    value: 50000          # smallest plan size: "from 50,000", size chosen with a volume selector [S07][S33]
+    unit: emails
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 1.30, value: 1000}   # "starting at $1.30", decreases with plan size [S07][S33]
+  quota_email_professional:
+    value: 50000          # smallest plan size: "from 50,000" [S07]
+    unit: emails
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 1.30, value: 1000}   # "starting at $1.30", decreases with plan size [S07]
+
+  # --- Daily API and SMTP requests. Every request counts [S01][S05]; reset at midnight UTC [S01][S05].
+  quota_requests_free:          {value: 100,    unit: requests, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}  # 100: [S05][S07][S02]
+  quota_requests_hobby:         {value: 1000,   unit: requests, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}  # [S01][S05][S07][S02]
+  quota_requests_starter:       {value: 100000, unit: requests, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}  # [S01][S05][S07][S02]
+  quota_requests_professional:  {value: 500000, unit: requests, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}  # [S01][S05][S07][S02]
+  quota_requests_enterprise:    {value: 500000, unit: requests, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}  # [S01][S05]
+
+  # --- SMS (Starter and above) [S02]
+  quota_sms_starter:
+    value: 100                                                                                # [S02]
+    unit: sms
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 1.40, value: 100}    # [S47] "base plan includes 100 SMS"; the plan is identified by its 100 SMS [S02]
+  quota_sms_professional:       {value: 150, unit: sms, period: {value: 1, unit: MONTH}}       # [S02]; overage not stated
+
+  # --- WhatsApp add-on, one bundle per account (Hobby, Starter, Professional) [S56][S84]
+  quota_whatsapp_bundle_small:
+    value: 1000
+    unit: whatsapp_messages
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 2.50, value: 1000}                                                  # [S84][S56]
+  quota_whatsapp_bundle_medium:
+    value: 10000
+    unit: whatsapp_messages
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 0.50, value: 1000}                                                  # [S84][S56]
+  quota_whatsapp_bundle_large:
+    value: 50000
+    unit: whatsapp_messages
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 0.20, value: 1000}                                                  # [S84][S56]
+
+max_power:
+  rate_requests_global:          {value: 60,  unit: requests, period: {value: 1, unit: MIN}}   # all endpoints except email ones [S01][S05]
+  rate_email_healthy:            {value: 120, unit: requests, period: {value: 1, unit: MIN}}   # POST v1/email [S01][S05]
+  rate_email_under_review:       {value: 10,  unit: requests, period: {value: 1, unit: MIN}}   # [S05]
+  rate_bulk_healthy_hobby:       {value: 10,  unit: requests, period: {value: 1, unit: MIN}}   # [S05][S03]
+  rate_bulk_healthy_starter:     {value: 15,  unit: requests, period: {value: 1, unit: MIN}}   # [S05][S03]; [S01] default 10 (conflicts)
+  rate_bulk_healthy_pro:         {value: 30,  unit: requests, period: {value: 1, unit: MIN}}   # [S05][S03]; [S01] default 10 (conflicts)
+  rate_bulk_healthy_enterprise:  {value: 60,  unit: requests, period: {value: 1, unit: MIN}}   # [S05][S03]; [S01] default 10 (conflicts)
+  rate_bulk_under_review:        {value: 1,   unit: requests, period: {value: 1, unit: MIN}}   # [S05]
+  rate_activity_shared:          {value: 10,  unit: requests, period: {value: 1, unit: MIN}}   # GET v1/activity and GET v1/emails, one shared budget [S01][S04]
+
+plans:
+  free:
+    price: 0.0                                     # [S02] "Free $0"
+    period: {value: 1, unit: MONTH}
+    quota: quota_requests_free
+    endpoints:
+      /*: {rate: rate_requests_global}
+      v1/email:
+        quota: [quota_email_free, quota_email_daily_free]
+        workload: {unit: emails, min: 1, max: 70, description: "up to 50 to, 10 cc, 10 bcc for approved accounts, 1 each before approval [S01][S03]; each recipient counts as one email [S50]"}
+        healthy_reputation: {rate: rate_email_healthy}
+        under_review_reputation: {rate: rate_email_under_review}
+      # v1/bulk-email: access disputed (conflicts)
+      v1/activity: {rate: rate_activity_shared}
+      v1/emails: {rate: rate_activity_shared}
+
+  hobby:
+    price: 7.00                                    # [S07]; yearly price in conflicts
+    period: {value: 1, unit: MONTH}
+    quota: quota_requests_hobby
+    endpoints:
+      /*: {rate: rate_requests_global}
+      v1/email:
+        quota: quota_email_hobby
+        workload: {unit: emails, min: 1, max: 70, description: "up to 50 to, 10 cc, 10 bcc [S01][S03][S50]"}
+        healthy_reputation: {rate: rate_email_healthy}
+        under_review_reputation: {rate: rate_email_under_review}
+      v1/bulk-email:
+        quota: quota_email_hobby
+        workload: {unit: emails, min: 1, max: 35000, description: "500 email objects x 70 recipients, 35,000 emails [S50][S03]"}
+        healthy_reputation: {rate: rate_bulk_healthy_hobby}
+        under_review_reputation: {rate: rate_bulk_under_review}
+      v1/whatsapp/send:
+        quota: [quota_whatsapp_bundle_small, quota_whatsapp_bundle_medium, quota_whatsapp_bundle_large]
+        workload: {unit: whatsapp_messages, min: 1, max: null, description: "up to 10 recipients per request [S31]; how recipients count against the cap is not stated"}
+      v1/activity: {rate: rate_activity_shared}
+      v1/emails: {rate: rate_activity_shared}
+
+  starter:
+    price: 35.00                                   # smallest size, 50,000 emails [S07]; 100,000 emails for $68 [S02]
+    period: {value: 1, unit: MONTH}
+    quota: quota_requests_starter
+    endpoints:
+      /*: {rate: rate_requests_global}
+      v1/email:
+        quota: quota_email_starter
+        workload: {unit: emails, min: 1, max: 70, description: "up to 50 to, 10 cc, 10 bcc [S01][S03][S50]"}
+        healthy_reputation: {rate: rate_email_healthy}
+        under_review_reputation: {rate: rate_email_under_review}
+      v1/bulk-email:
+        quota: quota_email_starter
+        workload: {unit: emails, min: 1, max: 35000, description: "500 email objects x 70 recipients [S50][S03]"}
+        healthy_reputation: {rate: rate_bulk_healthy_starter}
+        under_review_reputation: {rate: rate_bulk_under_review}
+      v1/sms:
+        quota: quota_sms_starter
+        workload: {unit: sms, min: 1, max: null, description: "up to 50 recipients per request [S29]; billed per segment, 160 GSM-7 or 70 UCS-2 characters per segment [S86]; text up to 2,048 characters [S29]; maximum per request not stated"}
+      v1/whatsapp/send:
+        quota: [quota_whatsapp_bundle_small, quota_whatsapp_bundle_medium, quota_whatsapp_bundle_large]
+        workload: {unit: whatsapp_messages, min: 1, max: null, description: "up to 10 recipients per request [S31]; how recipients count against the cap is not stated"}
+      v1/activity: {rate: rate_activity_shared}
+      v1/emails: {rate: rate_activity_shared}
+
+  professional:
+    price: 110.00                                  # smallest size, 50,000 emails [S07]
+    period: {value: 1, unit: MONTH}
+    quota: quota_requests_professional
+    endpoints:
+      /*: {rate: rate_requests_global}
+      v1/email:
+        quota: quota_email_professional
+        workload: {unit: emails, min: 1, max: 70, description: "up to 50 to, 10 cc, 10 bcc [S01][S03][S50]"}
+        healthy_reputation: {rate: rate_email_healthy}
+        under_review_reputation: {rate: rate_email_under_review}
+      v1/bulk-email:
+        quota: quota_email_professional
+        workload: {unit: emails, min: 1, max: 35000, description: "500 email objects x 70 recipients [S50][S03]"}
+        healthy_reputation: {rate: rate_bulk_healthy_pro}
+        under_review_reputation: {rate: rate_bulk_under_review}
+      v1/sms:
+        quota: quota_sms_professional
+        workload: {unit: sms, min: 1, max: null, description: "up to 50 recipients per request [S29]; billed per segment [S86]; maximum per request not stated"}
+      v1/whatsapp/send:
+        quota: [quota_whatsapp_bundle_small, quota_whatsapp_bundle_medium, quota_whatsapp_bundle_large]
+        workload: {unit: whatsapp_messages, min: 1, max: null, description: "up to 10 recipients per request [S31]; how recipients count against the cap is not stated"}
+      v1/activity: {rate: rate_activity_shared}
+      v1/emails: {rate: rate_activity_shared}
+
+  enterprise:
+    price: custom                                  # "custom Enterprise plan ... contact us" [S07]; billing period not stated
+    quota: quota_requests_enterprise
+    endpoints:
+      /*: {rate: rate_requests_global}
+      v1/email:
+        workload: {unit: emails, min: 1, max: 70, description: "up to 50 to, 10 cc, 10 bcc [S01][S03]"}
+        healthy_reputation: {rate: rate_email_healthy}
+        under_review_reputation: {rate: rate_email_under_review}
+      v1/bulk-email:
+        workload: {unit: emails, min: 1, max: 35000, description: "500 email objects [S03] x 70 recipients; disputed by S50 (conflicts)"}
+        healthy_reputation: {rate: rate_bulk_healthy_enterprise}
+        under_review_reputation: {rate: rate_bulk_under_review}
+      v1/activity: {rate: rate_activity_shared}
+      v1/emails: {rate: rate_activity_shared}
+
+# Contradictions between official pages. Both values are kept with their sources.
+conflicts:
+  - field: plans.hobby yearly price
+    values:
+      - {value: "$6.30 per month billed yearly", source: S07}
+      - {value: "$5.60 per month, $67.20 billed yearly", source: S02}
+  - field: reset of the monthly email quota
+    values:
+      - {value: "every 30 days", source: [S07, S02]}
+      - {value: "on the next billing day (stated after a plan change)", source: S32}
+  - field: max_power bulk rate (Starter, Professional, Enterprise, healthy)
+    values:
+      - {value: "15, 30 and 60 requests per minute", source: [S05, S03]}
+      - {value: "default 10 requests per minute for /bulk-email", source: S01}
+  - field: bulk endpoint on the Free plan
+    values:
+      - {value: "bulk endpoint requires Hobby or higher", source: S01}
+      - {value: "Free plan: 10 API calls per minute to v1/bulk", source: S05}
+  - field: bulk email objects per request (Professional trial, Enterprise)
+    values:
+      - {value: "500", source: S03}
+      - {value: "500 only on Hobby, Starter or Professional, otherwise 5", source: S50}
+  - field: bulk endpoint in Sandbox mode
+    values:
+      - {value: "bulk endpoint requires Hobby or higher", source: S01}
+      - {value: "5 email objects per request for Sandbox accounts", source: S03}
+      - {value: "bulk emailing included", source: S27}
+  - field: WhatsApp sandbox messages per day
+    values:
+      - {value: "20 per day", source: [S31, S104, S56]}
+      - {value: "up to 50 test messages per day (multi-client solution page)", source: S121}
+
+# Facts that ACM2YAML 0.3 cannot express (D8 and others). Reported apart, not scored by default.
+extensions:
+  # Account states with their own limits but no billing of their own, so they are not plans.
+  account_states:
+    sandbox:
+      emails_per_month: {value: 100, source: S27}
+      requests_per_day: {value: 100, source: [S01, S27], window_type: fixed_utc_midnight, window_source: S01}
+      recipients: {value: 2, description: "any 2 recipients until the account is approved", source: S27}
+      bulk_email_objects_per_request: {value: 5, source: S03}
+      bulk_rate: {value: 10, unit: requests, period: {value: 1, unit: MIN}, source: S03}
+    professional_trial:
+      duration: {value: 14, unit: DAY, source: [S27, S02]}
+      emails_per_month: {value: 500, source: [S27, S02]}
+      requests_per_day: {value: 100, source: [S01, S05, S27], window_type: fixed_utc_midnight, window_source: [S01, S05]}
+      bulk_email_objects_per_request: {value: 500, source: S03}
+      bulk_rate: {value: 30, unit: requests, period: {value: 1, unit: MIN}, source: S03}
+    unapproved_account:
+      recipients_per_email: {to: 1, cc: 1, bcc: 1, source: [S03, S01]}
+    whatsapp_sandbox:
+      messages_per_day: {value: 20, source: [S31, S104, S56]}
+      recipients_per_request: {value: 1, source: S31}
+      counts_against_monthly_cap: {value: false, source: S31}
+      available_to: {value: all plans, source: S104}
+  channels:
+    smtp:
+      rate: {value: 120, unit: requests, period: {value: 1, unit: MIN}, source: [S01, S06]}
+      auth_requests_per_username: {value: 120, period: {value: 1, unit: MIN}, source: S73}
+      connections_per_ip: {value: 300, period: {value: 60, unit: SECOND}, source: S73}
+      concurrent_connections: {sandbox: 5, free: 5, hobby: 5, starter: 5, professional: 50, professional_trial: 50, enterprise: 50, source: S06}
+      transactions_per_connection: {value: 5, source: [S38, S73]}
+      max_throughput: {value: 600, unit: emails, period: {value: 1, unit: MIN}, context: "when correctly configured", source: S73}
+      quota_rule: {rule: "the daily request quota applies to each message sent through SMTP", source: S38}
+  billing:
+    yearly_prices:                                   # monthly equivalents when billed yearly
+      hobby: {per_month: 6.30, source: S07}         # see conflicts
+      starter: {per_month: 31.50, for_emails: 50000, source: S07}
+      professional: {per_month: 99.00, for_emails: 50000, source: S07}
+    yearly_billing_rule: {rule: "yearly plans are billed upon subscription; overcharges are billed at the end of each month", source: S32}
+    volume_based_prices:
+      - {plan: starter, emails_per_month: 100000, price: 68.00, overage: {price: 1.30, value: 1000}, source: S02}
+      - {plan: [starter, professional], rule: "plan size chosen from 50,000 emails; price per 1,000 extra emails decreases with size", source: [S07, S33]}
+    discounts:
+      - {who: nonprofit organizations, value: 30%, applies_to: paid plans, not_with: yearly discounted prices, source: S02}
+  addon_prices:
+    whatsapp_bundles:                                # price per month, one bundle [S56]
+      - {messages: 1000, price: 5.00, period: MONTH}
+      - {messages: 10000, price: 10.00, period: MONTH}
+      - {messages: 50000, price: 20.00, period: MONTH}
+    sms_phone_number: {price: 2.00, per: phone number, period: MONTH, source: [S02, S23]}
+    domain_space: {price: 4.00, per: additional domain, period: MONTH, source: [S02, S23, S35]}
+    dmarc_monitor: {price: 2.00, per: additional slot, period: MONTH, source: [S23, S02]}
+    activity_data_retention: {price: "from 5.00", source: S02}
+    dedicated_ip: {price: 50.00, per: IP, period: MONTH, source: [S23, S39]}
+    verification_credits:
+      minimum_purchase: {value: 1000, source: S23}
+      available_to: {value: Hobby and above, source: S23}
+      price_per_credit_tiers:                        # as published; boundaries not interpreted [S23]
+        - {from: 1000, to: 5000, price: 0.01}
+        - {from: 5000, to: 10000, price: 0.009}
+        - {from: 10000, to: 25000, price: 0.008}
+        - {from: 25000, to: 50000, price: 0.007}
+        - {from: 50000, to: 100000, price: 0.006}
+        - {from: 100000, to: 250000, price: 0.005}
+        - {from: 250000, to: 500000, price: 0.004}
+        - {from: 500000, to: 1000000, price: 0.003}
+        - {from: 1000000, to: 2000000, price: 0.002}
+        - {from: 2000000, price: 0.001}
+  one_time_allowances:
+    verification_credits_on_signup:
+      free: {value: 10, source: [S23, S07]}
+      hobby: {value: 100, source: [S23, S07]}
+      starter: {value: 100, source: [S23, S07]}
+      professional: {value: 400, source: [S23, S07]}
+      enterprise: {value: 400, source: S23}
+  request_consumption:
+    - {endpoint: "POST v1/email-verification/verify", unit: verification_credits, value: 1, source: [S11, S23]}
+    - {endpoint: "POST v1/email-verification/verify-async", unit: verification_credits, value: 1, source: [S11, S23]}
+    - {endpoint: "POST v1/email-verification (with verify: true) and GET v1/email-verification/{id}/verify", unit: verification_credits, rule: "one credit per address in the list", source: [S11, S23]}
+  consumption_rules:
+    - {rule: "Inbound emails are free to receive; each forward or post to an endpoint counts as one sent email", source: S102}
+    - {rule: "Every API and SMTP request counts against the daily request quota", source: [S01, S05]}
+    - {rule: "GET v1/activity and GET v1/emails share one budget of 10 requests per minute", source: [S01, S04]}
+    - {rule: "Free plan, Sandbox and Professional trial do not allow extra usage", source: S07}
+    - {rule: "A monthly overage limit caps extra emails; it resets with the billing period", source: S01}
+    - {rule: "An optional billing limit caps extra emails or SMS", source: [S33, S32]}
+  request_limits:
+    - {endpoint: v1/email, what: attachments, value: 25, unit: MB, context: "10 MB from a trial domain", source: S03}
+    - {endpoint: v1/email, what: text or html body, value: 2, unit: MB, source: S03}
+    - {endpoint: v1/bulk-email, what: JSON payload, value: 50, unit: MB, source: S03}
+    - {endpoint: v1/sms, what: text, value: 2048, unit: characters, source: S29}
+    - {endpoint: "POST v1/email-verification", what: addresses per list upload, min: 1, max: 10000, source: S11}
+  whatsapp_meta_limit:
+    - {value: 250, unit: templated messages per day, context: "before adding a payment method on Meta Business Manager", source: S84}
+
+metadata:
+  sources_visited:
+    - {id: S01, url: "https://developers.mailersend.com/general"}
+    - {id: S02, url: "https://mailersend.com/pricing"}
+    - {id: S03, url: "https://developers.mailersend.com/api/v1/email"}
+    - {id: S04, url: "https://developers.mailersend.com/api/v1/email/emails"}
+    - {id: S05, url: "https://mailersend.com/help/rate-limits-how-to-reduce-403-422-429-errors"}
+    - {id: S06, url: "https://mailersend.com/help/smtp-relay"}
+    - {id: S07, url: "https://mailersend.com/help/plans-features-and-limits"}
+    - {id: S11, url: "https://developers.mailersend.com/api/v1/verification/email"}
+    - {id: S23, url: "https://mailersend.com/help/plan-add-ons"}
+    - {id: S27, url: "https://mailersend.com/help/sandbox-mode-and-the-professional-trial"}
+    - {id: S29, url: "https://developers.mailersend.com/api/v1/sms"}
+    - {id: S31, url: "https://developers.mailersend.com/api/v1/whatsapp"}
+    - {id: S32, url: "https://mailersend.com/help/how-to-change-or-cancel-your-plan"}
+    - {id: S33, url: "https://mailersend.com/help/how-to-set-a-billing-limit"}
+    - {id: S35, url: "https://mailersend.com/help/how-to-add-a-domain-space-to-your-account"}
+    - {id: S38, url: "https://developers.mailersend.com/api/v1/email/smtp-relay"}
+    - {id: S39, url: "https://mailersend.com/help/how-to-request-dedicated-ip"}
+    - {id: S47, url: "https://mailersend.com/features/sms-api"}
+    - {id: S50, url: "https://mailersend.com/help/schedule-bulk-emails-with-the-bulk-endpoint"}
+    - {id: S56, url: "https://mailersend.com/features/whatsapp"}
+    - {id: S73, url: "https://mailersend.com/help/smtp-configuration-421-error"}
+    - {id: S84, url: "https://mailersend.com/help/getting-started-with-whatsapp"}
+    - {id: S86, url: "https://mailersend.com/help/how-to-start-sending-sms"}
+    - {id: S102, url: "https://mailersend.com/help/inbound-route"}
+    - {id: S104, url: "https://mailersend.com/help/whatsapp-sandbox"}
+    - {id: S121, url: "https://mailersend.com/solutions/multi-client-whatsapp-business-api"}
+  data_provenance: "Each value carries its page ids as [Sxx] comments or source fields; snapshot evaluation/snapshots/mailersend/2026-12-09/."
