@@ -46,7 +46,7 @@ def _search_tool(api: dict, settings: Settings) -> dict:
 
 
 def _parse_with_repair(text: str, schema: dict, llm: LLMClient, run: Run, agent: str,
-                       version: str) -> tuple[dict | None, list[str], bool]:
+                       version: str, stage: str = "S1") -> tuple[dict | None, list[str], bool]:
     """Parse the JSON answer; if it fails the schema, one repair call without tools."""
     try:
         parsed = extract_json(text)
@@ -64,7 +64,7 @@ def _parse_with_repair(text: str, schema: dict, llm: LLMClient, run: Run, agent:
         "\n\nReturn ONLY the corrected JSON object. Do not add or remove URLs."
     )
     try:
-        fix = llm.call(repair, stage="S1", agent=f"{agent}:repair", prompt_version=version)
+        fix = llm.call(repair, stage=stage, agent=f"{agent}:repair", prompt_version=version)
         run.add_call(fix.record)
         parsed = extract_json(fix.text)
         errs = schema_errors(parsed, schema)

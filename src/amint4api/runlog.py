@@ -63,8 +63,11 @@ class Run:
             "output_tokens": sum(c["output_tokens"] for c in self.calls),
             "web_search_requests": sum(c["web_search_requests"] for c in self.calls),
             "long_tier_requests": sum(c["long_tier_requests"] for c in self.calls),
+            "truncated_calls": sum(c.get("stop_reason") == "max_tokens" for c in self.calls),
             "cost_usd": round(sum(c["cost_usd"] for c in self.calls), 6),
             "seconds": round((datetime.now(timezone.utc) - self.started).total_seconds(), 3),
         }
+        if totals["truncated_calls"]:
+            print(f"WARNING: {totals['truncated_calls']} call(s) stopped at max_tokens; their answers are cut.")
         return self.write_json("run.json", {**self.meta, "stages": self.stages, "calls": self.calls,
                                             "totals": totals})

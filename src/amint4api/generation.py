@@ -35,7 +35,10 @@ def compact_facts(registry: dict) -> str:
 
 def extract_yaml(text: str) -> str:
     m = YAML_BLOCK.findall(text)
-    return (m[-1] if m else text).strip()
+    if m:
+        return m[-1].strip()
+    # No closing fence (cut answer): drop the opening fence so the parser sees only YAML.
+    return re.sub(r"^.*?```(?:yaml|yml)?\s*\n", "", text, count=1, flags=re.S).strip()
 
 
 def _refs(v) -> list[str]:
@@ -147,9 +150,12 @@ def generate(registry: dict, api: dict, date: str, settings: Settings, run: Run,
     text = extract_yaml(res.text)
     history = []
     ds, errors, warnings = validate(text, registry)
+    truncated = res.record.stop_reason == "max_tokens"
     for attempt in range(1, max_fixes + 1):
+        if truncated:  # a cut answer cannot be fixed by asking again with the same limit
+            errors = ["answer cut at max_tokens"] + errors
         history.append({"attempt": attempt - 1, "errors": errors, "warnings": warnings})
-        if not errors:
+        if not errors or truncated:
             break
         fix = (prompt + "\n\n## YOUR PREVIOUS ANSWER\n\n```yaml\n" + text + "\n```\n\n## ERRORS TO FIX\n\n- "
                + "\n- ".join(errors) + "\n\nReturn the whole corrected YAML document, in one ```yaml code block.")
@@ -157,7 +163,10 @@ def generate(registry: dict, api: dict, date: str, settings: Settings, run: Run,
         run.add_call(res.record)
         text = extract_yaml(res.text)
         ds, errors, warnings = validate(text, registry)
+        truncated = res.record.stop_reason == "max_tokens"
     else:
+        if truncated:
+            errors = ["answer cut at max_tokens"] + errors
         history.append({"attempt": max_fixes, "errors": errors, "warnings": warnings})
     (run.dir / "datasheet.yaml").write_text(text + "\n", encoding="utf-8")
     result = {"valid": ds is not None and not errors, "fix_attempts": len(history) - 1,

@@ -69,7 +69,7 @@ def extract_page(extractor: str, page: dict, text: str, vocabulary: list[str], s
         if rec:
             run.add_call(rec)
         return [dict(base, error=f"call failed: {exc}")]
-    parsed, errs, _ = _parse_with_repair(res.text, schema, llm, run, agent, version)
+    parsed, errs, _ = _parse_with_repair(res.text, schema, llm, run, agent, version, stage="S4")
     if parsed is None:
         return [dict(base, error="; ".join(errs))]
     vocab_keys = {plan_key(v) for v in vocabulary}

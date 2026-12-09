@@ -43,3 +43,7 @@ def test_errors_are_found():
     assert "numbers in its name" in text and "not defined in capacity" in text
     assert "calls" in text and "F002" in text
     assert "= 12" in warnings[0]
+
+
+def test_cut_answer_without_closing_fence():
+    assert extract_yaml("Here it is:\n```yaml\na: 1\nb: [2") == "a: 1\nb: [2"

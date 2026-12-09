@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- `max_tokens` raised from 16 000 to 64 000: Haiku 5.5 thinks by default and its thinking counts
+  toward the limit, so S5 and S6 answers were cut. Runs now count calls cut at `max_tokens`
+  (`truncated_calls`) and warn; S6 stops the correction loop on a cut answer. Repair calls are
+  logged with the stage of their caller (they were all logged as S1).
+
 - S6 Generation: `generate <api>` writes the Datasheet from the latest registry with the LLM,
   validates it in code (header, key names, units, periods, references, conflicts, numbers
   without a fact) and sends the errors back up to 5 times.

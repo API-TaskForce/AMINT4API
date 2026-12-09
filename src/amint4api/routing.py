@@ -48,7 +48,7 @@ def classify_page(page: dict, text: str, template: str, version: str, schema: di
         out["blocks"] = list(BLOCKS)          # keep the page if it could not be classified
         out["kept_because"] = "classification failed"
         return out
-    parsed, errs, _ = _parse_with_repair(res.text, schema, llm, run, f"route:{page['id']}", version)
+    parsed, errs, _ = _parse_with_repair(res.text, schema, llm, run, f"route:{page['id']}", version, stage="S3")
     out["errors"].extend(errs)
     if parsed is None:
         out["blocks"] = list(BLOCKS)

@@ -31,7 +31,9 @@ DISCOVERY_CATEGORIES = ["pricing", "api_docs", "quotas", "authentication", "rate
 class LLMSettings:
     model: str = "claude-haiku-5-5"
     effort: str | None = "medium"      # output_config.effort, as in A-MINT (R2b); None = model default
-    max_tokens: int = 16_000
+    # Hard cap on thinking + text (Haiku 5.5 thinks by default and thinking counts here; max 128K).
+    # 16K truncated S5 and S6. A cap, not a target: calls that end earlier are not affected.
+    max_tokens: int = 64_000
     http_timeout_s: float = 600.0
     http_max_retries: int = 2
 

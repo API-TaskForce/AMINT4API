@@ -26,6 +26,7 @@ Fixed settings (declared in the paper):
 |---|---|
 | Model | `claude-haiku-5-5` |
 | Effort (`output_config.effort`) | `medium` (as in A-MINT R2b); temperature is not sent |
+| Max output tokens (`max_tokens`) | 64 000 (thinking + text; a cap, not a target) |
 | Max correction iterations | 5 |
 | Runs per API in the evaluation | 3 |
 

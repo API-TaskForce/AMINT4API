@@ -53,7 +53,7 @@ def canonicalize(facts: list[dict], llm: LLMClient, run: Run) -> dict:
         prompt = prompt.replace("{" + k + "}", "\n".join(f"- {v}" for v in values) or "(none)")
     res = llm.call(prompt, stage="S5", agent="canonicalize", prompt_version=version)
     run.add_call(res.record)
-    parsed, errs, _ = _parse_with_repair(res.text, CANON_SCHEMA, llm, run, "canonicalize", version)
+    parsed, errs, _ = _parse_with_repair(res.text, CANON_SCHEMA, llm, run, "canonicalize", version, stage="S5")
     mapping = parsed or {"endpoints": {}, "metrics": {}, "contexts": {}}
     # Any string the model left out maps to itself (lower case), so nothing is lost.
     for k, values in lists.items():
