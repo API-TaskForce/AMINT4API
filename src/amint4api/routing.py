@@ -61,9 +61,10 @@ def classify_page(page: dict, text: str, template: str, version: str, schema: di
 
 
 def route(snapshot_dir: Path, settings: Settings, run: Run, workers: int = 8,
-          max_chars: int = 80_000) -> dict:
+          max_chars: int = 80_000, only: set[str] | None = None) -> dict:
+    """`only`: page ids to read (the pages this run discovered); None reads the whole snapshot."""
     index = json.loads((snapshot_dir / "index.json").read_text(encoding="utf-8"))
-    pages = [p for p in index["pages"] if "error" not in p]
+    pages = [p for p in index["pages"] if "error" not in p and (only is None or p["id"] in only)]
     template = (PROMPTS_DIR / "routing" / "classify.md").read_text(encoding="utf-8")
     version = hashlib.sha256(template.encode()).hexdigest()[:12]
     schema = json.loads((SCHEMAS_DIR / "routing_output.schema.json").read_text())

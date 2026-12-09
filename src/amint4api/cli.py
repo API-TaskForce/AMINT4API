@@ -18,6 +18,8 @@ from .runlog import Run
 from .extraction import extract
 from .generation import generate
 from .merge import run_merge
+from .pipeline import run_pipeline
+from . import __version__
 from .recall import routing_recall
 from .routing import route
 from .score import score_files, table
@@ -179,6 +181,32 @@ def run_generate_cmd(slug: str) -> None:
           f"time: {totals['seconds']}s")
 
 
+def run_all_cmd(slug: str, pool: str | None) -> None:
+    api = load_api(slug)
+    if api.get("split") == "evaluation" and "dev" in __version__:
+        sys.exit(f"'{slug}' is an evaluation API and this is a development version ({__version__}).")
+    run, out = run_pipeline(api, Settings(), pool_date=pool)
+    meta = json.loads((run.dir / "run.json").read_text(encoding="utf-8"))
+    totals, stages = meta["totals"], meta["stages"]
+    print(f"Run: {run.dir}")
+    print(f"Snapshot: {meta.get('snapshot')} ({meta.get('snapshot_mode')})  "
+          f"pages added to the pool: {len(meta.get('pages_added_to_pool', []))}")
+    for name, st in stages.items():
+        print(f"  {name:16} {st['seconds']:>7.1f}s  " + "  ".join(f"{k}={v}" for k, v in st.items()
+                                                                if k != "seconds" and not isinstance(v, (dict, list))))
+    gen = out.get("generation") or {}
+    print(f"Datasheet valid: {gen.get('valid')}  correction rounds: {gen.get('fix_attempts')}")
+    if (EVALUATION_DIR / "references" / slug / "sources.yaml").exists():
+        from .recall import recall
+        r = recall(run.dir)
+        print(f"Discovery recall: essential {r['recall_essential']}  A {r['recall_A']}  B {r['recall_B']}")
+    if (EVALUATION_DIR / "references" / slug / "datasheet.yaml").exists() and gen.get("valid"):
+        _score_one(slug, run.dir)
+    print(f"Cost: ${totals['cost_usd']:.4f}  searches: {totals['web_search_requests']}  "
+          f"long-tier requests: {totals['long_tier_requests']}  cut calls: {totals['truncated_calls']}  "
+          f"time: {totals['seconds']:.0f}s")
+
+
 def run_score_cmd(slug: str, all_runs: bool = False) -> None:
     if all_runs:
         dirs = sorted(p.parent for p in (EVALUATION_DIR / "runs").glob(f"*/{slug}/*/datasheet.yaml"))
@@ -235,7 +263,13 @@ def main(argv: list[str] | None = None) -> None:
     sc = sub.add_parser("score", help="RQ1: score the latest generated Datasheet against the reference")
     sc.add_argument("api", help="slug in evaluation/apis.yaml")
     sc.add_argument("--all", action="store_true", help="score every generate run of the API, not only the latest")
+    ra = sub.add_parser("run", help="S1-S6 in one run (crawl on), then the score if there is a reference")
+    ra.add_argument("api", help="slug in evaluation/apis.yaml")
+    ra.add_argument("--pool", metavar="DATE", help="use the pooled snapshot of that date (D15); S3 reads only "
+                                                    "the pages this run discovered")
     args = p.parse_args(argv)
+    if args.cmd == "run":
+        return run_all_cmd(args.api, args.pool)
     if args.cmd == "score":
         return run_score_cmd(args.api, args.all)
     if args.cmd == "generate":

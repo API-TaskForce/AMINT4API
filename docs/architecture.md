@@ -191,6 +191,7 @@ evaluation/runs/<pipeline-version>/<api>/<run-id>/
   sourcemap.json  routing.json  facts/  registry.json
   datasheet.yaml  validation.json  run.json
 evaluation/scores/<pipeline-version>/<api>/<run-id>.json     RQ1 score of a generate run
+A `run` folder (command `run`) holds every file above for S1–S6 of one run.
 ```
 
 ## 4. Open decisions (to settle on MailerSend only)

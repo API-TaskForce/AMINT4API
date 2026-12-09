@@ -1,6 +1,12 @@
 # Changelog
 
-## [Unreleased]
+## [2.0.0] - 2026-12-09
+
+Frozen for the evaluation. Developed on MailerSend only (`docs/evaluation.md`, iterations 1–7).
+
+- `run <api> [--pool DATE]`: S1 (search + crawl) to S6 in one run folder, then the score. In
+  pool mode S3 reads only the pages the run discovered; pages missing from the pool are added
+  to it (append-only, recorded). An evaluation API cannot be run with a development version.
 
 - S6 placement check: a rate fact about one endpoint or one plan wins over a fact naming several
   endpoints or no plan. C1 in the prompt: an endpoint that consumes nothing is not added.

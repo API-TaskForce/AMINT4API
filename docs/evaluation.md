@@ -120,3 +120,10 @@ corrected check raises no message.
 End of development on MailerSend. Across attempts 1 and 2 the six runs score between 0.92 and
 0.98; what is left is run-to-run variance, not a systematic error. The pipeline is frozen as
 v2.0.0 with these two fixes; the three full runs of v2.0.0 on MailerSend are its measurement.
+
+## Measurement of v2.0.0 on MailerSend
+
+Three runs of `python -m amint4api.cli run mailersend --pool 2026-12-09`. The pool is the
+snapshot of 9 Dec; pages found by a run and missing from it are added on the same date.
+Caveat: the reference was written from the pages of the reference source list; facts on a
+page added to the pool later are not in it (pooling limitation).
