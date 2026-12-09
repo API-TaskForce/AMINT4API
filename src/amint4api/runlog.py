@@ -32,10 +32,11 @@ class Run:
         self.meta = {
             "pipeline_version": __version__,
             "git_commit": _git("rev-parse", "HEAD"),
-            # Run outputs and scores are excluded: an earlier run in the same session must not mark this one dirty.
+            # Run outputs, scores and snapshots (data, appended by pool runs) are excluded: an earlier run in the same session must not mark this one dirty.
             "git_dirty": bool(_git("--no-optional-locks", "status", "--porcelain", "--", ".",
                                    ":(exclude)evaluation/runs",
-                                   ":(exclude)evaluation/scores")),
+                                   ":(exclude)evaluation/scores",
+                                   ":(exclude)evaluation/snapshots")),
             "api": api_slug,
             "run_id": self.run_id,
             "label": label,

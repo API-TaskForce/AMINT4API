@@ -71,3 +71,13 @@ def test_alias_equal_to_the_endpoint_rate_is_ignored():
     ref = {"max_power": mp, "plans": {"p": {"endpoints": {"/*": {"rate": "r"}}}}}
     gen = {"max_power": mp, "plans": {"p": {"endpoints": {"/*": {"rate": "r", "review": {"rate": "r"}}}}}}
     assert score(gen, ref)["blocks"]["max_power"]["fp"] == 0
+
+
+def test_an_endpoint_rate_equal_to_the_global_one_is_not_redundant():
+    r60 = {"value": 60, "unit": "requests", "period": {"value": 1, "unit": "MIN"}}
+    ref = {"max_power": {"g": r60, "b": r60},
+           "plans": {"p": {"endpoints": {"/*": {"rate": "g"}, "v1/bulk": {"healthy": {"rate": "b"}}}}}}
+    gen = {"max_power": {"g": r60, "b": r60},
+           "plans": {"p": {"endpoints": {"/*": {"rate": "g"}, "v1/bulk": {"rate": "b"}}}}}
+    mp = score(gen, ref)["blocks"]["max_power"]
+    assert (mp["tp"], mp["fp"], mp["fn"]) == (2, 0, 0)

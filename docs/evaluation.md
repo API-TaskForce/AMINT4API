@@ -127,3 +127,18 @@ Three runs of `python -m amint4api.cli run mailersend --pool 2026-12-09`. The po
 snapshot of 9 Dec; pages found by a run and missing from it are added on the same date.
 Caveat: the reference was written from the pages of the reference source list; facts on a
 page added to the pool later are not in it (pooling limitation).
+
+| Run | P | R | F1 | Cost | Time | Discovery recall (essential) | Pages added to pool |
+|---|---|---|---|---|---|---|---|
+| 20261209T211514Z-run | 0.84 | 1.00 | 0.92 | $0.41 | 551 s | 17/19 | 15 |
+| 20261209T212433Z-run | 0.96 | 1.00 | 0.98 | $0.44 | 569 s | 18/19 | 16 |
+| 20261209T213408Z-run | 0.92 | 0.95 | 0.94 | $0.34 | 415 s | 16/19 | 0 |
+| Mean ± sd | | | 0.94 ± 0.03 | $0.40 | 512 s | | |
+
+Scored with the scorer of v2.0.1 (fix of the redundant-alias rule). Runs 2 and 3 are marked
+`git_dirty` only because run 1 appended pages to the snapshot; their code is the tagged v2.0.0.
+Errors left: WhatsApp allowances given to plans without WhatsApp and account-level WhatsApp
+limits (250/day, unlimited) written as quotas (run 1: 22 FP; run 2: 6 FP); in run 3 the
+120/min email rate as a global rate, the verification list endpoint missing, a `max: 1` email
+workload, and no Starter/Professional price (S1 did not find the page with the yearly price, so
+the yearly-per-month relabelling had nothing to compare with).

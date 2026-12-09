@@ -15,8 +15,8 @@ Scored blocks
                                                        in any alias of that endpoint; named
                                                        aliases are aligned like units
                                                        (`under_review` -> `under_review_reputation`)
-                                                       and must match; an alias rate equal to its
-                                                       endpoint's (or `*`'s) rate is ignored
+                                                       and must match; an alias whose only rate
+                                                       equals its endpoint's rate is ignored
   endpoints   (plan, endpoint)                        every path but `*`
   workload    (plan, endpoint, unit, max)             only workloads with a maximum
 
@@ -204,15 +204,14 @@ def align_units(g: dict[str, set], r: dict[str, set], pos: dict = UNIT_POS) -> d
 
 def drop_redundant_aliases(side: set) -> set:
     """An alias exists to state a different limit: an alias whose only rate equals the rate of the
-    same endpoint (or of `*`) in the same plan says nothing new and is ignored, on both sides."""
+    same endpoint in the same plan says nothing new and is ignored, on both sides."""
     base = {(e[0], e[1], e[3], e[4]) for e in side if e[2] == ""}
-    star = {(e[0], e[3], e[4]) for e in side if e[2] == "" and e[1] == "*"}
     per_alias: dict[tuple, int] = {}
     for e in side:
         per_alias[e[:3]] = per_alias.get(e[:3], 0) + 1
-    # Only an alias whose single rate repeats the base; an alias with several rates is kept whole.
-    return {e for e in side if e[2] == "" or per_alias[e[:3]] > 1
-            or ((e[0], e[1], e[3], e[4]) not in base and (e[0], e[3], e[4]) not in star)}
+    # Only an alias whose single rate repeats the rate of its own endpoint; an alias with several
+    # rates is kept whole. Not compared with `*`: an endpoint's own rate may equal the global one.
+    return {e for e in side if e[2] == "" or per_alias[e[:3]] > 1 or (e[0], e[1], e[3], e[4]) not in base}
 
 
 def match_rates(g: set, r: set) -> tuple[set, set]:

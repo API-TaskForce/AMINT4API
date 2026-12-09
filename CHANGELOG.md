@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.1] - 2026-12-09
+
+No change to what the pipeline extracts or writes.
+
+- Run log: snapshots no longer mark a run as dirty (pool runs append pages to the snapshot).
+- Scoring: an alias rate is redundant only when it repeats the rate of its own endpoint, not the
+  global one (an endpoint's own rate can equal the global rate).
+
 ## [2.0.0] - 2026-12-09
 
 Frozen for the evaluation. Developed on MailerSend only (`docs/evaluation.md`, iterations 1–7).
