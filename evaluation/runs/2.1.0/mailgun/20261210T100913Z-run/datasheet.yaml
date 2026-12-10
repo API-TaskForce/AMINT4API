@@ -1,0 +1,301 @@
+associated_saas: Mailgun
+type: api_first                       # no fact states the type; F074 describes a "self-service email API"
+url: https://www.mailgun.com/pricing/
+syntax_version: 0.3
+date: 2026-12-10
+currency: USD
+consumption_units: [messages, previews, validations, tests, requests, domains]
+
+capacity:
+  quota_messages_daily_free:
+    value: 100                          # F110, F111
+    unit: messages
+    period: {value: 1, unit: DAY}       # F110, F111
+  quota_messages_daily_basic:
+    value: unlimited                    # F101
+    unit: messages
+    period: {value: 1, unit: DAY}       # F101
+  quota_messages_monthly_basic:
+    value: 10000                        # F102
+    unit: messages
+    period: {value: 1, unit: MONTH}     # F102
+    overage_cost: {price: 1.8, value: 1000}   # F016
+  quota_previews_monthly_basic:
+    value: 1000                         # F103
+    unit: previews
+    period: {value: 1, unit: MONTH}     # F103
+    overage_cost: {price: 0.15, value: 1}     # F017
+
+max_power:
+  rate_requests_free:
+    value: 500                          # F127 (every plan)
+    unit: requests
+    period: {value: 10, unit: SECOND}   # F127
+  rate_requests_basic:
+    value: 500                          # F127 (every plan)
+    unit: requests
+    period: {value: 10, unit: SECOND}   # F127
+  rate_requests_contract:
+    value: 500                          # F127 (every plan)
+    unit: requests
+    period: {value: 10, unit: SECOND}   # F127
+  rate_domains_free:
+    value: 10                           # F121 (every plan)
+    unit: domains
+    period: {value: 1, unit: SECOND}    # F121
+  rate_domains_basic:
+    value: 10                           # F121 (every plan)
+    unit: domains
+    period: {value: 1, unit: SECOND}    # F121
+  rate_domains_contract:
+    value: 10                           # F121 (every plan)
+    unit: domains
+    period: {value: 1, unit: SECOND}    # F121
+  rate_messages_free:
+    value: 200000                       # F122 (recipients per second, /logs; every plan)
+    unit: messages
+    period: {value: 1, unit: SECOND}    # F122
+  rate_messages_basic:
+    value: 200000                       # F122 (every plan)
+    unit: messages
+    period: {value: 1, unit: SECOND}    # F122
+  rate_messages_contract:
+    value: 200000                       # F122 (every plan)
+    unit: messages
+    period: {value: 1, unit: SECOND}    # F122
+  rate_requests_messages_free:
+    value: 80000                        # F123 (endpoint v3/{domain_name}/messages; every plan)
+    unit: requests
+    period: {value: 10, unit: SECOND}   # F123
+  rate_requests_messages_basic:
+    value: 80000                        # F123 (endpoint v3/{domain_name}/messages; every plan)
+    unit: requests
+    period: {value: 10, unit: SECOND}   # F123
+  rate_requests_messages_contract:
+    value: 80000                        # F123 (endpoint v3/{domain_name}/messages; every plan)
+    unit: requests
+    period: {value: 10, unit: SECOND}   # F123
+
+plans:
+  free:
+    price: 0                            # F084
+    period: {value: 1, unit: MONTH}     # F084
+    endpoints:
+      "/*": {rate: rate_requests_free}  # F127
+      domains: {rate: rate_domains_free}          # F121
+      logs: {rate: rate_messages_free}            # F122
+      "v3/{domain_name}/messages":
+        quota: quota_messages_daily_free          # F110, F111
+        rate: rate_requests_messages_free         # F123
+        workload: {unit: messages, max: 1000, description: "Up to 1,000 emails per single API call (F153); batch limit 1,000 recipients (F138, F143)."}
+      "v3/{domain_name}/messages.mime":
+        quota: quota_messages_daily_free          # F110, F111
+        workload: {unit: messages, max: 1000, description: "Maximum 1,000 recipients per batch (F140, F146)."}
+
+  basic:
+    price: 15                           # F077, F070, F072, F073, F075
+    period: {value: 1, unit: MONTH}     # F077
+    quota: quota_previews_monthly_basic # F103
+    endpoints:
+      "/*": {rate: rate_requests_basic}           # F127
+      domains: {rate: rate_domains_basic}         # F121
+      logs: {rate: rate_messages_basic}           # F122
+      "v3/{domain_name}/messages":
+        quota: [quota_messages_monthly_basic, quota_messages_daily_basic]   # F102, F101
+        rate: rate_requests_messages_basic        # F123
+        workload: {unit: messages, max: 1000, description: "Up to 1,000 emails per single API call (F153); batch limit 1,000 recipients (F138, F143)."}
+      "v3/{domain_name}/messages.mime":
+        quota: [quota_messages_monthly_basic, quota_messages_daily_basic]   # F102, F101
+        workload: {unit: messages, max: 1000, description: "Maximum 1,000 recipients per batch (F140, F146)."}
+      "v4/address/validate/bulk/<list_id>":
+        workload: {unit: validations, max: null, description: "No limit on the number of email addresses that can be provided (F147)."}
+
+  contract:
+    price: custom                       # F080
+    endpoints:
+      "/*": {rate: rate_requests_contract}        # F127
+      domains: {rate: rate_domains_contract}      # F121
+      logs: {rate: rate_messages_contract}        # F122
+      "v3/{domain_name}/messages":
+        rate: rate_requests_messages_contract     # F123
+        workload: {unit: tests, min: 0, max: 1, description: "One test per request; repeat sends with the same key within 7 days use no extra tests (F012, F013, F135)."}
+      "v4/address/validate/bulk/<list_id>":
+        workload: {unit: validations, max: null, description: "No limit on the number of email addresses that can be provided (F147)."}
+
+conflicts:
+  - field: maximum purchasable volume, messages per month (written as "emails" with min 10000 and as "email")
+    values:
+      - {value: 2500000, facts: [F098]}     # metric_as_written "emails"
+      - {value: 2500000, facts: [F098]}     # metric_as_written "email"
+  - field: requests per second, per account (general limit)
+    values:
+      - {value: 300, facts: [F126]}
+      - {value: 1500, facts: [F126]}
+  - field: tags per message
+    values:
+      - {value: 10, facts: [F142]}          # written "tags per message"
+      - {value: 3, facts: [F142]}           # written "tags per email"
+  - field: previews per client or device tested
+    values:
+      - {value: 1, facts: [F008]}           # written "previews"
+      - {value: custom, facts: [F008]}      # written "preview"
+
+extensions:
+  plans_without_own_price:                 # named in the facts, but no non-trial price of their own: not plans
+    foundation:
+      quota_messages_monthly: {value: 50000, unit: messages, period: MONTH, facts: [F109]}
+      overage: [{item: messages per 1000, price: 1.3, facts: [F029]}, {item: validations per 100, price: 1.2, facts: [F030]}]
+      endpoints:
+        "v3/{domain_name}/messages": {quota: quota_messages_monthly, rate: "F123", workload: {unit: messages, max: 1000, facts: [F153, F138, F143]}}
+        "v3/{domain_name}/messages.mime": {quota: quota_messages_monthly, workload: {unit: messages, max: 1000, facts: [F140, F146]}}
+        "v4/address/validate/bulk/<list_id>": {workload: {unit: validations, max: null, facts: [F147]}}
+    premium:
+      quota_previews_monthly: {value: 2000, unit: previews, period: MONTH, facts: [F115]}
+      overage: [{item: previews, price: 0.15, facts: [F049]}]
+      endpoints:
+        "/*": {rate: "F127"}
+    scale:
+      quota_messages_monthly: {value: 100000, unit: messages, period: MONTH, facts: [F116]}
+      quota_validations_monthly: {value: 5000, unit: validations, period: MONTH, facts: [F117, F118]}
+      overage: [{item: messages per 1000, price: 1.1, facts: [F050]}, {item: validations per 100, price: 0.8, facts: [F051]}]
+      endpoints:
+        "v3/{domain_name}/messages": {quota: quota_messages_monthly, rate: "F123", workload: {unit: messages, max: 1000, facts: [F153, F138, F143]}}
+        "v3/{domain_name}/messages.mime": {quota: quota_messages_monthly, workload: {unit: messages, max: 1000, facts: [F140, F146]}}
+        "v4/address/validate/bulk/<list_id>": {quota: quota_validations_monthly, workload: {unit: validations, max: null, facts: [F147]}}
+    starter:
+      quota_tests: {value: 50, unit: tests, period: null, facts: [F119]}          # no period stated
+      quota_validations: {value: 5000, unit: validations, period: null, facts: [F120]}   # no period stated
+      overage: [{item: tests per test, price: 0.75, facts: [F065]}, {item: validations per 100, price: 0.8, facts: [F066]}]
+      endpoints:
+        "v3/{domain_name}/messages": {rate: "F123", workload: {unit: tests, min: 0, max: 1, facts: [F012, F013, F135]}}
+        "v4/address/validate/bulk/<list_id>": {workload: {unit: validations, max: null, facts: [F147]}}
+    pilot:
+      quota_tests: {value: 25, unit: tests, period: null, facts: [F113]}          # no period stated
+      quota_validations: {value: 2500, unit: validations, period: null, facts: [F114]}   # no period stated
+      overage: [{item: tests per test, price: 0.75, facts: [F045]}, {item: validations per 100, price: 1.2, facts: [F046]}]
+      endpoints:
+        "v3/{domain_name}/messages": {rate: "F123", workload: {unit: tests, min: 0, max: 1, facts: [F012, F013, F135]}}
+        "v4/address/validate/bulk/<list_id>": {workload: {unit: validations, max: null, facts: [F147]}}
+
+  trial_and_account_state_prices:          # account states and other currencies, not plan prices
+    - {plan: basic, price: 99, currency: USD, period: MONTH, context: trial, facts: [F079]}
+    - {plan: foundation, price: 35, currency: USD, period: MONTH, context: trial, facts: [F083]}
+    - {plan: foundation, price: 32, currency: EUR, period: MONTH, context: trial, facts: [F082]}
+    - {plan: premium, price: 199, currency: USD, period: MONTH, context: trial, facts: [F088]}
+    - {plan: pilot, price: 49, currency: USD, period: MONTH, context: trial, facts: [F087]}
+    - {plan: pilot, price: 45, currency: EUR, period: MONTH, context: trial, facts: [F086]}
+    - {plan: scale, price: 90, currency: USD, period: MONTH, context: trial, facts: [F090]}
+    - {plan: scale, price: 82, currency: EUR, period: MONTH, context: trial, facts: [F089]}
+    - {plan: starter, price: 99, currency: USD, period: MONTH, context: trial, facts: [F092]}
+    - {plan: starter, price: 90, currency: EUR, period: MONTH, context: trial, facts: [F091]}
+    - {trial_lowest_plan_after_trial: 15, currency: USD, period: MONTH, facts: [F071]}
+    - {inspect_trial_previews: 1000, facts: [F097]}
+
+  prices_other_currency:
+    - {plan: basic, price: 14, currency: EUR, period: MONTH, facts: [F078]}
+    - {plan: basic, item: messages overage per 1000, price: 1.8, currency: EUR, facts: [F027]}
+    - {plan: basic, item: validations overage per 100, price: 1.2, currency: EUR, facts: [F028]}
+    - {plan: foundation, item: messages overage per 1000, price: 1.3, currency: EUR, facts: [F038]}
+    - {plan: foundation, item: validations overage per 100, price: 1.2, currency: EUR, facts: [F039]}
+    - {plan: pilot, item: tests overage per test, price: 0.75, currency: EUR, facts: [F047]}
+    - {plan: pilot, item: validations overage per 100, price: 1.2, currency: EUR, facts: [F048]}
+    - {plan: starter, item: tests overage per test, price: 0.75, currency: EUR, facts: [F067]}
+    - {plan: starter, item: validations overage per 100, price: 0.8, currency: EUR, facts: [F068]}
+    - {plan: scale, item: messages overage per 1000, price: 1.1, currency: EUR, facts: [F058]}
+    - {plan: scale, item: validations overage per 100, price: 0.8, currency: EUR, facts: [F059]}
+
+  localized_plan_labels:
+    - {label: Gratuit, price: 0, currency: EUR, period: MONTH, quota: "100 emails per day", facts: [F085, F112]}
+    - {label: Contrato, price: custom, quotas: "tests and validations custom", facts: [F081, F107, F108]}
+
+  overage_without_capacity_quota:          # no quota of this unit in capacity
+    - {plan: basic, item: validations per 100, price: 1.2, currency: USD, facts: [F018]}
+    - {plan: foundation, item: validations per 100, price: 1.2, currency: USD, facts: [F030]}
+    - {plan: pilot, item: tests per test, price: 0.75, currency: USD, facts: [F045]}
+    - {plan: pilot, item: validations per 100, price: 1.2, currency: USD, facts: [F046]}
+    - {plan: starter, item: tests per test, price: 0.75, currency: USD, facts: [F065]}
+    - {plan: starter, item: validations per 100, price: 0.8, currency: USD, facts: [F066]}
+    - {item: preview over allotment (subscription plans), price: 0.15, currency: USD, facts: [F069]}
+    - {item: preview credits exhausted, price: 0.10, currency: USD, facts: [F015]}
+
+  volume_tiers_messages_per_1000_monthly:
+    basic: {10000: 1.8, 50000: 1.8, 100000: 1.8, 250000: 1.8, 500000: 1.8, 750000: 1.8, 1000000: 1.8, 2500000: 1.8}   # F019, F024, F020, F022, F025, F026, F021, F023
+    foundation: {50000: 1.3, 100000: 1.1, 250000: 1.1, 500000: 1.1, 750000: 1.1, 1000000: 1.1, 2500000: 1.1}   # F035, F031, F033, F036, F037, F032, F034
+    scale: {100000: 1.1, 250000: 0.9, 500000: 0.75, 750000: 0.6, 1000000: 0.5, 2500000: 0.4}   # F052, F054, F056, F057, F053, F055
+
+  validation_tiers_per_100_monthly:
+    foundation: [{tier: first 5000, price: 1.2, facts: [F040]}, {tier: next 150000, price: 0.35, facts: [F041]}, {tier: next 250000, price: 0.25, facts: [F042]}, {tier: next 45000, price: 0.8, facts: [F043]}, {tier: next 50000, price: 0.5, facts: [F044]}]
+    scale: [{tier: first 5000, price: 0.0, facts: [F060]}, {tier: next 150000, price: 0.35, facts: [F061]}, {tier: next 250000, price: 0.25, facts: [F062]}, {tier: next 45000, price: 0.8, facts: [F063]}, {tier: next 50000, price: 0.5, facts: [F064]}]
+
+  quotas_without_period:                   # no period stated, so not in capacity
+    - {plan: pilot, metric: tests, value: 25, facts: [F113]}
+    - {plan: pilot, metric: validations, value: 2500, facts: [F114]}
+    - {plan: starter, metric: tests, value: 50, facts: [F119]}
+    - {plan: starter, metric: validations, value: 5000, facts: [F120]}
+    - {plan: contract, metric: previews, value: custom, facts: [F104]}
+    - {plan: contract, metric: tests, value: custom, facts: [F105]}
+    - {plan: contract, metric: validations, value: custom, facts: [F106]}
+    - {endpoint: "public validation endpoint (validations api v3)", metric: validations, period: MONTH, value: custom, facts: [F100]}
+
+  custom_message_limit:                    # account-level custom limit, not a plan allowance
+    - {rule: "custom limit applies to all messages in the billing cycle starting on the first day of the month", facts: [F007]}
+    - {rule: "hard limit on messages per calendar month, value custom", endpoint: "/v5/accounts/limit/custom/monthly", facts: [F093]}
+    - {rule: "custom limit set for the account", endpoint: "GET /v5/accounts/limit/custom/monthly", facts: [F094]}
+    - {rule: "subaccount custom limit example value 10000", endpoint: "GET /v5/accounts/subaccounts/{subaccount_id}/limit/custom/monthly", facts: [F095]}
+    - {rule: "hard limit per calendar month, value custom; window written as fixed_calendar, which is not an allowed window_type", facts: [F096, F099]}
+    - {rule: "sending before the limit was set is already counted", facts: [F011]}
+    - {rule: "upgrade before end of cycle covers excess; excess not billed", metric: messages, facts: [F009]}
+    - {rule: "upgrade before end of cycle covers excess; excess not billed", metric: validations, facts: [F010]}
+    - {rule: "subaccount usage rolled into primary account", facts: [F006]}
+
+  maximum_purchasable_volume:              # not an allowance of the plan
+    - {metric: messages, period: MONTH, value: 2500000, min: 10000, facts: [F098]}   # conflict listed above
+
+  add_ons:
+    - {item: additional dedicated IP, price: 59, per: ip address, period: MONTH, currency: USD, facts: [F001]}
+
+  free_tier_self_service:
+    - {price: 0, limit: "up to 100 emails per day", facts: [F074]}
+
+  volume_above_250_million:
+    - {plan: contract, price: custom, metric: messages per month, facts: [F076]}
+
+  consumption_previews:
+    - {rule: "each client or device tested counts as one preview", value: 1, facts: [F132]}
+    - {rule: "retry with refresh button uses no extra credits", value: 0, facts: [F133]}
+    - {rule: "each client that generates a screenshot consumes one preview credit", value: 1, facts: [F134]}
+
+  consumption_tests_and_keys:
+    - {endpoint: "v3/{domain_name}/messages", rule: "one test per key within 7 days; repeat sends or retries with the same key use no extra tests", period: {value: 7, unit: DAY}, facts: [F012, F013, F135]}
+    - {plan: "mailgun optimize plans", rule: "each test counts toward the plan's monthly test allowance", facts: [F014]}
+
+  concurrency:
+    - {metric: concurrent connections, value: unlimited, facts: [F002]}
+    - {metric: validation jobs per account, value: 1, facts: [F003]}
+    - {endpoint: "v4/address/validate/bulk/<list_id>", metric: parallel validation jobs, value: 5, facts: [F004]}
+    - {endpoint: "v4/address/validate/preview/<list_id>", metric: parallel validation previews, value: 10, facts: [F005]}
+
+  request_limits:
+    - {endpoint: "v3/{domain_name}/messages", metric: send options, value: 16, unit: KB total, facts: [F136, F144]}
+    - {endpoint: "v3/{domain_name}/messages", metric: message size, value: 25, unit: MB, facts: [F137]}
+    - {endpoint: "v3/{domain_name}/messages", metric: recipients per batch, value: 1000, facts: [F138, F143]}
+    - {endpoint: "v3/{domain_name}/messages.mime", metric: send options, value: 16, unit: KB total, facts: [F139, F145]}
+    - {endpoint: "v3/{domain_name}/messages.mime", metric: recipients per batch, value: 1000, facts: [F140, F146]}
+    - {metric: message size, value: 25, unit: MB, facts: [F141]}
+    - {metric: messages per single API call (personalized emails), value: 1000, facts: [F153]}
+    - {endpoint: "v4/address/validate/bulk/<list_id>", metric: email addresses in file, value: unlimited, facts: [F147]}
+    - {endpoint: "v4/address/validate/bulk/<list_id>", metric: uploaded file size, value: 25, unit: MB, facts: [F148]}
+    - {endpoint: "v4/address/validate/preview/<list_id>", metric: email addresses in file, value: unlimited, facts: [F149]}
+    - {endpoint: "v4/address/validate/preview/<list_id>", metric: uploaded file size, value: 25, unit: MB, facts: [F150]}
+    - {endpoint: "v4/inbox/tests", metric: seeds per provider, value: unlimited (0 means no limit), facts: [F151, F152]}
+
+  rates_outside_blocks:
+    - {metric: message requests per hour, value: 72000000, facts: [F124]}
+    - {metric: message requests per minute, value: 1200000, facts: [F125]}
+    - {context: rapid fire throughput SLA, metric: message requests per hour, value: 72000000, facts: [F128]}
+    - {context: rapid fire throughput SLA, metric: message requests per minute, value: 1200000, facts: [F129]}
+    - {context: sending limit reached, metric: messages per hour, value: 100, facts: [F130]}
+    - {context: SMTP protocol, metric: SMTP requests per second per client IP, value: 1500, facts: [F131]}
+
+  test_seeds_and_validation_api:
+    - {note: "validation endpoint v3 public key limit is listed under quotas_without_period", facts: [F100]}

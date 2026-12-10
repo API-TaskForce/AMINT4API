@@ -142,3 +142,33 @@ limits (250/day, unlimited) written as quotas (run 1: 22 FP; run 2: 6 FP); in ru
 120/min email rate as a global rate, the verification list endpoint missing, a `max: 1` email
 workload, and no Starter/Professional price (S1 did not find the page with the yearly price, so
 the yearly-per-month relabelling had nothing to compare with).
+
+## Evaluation APIs (v2.1.0)
+
+### Mailgun (2026-12-10)
+
+Protocol D15: exploration (352c4b4) → `discover --crawl` ×3 → `pool` (442 URLs, 5 only from the
+exploration; 33 help-centre pages answered HTTP 403, 28 recovered with
+`evaluation/tools/retry_failed.py`) → judgement and reference (draft ed535c8, independent review
+`references/mailgun/review_2026-12-10.md`, f36291c) → `run --pool 2026-12-10 --reuse-discovery`
+×3 → `evaluation/tools/score_all.py mailgun 2.1.0` → adjudication (no change).
+
+Discovery recall (RQ1a), each S1 run against the judged pool: essential 9/11, tier A 12/15,
+tier B 8–10/14. The two essential pages missed by every run (S438 billing period, S439 forwards
+rate) come only from the exploration.
+
+| Run | Valid | P | R | F1 | Cost (S1 + run) | Time |
+|---|---|---|---|---|---|---|
+| 20261210T100109Z | no | 0.30 | 0.31 | 0.30 | $0.41 | 10.5 min |
+| 20261210T100913Z | no | 0.21 | 0.08 | 0.11 | $0.46 | 12.7 min |
+| 20261210T101853Z | no | 0.15 | 0.14 | 0.14 | $0.43 | 11.4 min |
+
+F1 0.19 ± 0.10. Notes for the paper:
+- Validity 0/3: a validator bug (family path required for a family-level rate) invalidates every
+  run; the YAML is scored anyway and validity is reported apart. Not fixed in this evaluation.
+- Main causes: plans of other Mailgun products (Inspect, Optimize) merged into the Datasheet,
+  including a plan name shared across products (Basic); path granularity (family vs operation);
+  unit `messages` vs `emails`; no `fixed_billing_cycle` (its page was never discovered); run-to-run
+  variance (run 2 lost Foundation and Scale).
+- Sensitivity (declared, not the official score): with `messages` read as `emails` and `<x>` as
+  `{x}`, F1 0.33, 0.17, 0.24 (0.25 ± 0.08).
