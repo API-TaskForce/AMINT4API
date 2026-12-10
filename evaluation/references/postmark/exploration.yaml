@@ -1,0 +1,131 @@
+# Independent exploration of Postmark (decision D12), done before looking at any pipeline
+# output for this API. Its URLs join the S1 runs in the pool (`python -m amint4api.cli pool
+# postmark`). Tier and essential are a first judgement, to be confirmed in sources.yaml.
+api: postmark
+checked: 2026-12-10
+built_by: Claude (Claude in Chrome), blind to the S1 runs of 2026-12-10, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as MailerSend and Mailgun)
+coverage:
+  sitemap: https://postmarkapp.com/sitemap.xml, 959 URLs. 405 fetched and screened with a numeric pattern (support 253, developer 52, guides, product and pricing pages); excluded by path before fetching - blog, product updates, customers, videos, webinars, podcast, comparisons, integrations, legal pages
+  candidates: 74 pages matched; the ones not navigation or advice were read
+  note: postmarkapp.com answers HTTP 429 to bursts; pages were fetched one at a time
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One product (email sending: transactional and broadcast message streams, inbound) with one
+    plan ladder (Free, Basic, Pro, Platform) and add-ons (dedicated IPs, custom activity
+    retention, DMARC monitoring). DMARC Digests has its own terms of service and is sold as an
+    add-on per domain; its own service limits are left out of scope, its price is kept.
+scope: >
+  Postmark email (outbound transactional and broadcast, inbound processing) with its plans and
+  add-ons. DMARC Digests service limits out of scope (see above).
+not_included_on_purpose: >
+  Deliverability advice (guides), dated announcements (retiring credits, pricing changes of a
+  given year), DMARC Digests report limits, export and search caps (pagination-like), metadata
+  field limits, message storage size, provisioning limits (servers, domains, streams, users).
+
+urls:
+  # ---- Tier A ----
+  - url: https://postmarkapp.com/pricing
+    tier: A
+    essential: true
+    facts: Free $0 (100 emails/month, no overages); Basic $15.00/mo, Pro $16.50/mo, Platform $18.00/mo at 10,000 emails; extra emails $1.80 / $1.30 / $1.20 per 1,000; volume selector 10,000 to 1,500,000; daily email limit unlimited on every plan; dedicated IPs from $50/month per IP (300,000+ emails/month, Pro or higher); custom activity retention from $5/month (Pro or higher); DMARC monitoring from $14/month per domain; overage billed at the end of the billing cycle; unused emails do not roll over; no annual plans; $75 credit for bootstrapped companies.
+  - url: https://postmarkapp.com/pricing.txt
+    tier: A
+    essential: false
+    facts: Text version of the pricing page.
+  - url: https://postmarkapp.com/support/article/1107-how-does-monthly-pricing-work
+    tier: A
+    essential: true
+    facts: What counts as 1 email - a sent transactional or broadcast message, a sandboxed test message, a processed inbound message; each CC or BCC address also counts as 1 email.
+  - url: https://postmarkapp.com/support/article/1285-pricing-billing-faq
+    tier: A
+    essential: true
+    facts: Billing date anchored to the first upgrade (activation) and cannot be changed; charges include emails consumed outside the plan's quota; no annual plans.
+  - url: https://postmarkapp.com/support/article/1286-postmark-invoices-explained
+    tier: A
+    essential: false
+    facts: The billing cycle is defined by the date of the first upgrade.
+  - url: https://postmarkapp.com/support/article/how-does-upgrading-a-monthly-plan-work
+    tier: A
+    essential: false
+    facts: Upgrade takes effect immediately; prorated increase and overages charged at the start of the next billing cycle.
+  - url: https://postmarkapp.com/support/article/does-postmark-offer-annual-billing-plans
+    tier: A
+    essential: false
+    facts: Monthly billing plans only.
+  - url: https://postmarkapp.com/support/article/how-do-we-handle-high-volume-monthly-plan-pricing-requests-3
+    tier: A
+    essential: true
+    facts: A 5 million messages plan at $1,200 per month, overage $0.25 per 1,000; above 10 million per month handled by billing.
+  - url: https://postmarkapp.com/support/article/how-does-the-retention-add-on-work
+    tier: A
+    essential: true
+    facts: Custom activity retention add-on priced by retention period (for example 7 days on a 10k plan), changes take effect with the billing cycle.
+  - url: https://postmarkapp.com/support/article/pricing-billing-ongoing-promotions
+    tier: A
+    essential: false
+    facts: $75 credit for bootstrapped businesses.
+  - url: https://postmarkapp.com/support/article/1213-best-practices-for-testing-your-emails-through-postmark
+    tier: A
+    essential: false
+    facts: Emails sent to test addresses count towards the monthly limit; test API token.
+  - url: https://postmarkapp.com/support/article/1002-getting-started-with-postmark
+    tier: A
+    essential: false
+    facts: Free developer plan includes 100 test emails per month.
+  - url: https://postmarkapp.com/why
+    tier: A
+    essential: false
+    facts: Plans start at $15 per month for 10,000 emails.
+  - url: https://postmarkapp.com/developer/api/email-api
+    tier: A
+    essential: true
+    facts: Batch endpoint accepts up to 500 messages per API call and up to 50 MB payload including attachments.
+  - url: https://postmarkapp.com/developer/user-guide/send-email-with-api
+    tier: A
+    essential: true
+    facts: Up to 50 recipients per message, To, Cc and Bcc totalled.
+  - url: https://postmarkapp.com/developer/user-guide/send-email-with-api/batch-emails
+    tier: A
+    essential: false
+    facts: Batch sending (500 messages per call), candidate.
+  - url: https://postmarkapp.com/support/article/1180-what-does-errorcode-300-mean
+    tier: A
+    essential: false
+    facts: Maximum of 50 recipients per email message (To, Cc, Bcc).
+  - url: https://postmarkapp.com/developer/api/templates-api
+    tier: A
+    essential: false
+    facts: Batch with templates, up to 500 messages per API call.
+  - url: https://postmarkapp.com/developer/api/bulk-email
+    tier: A
+    essential: true
+    facts: Bulk API, as many recipients as needed per call within a 50 MB payload including attachments.
+
+  # ---- Tier B ----
+  - url: https://postmarkapp.com/developer/api/overview
+    tier: B
+    facts: HTTP 413 above 10 MB for the Email API and 50 MB total payload for the batch API.
+  - url: https://postmarkapp.com/support/article/1056-what-are-the-attachment-and-email-size-limits
+    tier: B
+    facts: TextBody and HtmlBody up to 5 MB each; total message size 10 MB; batch payload 50 MB.
+  - url: https://postmarkapp.com/support/article/do-we-have-rate-limits-for-smtp
+    tier: B
+    facts: Recommended at most 10 concurrent SMTP connections per IP; not enforced.
+  - url: https://postmarkapp.com/dedicated-ips
+    tier: B
+    facts: Dedicated IP eligibility, at least 300,000 messages a month.
+  - url: https://postmarkapp.com/support/article/1099-why-doesnt-the-attachment-content-of-my-inbound-message-show-up-in-activity
+    tier: B
+    facts: Inbound message size limit 35 MB.
+  - url: https://postmarkapp.com/support/article/will-the-free-25-000-signup-credits-renew-every-month
+    tier: B
+    facts: Legacy credit model (25,000 signup credits; no sending limits for transactional email); superseded by monthly plans.
+
+out_of_scope:
+  - url: https://postmarkapp.com/support/article/1087-dmarc-faq
+    reason: DMARC Digests service limits.
+  - url: https://postmarkapp.com/support/article/1088-dmarc-reporting-tool-faq
+    reason: DMARC Digests service limits.
