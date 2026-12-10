@@ -1,0 +1,129 @@
+# Independent exploration of Mailgun (decision D12), done before looking at any pipeline
+# output for this API. Its URLs join the S1 runs in the pool (`python -m amint4api.cli pool
+# mailgun`). Tier and essential are a first judgement, to be confirmed in sources.yaml.
+api: mailgun
+checked: 2026-12-10
+built_by: Claude (Claude in Chrome), blind to the S1 runs of 2026-12-10, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as MailerSend)
+coverage:
+  pricing_page: https://www.mailgun.com/pricing/ (text, comparison table and links)
+  help_center: 185 articles of help.mailgun.com (Zendesk API, en-us), all screened by title and by numeric pattern; 20 read
+  developer_docs: 630 pages of https://documentation.mailgun.com/sitemap.xml under /docs/mailgun/ and /docs/validate/, all fetched and screened with two numeric patterns; candidates read
+  marketing_site: 92 English pages of https://www.mailgun.com/sitemap_index.xml whose path names pricing, plans, limits, products, features or enterprise; screened by pattern
+scope: >
+  Mailgun Send (the Product API sold on the seed page), including what its plans sell as
+  add-ons (extra emails, validations, dedicated IPs). Mailgun Optimize and Mailgun Inspect
+  have their own pricing pages and plans; they are treated as separate products and left out
+  (to be confirmed by Daniel before the reference is written). Their pricing pages are listed
+  under out_of_scope for traceability, not in `urls`.
+not_included_on_purpose: >
+  Deliverability advice that mentions volumes per hour or day (best-practice pages), the
+  "100 emails/day" call to action repeated on every marketing page, pagination `limit`
+  parameters, provisioning limits (domains, routes, webhooks, tags, forwards recipients),
+  release notes, comparisons with other providers, translations.
+
+urls:
+  # ---- Tier A ----
+  - url: https://www.mailgun.com/pricing/
+    tier: A
+    essential: true
+    facts: Plans Free, Basic, Foundation, Scale (and Growth, named in the FAQ); monthly prices; emails per month or per day included; extra emails from a price per 1,000 and validations from a price per 100, by plan; dedicated IP at $59/IP/month; volume selector and currency selector.
+  - url: https://help.mailgun.com/hc/en-us/articles/6745531451547-What-happens-if-I-send-more-emails-than-my-monthly-plan-provides
+    tier: A
+    essential: true
+    facts: Overage price per 1,000 emails by plan (Basic, Foundation, Scale) and volume tier.
+  - url: https://help.mailgun.com/hc/en-us/articles/6749887012891-What-happens-if-I-perform-more-validations-than-my-monthly-plan-provides
+    tier: A
+    essential: true
+    facts: Overage price per 100 validations by plan, in graduated tiers (first 5,000, next 45,000, ...).
+  - url: https://help.mailgun.com/hc/en-us/articles/203068914-What-does-the-Free-plan-offer
+    tier: A
+    essential: false
+    facts: Free plan, 100 messages per day, no credit card.
+  - url: https://help.mailgun.com/hc/en-us/articles/360011701634-Where-can-I-find-my-Mailgun-invoices
+    tier: A
+    essential: true
+    facts: Billing period is the calendar month in UTC (usage from the 1st at 00:00:00 UTC to the last day at 23:59:59 UTC); prepayment minimum of $1,500.
+  - url: https://help.mailgun.com/hc/en-us/articles/360048661093-Can-you-explain-pay-as-you-go-PAYG-billing
+    tier: A
+    essential: true
+    facts: Flex plan (pay as you go), first 1,000 messages a month invoiced at $0. Flex is not on the current pricing page; whether it enters the reference is a modelling decision.
+  - url: https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview
+    tier: A
+    essential: true
+    facts: Default rate limits per account - /messages 80,000 API calls per 10 seconds; /logs 200,000 recipients per second; /domains 10 per second; all other endpoints 300 requests per second. HTTP 429 (420 for the recipients rate limit of /messages); X-RateLimit headers.
+  - url: https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/metrics/rate-limits-and-quotas
+    tier: A
+    essential: true
+    facts: Metrics API, 500 requests every 10 seconds.
+  - url: https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/forwards/get-v3-forwards
+    tier: A
+    essential: true
+    facts: Listing and searching forwards, including pagination, limited to one request per second per account.
+  - url: https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/batch-sending
+    tier: A
+    essential: true
+    facts: Maximum of 1,000 recipients per batch send.
+  - url: https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/messages/post-v3--domain-name--messages
+    tier: A
+    essential: false
+    facts: Send endpoint; maximum 1,000 recipients per batch; custom options limited to 16KB.
+  - url: https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/messages/post-v3--domain-name--messages-mime
+    tier: A
+    essential: false
+    facts: MIME send endpoint; same per-request limits as the send endpoint.
+  - url: https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/messages
+    tier: A
+    essential: false
+    facts: Messages section; maximum 1,000 recipients per batch.
+  - url: https://documentation.mailgun.com/docs/mailgun/user-manual/templates/variables
+    tier: A
+    essential: false
+    facts: A batch can contain up to 1,000 recipients.
+
+  # ---- Tier B ----
+  - url: https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/send-http
+    tier: B
+    facts: Maximum message size 25MB, on the uncompressed body; rate limits in place.
+  - url: https://documentation.mailgun.com/docs/validate/bulk-valid-ir
+    tier: B
+    facts: Bulk validation, file up to 25MB, no limit on addresses; at most 5 validation jobs in parallel.
+  - url: https://documentation.mailgun.com/docs/validate/bulk_valid_preview
+    tier: B
+    facts: Bulk validation preview, file up to 25MB; maximum number of previews processed in parallel.
+  - url: https://help.mailgun.com/hc/en-us/articles/115001124753-Why-does-my-account-have-an-hourly-sending-limitation
+    tier: B
+    facts: Accounts under review limited (for example 100 messages per hour) until business verification.
+  - url: https://documentation.mailgun.com/docs/mailgun/user-manual/domains/domains-verify
+    tier: B
+    facts: Unverified domains are subject to a sending limit of 300 emails per day.
+  - url: https://documentation.mailgun.com/docs/mailgun/user-manual/domains/domains-sandbox
+    tier: B
+    facts: Sandbox domain, up to 5 authorized recipients; one route.
+  - url: https://help.mailgun.com/hc/en-us/articles/217531258-Authorized-Recipients
+    tier: B
+    facts: Free plan without credit card or sandbox domain - sending only to authorized recipients, up to 5.
+  - url: https://help.mailgun.com/hc/en-us/articles/4402611589915-Configuring-the-account-custom-message-limit
+    tier: B
+    facts: Custom message limit set by the account, per calendar month; notifications at 50% and 75%; account disabled until the next month when reached.
+  - url: https://help.mailgun.com/hc/en-us/articles/26016288026907-API-Key-Roles
+    tier: B
+    facts: Repeats the custom message limit (calendar month, 50%/75% notices, disabled until next month).
+  - url: https://documentation.mailgun.com/docs/mailgun/user-manual/api-key-mgmt/rbac-mgmt
+    tier: B
+    facts: Custom sending limits for subaccounts; notices at 50% and 75%; disabled at 100% until the beginning of the next period.
+  - url: https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/custom-message-limit
+    tier: B
+    facts: Endpoints to get, set and delete the monthly custom sending limit.
+  - url: https://www.mailgun.com/enterprise/burst-sending/
+    tier: B
+    facts: Enterprise Rapid Fire throughput SLA, up to 72 million message requests an hour (1.2 million a minute).
+  - url: https://www.mailgun.com/solutions/rapid-fire-email-service/
+    tier: B
+    facts: Rapid Fire performance tiers, delivery attempts of up to 15,000,000 messages per hour.
+
+out_of_scope:
+  - url: https://www.mailgun.com/pricing/optimize/
+    reason: Mailgun Optimize, separate product with its own plans.
+  - url: https://www.mailgun.com/pricing/inspect/
+    reason: Mailgun Inspect, separate product with its own plans.
