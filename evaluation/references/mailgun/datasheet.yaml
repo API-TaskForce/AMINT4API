@@ -1,7 +1,10 @@
 # Reference Datasheet of Mailgun (ACM2YAML 0.3), written by hand.
 #
-# Status: draft by Claude (2026-12-10), to be checked by an independent reviewer and then
-#   reviewed by Daniel Ruiz López before any S3-S6 run on Mailgun (decision D15).
+# Status: draft by Claude (2026-12-10), revised after an independent check by another model
+#   (ChatGPT, 32 findings, triaged in references/mailgun/review_2026-12-10.md). Committed before
+#   any S3-S6 run. The review by Daniel Ruiz López is postponed until after the runs, as on
+#   MailerSend; under D13 it can then fix only factual errors (with a dated note and an
+#   adjudication record), not modelling choices.
 # Sources: only the pages of evaluation/references/mailgun/sources.yaml, read from the pooled
 #   snapshot evaluation/snapshots/mailgun/2026-12-10/ (what the pipeline reads). Page ids are
 #   given as [Sxx]; the id-to-URL table is in `metadata`. The live pricing page renders other
@@ -15,6 +18,14 @@
 # Conventions C1, C2, C3 (decision D13) applied as on MailerSend. Same accepted deviations from
 #   0.3: an endpoint may list several quotas; `max: null` means no page states the total;
 #   `window_type` only where a page states the reset.
+# Paths: the path of each operation as its API reference page writes it, without method or
+#   leading slash. A limit that a page states for a family of paths (/messages, /logs, /domains,
+#   the Metrics API) is written on the operations of that family that the cited pages document.
+#   Pages cited only for a path (no ACM fact, so not in sources.yaml) are in
+#   `metadata.path_sources`.
+# Revisions:
+#   2026-12-10, before any S3-S6 run: independent check by another model (ChatGPT, 32 findings),
+#     triaged in references/mailgun/review_2026-12-10.md.
 
 associated_saas: Mailgun
 type: partial_saas         # not scored (D11)
@@ -27,6 +38,7 @@ consumption_units:
   - validations
   - requests
   - recipients             # only in the /logs rate, as [S04] states it
+  - domains                # only in the /domains rate, as [S04] states it
 
 capacity:
   # --- Emails. Usage is counted per billing period, the calendar month in UTC [S438]; overage
@@ -46,13 +58,13 @@ capacity:
     unit: emails
     period: {value: 1, unit: MONTH}
     window_type: fixed_billing_cycle                    # [S438][S29]
-    overage_cost: {price: 1.30, value: 1000}            # [S07] "from $1.30"; [S29] 50,000 tier
+    overage_cost: {price: 1.30, value: 1000}            # [S07] "from $1.30"; [S29] first tier of Foundation (50,000); lower tiers in extensions
   quota_email_scale:
     value: 100000                                       # [S07]
     unit: emails
     period: {value: 1, unit: MONTH}
     window_type: fixed_billing_cycle                    # [S438][S29]
-    overage_cost: {price: 1.10, value: 1000}            # [S07] "from $1.10"; [S29] 100,000 tier
+    overage_cost: {price: 1.10, value: 1000}            # [S07] "from $1.10"; [S29] first tier of Scale (100,000); lower tiers in extensions
 
   # --- Validations included in Scale (convention C3 does not apply to Basic and Foundation:
   #     they buy validations per use, with no allowance; prices in extensions).
@@ -67,7 +79,7 @@ max_power:
   rate_requests_global:   {value: 300,    unit: requests,   period: {value: 1,  unit: SECOND}}   # all other endpoints, per account [S04]
   rate_messages:          {value: 80000,  unit: requests,   period: {value: 10, unit: SECOND}}   # /messages, per account [S04]
   rate_logs:              {value: 200000, unit: recipients, period: {value: 1,  unit: SECOND}}   # /logs, per account [S04]
-  rate_domains:           {value: 10,     unit: requests,   period: {value: 1,  unit: SECOND}}   # /domains, per account [S04]
+  rate_domains:           {value: 10,     unit: domains,    period: {value: 1,  unit: SECOND}}   # /domains, "10 domains per second, per account" [S04]
   rate_metrics:           {value: 500,    unit: requests,   period: {value: 10, unit: SECOND}}   # Metrics API [S19]
   rate_forwards_search:   {value: 1,      unit: requests,   period: {value: 1,  unit: SECOND}}   # forwards with a non-empty search, per account [S439]
 
@@ -79,93 +91,93 @@ plans:
       /*: {rate: rate_requests_global}
       v3/{domain_name}/messages:
         quota: quota_email_daily_free
-        rate: rate_messages
+        rate: rate_messages                             # [S04] /messages
         workload: {unit: emails, min: 1, max: null, description: "up to 1,000 recipients per batch [S06][S15]; how recipients count against the email quota is not stated (C2)"}
       v3/{domain_name}/messages.mime:
         quota: quota_email_daily_free
-        rate: rate_messages                             # /messages family [S04]
+        rate: rate_messages                             # [S04] /messages family, path [S36]
         workload: {unit: emails, min: 1, max: null, description: "up to 1,000 recipients per batch [S36]; not stated how they count (C2)"}
-      v1/analytics/logs: {rate: rate_logs}
-      v4/domains: {rate: rate_domains}                  # /domains family [S04]
-      v1/analytics/metrics: {rate: rate_metrics}
-      v1/analytics/usage/metrics: {rate: rate_metrics}
-      v3/forwards:
+      v1/analytics/logs: {rate: rate_logs}             # [S04] /logs; path [S260]
+      v4/domains: {rate: rate_domains}                  # [S04] /domains; path [S58]
+      v1/analytics/metrics: {rate: rate_metrics}       # [S19]; path [S200]
+      v1/analytics/usage/metrics: {rate: rate_metrics} # [S19]; path [S143]
+      v3/forwards:                                      # [S439]
         with_search: {rate: rate_forwards_search}
       # no validations: the pricing table gives them to Basic and Foundation as an add-on and
       # includes them in Scale only [S07]
 
   basic:
     price: 15.00                                        # [S07] "Starting at $15/mo", 10,000 emails
-    period: {value: 1, unit: MONTH}
+    period: {value: 1, unit: MONTH}                     # [S07] "/mo"
     endpoints:
       /*: {rate: rate_requests_global}
       v3/{domain_name}/messages:
         quota: quota_email_basic
-        rate: rate_messages
+        rate: rate_messages                             # [S04] /messages
         workload: {unit: emails, min: 1, max: null, description: "up to 1,000 recipients per batch [S06][S15]; not stated how they count (C2)"}
       v3/{domain_name}/messages.mime:
         quota: quota_email_basic
-        rate: rate_messages
+        rate: rate_messages                             # [S04] /messages family, path [S36]
         workload: {unit: emails, min: 1, max: null, description: "up to 1,000 recipients per batch [S36]; not stated how they count (C2)"}
-      v4/address/validate:                              # convention C1; add-on [S07]
+      v4/address/validate:                              # convention C1; add-on [S07]; path [S147]
         workload: {unit: validations, min: 1, max: null, description: "one address per request; how it counts is not stated (C2)"}
-      v4/address/validate/bulk/{list_id}:               # convention C1
+      v4/address/validate/bulk/{list_id}:               # convention C1; path [S146]
         workload: {unit: validations, min: 1, max: null, description: "no limit on the number of addresses; file up to 25MB [S146]"}
-      v1/analytics/logs: {rate: rate_logs}
-      v4/domains: {rate: rate_domains}
-      v1/analytics/metrics: {rate: rate_metrics}
-      v1/analytics/usage/metrics: {rate: rate_metrics}
-      v3/forwards:
+      v1/analytics/logs: {rate: rate_logs}             # [S04] /logs; path [S260]
+      v4/domains: {rate: rate_domains}                  # [S04] /domains; path [S58]
+      v1/analytics/metrics: {rate: rate_metrics}       # [S19]; path [S200]
+      v1/analytics/usage/metrics: {rate: rate_metrics} # [S19]; path [S143]
+      v3/forwards:                                      # [S439]
         with_search: {rate: rate_forwards_search}
 
   foundation:
     price: 35.00                                        # [S07] 50,000 emails; free for 1 month (extensions)
-    period: {value: 1, unit: MONTH}
+    period: {value: 1, unit: MONTH}                     # [S07] "/mo"
     endpoints:
       /*: {rate: rate_requests_global}
       v3/{domain_name}/messages:
         quota: quota_email_foundation
-        rate: rate_messages
+        rate: rate_messages                             # [S04] /messages
         workload: {unit: emails, min: 1, max: null, description: "up to 1,000 recipients per batch [S06][S15]; not stated how they count (C2)"}
       v3/{domain_name}/messages.mime:
         quota: quota_email_foundation
-        rate: rate_messages
+        rate: rate_messages                             # [S04] /messages family, path [S36]
         workload: {unit: emails, min: 1, max: null, description: "up to 1,000 recipients per batch [S36]; not stated how they count (C2)"}
-      v4/address/validate:                              # convention C1; add-on [S07][S30]
+      v4/address/validate:                              # convention C1; add-on [S07][S30]; path [S147]
         workload: {unit: validations, min: 1, max: null, description: "one address per request; how it counts is not stated (C2)"}
-      v4/address/validate/bulk/{list_id}:               # convention C1
+      v4/address/validate/bulk/{list_id}:               # convention C1; path [S146]
         workload: {unit: validations, min: 1, max: null, description: "no limit on the number of addresses; file up to 25MB [S146]"}
-      v1/analytics/logs: {rate: rate_logs}
-      v4/domains: {rate: rate_domains}
-      v1/analytics/metrics: {rate: rate_metrics}
-      v1/analytics/usage/metrics: {rate: rate_metrics}
-      v3/forwards:
+      v1/analytics/logs: {rate: rate_logs}             # [S04] /logs; path [S260]
+      v4/domains: {rate: rate_domains}                  # [S04] /domains; path [S58]
+      v1/analytics/metrics: {rate: rate_metrics}       # [S19]; path [S200]
+      v1/analytics/usage/metrics: {rate: rate_metrics} # [S19]; path [S143]
+      v3/forwards:                                      # [S439]
         with_search: {rate: rate_forwards_search}
 
   scale:
     price: 90.00                                        # [S07] 100,000 emails; free for 1 month (extensions)
-    period: {value: 1, unit: MONTH}
+    period: {value: 1, unit: MONTH}                     # [S07] "/mo"
     endpoints:
       /*: {rate: rate_requests_global}
       v3/{domain_name}/messages:
         quota: quota_email_scale
-        rate: rate_messages
+        rate: rate_messages                             # [S04] /messages
         workload: {unit: emails, min: 1, max: null, description: "up to 1,000 recipients per batch [S06][S15]; not stated how they count (C2)"}
       v3/{domain_name}/messages.mime:
         quota: quota_email_scale
-        rate: rate_messages
+        rate: rate_messages                             # [S04] /messages family, path [S36]
         workload: {unit: emails, min: 1, max: null, description: "up to 1,000 recipients per batch [S36]; not stated how they count (C2)"}
-      v4/address/validate:                              # convention C1
-        quota: quota_validations_scale
+      v4/address/validate:                              # convention C1; path [S147]
+        quota: quota_validations_scale                  # [S07]
         workload: {unit: validations, min: 1, max: null, description: "one address per request; how it counts is not stated (C2)"}
-      v4/address/validate/bulk/{list_id}:               # convention C1
-        quota: quota_validations_scale
+      v4/address/validate/bulk/{list_id}:               # convention C1; path [S146]
+        quota: quota_validations_scale                  # [S07]
         workload: {unit: validations, min: 1, max: null, description: "no limit on the number of addresses; file up to 25MB [S146]"}
-      v1/analytics/logs: {rate: rate_logs}
-      v4/domains: {rate: rate_domains}
-      v1/analytics/metrics: {rate: rate_metrics}
-      v1/analytics/usage/metrics: {rate: rate_metrics}
-      v3/forwards:
+      v1/analytics/logs: {rate: rate_logs}             # [S04] /logs; path [S260]
+      v4/domains: {rate: rate_domains}                  # [S04] /domains; path [S58]
+      v1/analytics/metrics: {rate: rate_metrics}       # [S19]; path [S200]
+      v1/analytics/usage/metrics: {rate: rate_metrics} # [S19]; path [S143]
+      v3/forwards:                                      # [S439]
         with_search: {rate: rate_forwards_search}
 
   enterprise:
@@ -173,31 +185,32 @@ plans:
     endpoints:
       /*: {rate: rate_requests_global}
       v3/{domain_name}/messages:
-        rate: rate_messages
+        rate: rate_messages                             # [S04] /messages
         workload: {unit: emails, min: 1, max: null, description: "up to 1,000 recipients per batch [S06][S15]; not stated how they count (C2)"}
       v3/{domain_name}/messages.mime:
-        rate: rate_messages
+        rate: rate_messages                             # [S04] /messages family, path [S36]
         workload: {unit: emails, min: 1, max: null, description: "up to 1,000 recipients per batch [S36]; not stated how they count (C2)"}
-      v4/address/validate:                              # convention C1; "everything in the Scale plan" [S07]
+      v4/address/validate:                              # convention C1; "everything in the Scale plan" [S07]; path [S147]
+        # no quota: the snapshot gives no Enterprise quantities, so Scale's 5,000 is not inherited
         workload: {unit: validations, min: 1, max: null, description: "one address per request; how it counts is not stated (C2)"}
-      v4/address/validate/bulk/{list_id}:               # convention C1
+      v4/address/validate/bulk/{list_id}:               # convention C1; path [S146]
         workload: {unit: validations, min: 1, max: null, description: "no limit on the number of addresses; file up to 25MB [S146]"}
-      v1/analytics/logs: {rate: rate_logs}
-      v4/domains: {rate: rate_domains}
-      v1/analytics/metrics: {rate: rate_metrics}
-      v1/analytics/usage/metrics: {rate: rate_metrics}
-      v3/forwards:
+      v1/analytics/logs: {rate: rate_logs}             # [S04] /logs; path [S260]
+      v4/domains: {rate: rate_domains}                  # [S04] /domains; path [S58]
+      v1/analytics/metrics: {rate: rate_metrics}       # [S19]; path [S200]
+      v1/analytics/usage/metrics: {rate: rate_metrics} # [S19]; path [S143]
+      v3/forwards:                                      # [S439]
         with_search: {rate: rate_forwards_search}
 
 conflicts:
-  - field: re-enabling the account after the custom message limit is reached
+  - field: Rapid Fire delivery guarantee
     values:
-      - {value: "disabled until you choose to re-enable the account", source: S38}
-      - {value: "disabled until the beginning of the following month", source: [S73, S13]}
-  - field: Rapid Fire maximum throughput
-    values:
-      - {value: "up to 72 million message requests an hour (1.2 million a minute)", source: [S85, S205]}
+      - {value: "99% attempted delivery of up to 15 million messages within the first five minutes of sending", source: [S85, S205]}
       - {value: "delivery attempts of up to 15,000,000 messages per hour", source: S442}
+  - field: sending from a custom domain on the Free plan without a credit card
+    values:
+      - {value: "1 custom domain can be added, verified and utilized to send email; no credit card required", source: S09}
+      - {value: "Free plan without credit card information: restricted to sending to authorized recipients", source: S307}
 
 extensions:
   account_states:
@@ -214,6 +227,8 @@ extensions:
     yearly_plans: {value: false, rule: "no official yearly payment options; prepayments allowed", source: S438}
     prepayment_minimum: {value: 1500, currencies: [USD, GBP, EUR], refundable: false, source: S438}
     extra_usage_can_be_deactivated: {value: false, source: [S29, S30]}
+    upgrade_within_cycle: {rule: "excess emails or validations are not billed if the plan is upgraded before the end of the billing cycle; they are deducted from the new allocation", source: [S29, S30]}
+    overage_from_prices: {rule: "the 'from' prices of S07 equal the first tier of each plan in S29; lower prices apply at higher volume tiers", source: [S07, S29]}
     plan_sizes: {emails_per_month: [10000, 50000, 100000, 250000, 500000, 750000, 1000000, 2500000], rule: "volume selector; prices per size are not in the snapshot", source: S07}
     other_currencies: [EUR, GBP]                        # [S07]
     email_overage_by_volume_tier:                       # per 1,000 emails; "how many messages your account has sent so far during the month" [S29]
@@ -245,6 +260,7 @@ extensions:
   channels:
     api_per_client_ip: {value: 1500, unit: requests, period: {value: 1, unit: SECOND}, scope: client IP, source: S152}
     smtp_per_client_ip: {value: 1500, unit: requests, period: {value: 1, unit: SECOND}, scope: client IP, source: S152}
+    smtp_batch_recipients: {value: 1000, rule: "batch sending through an SMTP session, same maximum as the API", source: S15}
   concurrency:
     connections: {rule: "no concurrent connection or simultaneous request limits", source: S152}
     bulk_validation_jobs_in_parallel: {value: 5, source: S146}
@@ -252,17 +268,26 @@ extensions:
   request_limits:
     - {endpoint: "v3/{domain_name}/messages", what: message size, value: 25, unit: MB, context: "uncompressed body", source: [S02, S152]}
     - {endpoint: "v3/{domain_name}/messages", what: "custom options (o:, h:, v:, t:)", value: 16, unit: KB, source: S06}
+    - {endpoint: "v3/{domain_name}/messages.mime", what: message size, value: 25, unit: MB, context: "uncompressed body; S02 covers both HTTP modes", source: S02}
+    - {endpoint: "v3/{domain_name}/messages.mime", what: "send options (o:, h:, v:, t:)", value: 16, unit: KB, source: S36}
     - {endpoint: "v4/address/validate/bulk/{list_id}", what: file size, value: 25, unit: MB, source: S146}
     - {endpoint: "v4/address/validate/preview/{list_id}", what: file size, value: 25, unit: MB, source: S288}
   consumption_rules:
     - {rule: "List Health Preview is a free analysis (no validations consumed)", source: S288}
+    - {rule: "copies sent with o:archive-to are accounted for and billed as delivered messages", endpoints: ["v3/{domain_name}/messages", "v3/{domain_name}/messages.mime"], source: [S06, S36]}
+    - {rule: "Basic has no daily email limit", source: S07}
     - {rule: "the recipients rate limit of /messages answers HTTP 420 (no value stated)", source: S04}
   custom_message_limit:
-    rule: "account-defined cap on messages per calendar month; notices at 50% and 75%; sending halted when reached" # [S73][S13][S38]; re-enable rule in conflicts
+    rule: "account-defined cap on messages per calendar month; notices at 50% and 75%; sending halted when reached" # [S73][S13][S38]
+    reenable: "the user may re-enable earlier (adjust the limit, by API or dashboard, or upgrade); otherwise the account re-enables automatically at the start of the next calendar month" # [S38][S13]
+    scope: "set per region when the account has domains in both US and EU; a region without it has no limit" # [S38]
+    subaccounts: "separate custom sending limits per subaccount" # [S13][S73]
     endpoints: [v5/accounts/limit/custom/monthly]       # [S12]
-  sla:
+  sla:                                                 # Rapid Fire SLAs are part of Enterprise [S07]
+    rapid_fire_throughput: {value: 72000000, unit: message requests, period: {value: 1, unit: HOUR}, rule: "1.2 million a minute; from queue entry to attempted delivery", source: [S85, S205]}
+    rapid_fire_delivery: {rule: "see conflicts: 15 million within five minutes [S85][S205] or 15,000,000 per hour [S442]"}
     throughput: {value: 20000, unit: emails, period: {value: 1, unit: SECOND}, rule: "accepted by the service; attachments under 25 MB", source: S413}
-    delivery: {rule: "99.0% transmitted within the hour, up to 1.5 million messages per hour", source: S413}
+    delivery: {rule: "99.0% of messages (attachments under 25 MB) get an initial delivery attempt within five minutes of receipt, for up to 1.5 million messages in any single hour", source: S413}
   plan_mentions:
     growth: {rule: "named only in the dedicated-IP FAQ; no price or allowance in the snapshot", source: S07}
 
@@ -295,3 +320,11 @@ metadata:
     - {id: S439, url: "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/forwards/get-v3-forwards"}
     - {id: S441, url: "https://documentation.mailgun.com/docs/mailgun/user-manual/domains/domains-verify"}
     - {id: S442, url: "https://www.mailgun.com/solutions/rapid-fire-email-service/"}
+    - {id: S46, url: "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/messages"}
+    - {id: S440, url: "https://documentation.mailgun.com/docs/mailgun/user-manual/templates/variables"}
+  path_sources:                                         # cited only for an endpoint path; no ACM fact
+    - {id: S147, url: "https://documentation.mailgun.com/docs/validate/single-valid-ir"}
+    - {id: S58, url: "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/domains"}
+    - {id: S260, url: "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/logs"}
+    - {id: S143, url: "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/metrics/post-v1-analytics-usage-metrics"}
+    - {id: S200, url: "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/metrics/post-v1-analytics-metrics"}

@@ -1,7 +1,7 @@
 api: mailgun
 checked: 2026-12-10
 pool: evaluation/snapshots/mailgun/2026-12-10 (442 URLs - 3 S1 runs of v2.1.0 and the exploration; 437 downloaded after one retry, 5 still HTTP 403)
-built_by: Claude, judged from the snapshot Markdown, to be reviewed independently and by Daniel Ruiz López
+built_by: Claude, judged from the snapshot Markdown; independent check by ChatGPT (review_2026-12-10.md); review by Daniel Ruiz López postponed until after the runs (facts only, D13)
 procedure: evaluation/references/README.md; decisions D12 and D15
 exploration: references/mailgun/exploration.yaml, committed (352c4b4) before the first S1 run
 judgement: >
@@ -18,7 +18,9 @@ scope: >
 rules_added_in_this_judgement: >
   A call to action repeated in the banner of marketing pages ("send up to 100 emails/day free",
   "packages start at $15/month") is not a source: it repeats the pricing page and is promotional.
-deviation: none known. The pool was judged after seeing which URLs the S1 runs returned, but
+deviation: >
+  The banner rule above was added during the judgement, after the criterion was fixed; it only
+  excludes promotional repetitions of the pricing page and changes no tier-A essential page. The pool was judged after seeing which URLs the S1 runs returned, but
   not any later output (no S3-S6 run exists for Mailgun).
 
 sources:
@@ -32,29 +34,30 @@ sources:
   - {id: S438, url: "https://help.mailgun.com/hc/en-us/articles/360011701634-Where-can-I-find-my-Mailgun-invoices", tier: A, essential: true, categories: [window, billing],
      facts: "Billing period = calendar month in UTC; invoice on the 1st; no yearly plans; prepayment minimum $1,500."}
   - {id: S04, url: "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview", tier: A, essential: true, categories: [rate_limits],
-     facts: "Per account - /messages 80,000 API calls per 10 seconds; /logs 200,000 recipients per second; /domains 10 per second; other endpoints 300 requests per second; 429 (420 for the recipients rate limit of /messages); X-RateLimit headers."}
+     facts: "Per account - /messages 80,000 API calls per 10 seconds; /logs 200,000 recipients per second; /domains 10 domains per second; other endpoints 300 requests per second; 429 (420 for the recipients rate limit of /messages); X-RateLimit headers."}
   - {id: S19, url: "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/metrics/rate-limits-and-quotas", tier: A, essential: true, categories: [rate_limits],
      facts: "Metrics API, 500 requests every 10 seconds."}
   - {id: S439, url: "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/forwards/get-v3-forwards", tier: A, essential: true, categories: [rate_limits, endpoints],
      facts: "GET v3/forwards with a non-empty search, pagination included, one request per second per account."}
   - {id: S15, url: "https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/batch-sending", tier: A, essential: true, categories: [endpoints, crf],
-     facts: "Maximum 1,000 recipients per batch."}
+     facts: "Maximum 1,000 recipients per batch, through the API or an SMTP session (the SMTP scope is only here)."}
   - {id: S152, url: "https://mailgun.com/ai-info", tier: A, essential: true, categories: [rate_limits, concurrency],
      facts: "1,500 API requests per second per client IP; 1,500 SMTP requests per second per client IP; no concurrent connection limits; maximum 25 MB per message."}
   - {id: S09, url: "https://help.mailgun.com/hc/en-us/articles/203068914-What-does-the-Free-plan-offer", tier: A, essential: false, categories: [quotas],
      facts: "Free plan, 100 messages per day, no credit card."}
   - {id: S06, url: "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/messages/post-v3--domain-name--messages", tier: A, essential: false, categories: [endpoints, crf],
-     facts: "POST v3/{domain_name}/messages; maximum 1,000 recipients per batch."}
-  - {id: S36, url: "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/messages/post-v3--domain-name--messages-mime", tier: A, essential: false, categories: [endpoints, crf],
-     facts: "POST v3/{domain_name}/messages.mime; maximum 1,000 recipients per batch."}
+     facts: "POST v3/{domain_name}/messages; maximum 1,000 recipients per batch; custom options limited to 16KB; archive-to copies billed as delivered messages."}
+  - {id: S36, url: "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/messages/post-v3--domain-name--messages-mime", tier: A, essential: true, categories: [endpoints, crf],
+     facts: "POST v3/{domain_name}/messages.mime (path given only here); maximum 1,000 recipients per batch; send options limited to 16KB; archive-to copies billed as delivered messages."}
   - {id: S46, url: "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/messages", tier: A, essential: false, categories: [endpoints, crf],
      facts: "Messages section; maximum 1,000 recipients per batch."}
+  - {id: S146, url: "https://documentation.mailgun.com/docs/validate/bulk-valid-ir", tier: A, essential: true, categories: [endpoints, crf, concurrency],
+     facts: "POST v4/address/validate/bulk/{list_id} (consumes validations); no limit on the number of addresses, file up to 25MB; 5 jobs in parallel."}
   - {id: S440, url: "https://documentation.mailgun.com/docs/mailgun/user-manual/templates/variables", tier: A, essential: false, categories: [crf],
      facts: "A batch can contain up to 1,000 recipients."}
 
   # ---- Tier B ----
   - {id: S02, url: "https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/send-http", tier: B, facts: "Maximum message size 25MB, uncompressed."}
-  - {id: S146, url: "https://documentation.mailgun.com/docs/validate/bulk-valid-ir", tier: B, facts: "Bulk validation file up to 25MB, no limit on addresses; 5 jobs in parallel."}
   - {id: S288, url: "https://documentation.mailgun.com/docs/validate/bulk_valid_preview", tier: B, facts: "List health preview is free; file up to 25MB; 10 previews in parallel."}
   - {id: S20, url: "https://help.mailgun.com/hc/en-us/articles/115001124753-Why-does-my-account-have-an-hourly-sending-limitation", tier: B, facts: "Accounts under review limited (e.g. 100 messages per hour) until business verification."}
   - {id: S441, url: "https://documentation.mailgun.com/docs/mailgun/user-manual/domains/domains-verify", tier: B, facts: "Unverified domains: sending limit of 300 emails per day."}
