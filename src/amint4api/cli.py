@@ -181,14 +181,33 @@ def run_generate_cmd(slug: str) -> None:
           f"time: {totals['seconds']}s")
 
 
-def run_all_cmd(slug: str, pool: str | None) -> None:
+def pool_cmd(slug: str) -> None:
+    from .pipeline import _exploration_urls, build_pool, discovery_runs
     api = load_api(slug)
     if api.get("split") == "evaluation" and "dev" in __version__:
         sys.exit(f"'{slug}' is an evaluation API and this is a development version ({__version__}).")
-    run, out = run_pipeline(api, Settings(), pool_date=pool)
+    runs = discovery_runs(slug)
+    extra = _exploration_urls(slug)
+    snap, index = build_pool(slug, runs, extra)
+    pool = json.loads((snap / "pool.json").read_text(encoding="utf-8"))
+    print(f"Pool: {snap}")
+    print(f"S1 runs: {pool['runs']}")
+    print(f"URLs: {len(pool['sources'])}  only in the exploration: {pool['only_exploration']}  "
+          f"downloaded: {index['stats']['ok']}  failed: {index['stats']['failed']}  "
+          f"needs render: {index['stats']['needs_render']}  ~tokens: {index['stats']['approx_tokens']}")
+
+
+def run_all_cmd(slug: str, pool: str | None, reuse_discovery: bool = False) -> None:
+    api = load_api(slug)
+    if api.get("split") == "evaluation" and "dev" in __version__:
+        sys.exit(f"'{slug}' is an evaluation API and this is a development version ({__version__}).")
+    run, out = run_pipeline(api, Settings(), pool_date=pool, reuse_discovery=reuse_discovery)
     meta = json.loads((run.dir / "run.json").read_text(encoding="utf-8"))
     totals, stages = meta["totals"], meta["stages"]
     print(f"Run: {run.dir}")
+    if meta.get("discovery_reused_from"):
+        print(f"S1 reused from {meta['discovery_reused_from']} (${meta['discovery_cost_usd']:.4f}, "
+              f"{meta['discovery_seconds']:.0f}s, not included in the totals below)")
     print(f"Snapshot: {meta.get('snapshot')} ({meta.get('snapshot_mode')})  "
           f"pages added to the pool: {len(meta.get('pages_added_to_pool', []))}")
     for name, st in stages.items():
@@ -267,9 +286,17 @@ def main(argv: list[str] | None = None) -> None:
     ra.add_argument("api", help="slug in evaluation/apis.yaml")
     ra.add_argument("--pool", metavar="DATE", help="use the pooled snapshot of that date (D15); S3 reads only "
                                                     "the pages this run discovered")
+    ra.add_argument("--reuse-discovery", action="store_true",
+                    help="with --pool: take S1 from the next unused S1 run of the pool instead of searching again (D15)")
+    po = sub.add_parser("pool", help="D12: one dated snapshot with every S1 run of this version and the exploration")
+    po.add_argument("api", help="slug in evaluation/apis.yaml")
     args = p.parse_args(argv)
+    if args.cmd == "pool":
+        return pool_cmd(args.api)
     if args.cmd == "run":
-        return run_all_cmd(args.api, args.pool)
+        if args.reuse_discovery and not args.pool:
+            sys.exit("--reuse-discovery needs --pool DATE.")
+        return run_all_cmd(args.api, args.pool, args.reuse_discovery)
     if args.cmd == "score":
         return run_score_cmd(args.api, args.all)
     if args.cmd == "generate":

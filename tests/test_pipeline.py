@@ -15,3 +15,39 @@ def test_pool_maps_known_urls_and_adds_missing(tmp_path, monkeypatch):
     assert ids == {"S02", "S03"} and [a["url"] for a in added] == ["https://x.com/c"]
     new = json.loads((snap / "index.json").read_text())
     assert new["pages"][-1]["added_by_run"] == "R1" and len(new["pages"]) == 3
+
+
+def test_build_pool_joins_runs_and_exploration(tmp_path, monkeypatch):
+    runs = []
+    for name, urls in [("R1", ["https://x.com/a", "https://x.com/b"]), ("R2", ["https://www.x.com/b.html"])]:
+        d = tmp_path / name
+        d.mkdir()
+        (d / "sourcemap.json").write_text(json.dumps({"sources": [{"url": u} for u in urls]}))
+        runs.append(d)
+    seen = {}
+
+    def fake_snapshot(sm, slug, date=None):
+        seen["sources"] = sm["sources"]
+        out = tmp_path / "snap"
+        out.mkdir()
+        return out, {"date": "2026-01-01", "stats": {}}
+
+    monkeypatch.setattr(pipeline, "snapshot", fake_snapshot)
+    snap, _ = pipeline.build_pool("x", runs, ["https://x.com/c", "https://x.com/a"])
+    pool = json.loads((snap / "pool.json").read_text())
+    assert [s["url"] for s in seen["sources"]] == ["https://x.com/a", "https://x.com/b", "https://x.com/c"]
+    assert pool["sources"][0]["found_by"] == ["R1", "exploration"]
+    assert pool["sources"][1]["found_by"] == ["R1", "R2"]
+    assert pool["only_exploration"] == 1 and pool["runs"] == ["R1", "R2"]
+
+
+def test_next_discovery_skips_reused_runs(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "EVALUATION_DIR", tmp_path)
+    monkeypatch.setattr(pipeline, "__version__", "9.9.9")
+    snap = tmp_path / "snapshots" / "x" / "2026-01-01"
+    snap.mkdir(parents=True)
+    (snap / "pool.json").write_text(json.dumps({"runs": ["R1", "R2"]}))
+    done = tmp_path / "runs" / "9.9.9" / "x" / "R3-run"
+    done.mkdir(parents=True)
+    (done / "run.json").write_text(json.dumps({"discovery_reused_from": "R1"}))
+    assert pipeline.next_discovery("x", snap).name == "R2"

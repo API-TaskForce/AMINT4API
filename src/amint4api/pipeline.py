@@ -7,6 +7,13 @@ Snapshot modes
              S3 only reads the pages this run's S1 found, so the pipeline never sees a page it
              did not discover. A page found by S1 but not in the pool is downloaded into the
              pool (append-only, same date, recorded in the index and in run.json).
+
+Pool construction (decisions D12 and D15)
+  build_pool joins the sources of the S1 runs of an API with the URLs of an independent
+  exploration (evaluation/references/<api>/exploration.yaml) and downloads them into one dated
+  snapshot. pool.json, next to the index, records which run or exploration found each URL.
+  With reuse_discovery, run_pipeline takes S1 from one of those runs instead of searching
+  again, so S3-S6 run on exactly the judged pool and no page is added afterwards.
 """
 from __future__ import annotations
 
@@ -16,6 +23,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
+import yaml
+
+from . import __version__
 from .config import EVALUATION_DIR, Settings
 from .discovery import discover
 from .extraction import extract
@@ -62,12 +72,72 @@ def extend_pool(snapshot_dir: Path, sourcemap: dict, run_id: str, workers: int =
     return ids, added
 
 
-def run_pipeline(api: dict, settings: Settings, pool_date: str | None = None, label: str = "run") -> tuple[Run, dict]:
+def discovery_runs(api_slug: str) -> list[Path]:
+    """S1-only runs of this version for the API (a source map and nothing after it), oldest first."""
+    base = EVALUATION_DIR / "runs" / __version__ / api_slug
+    return sorted(d for d in base.glob("*") if (d / "sourcemap.json").exists() and not (d / "routing.json").exists())
+
+
+def _exploration_urls(api_slug: str) -> list[str]:
+    path = EVALUATION_DIR / "references" / api_slug / "exploration.yaml"
+    if not path.exists():
+        return []
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return [u if isinstance(u, str) else u["url"] for u in data.get("urls", [])]
+
+
+def build_pool(api_slug: str, run_dirs: list[Path], extra_urls: list[str], date: str | None = None) -> tuple[Path, dict]:
+    """One dated snapshot with the union of the S1 runs and the exploration (D12)."""
+    if not run_dirs:
+        raise ValueError(f"No S1 runs for {api_slug}: run `discover {api_slug} --crawl` first.")
+    found: dict[str, dict] = {}
+    for d in run_dirs:
+        for s in json.loads((d / "sourcemap.json").read_text(encoding="utf-8"))["sources"]:
+            found.setdefault(_key(s["url"]), {"url": s["url"], "found_by": []})["found_by"].append(d.name)
+    for u in extra_urls:
+        found.setdefault(_key(u), {"url": u, "found_by": []})["found_by"].append("exploration")
+    sources = [{"id": f"S{i + 1:02d}", **v} for i, v in enumerate(found.values())]
+    snap, index = snapshot({"sources": [{"id": s["id"], "url": s["url"]} for s in sources]}, api_slug, date)
+    pool = {"api": api_slug, "date": index["date"], "pipeline_version": __version__,
+            "runs": [d.name for d in run_dirs], "exploration_urls": len(extra_urls),
+            "only_exploration": sum(s["found_by"] == ["exploration"] for s in sources),
+            "sources": sources}
+    (snap / "pool.json").write_text(json.dumps(pool, indent=2, ensure_ascii=False), encoding="utf-8")
+    return snap, index
+
+
+def next_discovery(api_slug: str, snap: Path) -> Path:
+    """The first S1 run of the pool that no run of this version has reused yet."""
+    pool = json.loads((snap / "pool.json").read_text(encoding="utf-8"))
+    base = EVALUATION_DIR / "runs" / __version__ / api_slug
+    used = set()
+    for rj in base.glob("*/run.json"):
+        used.add(json.loads(rj.read_text(encoding="utf-8")).get("discovery_reused_from"))
+    for name in pool["runs"]:
+        if name not in used:
+            return base / name
+    raise RuntimeError(f"Every S1 run of the pool {snap.name} has already been reused.")
+
+
+def run_pipeline(api: dict, settings: Settings, pool_date: str | None = None, label: str = "run",
+                 reuse_discovery: bool = False) -> tuple[Run, dict]:
     settings.discovery.crawl = True                      # decision D9
+    if reuse_discovery and not pool_date:
+        raise ValueError("reuse_discovery needs a pool date.")
+    src = next_discovery(api["slug"], EVALUATION_DIR / "snapshots" / api["slug"] / pool_date) if reuse_discovery else None
     run = Run(api["slug"], settings, label=label)
     out: dict = {}
     try:
-        sm = discover(api, settings, run)                 # S1
+        if src is not None:                               # S1, reused from the pool (D15)
+            sm = json.loads((src / "sourcemap.json").read_text(encoding="utf-8"))
+            run.write_json("sourcemap.json", sm)
+            s1 = json.loads((src / "run.json").read_text(encoding="utf-8"))
+            run.meta["discovery_reused_from"] = src.name
+            run.meta["discovery_cost_usd"] = s1["totals"]["cost_usd"]
+            run.meta["discovery_seconds"] = s1["totals"]["seconds"]
+            run.stage("S1_discovery", 0.0, sources=sm["stats"]["total"], reused_from=src.name)
+        else:
+            sm = discover(api, settings, run)             # S1
         t0 = time.time()
         if pool_date:                                     # S2, pool mode
             snap = EVALUATION_DIR / "snapshots" / api["slug"] / pool_date

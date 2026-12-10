@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.1.0] - 2026-12-10
+
+Orchestration only: S1 to S6 extract and write exactly as in 2.0.1. Used for the evaluation APIs.
+
+- `pool <api>`: one dated snapshot with the sources of every S1-only run of this version
+  (`discover <api> --crawl`) and the URLs of `evaluation/references/<api>/exploration.yaml`.
+  `pool.json` records which run or the exploration found each URL (D12).
+- `run <api> --pool DATE --reuse-discovery`: S1 is taken from the next S1 run of the pool not
+  yet reused, so S3–S6 run on exactly the judged pool and nothing is added to it (D15). The S1
+  cost and time are recorded in `run.json` (`discovery_cost_usd`, `discovery_seconds`) and
+  are not in the run totals: RQ2 per run = both.
+
 ## [2.0.1] - 2026-12-09
 
 No change to what the pipeline extracts or writes.
