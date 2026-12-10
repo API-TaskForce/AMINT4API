@@ -1,0 +1,235 @@
+associated_saas: Postmark
+type: full_saas  # no fact states the type; sign-up and plan facts (F045, F046) imply a self-serve product
+url: https://postmarkapp.com/pricing
+syntax_version: 0.3
+date: 2026-12-10
+currency: USD  # F004, F019, F037
+consumption_units: [emails, requests]  # requests: F083
+
+capacity:
+  quota_emails_monthly_basic:
+    value: 10000  # F073
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F073
+    overage_cost: {price: 1.8, value: 1000}  # F024, F021
+  quota_emails_daily_basic:
+    value: unlimited  # F072
+    unit: emails
+    period: {value: 1, unit: DAY}  # F072
+  quota_emails_monthly_platform:
+    value: 10000  # F080
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F080
+    overage_cost: {price: 1.2, value: 1000}  # F028, F025
+  quota_emails_daily_platform:
+    value: unlimited  # F079
+    unit: emails
+    period: {value: 1, unit: DAY}  # F079
+  quota_emails_monthly_pro:
+    value: 10000  # F082
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F082
+    overage_cost: {price: 1.3, value: 1000}  # F032, F029
+  quota_emails_daily_pro:
+    value: unlimited  # F081
+    unit: emails
+    period: {value: 1, unit: DAY}  # F081
+  quota_emails_monthly_developer:
+    value: 100  # F074, F076, F077
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F074, F076
+    # no overage_cost: F076 states no monthly overages
+
+max_power:
+  rate_requests:
+    value: 10  # F083
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F083
+
+plans:
+  basic:
+    price: 15.0  # F037 (starting price, 10,000 emails/month)
+    period: {value: 1, unit: MONTH}  # F037
+    quota: quota_emails_monthly_basic  # F073
+    endpoints:
+      /*: {rate: rate_requests}  # F083
+      email/bulk:
+        quota: [quota_emails_monthly_basic, quota_emails_daily_basic]  # F073, F072
+        workload:
+          unit: emails  # F087, F010
+          min: 1  # F087
+          max: null  # no fact states a total per request in emails
+          description: "One email per message sent through the Bulk API (F087, F010). Per message: To max 50 recipients (F099), Cc max 50 (F096), Bcc max 50 (F095). Request payload max 50 MB including attachments (F097, F098). No total per request stated."
+  platform:
+    price: 18.0  # F047 (starting price, 10,000 emails/month)
+    period: {value: 1, unit: MONTH}  # F047
+    quota: quota_emails_monthly_platform  # F080
+    endpoints:
+      /*: {rate: rate_requests}  # F083
+      email/bulk:
+        quota: [quota_emails_monthly_platform, quota_emails_daily_platform]  # F080, F079
+        workload:
+          unit: emails  # F087, F010
+          min: 1  # F087
+          max: null  # no fact states a total per request in emails
+          description: "One email per message sent through the Bulk API (F087, F010). Per message: To max 50 recipients (F099), Cc max 50 (F096), Bcc max 50 (F095). Request payload max 50 MB including attachments (F097, F098). No total per request stated."
+  pro:
+    price: 16.5  # F054 (starting price, 10,000 emails/month)
+    period: {value: 1, unit: MONTH}  # F054
+    quota: quota_emails_monthly_pro  # F082
+    endpoints:
+      /*: {rate: rate_requests}  # F083
+      email/bulk:
+        quota: [quota_emails_monthly_pro, quota_emails_daily_pro]  # F082, F081
+        workload:
+          unit: emails  # F087, F010
+          min: 1  # F087
+          max: null  # no fact states a total per request in emails
+          description: "One email per message sent through the Bulk API (F087, F010). Per message: To max 50 recipients (F099), Cc max 50 (F096), Bcc max 50 (F095). Request payload max 50 MB including attachments (F097, F098). No total per request stated."
+  developer:
+    price: 0.0  # F046 (Free, $0.00/mo), F045
+    period: {value: 1, unit: MONTH}  # F046
+    quota: quota_emails_monthly_developer  # F074
+    endpoints:
+      /*: {rate: rate_requests}  # F083
+      email/bulk:
+        quota: quota_emails_monthly_developer  # F074
+        workload:
+          unit: emails  # F087, F010
+          min: 1  # F087
+          max: null  # no fact states a total per request in emails
+          description: "One email per message sent through the Bulk API (F087, F010). Per message: To max 50 recipients (F099), Cc max 50 (F096), Bcc max 50 (F095). Request payload max 50 MB including attachments (F097, F098). No total per request stated."
+
+conflicts:
+  - field: monthly add-on price (flat monthly rate for high-volume sending)  # F003
+    values:
+      - {value: 50.0, facts: [F003]}
+      - {value: 5.0, facts: [F003]}
+  - field: what scales pricing (emails sent and received)  # F015
+    values:
+      - {value: custom, facts: [F015]}
+      - {value: "no value stated", facts: [F015]}
+      - {value: 1.0, facts: [F015]}
+  - field: sandbox server messages counted toward monthly sending volume  # F016, metric split
+    values:
+      - {value: custom, facts: [F016]}  # metric_as_written: emails
+      - {value: "counted; no value stated", facts: [F016]}  # metric_as_written: monthly sending volume
+  - field: maximum purchasable emails per month  # F068
+    values:
+      - {value: 3000000, facts: [F068]}
+      - {value: 10000, facts: [F068]}
+
+extensions:
+  addon_prices:
+    - {item: activity retention 45 days, plan: 10k plan, price: 45.0, period: MONTH, facts: [F001]}
+    - {item: activity retention default (7 days), plan: 10k plan, price: 0.0, period: MONTH, facts: [F002]}
+    - {item: sending domain, price: 14.0, note: starts at, per: domain, period: MONTH, facts: [F004]}
+    - {item: dedicated IP, price: 50.0, per: IP, period: MONTH, facts: [F005]}
+    - {item: "dedicated IP for pro plan or higher / 300,000+ emails per month", price: 50.0, per: IP, period: MONTH, facts: [F006, F008]}
+    - {item: add-on for pro plan or higher, price: 5.0, note: starts at, period: MONTH, facts: [F007]}
+    - {item: flat monthly rate for high-volume sending, price: see conflicts, facts: [F003]}
+
+  volume_pricing_monthly:  # price by monthly volume; base price of each plan is in plans
+    basic:
+      - {volume: 50000, price: 55.0, facts: [F041]}
+      - {volume: 125000, price: 115.0, facts: [F038]}
+      - {volume: 300000, price: 245.0, facts: [F040]}
+      - {volume: 700000, price: 455.0, facts: [F042]}
+      - {volume: 1500000, price: 775.0, facts: [F039]}
+      - {volume: above 1500000, price: custom, facts: [F043]}
+    platform:
+      - {volume: 50000, price: 66.0, facts: [F051]}
+      - {volume: 125000, price: 138.0, facts: [F048]}
+      - {volume: 300000, price: 294.0, facts: [F050]}
+      - {volume: 700000, price: 546.0, facts: [F052]}
+      - {volume: 1500000, price: 930.0, facts: [F049]}
+      - {volume: above 1500000, price: custom, facts: [F053]}
+    pro:
+      - {volume: 50000, price: 60.5, facts: [F058]}
+      - {volume: 125000, price: 126.5, facts: [F055]}
+      - {volume: 300000, price: 269.5, facts: [F057]}
+      - {volume: 700000, price: 500.5, facts: [F059]}
+      - {volume: 1500000, price: 852.5, facts: [F056]}
+      - {volume: above 1500000, price: custom, facts: [F060]}
+
+  overage_pricing_by_volume:  # price per 1000 emails
+    basic:
+      - {volume: 10000-125000, price: 1.8, facts: [F021]}
+      - {volume: 300000-700000, price: 1.7, facts: [F023]}
+      - {volume: 1500000, price: 1.7, facts: [F022]}
+    platform:
+      - {volume: 10000-125000, price: 1.2, facts: [F025]}
+      - {volume: 300000-700000, price: 1.15, facts: [F027]}
+      - {volume: 1500000, price: 1.15, facts: [F026]}
+    pro:
+      - {volume: 10000-125000, price: 1.3, facts: [F029]}
+      - {volume: 300000-700000, price: 1.25, facts: [F031]}
+      - {volume: 1500000, price: 1.2, facts: [F030]}
+    example: {item: "overage for 15,000 extra emails", price: 1.8, per: 1000 emails, total: 27.00, facts: [F020]}
+
+  legacy_and_named_plans:
+    - {item: "10,000 emails plan", price: 15.0, period: MONTH, quota: 10000 emails, facts: [F033, F034, F061, F062]}
+    - {item: Basic 10k plan, price: 15.0, period: MONTH, facts: [F044]}
+    - {item: "50,000 emails plan", price: 55.0, period: MONTH, quota: 50000 emails, overage: {price: 1.3, per: 1000 emails}, facts: [F036, F066, F019]}
+    - {item: 5 million plan, price: 1200.0, period: MONTH, quota: 5000000 messages, maximum_purchasable_volume: 5000000 messages, overage: {price: 0.25, per: 1000 messages, above: 5000000 messages}, facts: [F035, F065, F064, F018]}
+    - {item: 100 emails per month for development and testing, quota: 100 emails per month, facts: [F063]}
+
+  trial_and_free_states:
+    - {item: trial on signup, plan: developer, quota: 100 emails per month, facts: [F075]}
+    - {item: free developer plan has no monthly overages, plan: developer, facts: [F076]}
+
+  unlimited_sending_states:
+    - {item: account meets qualifications, quota: unlimited emails, facts: [F067]}
+    - {item: monthly subscription, quota: unlimited emails per month, facts: [F069]}
+    - {item: transactional emails only, quota: unlimited transactional emails, facts: [F071]}
+
+  maximum_purchasable_volume:
+    - {item: volume purchasable through published pricing, facts: [F068]}  # conflicting values, see conflicts
+
+  rates_unlimited_daily:
+    - {item: unlimited emails per day, plan: basic, facts: [F084]}
+    - {item: unlimited emails per day, plan: platform, facts: [F085]}
+    - {item: unlimited emails per day, plan: pro, facts: [F086]}
+
+  consumption_rules:
+    - {item: messages sent through the Bulk API count toward monthly email limit, endpoint: email/bulk, value: custom, facts: [F010]}
+    - {item: messages to create fake bounces count toward monthly sending volume, period: MONTH, facts: [F011]}
+    - {item: messages blocked inbound do not count toward monthly usage, facts: [F012]}
+    - {item: legacy credits pricing, rule: each message consumes one credit, facts: [F013]}
+    - {item: bounce events highlighted in red count toward bounce rate, facts: [F014]}
+    - {item: sandbox server messages count toward monthly sending volume, period: MONTH, facts: [F016]}
+    - {item: overages absorbed when upgrading mid-cycle, facts: [F017]}
+
+  credits:
+    - {item: free credits filled automatically, value: 25000, facts: [F070]}
+    - {item: monthly plans no longer offer free credits, value: 0, facts: [F078]}
+
+  concurrency:
+    - {item: SMTP connections per IP recommended limit, endpoint: "CHANNEL:smtp", value: 10, facts: [F009]}
+
+  request_limits:
+    - {endpoint: email, metric: message size including attachments MB, value: 10, facts: [F088, F106]}
+    - {endpoint: email, metric: request payload MB, value: 10, facts: [F089]}
+    - {endpoint: email, metric: recipients To CC BCC combined, value: 50, facts: [F090, F107]}
+    - {endpoint: email/batchWithTemplates, metric: bcc recipients, value: 50, facts: [F091]}
+    - {endpoint: email/batchWithTemplates, metric: cc recipients, value: 50, facts: [F092]}
+    - {endpoint: email/batchWithTemplates, metric: messages per API call, value: 500, facts: [F093]}
+    - {endpoint: email/batchWithTemplates, metric: to recipients, value: 50, facts: [F094]}
+    - {endpoint: email/bulk, metric: bcc recipients, value: 50, facts: [F095]}
+    - {endpoint: email/bulk, metric: cc recipients, value: 50, facts: [F096]}
+    - {endpoint: email/bulk, metric: payload MB including attachments, value: 50, facts: [F097, F098]}
+    - {endpoint: email/bulk, metric: to recipients, value: 50, facts: [F099]}
+    - {endpoint: email/withTemplate/, metric: bcc recipients, value: 50, facts: [F100]}
+    - {endpoint: email/withTemplate/, metric: cc recipients, value: 50, facts: [F101]}
+    - {endpoint: email/withTemplate/, metric: to recipients, value: 50, facts: [F102]}
+    - {endpoint: "message-streams/{stream_id}/suppressions", metric: suppression items per call, value: 50, facts: [F103]}
+    - {endpoint: "message-streams/{stream_id}/suppressions/delete", metric: suppression items per call, value: 50, facts: [F104]}
+    - {endpoint: email/batch, metric: bcc recipients, value: 50, facts: [F108]}
+    - {endpoint: email/batch, metric: cc recipients, value: 50, facts: [F109]}
+    - {endpoint: email/batch, metric: payload MB including attachments, value: 50, facts: [F110, F111, F112, F116]}
+    - {endpoint: email/batch, metric: messages per batched request, value: 500, facts: [F112, F113, F114]}
+    - {endpoint: email/batch, metric: to recipients, value: 50, facts: [F115]}
+    - {endpoint: "inbound webhook (HTTP POST of inbound email JSON)", metric: total inbound attachment MB, value: 35, facts: [F117]}
+
+  non_http_channels:
+    - {endpoint: "CHANNEL:smtp", metric: tags per message, value: 1, facts: [F105]}

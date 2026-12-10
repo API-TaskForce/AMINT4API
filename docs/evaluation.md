@@ -172,3 +172,25 @@ F1 0.19 ± 0.10. Notes for the paper:
   variance (run 2 lost Foundation and Scale).
 - Sensitivity (declared, not the official score): with `messages` read as `emails` and `<x>` as
   `{x}`, F1 0.33, 0.17, 0.24 (0.25 ± 0.08).
+
+### Postmark (2026-12-10)
+
+Monoproduct control (recorded in `exploration.yaml` before the S1 runs). Protocol as Mailgun,
+with one deviation: the three S1 runs (7680c5d) ran while the exploration was being done and the
+exploration was committed after them (9d994ca); the S1 outputs were not opened before. Pool: 172
+URLs, 6 only from the exploration; 71 pages answered HTTP 429, 70 recovered. Reference reviewed
+by ChatGPT (`references/postmark/review_2026-12-10.md`, 37 findings), committed in 9f63bfc.
+
+Discovery recall (RQ1a): essential 14/16, 14/16, 15/16; tier A 20–21/26.
+
+| Run | Valid | P | R | F1 | Cost (S1 + run) | Time |
+|---|---|---|---|---|---|---|
+| 20261210T111619Z | yes | 0.76 | 1.00 | 0.86 | $0.25 | 5.1 min |
+| 20261210T112035Z | yes | 0.38 | 0.47 | 0.42 | $0.27 | 5.1 min |
+| 20261210T112451Z | yes | 0.55 | 0.35 | 0.43 | $0.26 | 5.0 min |
+
+F1 0.57 ± 0.25 (sensitivity `messages`≡`emails`: 0.60 ± 0.23). Adjudication: no change.
+Notes: run 1 is close to the development level; runs 2 and 3 lose single-send endpoints (`email`,
+`email/withTemplate`; run 3 keeps only `email/bulk`), and run 2 writes `messages` as the unit.
+No product mixing; the remaining false positives are modelling choices (daily `unlimited`,
+5-million tier as a plan) and the status-page rate.
