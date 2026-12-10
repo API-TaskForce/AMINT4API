@@ -1,0 +1,233 @@
+# Reference Datasheet of Postmark (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-10), revised after an independent check by another model
+#   before any S3-S6 run. The review by Daniel Ruiz López is postponed until after the runs, as on
+#   MailerSend and Mailgun; under D13 it can then fix only factual errors.
+# Revisions:
+#   2026-12-10, before any S3-S6 run: independent check by another model (ChatGPT, 37 findings),
+#     triaged in references/postmark/review_2026-12-10.md.
+# Sources: only the pages of evaluation/references/postmark/sources.yaml, read from the pooled
+#   snapshot evaluation/snapshots/postmark/2026-12-10/. Page ids as [Sxx]; table in `metadata`.
+# Blind: no S3-S6 run exists for Postmark when this is written.
+# Scope: Postmark email (outbound transactional and broadcast, inbound processing), its plans and
+#   add-ons. DMARC Digests service limits left out (its add-on price is in extensions).
+# Conventions C1, C2, C3 (D13) and the path rule of the Mailgun reference (operation path as its
+#   API reference page writes it, without method or leading slash).
+# Rates: no page states an API rate limit; S141 states there are no maximum sending rates, S25
+#   only recommends (not enforced) SMTP connections. `max_power` is therefore empty.
+
+associated_saas: Postmark
+type: partial_saas         # not scored (D11)
+url: https://postmarkapp.com/pricing
+syntax_version: 0.3
+date: 2026-12-10
+currency: USD              # [S01]
+consumption_units:
+  - emails
+
+capacity:
+  quota_email_free:
+    value: 100                                          # [S01] "100 emails/month", no overages; [S169]
+    unit: emails
+    period: {value: 1, unit: MONTH}                     # [S01]
+  quota_email_basic:
+    value: 10000                                        # [S01] "Starting at 10,000 emails/month"
+    unit: emails
+    period: {value: 1, unit: MONTH}                     # [S01]
+    window_type: fixed_billing_cycle                    # [S24][S57] billing date set by the first upgrade
+    overage_cost: {price: 1.80, value: 1000}            # [S01][S71]
+  quota_email_pro:
+    value: 10000                                        # [S01]
+    unit: emails
+    period: {value: 1, unit: MONTH}                     # [S01]
+    window_type: fixed_billing_cycle                    # [S24][S57]
+    overage_cost: {price: 1.30, value: 1000}            # [S01]
+  quota_email_platform:
+    value: 10000                                        # [S01]
+    unit: emails
+    period: {value: 1, unit: MONTH}                     # [S01]
+    window_type: fixed_billing_cycle                    # [S24][S57]
+    overage_cost: {price: 1.20, value: 1000}            # [S01]
+
+max_power: {}                                           # no stated rate (header)
+
+plans:
+  free:
+    price: 0.0                                          # [S01] "$0.00/mo"
+    period: {value: 1, unit: MONTH}                     # [S01] "/mo"
+    endpoints:
+      email:                                            # path [S04]
+        quota: quota_email_free                         # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "up to 50 recipients per message, To, Cc and Bcc totalled [S05][S26][S171]; each CC or BCC address counts as 1 email [S153]; total per request not stated (C2)"}
+      email/batch:                                      # path [S04]
+        quota: quota_email_free                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "up to 500 messages per call [S04][S08][S02]; To, Cc and Bcc up to 50 addresses each per message [S04]; total in emails not stated (C2)"}
+      email/withTemplate:                               # path [S17]
+        quota: quota_email_free                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "one templated message; To, Cc and Bcc up to 50 addresses each [S17]; total not stated (C2)"}
+      email/batchWithTemplates:                         # path [S17]
+        quota: quota_email_free                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "up to 500 messages per call; To, Cc and Bcc up to 50 each per message [S17]; total not stated (C2)"}
+      email/bulk:                                       # path [S03]; "available on all Postmark plans" [S13]
+        quota: quota_email_free                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "broadcast streams only [S13]; as many recipients as needed within the payload limit [S03]; To, Cc and Bcc up to 50 each per message object [S03]; every message counts toward the monthly limit [S13]; total not stated (C2)"}
+
+  basic:
+    price: 15.00                                        # [S01] "$15.00/mo" at 10,000 emails
+    period: {value: 1, unit: MONTH}                     # [S01]
+    endpoints:
+      email:
+        quota: quota_email_basic                        # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "up to 50 recipients per message, To, Cc and Bcc totalled [S05][S26][S171]; each CC or BCC address counts as 1 email [S153]; total per request not stated (C2)"}
+      email/batch:
+        quota: quota_email_basic                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "up to 500 messages per call [S04][S08][S02]; To, Cc and Bcc up to 50 addresses each per message [S04]; total in emails not stated (C2)"}
+      email/withTemplate:
+        quota: quota_email_basic                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "one templated message; To, Cc and Bcc up to 50 addresses each [S17]; total not stated (C2)"}
+      email/batchWithTemplates:
+        quota: quota_email_basic                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "up to 500 messages per call; To, Cc and Bcc up to 50 each per message [S17]; total not stated (C2)"}
+      email/bulk:
+        quota: quota_email_basic                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "broadcast streams only [S13]; as many recipients as needed within the payload limit [S03]; To, Cc and Bcc up to 50 each per message object [S03]; every message counts toward the monthly limit [S13]; total not stated (C2)"}
+
+  pro:
+    price: 16.50                                        # [S01] "$16.50/mo" at 10,000 emails
+    period: {value: 1, unit: MONTH}                     # [S01]
+    endpoints:
+      email:
+        quota: quota_email_pro                          # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "up to 50 recipients per message, To, Cc and Bcc totalled [S05][S26][S171]; each CC or BCC address counts as 1 email [S153]; total per request not stated (C2)"}
+      email/batch:
+        quota: quota_email_pro                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "up to 500 messages per call [S04][S08][S02]; To, Cc and Bcc up to 50 addresses each per message [S04]; total in emails not stated (C2)"}
+      email/withTemplate:
+        quota: quota_email_pro                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "one templated message; To, Cc and Bcc up to 50 addresses each [S17]; total not stated (C2)"}
+      email/batchWithTemplates:
+        quota: quota_email_pro                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "up to 500 messages per call; To, Cc and Bcc up to 50 each per message [S17]; total not stated (C2)"}
+      email/bulk:
+        quota: quota_email_pro                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "broadcast streams only [S13]; as many recipients as needed within the payload limit [S03]; To, Cc and Bcc up to 50 each per message object [S03]; every message counts toward the monthly limit [S13]; total not stated (C2)"}
+
+  platform:
+    price: 18.00                                        # [S01] "$18.00/mo" at 10,000 emails
+    period: {value: 1, unit: MONTH}                     # [S01]
+    endpoints:
+      email:
+        quota: quota_email_platform                     # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "up to 50 recipients per message, To, Cc and Bcc totalled [S05][S26][S171]; each CC or BCC address counts as 1 email [S153]; total per request not stated (C2)"}
+      email/batch:
+        quota: quota_email_platform                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "up to 500 messages per call [S04][S08][S02]; To, Cc and Bcc up to 50 addresses each per message [S04]; total in emails not stated (C2)"}
+      email/withTemplate:
+        quota: quota_email_platform                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "one templated message; To, Cc and Bcc up to 50 addresses each [S17]; total not stated (C2)"}
+      email/batchWithTemplates:
+        quota: quota_email_platform                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "up to 500 messages per call; To, Cc and Bcc up to 50 each per message [S17]; total not stated (C2)"}
+      email/bulk:
+        quota: quota_email_platform                  # [S01]
+        workload: {unit: emails, min: 1, max: null, description: "broadcast streams only [S13]; as many recipients as needed within the payload limit [S03]; To, Cc and Bcc up to 50 each per message object [S03]; every message counts toward the monthly limit [S13]; total not stated (C2)"}
+
+conflicts:
+  - field: highest volume covered by the published pricing
+    values:
+      - {value: "published pricing covers volumes up to 3 million emails per month; custom pricing from 3 million", source: S07}
+      - {value: "the pricing page shows tiers for 5 million monthly messages or under; the 5 million plan is the standard highest", source: S41}
+  - field: Basic overage at the 50,000 emails size
+    values:
+      - {value: "$1.80 per 1,000 (10K-125,000 row)", source: S07}
+      - {value: "$1.30 per 1,000 for the 50,000 emails plan (invoice example, plan at $55)", source: S57}
+
+extensions:
+  rules:
+    - {rule: "daily email limit: unlimited on every plan", source: S01}
+    - {rule: "no sending quotas or maximum sending rates to adhere to", source: S141}
+    - {rule: "Free plan: no overages allowed", source: S01}
+    - {rule: "unused emails do not roll over to the next billing period", source: S01}
+    - {rule: "inbound email processing included in Pro and Platform", source: S01}
+  consumption_rules:
+    - {rule: "a sent transactional or broadcast message, a sandboxed test message and a processed inbound message count as 1 email; each CC or BCC address counts as 1 email", source: S153}
+    - {rule: "emails sent to test@blackhole.postmarkapp.com count towards the monthly limit", source: S168}
+    - {rule: "every message sent through the Bulk API counts toward the monthly limit; no additional fees", source: S13}
+    - {rule: "the plan's allocation is shared across all servers and streams", source: S71}
+  account_states:
+    pending_approval: {rule: "all recipient addresses must share the domain of the From address", source: S02}
+    bulk_api: {rule: "available on all plans subject to approval by support; broadcast streams only", source: [S13, S03]}
+  rate_limiting:
+    - {rule: "HTTP 429 when requests exceed acceptable use of the API; no threshold stated", source: S02}
+  billing:
+    rule: "overage calculated at the end of the billing cycle and charged with the next month's plan, in arrears" # [S01][S71][S37]
+    billing_anchor: {rule: "set by the initial activation (first upgrade) and cannot be changed", source: [S24, S57]}
+    annual_plans: {value: false, source: [S01, S24, S12]}
+    plan_sizes: {emails_per_month: [10000, 50000, 125000, 300000, 700000, 1500000], source: [S01, S07]}
+    high_volume: {emails_per_month: 5000000, price: 1200.00, overage: {price: 0.25, value: 1000}, rule: "5 million plan; above 10 million by request (see conflicts on the published range)", source: S41}
+    prices_by_volume:                                  # monthly price per plan and size [S07]
+      - {emails: 10000,   basic: 15.00,  pro: 16.50,  platform: 18.00}
+      - {emails: 50000,   basic: 55.00,  pro: 60.50,  platform: 66.00}
+      - {emails: 125000,  basic: 115.00, pro: 126.50, platform: 138.00}
+      - {emails: 300000,  basic: 245.00, pro: 269.50, platform: 294.00}
+      - {emails: 700000,  basic: 455.00, pro: 500.50, platform: 546.00}
+      - {emails: 1500000, basic: 775.00, pro: 852.50, platform: 930.00}
+    overage_by_volume:                                 # per 1,000 emails [S07]
+      - {sizes: "10K-125,000",     basic: 1.80, pro: 1.30, platform: 1.20}
+      - {sizes: "300,000-700,000", basic: 1.70, pro: 1.25, platform: 1.15}
+      - {sizes: "1,500,000",       basic: 1.70, pro: 1.20, platform: 1.15}
+    plan_change: {rule: "an upgrade applies immediately; usage beyond the old allowance is absorbed by the new plan and not billed as overage; the prorated difference is charged at the next billing date", source: [S57, S37]}
+    cancellation: {rule: "overages incurred are charged at the time of cancellation", source: S153}
+    billing_anchor_end_of_month: {rule: "first upgrade on the last day of a month: charged on the last day of each following month", source: S57}
+    prepayment: {value: false, rule: "no annual or pay-in-advance options", source: S12}
+    credits:
+      bootstrapped: {value: 75.00, rule: "launched, paying, without outside investment", source: [S01, S07, S52]}
+      referral: {rule: "both paying accounts get a free month of usage; genuine referrals only", source: [S52, S24]}
+  addon_prices:
+    dedicated_ip: {price: 50.00, per: IP, period: MONTH, rule: "from; 300,000+ emails per month; Pro or higher; no initial charge or setup fee; managed warmup sets a daily limit (no value stated), overflow goes to the shared pool; below 20,000 messages a week for 4 weeks the warmup is repeated", source: [S01, S07, S71, S38]}
+    custom_retention: {price: 5.00, period: MONTH, rule: "from; Pro or higher; 7 to 365 days; example 7 days at $45 on a 10k plan", source: [S01, S36]}
+    dmarc_monitoring: {price: 14.00, per: domain, period: MONTH, rule: "from", source: S01}
+  request_limits:
+    - {endpoint: email, what: message size, value: 10, unit: MB, context: "including attachments; TextBody and HtmlBody up to 5 MB each", source: [S02, S39, S26, S48]}
+    - {endpoint: email/batch, what: payload, value: 50, unit: MB, source: [S02, S04, S39]}
+    - {endpoint: email/bulk, what: payload, value: 50, unit: MB, source: [S03, S13]}
+    - {endpoint: inbound, what: message size, value: 35, unit: MB, source: S172}
+    - {endpoint: inbound, what: cumulative attachment size, value: 35, unit: MB, source: S80}
+  channels:
+    smtp: {concurrent_connections_recommended: 10, scope: per IP, enforced: false, source: S25}
+  legacy:
+    signup_credits: {value: 25000, rule: "credit model, superseded by monthly plans", source: S32}
+
+metadata:
+  sources_visited:
+    - {id: S01, url: "https://postmarkapp.com/pricing"}
+    - {id: S02, url: "https://postmarkapp.com/developer/api/overview"}
+    - {id: S03, url: "https://postmarkapp.com/developer/api/bulk-email"}
+    - {id: S04, url: "https://postmarkapp.com/developer/api/email-api"}
+    - {id: S07, url: "https://postmarkapp.com/pricing.txt"}
+    - {id: S13, url: "https://postmarkapp.com/bulk-api"}
+    - {id: S170, url: "https://postmarkapp.com/why"}
+    - {id: S05, url: "https://postmarkapp.com/developer/user-guide/send-email-with-api"}
+    - {id: S08, url: "https://postmarkapp.com/developer/user-guide/send-email-with-api/batch-emails"}
+    - {id: S12, url: "https://postmarkapp.com/support/article/does-postmark-offer-annual-billing-plans"}
+    - {id: S17, url: "https://postmarkapp.com/developer/api/templates-api"}
+    - {id: S24, url: "https://postmarkapp.com/support/article/1285-pricing-billing-faq"}
+    - {id: S25, url: "https://postmarkapp.com/support/article/do-we-have-rate-limits-for-smtp"}
+    - {id: S26, url: "https://postmarkapp.com/developer/user-guide/send-email-with-api/send-a-single-email"}
+    - {id: S32, url: "https://postmarkapp.com/support/article/will-the-free-25-000-signup-credits-renew-every-month"}
+    - {id: S36, url: "https://postmarkapp.com/support/article/how-does-the-retention-add-on-work"}
+    - {id: S37, url: "https://postmarkapp.com/support/article/how-does-upgrading-a-monthly-plan-work"}
+    - {id: S38, url: "https://postmarkapp.com/dedicated-ips"}
+    - {id: S39, url: "https://postmarkapp.com/support/article/1056-what-are-the-attachment-and-email-size-limits"}
+    - {id: S41, url: "https://postmarkapp.com/support/article/how-do-we-handle-high-volume-monthly-plan-pricing-requests-3"}
+    - {id: S48, url: "https://postmarkapp.com/developer"}
+    - {id: S52, url: "https://postmarkapp.com/support/article/pricing-billing-ongoing-promotions-for-customers-bootstrap"}
+    - {id: S57, url: "https://postmarkapp.com/support/article/1286-postmark-invoices-explained"}
+    - {id: S71, url: "https://postmarkapp.com/support/article/understanding-your-postmark-invoice"}
+    - {id: S80, url: "https://postmarkapp.com/developer/user-guide/inbound/parse-an-email"}
+    - {id: S141, url: "https://postmarkapp.com/migration-guides/amazon-ses"}
+    - {id: S153, url: "https://postmarkapp.com/support/article/1107-how-does-monthly-pricing-work"}
+    - {id: S168, url: "https://postmarkapp.com/support/article/1213-best-practices-for-testing-your-emails-through-postmark"}
+    - {id: S169, url: "https://postmarkapp.com/support/article/1002-getting-started-with-postmark"}
+    - {id: S171, url: "https://postmarkapp.com/support/article/1180-what-does-errorcode-300-mean"}
+    - {id: S172, url: "https://postmarkapp.com/support/article/1099-why-doesnt-the-attachment-content-of-my-inbound-message-show-up-in-activity"}
