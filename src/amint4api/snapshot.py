@@ -24,7 +24,8 @@ REMOVE_TAGS = ["script", "style", "noscript", "svg", "iframe", "form", "button",
                "header", "aside"]
 EMPTY_CHARS = 300          # below this, the page probably needs a browser to render
 RENDER = True              # D16 iteration 3: S2 reads each page as a browser renders it
-RENDER_TIMEOUT_MS = 45_000
+RENDER_TIMEOUT_MS = 30_000
+IDLE_TIMEOUT_MS = 8_000
 SETTLE_MS = 1_500          # after the network is idle, for widgets that fill in late
 
 
@@ -58,13 +59,26 @@ def _page(src: dict, out_dir: Path) -> dict:
     return entry
 
 
+BOT_CHECK = re.compile(r"just a moment|performing security verification|verify you are (?:a )?human|"
+                       r"challenges\.cloudflare\.com|attention required|captcha", re.I)
+MIN_KEPT = 0.5             # a rendered page with less than half the text of the raw one lost content
+
+
 def apply_render(entry: dict, html: str, status: int | None, out_dir: Path) -> dict:
-    """Replace the Markdown of a page by the one of its rendered HTML; the raw HTML stays."""
-    if not html or (status is not None and status >= 400):
-        entry["render_error"] = f"HTTP {status}" if status else "empty page"
-        entry["rendered"] = False
+    """Replace the Markdown of a page by the one of its rendered HTML; the raw HTML stays. The raw
+    Markdown is kept when the browser got an error, a bot check (never worked around) or a page
+    with much less text than the plain GET."""
+    def reject(reason: str) -> dict:
+        entry.update(rendered=False, render_error=reason)
         return entry
+
+    if not html or (status is not None and status >= 400):
+        return reject(f"HTTP {status}" if status else "empty page")
     md = clean_html(html)
+    if BOT_CHECK.search(md[:2000]) or BOT_CHECK.search(html[:3000]):
+        return reject("bot check")
+    if "error" not in entry and len(md) < MIN_KEPT * entry.get("md_chars", 0):
+        return reject(f"rendered text shorter than raw ({len(md)} < {entry.get('md_chars', 0)})")
     raw = html.encode("utf-8")
     (out_dir / f"{entry['id']}.rendered.html.gz").write_bytes(gzip.compress(raw))
     (out_dir / f"{entry['id']}.md").write_text(md, encoding="utf-8")
@@ -74,6 +88,29 @@ def apply_render(entry: dict, html: str, status: int | None, out_dir: Path) -> d
     entry.update(rendered=True, md_chars_raw=entry.get("md_chars", 0), rendered_sha256=hashlib.sha256(raw).hexdigest(),
                  md_chars=len(md), approx_tokens=len(md) // 4, needs_render=False)
     return entry
+
+
+# Text that its container clips out of view (stacked digits of animated counters, the other
+# positions of a slider) is not shown to a reader: drop it before taking the DOM. Content hidden
+# with display or visibility stays, as in the raw HTML (collapsed sections a reader can open).
+DROP_CLIPPED_JS = """() => {
+  const drop = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) continue;
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (['hidden', 'clip'].includes(s.overflowX) || ['hidden', 'clip'].includes(s.overflowY)) {
+        const b = a.getBoundingClientRect();
+        if (b.width > 0 && b.height > 0 &&
+            (r.bottom <= b.top || r.top >= b.bottom || r.right <= b.left || r.left >= b.right)) drop.push(el);
+        break;
+      }
+    }
+  }
+  drop.forEach(el => el.remove());
+  return drop.length;
+}"""
 
 
 def render_pages(pages: list[dict], out_dir: Path) -> None:
@@ -91,20 +128,30 @@ def render_pages(pages: list[dict], out_dir: Path) -> None:
         for entry in pages:
             status = None
             try:
-                resp = page.goto(entry["url"], wait_until="networkidle", timeout=RENDER_TIMEOUT_MS)
+                resp = page.goto(entry["url"], wait_until="load", timeout=RENDER_TIMEOUT_MS)
                 status = resp.status if resp else None
             except PlaywrightTimeout:
                 pass                           # keep what has loaded so far
             except Exception as exc:           # noqa: BLE001
                 entry.update(rendered=False, render_error=type(exc).__name__)
                 continue
+            try:                               # scripts that fill the page after `load`
+                page.wait_for_load_state("networkidle", timeout=IDLE_TIMEOUT_MS)
+            except PlaywrightTimeout:
+                pass                           # pages with endless polling never go idle
             page.wait_for_timeout(SETTLE_MS)
+            try:
+                entry["clipped_removed"] = page.evaluate(DROP_CLIPPED_JS)
+            except Exception:                  # noqa: BLE001
+                entry["clipped_removed"] = None
             try:
                 html = page.content()
             except Exception as exc:           # noqa: BLE001
                 entry.update(rendered=False, render_error=type(exc).__name__)
                 continue
             apply_render(entry, html, status, out_dir)
+            print(f"  S2 render {entry['id']}: " + ("ok" if entry.get("rendered") else f"raw kept ({entry.get('render_error')})"),
+                  flush=True)
         browser.close()
 
 

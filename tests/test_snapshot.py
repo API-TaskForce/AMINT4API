@@ -58,3 +58,16 @@ def test_a_run_snapshot_takes_the_next_free_name(tmp_path, monkeypatch):
     first, _ = snap.snapshot(sm, "x", date="2026-12-09", base=tmp_path, render=False)
     second, _ = snap.snapshot(sm, "x", date="2026-12-09", base=tmp_path, render=False, next_free=True)
     assert first.name == "2026-12-09" and second.name == "2026-12-09-2"
+
+
+def test_a_bot_check_or_a_poorer_render_keeps_the_raw_markdown(tmp_path):
+    from amint4api.snapshot import apply_render
+    (tmp_path / "S01.md").write_text("x" * 3000, encoding="utf-8")
+    bot = {"id": "S01", "url": "u", "status": 200, "md_chars": 3000}
+    apply_render(bot, "<html><head><title>Just a moment...</title></head><body>Performing security "
+                      "verification</body></html>", 403 if False else 200, tmp_path)
+    assert bot["rendered"] is False and bot["render_error"] == "bot check"
+    assert (tmp_path / "S01.md").read_text(encoding="utf-8") == "x" * 3000
+    thin = {"id": "S01", "url": "u", "status": 200, "md_chars": 3000}
+    apply_render(thin, "<html><body><main><p>Loading</p></main></body></html>", 200, tmp_path)
+    assert thin["rendered"] is False and "shorter" in thin["render_error"]
