@@ -429,3 +429,15 @@ Stability changes (2.2.0.dev6), in code, tried offline on every dev3–dev5 regi
 Final measurement before freezing: one run per S1 of the pool for SMTP2GO and Postmark, and two
 MailerSend runs on the S1 and snapshot of its dev3 run.
 
+Results of 2.2.0.dev6 (F1, one run per S1; MailerSend two runs on one S1):
+- SMTP2GO 0.86 / 0.71 / 0.70 → 0.75 ± 0.09. MailerSend 0.90 / 0.92 → 0.91 ± 0.02 (dev3 0.95 ± 0.02).
+- Postmark 0.94 / 0.70 / 0.84 → 0.83 ± 0.12. `mark_plan_minimums` fired in no run: S4 wrote the
+  "10K+" of Basic, Pro and Platform in two other forms (a quota `custom` with `min: 10000` and no
+  context; `maximum_purchasable_volume` with the value 10,000 and no `min`), so the plans got
+  `custom` or no monthly quota again.
+2.2.0.dev7: `mark_plan_minimums` covers the three forms seen (range context with a min, range
+context with a single number, `custom` with a min). Offline it fires on every Postmark run that lost
+the 10,000 (dev3–dev6) and on SMTP2GO Professional (100,000, the reference value) when it had no
+plain quota; nothing else. Hard stop agreed: after this measurement the version is frozen whatever
+the result, and what remains is reported as a limitation.
+

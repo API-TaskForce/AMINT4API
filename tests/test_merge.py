@@ -131,3 +131,15 @@ def test_a_purchasable_range_gives_the_plan_its_smallest_size():
     assert mg.mark_plan_minimums(reg) == 1
     assert reg[0]["context"] is None and reg[0]["chosen"]["value"] == 10000.0
     assert reg[2]["context"] == "maximum_purchasable_volume"   # a plan sold on request keeps it
+
+
+def test_a_plus_volume_written_as_custom_gives_the_plan_its_smallest_size():
+    def q(fid, plan, ctx, values, kind="quota"):
+        return {"id": fid, "kind": kind, "plan": plan, "context": ctx, "metric": "emails",
+                "period": {"value": 1, "unit": "MONTH"}, "conflict": False, "chosen": None, "values": values}
+    reg = [q("F1", "Basic", None, [{"value": "custom", "min": 10000, "max": None}]),
+           q("F2", "Basic", None, [{"value": 15.0}], kind="plan_price"),
+           q("F3", "Pro", "maximum_purchasable_volume", [{"value": 10000.0, "min": None, "max": None}]),
+           q("F4", "Pro", None, [{"value": 16.5}], kind="plan_price")]
+    assert mg.mark_plan_minimums(reg) == 2
+    assert reg[0]["chosen"]["value"] == 10000.0 and reg[2]["chosen"]["value"] == 10000.0 and reg[2]["context"] is None

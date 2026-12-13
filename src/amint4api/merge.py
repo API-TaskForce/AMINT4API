@@ -242,17 +242,25 @@ def mark_plan_minimums(registry: list[dict]) -> int:
               and any(num(v.get("value")) for v in f["values"])}
     n = 0
     for f in registry:
-        if f["kind"] != "quota" or f.get("context") != "maximum_purchasable_volume" or not f.get("plan"):
-            continue
-        if f.get("plan") not in priced:
+        if f["kind"] != "quota" or not f.get("plan") or f.get("plan") not in priced:
             continue
         key = (f.get("plan"), f.get("metric"), json.dumps(f.get("period"), sort_keys=True))
-        mins = {v["min"] for v in f["values"] if num(v.get("min"))}
-        if key in plain or len(mins) != 1:
+        if key in plain:
             continue
+        mins = {v["min"] for v in f["values"] if num(v.get("min"))}
+        nums = {v["value"] for v in f["values"] if num(v.get("value"))}
+        if f.get("context") == "maximum_purchasable_volume":
+            # "from N" (a min) or a single stated number: the plan's smallest size
+            size = min(mins) if mins else (min(nums) if len(nums) == 1 else None)
+        elif not f.get("context") and not nums and len(mins) == 1:
+            size = min(mins)                           # "N+" written as custom with a min
+        else:
+            continue
+        if size is None:
+            continue
+        f["plan_minimum_of"] = f.get("context") or "custom_with_min"
         f["context"] = None
-        f["plan_minimum_of"] = "maximum_purchasable_volume"
-        f["chosen"] = {"value": float(mins.pop()), "min": None, "max": None}
+        f["chosen"] = {"value": float(size), "min": None, "max": None}
         f["conflict"] = False
         f["values"] = [{**f["values"][0], "value": f["chosen"]["value"], "min": None, "max": None}]
         plain.add(key)
