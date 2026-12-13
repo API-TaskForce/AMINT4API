@@ -36,6 +36,13 @@ Clarifications added in the pooling review (2026-12-09), before the router was c
 - A tier-A page is `essential: false` when every fact it states also appears in another
   reference page. Recall is reported on the essential pages and on all tier-A pages.
 
+Clarification added on 2026-12-13, before any reference of the second development phase:
+
+- The reference states what a user sees on the page in a browser. When the HTML served without
+  JavaScript differs from the rendered page (first seen on the SMTP2GO pricing page), the
+  rendered page wins; the difference is recorded in the API's exploration file and reported as a
+  limitation of S2, which does not run JavaScript.
+
 ## Procedure
 
 1. Read the pricing page (`seed_url`) and follow its links to the provider's help and
