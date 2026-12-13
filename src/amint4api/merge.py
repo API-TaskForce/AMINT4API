@@ -112,21 +112,33 @@ def mark_yearly_equivalents(registry: list[dict]) -> int:
 
 def mark_plan_sizes(registry: list[dict]) -> int:
     """A plan sold in several sizes is not a contradiction. When the values of a quota of one plan
-    (no context) include a stated range of sizes (min and max) and every number lies in a stated
-    range, the plan's quota is its smallest size: it becomes `chosen`, and the sizes are listed in
-    `plan_sizes` (decision D16, iteration 1)."""
+    (no context) all lie in a stated range of sizes, the plan's quota is its smallest size: it becomes
+    `chosen`, and the sizes are listed in `plan_sizes` (decision D16). The range may be stated in the
+    fact itself (iteration 1) or in another quota fact of the same metric and period, of the same
+    plan or of no plan (iteration 2); the values may have been written with different words."""
+    def num(x):
+        return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+    def stated_ranges(f):
+        return [(v["min"], v["max"]) for v in f["values"] if num(v.get("min")) and num(v.get("max"))]
+
     n = 0
     for f in registry:
-        if f["kind"] != "quota" or not f["conflict"] or f["metric_split"] or f.get("context") or not f.get("plan"):
+        if f["kind"] != "quota" or not f["conflict"] or f.get("context") or not f.get("plan"):
             continue
-        ranges = [(v["min"], v["max"]) for v in f["values"]
-                  if isinstance(v.get("min"), (int, float)) and isinstance(v.get("max"), (int, float))]
-        numbers = [v["value"] for v in f["values"] if isinstance(v["value"], float)]
-        if not ranges or not numbers:
-            continue
+        own = stated_ranges(f)
+        ranges = list(own)
+        for g in registry:
+            if (g is not f and g["kind"] == "quota" and g.get("metric") == f.get("metric")
+                    and g.get("period") == f.get("period") and g.get("plan") in (None, f["plan"])):
+                ranges += stated_ranges(g)
+        plain = [v for v in f["values"] if not (num(v.get("min")) and num(v.get("max")))]
+        numbers = [v["value"] for v in plain if num(v["value"])]
+        if not ranges or not numbers or len(numbers) != len(plain):
+            continue                                   # a value with neither number nor range: a real conflict
         if not all(any(lo <= x <= hi for lo, hi in ranges) for x in numbers):
             continue
-        sizes = sorted(set(numbers) | {float(b) for r in ranges for b in r})
+        sizes = sorted(set(numbers) | {float(b) for r in own for b in r})
         f["plan_sizes"] = sizes
         f["chosen"] = {"value": sizes[0], "min": None, "max": None}
         n += 1

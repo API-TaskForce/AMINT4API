@@ -143,6 +143,7 @@ def validate(text: str, registry: dict) -> tuple[dict | None, list[str], list[st
             known.add(float(f["period"]["value"]))
     errors += placement_errors(ds, registry)
     errors += coverage_errors(text, registry)
+    errors += free_plan_errors(ds, registry)
     core = {"capacity": cap, "max_power": mp, "plans": plans}
     untraceable = sorted({f"{p} = {n:g}" for p, n in _numbers(core) if n not in known and n not in (0.0, 1.0)})
     if untraceable:
@@ -165,6 +166,20 @@ def coverage_errors(text: str, registry: dict) -> list[str]:
     return ["facts not used anywhere in the Datasheet: " + ", ".join(missing) + ". Put each where it belongs "
             "(capacity, max_power, plans or an endpoint alias, in every plan it applies to) and cite its id; "
             "only if the structure cannot hold it, put it in `extensions` with its id"]
+
+
+def free_plan_errors(ds: dict, registry: dict) -> list[str]:
+    """A plan that the facts call free and give an allowance to is a plan of the Datasheet, even when
+    no fact states its price (decision D16, iteration 2)."""
+    plans = {norm_plan(k) for k in (ds.get("plans") or {})}
+    named = {}
+    for f in registry["facts"]:
+        p = norm_plan(f.get("plan") or "")
+        if f.get("kind") in ("quota", "rate") and "free" in p.split("_") and not f.get("context"):
+            named.setdefault(p, []).append(f["id"])
+    return [f"plan `{p}` has allowances ({', '.join(ids)}) but is not in `plans`: add it with price 0 and "
+            "reference its quotas and rates" for p, ids in sorted(named.items())
+            if not any(p in q or q in p for q in plans)]
 
 
 CONTAINER_WORDS = {"object", "item", "record", "entry", "batch", "list", "element", "recipient",

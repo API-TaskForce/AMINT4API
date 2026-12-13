@@ -212,6 +212,9 @@ told apart. Adjudication after iteration 0 (2df8b7c): subaccount/add rate, 50 pe
 | Iteration | Version | API | Run | P | R | F1 | Cost (S1 + run) | Change |
 |---|---|---|---|---|---|---|---|---|
 | 0 | 2.2.0.dev0 | SMTP2GO | 20261213T133710Z-run | 0.39 | 0.19 | 0.26 | $0.20 | none (code of v2.1.0) |
+| 1 | 2.2.0.dev1 | SMTP2GO | 20261213T152516Z-run | 0.39 | 0.18 | 0.25 | $0.10 (S1 reused) | iteration 1 |
+| 1 | 2.2.0.dev1 | Postmark | 20261213T152822Z-run | 0.37 | 0.71 | 0.48 | $0.16 (S1 reused) | iteration 1 |
+| 1 | 2.2.0.dev1 | MailerSend | 20261213T142858Z-run | 0.81 | 0.93 | 0.87 | $0.46 (full S1) | iteration 1 |
 
 Iteration 0, causes (from `registry.json`):
 - S2 without JavaScript: Starter $10 and Premier $75 (template values of the raw HTML); no Free
@@ -231,3 +234,32 @@ Iteration 1 (2.2.0.dev1), generic changes:
   account (approved, fully activated, verified) is not a condition.
 - S6 validation `coverage_errors`: every price, overage, quota and rate fact must be cited
   somewhere in the Datasheet (blocks, `conflicts` or `extensions`).
+
+Iteration 1, results. Mean F1 0.53 (SMTP2GO 0.25, Postmark 0.48, MailerSend 0.87); stopping rule
+not met. The first SMTP2GO and Postmark attempts failed at once: `--reuse-discovery` looked for the
+S1 runs under the current version only (cdd0c0f fixes it). The MailerSend run did not reuse S1
+(no `--pool`), so it added pages S182+ to its 2026-12-09 snapshot.
+- The iteration 1 changes did not act on SMTP2GO: `mark_plan_sizes` fired 0 times in the three
+  APIs (the Starter values 10K and 50K carry no range in the fact; the range 10K–5M is stated in
+  another fact, F026), and `coverage_errors` passed because S6 cites the stranded facts in
+  `extensions`. It fired only in MailerSend (12 facts placed in the next round).
+- SMTP2GO, 63 false negatives: about 30 come from facts that exist but S6 left in `extensions`
+  (Free plan: F032, F033 with no price fact, 18 FN; SMS F023/F028, 9 FN; daily 1,000 before
+  activation F027/F029, 3 FN); about 25 from S2 without JavaScript (endpoint paths, the
+  email/search rate, Starter $15, Premier custom); the rest from plan sizes.
+- Postmark: volume tiers became plans (`fifty_thousand_plan`, `five_million_plan`, 22 FP); the
+  unit is written `messages` while the reference uses `emails`, and `align_units` does not join
+  them (no common token), so the Free quota and the batch workloads count twice; Basic, Pro and
+  Platform get "unlimited per day" instead of 10,000 per month.
+
+Iteration 2 (2.2.0.dev2), generic changes, each tried offline on the three iteration-1 outputs:
+- S5 `mark_plan_sizes`: the range of sizes may come from another quota fact of the same metric and
+  period (same plan or no plan), and values written with different words may be sizes. Offline it
+  fires on SMTP2GO only (F042 Starter → 10K; on iteration 0, F041 and F038), none on MailerSend or
+  Postmark.
+- S6 validation `free_plan_errors`: a plan that the facts call free and give an allowance to (no
+  context) must be in `plans` (price 0). Offline it fires on SMTP2GO only.
+- Tried and discarded: forcing every quota or rate of a consumption unit out of `extensions`.
+  Offline it would have pushed MailerSend trial and sandbox quotas, verification credits and
+  Postmark's volume-named "plans" into the blocks (more FP), so it did not generalise.
+

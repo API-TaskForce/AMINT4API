@@ -89,3 +89,13 @@ def test_every_quota_and_rate_fact_is_used():
     assert any("F003" in e and "not used anywhere" in e for e in errors)
     _, errors, _ = validate(GOOD + "extensions:\n  other: {value: 50, facts: [F003]}\n", reg)
     assert not any("not used anywhere" in e for e in errors)
+
+
+def test_a_free_plan_with_allowances_must_be_a_plan():
+    from amint4api.generation import free_plan_errors
+    reg = {"facts": [{"id": "F1", "kind": "quota", "plan": "free", "context": None},
+                     {"id": "F2", "kind": "quota", "plan": "trial", "context": None},
+                     {"id": "F3", "kind": "rate", "plan": "Free", "context": "unverified"}]}
+    errs = free_plan_errors({"plans": {"Starter": {}}}, reg)
+    assert len(errs) == 1 and "F1" in errs[0] and "F3" not in errs[0]
+    assert free_plan_errors({"plans": {"Free": {}}}, reg) == []

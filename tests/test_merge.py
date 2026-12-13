@@ -85,3 +85,16 @@ def test_plan_sold_in_sizes_is_not_a_contradiction():
     assert small["plan_sizes"] == [10000.0, 50000.0] and small["chosen"]["value"] == 10000.0
     assert "plan_sizes" not in big            # an open range ("over N") is not a set of sizes
     assert reg["stats"]["plan_sizes"] == 1
+
+
+def test_plan_sizes_from_a_range_stated_in_another_fact():
+    def q(fid, plan, values):
+        return {"id": fid, "kind": "quota", "plan": plan, "context": None, "metric": "emails",
+                "period": {"value": 1, "unit": "MONTH"}, "conflict": len(values) > 1, "metric_split": True,
+                "chosen": None, "values": values}
+    sized = q("F1", "Starter", [{"value": 10000.0}, {"value": 50000.0}])
+    rng = q("F2", None, [{"value": 5000000.0, "min": 10000, "max": 5000000}])
+    other = q("F3", "Pro", [{"value": 10.0}, {"value": 20.0}])
+    assert mg.mark_plan_sizes([sized, rng, other]) == 1
+    assert sized["plan_sizes"] == [10000.0, 50000.0] and sized["chosen"]["value"] == 10000.0
+    assert "plan_sizes" not in other
