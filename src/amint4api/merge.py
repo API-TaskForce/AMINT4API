@@ -210,10 +210,12 @@ def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
         })
     relabelled = mark_yearly_equivalents(registry)
     sized = mark_plan_sizes(registry)
+    minimums = mark_plan_minimums(registry)
     return {"facts": registry,
             "stats": {"merged": len(registry), "conflicts": sum(r["conflict"] for r in registry),
                       "yearly_equivalents_relabelled": relabelled,
                       "plan_sizes": sized,
+                      "plan_minimums": minimums,
                       "chosen_by_vote": sum(r["conflict"] and r["chosen"] is not None for r in registry),
                       "metric_splits": sum(r["metric_split"] for r in registry),
                       "conflicts_tied": sum(r["conflict"] and r["chosen"] is None and not r["metric_split"]
@@ -221,6 +223,41 @@ def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
                       "window_conflicts": sum(r["window_conflict"] is not None for r in registry),
                       "by_kind": {k: sum(r["kind"] == k for r in registry)
                                   for k in sorted({r["kind"] for r in registry})}}}
+
+
+def mark_plan_minimums(registry: list[dict]) -> int:
+    """A plan whose only monthly allowance of a unit is stated as a purchasable range ("10K+", the
+    context `maximum_purchasable_volume` with a `min`) has that minimum as its quota: the range
+    starts at the plan's smallest size (decision D16, stability). The fact loses the context and
+    its `chosen` value is the minimum; plans with a plain quota of that unit and period are left
+    alone."""
+    def num(x):
+        return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+    plain = {(f.get("plan"), f.get("metric"), json.dumps(f.get("period"), sort_keys=True))
+             for f in registry if f["kind"] == "quota" and not f.get("context") and f.get("plan")
+             and any(num(v.get("value")) for v in f["values"])}
+    # A plan sold only on request (custom price, no number) has no smallest size to take.
+    priced = {f.get("plan") for f in registry if f["kind"] == "plan_price"
+              and any(num(v.get("value")) for v in f["values"])}
+    n = 0
+    for f in registry:
+        if f["kind"] != "quota" or f.get("context") != "maximum_purchasable_volume" or not f.get("plan"):
+            continue
+        if f.get("plan") not in priced:
+            continue
+        key = (f.get("plan"), f.get("metric"), json.dumps(f.get("period"), sort_keys=True))
+        mins = {v["min"] for v in f["values"] if num(v.get("min"))}
+        if key in plain or len(mins) != 1:
+            continue
+        f["context"] = None
+        f["plan_minimum_of"] = "maximum_purchasable_volume"
+        f["chosen"] = {"value": float(mins.pop()), "min": None, "max": None}
+        f["conflict"] = False
+        f["values"] = [{**f["values"][0], "value": f["chosen"]["value"], "min": None, "max": None}]
+        plain.add(key)
+        n += 1
+    return n
 
 
 def prefer_written_units(facts: list[dict], mapping: dict) -> int:

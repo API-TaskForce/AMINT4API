@@ -145,6 +145,7 @@ def validate(text: str, registry: dict) -> tuple[dict | None, list[str], list[st
     errors += placement_errors(ds, registry)
     errors += coverage_errors(text, registry)
     errors += free_plan_errors(ds, registry)
+    errors += duplicate_free_plan_errors(ds, registry)
     errors += volume_plan_errors(ds)
     core = {"capacity": cap, "max_power": mp, "plans": plans}
     untraceable = sorted({f"{p} = {n:g}" for p, n in _numbers(core) if n not in known and n not in (0.0, 1.0)})
@@ -179,6 +180,27 @@ def volume_plan_errors(ds: dict) -> list[str]:
             errors.append(f"plan `{name}` is named by a volume: a volume is a size of the plans, not a plan. "
                           "Keep only the plans the facts name; give each its price and quota at its smallest "
                           "size, and put the prices of the other volumes in `extensions`")
+    return errors
+
+
+def duplicate_free_plan_errors(ds: dict, registry: dict) -> list[str]:
+    """Two plans with price 0 and the same allowances are one plan under two names (decision D16,
+    stability): keep the name of the plan vocabulary (the pricing page)."""
+    cap = ds.get("capacity") or {}
+    free = {}
+    for name, p in (ds.get("plans") or {}).items():
+        if not isinstance(p, dict) or norm_value(p.get("price")) != 0.0:
+            continue
+        quotas = frozenset((norm_value((cap.get(q) or {}).get("value")), (cap.get(q) or {}).get("unit"),
+                            norm_period((cap.get(q) or {}).get("period"))) for q in _refs(p.get("quota")))
+        free.setdefault(quotas, []).append(name)
+    order = {norm_plan(v): i for i, v in enumerate(registry.get("plans") or [])}   # pricing page first
+    errors = []
+    for quotas, names in free.items():
+        if len(names) > 1 and quotas:
+            keep = sorted(names, key=lambda n: order.get(norm_plan(n), len(order)))
+            errors.append(f"plans {', '.join(f'`{n}`' for n in names)} are one plan (price 0, same allowances): "
+                          f"keep only `{keep[0]}` and drop the others")
     return errors
 
 

@@ -106,3 +106,13 @@ def test_a_plan_named_by_a_volume_is_not_a_plan():
     errs = volume_plan_errors({"plans": {"free": {}, "pro": {}, "fifty_thousand_email": {}, "5_million_plan": {},
                                          "business_plus": {}}})
     assert len(errs) == 2 and "fifty_thousand_email" in errs[0] and "5_million_plan" in errs[1]
+
+
+def test_two_free_plans_with_the_same_allowances_are_one():
+    from amint4api.generation import duplicate_free_plan_errors
+    ds = {"capacity": {"quota_a": {"value": 100, "unit": "emails", "period": {"value": 1, "unit": "MONTH"}},
+                       "quota_b": {"value": 100, "unit": "emails", "period": {"value": 1, "unit": "MONTH"}}},
+          "plans": {"developer": {"price": 0, "quota": "quota_b"}, "free": {"price": 0, "quota": "quota_a"},
+                    "basic": {"price": 15, "quota": "quota_a"}}}
+    errs = duplicate_free_plan_errors(ds, {"plans": ["Free", "Basic", "Developer"]})
+    assert len(errs) == 1 and "keep only `free`" in errs[0]

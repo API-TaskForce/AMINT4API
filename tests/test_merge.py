@@ -118,3 +118,16 @@ def test_volume_named_plans_become_volume_tiers():
     reg = mg.merge(facts, {"endpoints": {}, "metrics": {}, "contexts": {}}, ["Basic", "10,000 emails plan"])
     f = reg["facts"][0]
     assert f["plan"] is None and f["context"] == "volume_tier_10_000_emails_plan"
+
+
+def test_a_purchasable_range_gives_the_plan_its_smallest_size():
+    def q(fid, plan, ctx, values, kind="quota"):
+        return {"id": fid, "kind": kind, "plan": plan, "context": ctx, "metric": "emails",
+                "period": {"value": 1, "unit": "MONTH"}, "conflict": len(values) > 1, "chosen": None, "values": values}
+    reg = [q("F1", "Basic", "maximum_purchasable_volume", [{"value": "custom", "min": 10000, "max": None}]),
+           q("F2", "Basic", None, [{"value": 15.0}], kind="plan_price"),
+           q("F3", "Top", "maximum_purchasable_volume", [{"value": "custom", "min": 3000000, "max": None}]),
+           q("F4", "Top", None, [{"value": "custom"}], kind="plan_price")]
+    assert mg.mark_plan_minimums(reg) == 1
+    assert reg[0]["context"] is None and reg[0]["chosen"]["value"] == 10000.0
+    assert reg[2]["context"] == "maximum_purchasable_volume"   # a plan sold on request keeps it

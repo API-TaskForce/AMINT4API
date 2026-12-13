@@ -405,3 +405,27 @@ SMTP2GO, causes of the low score (the three dev4 runs, errors present in all of 
 5. Reference convention: workload max 400 / 1000 against `null` (C2), 8 FP in 2 of 3 runs.
 6. Not extracted: testing credits (2) and the billing-cycle window (2).
 
+Results of 2.2.0.dev5 (header fix in S2), F1:
+- SMTP2GO, S1 131521Z / 131600Z / 131637Z: 0.79 / 0.72 / 0.71 → 0.74 ± 0.04 (dev4: 0.57 ± 0.07).
+  The rates of email/search, api_keys/add and subaccount/add are now found in every run (max_power
+  16–20 TP, was 6–8). Still lost in every run: SMS quotas and `sms/send` (9), email/mime (no S1
+  finds its page, 5), the Free alias of 25 per hour (named differently, 3), the billing-cycle
+  window (2) and the testing credits (2).
+- Postmark, S1 103847Z: 0.84 (dev4 on the same S1: 0.91, 0.94, 0.90). The drop is a duplicate plan:
+  "Developer" (the documentation's "free Developer plan", the Free plan of the pricing page) is
+  written as a plan next to Free, 9 FP. "Developer" is in the plan vocabulary since dev3; S6 merged
+  it in the earlier runs, so this is S6 variance, not an effect of the header fix (probable).
+
+Stability changes (2.2.0.dev6), in code, tried offline on every dev3–dev5 registry and Datasheet:
+- S5 `mark_plan_minimums`: when a priced plan's only allowance of a unit and period is stated as a
+  purchasable range (context `maximum_purchasable_volume` with a `min`, the "10K+" of a slider),
+  the minimum is its quota. Offline: Basic, Pro and Platform get 10,000 in the two Postmark runs
+  that lost them (dev4, other S1 runs); SMTP2GO Professional gets 100,000 in two runs where it had
+  no plain quota (the reference value); plans sold on request (Premier) are left alone; nothing in
+  MailerSend.
+- S6 validation `duplicate_free_plan_errors`: two plans with price 0 and the same allowances are one
+  plan; the name that comes first in the plan vocabulary (the pricing page) is kept. Offline it
+  fires only on the dev5 Postmark run (Developer and Free; keeps Free).
+Final measurement before freezing: one run per S1 of the pool for SMTP2GO and Postmark, and two
+MailerSend runs on the S1 and snapshot of its dev3 run.
+
