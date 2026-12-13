@@ -50,4 +50,23 @@ def test_next_discovery_skips_reused_runs(tmp_path, monkeypatch):
     done = tmp_path / "runs" / "9.9.9" / "x" / "R3-run"
     done.mkdir(parents=True)
     (done / "run.json").write_text(json.dumps({"discovery_reused_from": "R1"}))
+    (tmp_path / "runs" / "9.9.9" / "x" / "R2").mkdir(parents=True)
+    (tmp_path / "runs" / "9.9.9" / "x" / "R2" / "sourcemap.json").write_text("{}")
     assert pipeline.next_discovery("x", snap).name == "R2"
+
+
+def test_next_discovery_finds_s1_runs_of_an_earlier_version(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "EVALUATION_DIR", tmp_path)
+    monkeypatch.setattr(pipeline, "__version__", "9.9.10")
+    snap = tmp_path / "snapshots" / "x" / "2026-01-01"
+    snap.mkdir(parents=True)
+    (snap / "pool.json").write_text(json.dumps({"runs": ["R1", "R2"]}))
+    for name in ("R1", "R2"):
+        d = tmp_path / "runs" / "9.9.9" / "x" / name
+        d.mkdir(parents=True)
+        (d / "sourcemap.json").write_text("{}")
+    used = tmp_path / "runs" / "9.9.10" / "x" / "R9-run"
+    used.mkdir(parents=True)
+    (used / "run.json").write_text(json.dumps({"discovery_reused_from": "R1"}))
+    found = pipeline.next_discovery("x", snap)
+    assert found.name == "R2" and found.parent.parent.name == "9.9.9"

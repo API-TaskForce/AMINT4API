@@ -115,7 +115,12 @@ def next_discovery(api_slug: str, snap: Path) -> Path:
         used.add(json.loads(rj.read_text(encoding="utf-8")).get("discovery_reused_from"))
     for name in pool["runs"]:
         if name not in used:
-            return base / name
+            # The S1 run lives under the version that made it, not necessarily this one.
+            found = sorted(d for d in (EVALUATION_DIR / "runs").glob(f"*/{api_slug}/{name}")
+                           if (d / "sourcemap.json").exists())
+            if not found:
+                raise FileNotFoundError(f"S1 run {name} of the pool {snap.name} not found under evaluation/runs")
+            return found[0]
     raise RuntimeError(f"Every S1 run of the pool {snap.name} has already been reused.")
 
 
