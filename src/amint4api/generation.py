@@ -144,6 +144,7 @@ def validate(text: str, registry: dict) -> tuple[dict | None, list[str], list[st
     errors += placement_errors(ds, registry)
     errors += coverage_errors(text, registry)
     errors += free_plan_errors(ds, registry)
+    errors += volume_plan_errors(ds)
     core = {"capacity": cap, "max_power": mp, "plans": plans}
     untraceable = sorted({f"{p} = {n:g}" for p, n in _numbers(core) if n not in known and n not in (0.0, 1.0)})
     if untraceable:
@@ -166,6 +167,25 @@ def coverage_errors(text: str, registry: dict) -> list[str]:
     return ["facts not used anywhere in the Datasheet: " + ", ".join(missing) + ". Put each where it belongs "
             "(capacity, max_power, plans or an endpoint alias, in every plan it applies to) and cite its id; "
             "only if the structure cannot hold it, put it in `extensions` with its id"]
+
+
+NUMBER_WORDS = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "twenty",
+                "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred",
+                "thousand", "million", "billion", "k", "m"}
+
+
+def volume_plan_errors(ds: dict) -> list[str]:
+    """A plan named only by a volume ("the 50,000 plan") is a size of the plans, not a plan
+    (decision D16, iteration 3)."""
+    errors = []
+    for name in ds.get("plans") or {}:
+        toks = [x for x in re.split(r"[^a-z0-9]+", str(name).lower()) if x and x != "plan"]
+        nums = [x for x in toks if x in NUMBER_WORDS or re.fullmatch(r"\d+[km]?", x)]
+        if nums and len(toks) - len(nums) <= 1:
+            errors.append(f"plan `{name}` is named by a volume: a volume is a size of the plans, not a plan. "
+                          "Keep only the plans the facts name; give each its price and quota at its smallest "
+                          "size, and put the prices of the other volumes in `extensions`")
+    return errors
 
 
 def free_plan_errors(ds: dict, registry: dict) -> list[str]:

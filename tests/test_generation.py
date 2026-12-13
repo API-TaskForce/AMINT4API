@@ -99,3 +99,10 @@ def test_a_free_plan_with_allowances_must_be_a_plan():
     errs = free_plan_errors({"plans": {"Starter": {}}}, reg)
     assert len(errs) == 1 and "F1" in errs[0] and "F3" not in errs[0]
     assert free_plan_errors({"plans": {"Free": {}}}, reg) == []
+
+
+def test_a_plan_named_by_a_volume_is_not_a_plan():
+    from amint4api.generation import volume_plan_errors
+    errs = volume_plan_errors({"plans": {"free": {}, "pro": {}, "fifty_thousand_email": {}, "5_million_plan": {},
+                                         "business_plus": {}}})
+    assert len(errs) == 2 and "fifty_thousand_email" in errs[0] and "5_million_plan" in errs[1]

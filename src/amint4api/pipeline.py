@@ -33,7 +33,7 @@ from .generation import generate
 from .merge import run_merge
 from .routing import route
 from .runlog import Run
-from .snapshot import _page, snapshot
+from .snapshot import _page, render_pages, snapshot
 from .urls import normalize_url
 
 
@@ -60,6 +60,8 @@ def extend_pool(snapshot_dir: Path, sourcemap: dict, run_id: str, workers: int =
         todo = [{"id": f"S{n + i + 1:02d}", "url": s["url"]} for i, s in enumerate(missing)]
         with ThreadPoolExecutor(max_workers=workers) as pool:
             added = list(pool.map(lambda s: _page(s, snapshot_dir), todo))
+        if index.get("rendered"):                     # a rendered pool stays rendered
+            render_pages(added, snapshot_dir)
         for a in added:
             a["added_by_run"] = run_id
             a["added_utc"] = datetime.now(timezone.utc).isoformat()
@@ -86,7 +88,8 @@ def _exploration_urls(api_slug: str) -> list[str]:
     return [u if isinstance(u, str) else u["url"] for u in data.get("urls", [])]
 
 
-def build_pool(api_slug: str, run_dirs: list[Path], extra_urls: list[str], date: str | None = None) -> tuple[Path, dict]:
+def build_pool(api_slug: str, run_dirs: list[Path], extra_urls: list[str], date: str | None = None,
+               name: str | None = None) -> tuple[Path, dict]:
     """One dated snapshot with the union of the S1 runs and the exploration (D12)."""
     if not run_dirs:
         raise ValueError(f"No S1 runs for {api_slug}: run `discover {api_slug} --crawl` first.")
@@ -97,7 +100,7 @@ def build_pool(api_slug: str, run_dirs: list[Path], extra_urls: list[str], date:
     for u in extra_urls:
         found.setdefault(_key(u), {"url": u, "found_by": []})["found_by"].append("exploration")
     sources = [{"id": f"S{i + 1:02d}", **v} for i, v in enumerate(found.values())]
-    snap, index = snapshot({"sources": [{"id": s["id"], "url": s["url"]} for s in sources]}, api_slug, date)
+    snap, index = snapshot({"sources": [{"id": s["id"], "url": s["url"]} for s in sources]}, api_slug, date, name=name)
     pool = {"api": api_slug, "date": index["date"], "pipeline_version": __version__,
             "runs": [d.name for d in run_dirs], "exploration_urls": len(extra_urls),
             "only_exploration": sum(s["found_by"] == ["exploration"] for s in sources),
@@ -152,7 +155,7 @@ def run_pipeline(api: dict, settings: Settings, pool_date: str | None = None, la
             run.meta["snapshot_mode"] = "pool"
             run.meta["pages_added_to_pool"] = [a["url"] for a in added]
         else:                                             # S2, new snapshot
-            snap, _ = snapshot(sm, api["slug"])
+            snap, _ = snapshot(sm, api["slug"], next_free=True)
             ids = None
             run.meta["snapshot_mode"] = "new"
         run.meta["snapshot"] = str(snap.relative_to(EVALUATION_DIR))
@@ -161,7 +164,8 @@ def run_pipeline(api: dict, settings: Settings, pool_date: str | None = None, la
         extract(routing, snap, settings, run)             # S4
         run_merge(run.dir, settings, run)                 # S5
         registry = json.loads((run.dir / "registry.json").read_text(encoding="utf-8"))
-        out["generation"] = generate(registry, api, snap.name, settings, run)   # S6
+        snap_date = json.loads((snap / "index.json").read_text(encoding="utf-8")).get("date", snap.name)
+        out["generation"] = generate(registry, api, snap_date, settings, run)   # S6
     finally:
         run.close()                                       # S7
     return run, out

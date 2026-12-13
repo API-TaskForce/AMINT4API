@@ -215,6 +215,9 @@ told apart. Adjudication after iteration 0 (2df8b7c): subaccount/add rate, 50 pe
 | 1 | 2.2.0.dev1 | SMTP2GO | 20261213T152516Z-run | 0.39 | 0.18 | 0.25 | $0.10 (S1 reused) | iteration 1 |
 | 1 | 2.2.0.dev1 | Postmark | 20261213T152822Z-run | 0.37 | 0.71 | 0.48 | $0.16 (S1 reused) | iteration 1 |
 | 1 | 2.2.0.dev1 | MailerSend | 20261213T142858Z-run | 0.81 | 0.93 | 0.87 | $0.46 (full S1) | iteration 1 |
+| 2 | 2.2.0.dev2 | SMTP2GO | 20261213T154227Z-run | 0.50 | 0.43 | 0.46 | $0.11 (S1 reused) | iteration 2 |
+| 2 | 2.2.0.dev2 | Postmark | 20261213T154647Z-run | 0.20 | 0.65 | 0.30 | $0.19 (S1 reused) | iteration 2 |
+| 2 | 2.2.0.dev2 | MailerSend | 20261213T155320Z-run | 0.93 | 0.93 | 0.93 | $0.40 (full S1) | iteration 2 |
 
 Iteration 0, causes (from `registry.json`):
 - S2 without JavaScript: Starter $10 and Premier $75 (template values of the raw HTML); no Free
@@ -263,3 +266,34 @@ Iteration 2 (2.2.0.dev2), generic changes, each tried offline on the three itera
   Offline it would have pushed MailerSend trial and sandbox quotas, verification credits and
   Postmark's volume-named "plans" into the blocks (more FP), so it did not generalise.
 
+Iteration 2, results. Mean F1 0.56 (SMTP2GO 0.46, Postmark 0.30, MailerSend 0.93); stopping rule
+not met. MailerSend has no pool (built before D15), so each run repeats S1; this one wrote a new
+snapshot, `snapshots/mailersend/2026-12-13`.
+- SMTP2GO: capacity 13 of 15 (was 1); the Free plan is in `plans` (the validator fired once).
+  `mark_plan_sizes` fired 0 times in this run (S4 gave no conflicting Starter values), and the
+  Starter price is still the raw-template $10. Almost every remaining false negative is an
+  endpoint path or a rate of a JavaScript reference page (S2).
+- Postmark (the changes did not act on it): three causes, measured offline on the iteration-2
+  output. (1) The canonicalizer named the unit `messages` (the example word of its own prompt)
+  while the pricing and quota facts say "emails"; the scorer does not align them. Renaming alone:
+  F1 0.30 → 0.40. (2) A rate of 10 requests per second from the status page API (S131,
+  status.postmarkapp.com), another service, already excluded in the 2026-12-10 adjudication, is
+  put on every endpoint of every plan (42 FP). Removing it as well: 0.56. (3) Volume tiers named
+  as plans (`ten_thousand_email`, `fifty_thousand_email`, `five_million`) take the prices and
+  quotas, and Pro and Platform lose theirs.
+
+Iteration 3 (2.2.0.dev3), the last one allowed by D16, generic changes:
+- S5 `prefer_written_units`: the canonical name of a unit is the one-word noun that the quota and
+  price facts use most often for it. Offline: Postmark `messages` → `emails`; MailerSend
+  `sms messages` → `sms` (the reference also uses `sms`); SMTP2GO unchanged.
+- S4 prompt (`_common.md`): a limit or price that a page states for another service of the
+  provider (a status or monitoring service, a separate tool with its own API) is not a fact of
+  this API.
+- S6 validation `volume_plan_errors`: a plan named only by a volume (number words or digits and at
+  most one other word) is a size, not a plan. Offline it fires only on Postmark runs (2.1.0,
+  dev1, dev2), on no reference and on no other API.
+- S2 (D17): every page is rendered in a headless browser and the Markdown comes from the rendered
+  DOM; the raw HTML is kept. New pools from the same S1 runs: `smtp2go/2026-12-13-js`,
+  `postmark/2026-12-13-js` (`pool --from`). MailerSend has no pool; its runs repeat S1 and S2
+  renders. Before the runs, the MailerSend and Postmark references are checked against the
+  rendered pages (built under the earlier "snapshot only" rule).

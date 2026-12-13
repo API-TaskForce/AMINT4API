@@ -12,6 +12,10 @@
   empty when there is none.
 - `quote` must be copied literally from the page (at most 300 characters) and must contain
   the value.
+- Extract only facts about the API whose plans are in the vocabulary below. A page may also
+  describe another service of the provider (a status or monitoring service, a separate tool with
+  its own API): a limit or price that the page states for that other service is not a fact of
+  this API, so leave it out.
 - If the page has no fact of your kind, return an empty list.
 
 ## PLAN VOCABULARY

@@ -23,10 +23,38 @@ def test_clean_html_keeps_tables_and_drops_navigation():
 def test_snapshot_writes_index_and_never_overwrites(tmp_path, monkeypatch):
     monkeypatch.setattr(snap, "fetch", lambda url, timeout=20.0: (200, HTML) if "ok" in url else (404, ""))
     sm = {"sources": [{"id": "S01", "url": "https://x.com/ok"}, {"id": "S02", "url": "https://x.com/missing"}]}
-    out, index = snap.snapshot(sm, "x", date="2026-12-09", base=tmp_path)
+    out, index = snap.snapshot(sm, "x", date="2026-12-09", base=tmp_path, render=False)
     assert index["stats"]["ok"] == 1 and index["stats"]["failed"] == 1
     assert "| Free | 100 |" in (out / "S01.md").read_text()
     assert gzip.decompress((out / "S01.html.gz").read_bytes()).decode() == HTML
     assert json.loads((out / "index.json").read_text())["pages"][0]["sha256"]
     with pytest.raises(FileExistsError):
-        snap.snapshot(sm, "x", date="2026-12-09", base=tmp_path)
+        snap.snapshot(sm, "x", date="2026-12-09", base=tmp_path, render=False)
+
+
+def test_rendered_page_replaces_the_markdown_and_keeps_the_raw(tmp_path):
+    from amint4api.snapshot import apply_render
+    (tmp_path / "S01.md").write_text("raw template {{price}}", encoding="utf-8")
+    entry = {"id": "S01", "url": "u", "status": 200, "md_chars": 21}
+    apply_render(entry, "<html><body><main><p>Starter costs 15 a month</p></main></body></html>", 200, tmp_path)
+    assert entry["rendered"] and entry["md_chars_raw"] == 21
+    assert "15" in (tmp_path / "S01.md").read_text(encoding="utf-8")
+    assert (tmp_path / "S01.rendered.html.gz").exists()
+
+
+def test_a_page_the_plain_get_lost_is_recovered_by_the_browser(tmp_path):
+    from amint4api.snapshot import apply_render
+    entry = {"id": "S02", "url": "u", "status": 403, "error": "HTTP 403"}
+    apply_render(entry, "<html><body><main><p>limit 20 per minute</p></main></body></html>", 200, tmp_path)
+    assert "error" not in entry and entry["raw_error"] == "HTTP 403" and entry["status"] == 200
+    failed = {"id": "S03", "url": "u", "status": 200, "md_chars": 5}
+    apply_render(failed, "", 404, tmp_path)
+    assert failed["rendered"] is False and "render_error" in failed
+
+
+def test_a_run_snapshot_takes_the_next_free_name(tmp_path, monkeypatch):
+    monkeypatch.setattr(snap, "fetch", lambda url, timeout=20.0: (200, HTML))
+    sm = {"sources": [{"id": "S01", "url": "https://x.com/ok"}]}
+    first, _ = snap.snapshot(sm, "x", date="2026-12-09", base=tmp_path, render=False)
+    second, _ = snap.snapshot(sm, "x", date="2026-12-09", base=tmp_path, render=False, next_free=True)
+    assert first.name == "2026-12-09" and second.name == "2026-12-09-2"

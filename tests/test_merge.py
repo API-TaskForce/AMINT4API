@@ -98,3 +98,11 @@ def test_plan_sizes_from_a_range_stated_in_another_fact():
     assert mg.mark_plan_sizes([sized, rng, other]) == 1
     assert sized["plan_sizes"] == [10000.0, 50000.0] and sized["chosen"]["value"] == 10000.0
     assert "plan_sizes" not in other
+
+
+def test_unit_takes_the_word_the_quota_and_price_facts_use():
+    facts = [{"kind": "quota", "metric": "emails"}, {"kind": "overage_price", "metric": "emails"},
+             {"kind": "request_limit", "metric": "messages"}, {"kind": "quota", "metric": "message"}]
+    mapping = {"metrics": {"emails": "messages", "messages": "messages", "message": "messages"}}
+    assert mg.prefer_written_units(facts, mapping) == 1
+    assert set(mapping["metrics"].values()) == {"emails"}

@@ -181,20 +181,31 @@ def run_generate_cmd(slug: str) -> None:
           f"time: {totals['seconds']}s")
 
 
-def pool_cmd(slug: str) -> None:
+def pool_cmd(slug: str, from_pool: str | None = None, name: str | None = None) -> None:
     from .pipeline import _exploration_urls, build_pool, discovery_runs
     api = load_api(slug)
     if api.get("split") == "evaluation" and "dev" in __version__:
         sys.exit(f"'{slug}' is an evaluation API and this is a development version ({__version__}).")
-    runs = discovery_runs(slug)
+    if from_pool:                     # the same S1 runs as an earlier pool, downloaded again
+        old = json.loads((EVALUATION_DIR / "snapshots" / slug / from_pool / "pool.json").read_text(encoding="utf-8"))
+        runs = []
+        for r in old["runs"]:
+            found = sorted(d for d in (EVALUATION_DIR / "runs").glob(f"*/{slug}/{r}") if (d / "sourcemap.json").exists())
+            if not found:
+                sys.exit(f"S1 run {r} of the pool {from_pool} not found under evaluation/runs")
+            runs.append(found[0])
+    else:
+        runs = discovery_runs(slug)
     extra = _exploration_urls(slug)
-    snap, index = build_pool(slug, runs, extra)
+    snap, index = build_pool(slug, runs, extra, name=name)
     pool = json.loads((snap / "pool.json").read_text(encoding="utf-8"))
     print(f"Pool: {snap}")
     print(f"S1 runs: {pool['runs']}")
     print(f"URLs: {len(pool['sources'])}  only in the exploration: {pool['only_exploration']}  "
           f"downloaded: {index['stats']['ok']}  failed: {index['stats']['failed']}  "
           f"needs render: {index['stats']['needs_render']}  ~tokens: {index['stats']['approx_tokens']}")
+    if index.get("rendered"):
+        print(f"Rendered: {index['stats']['rendered']}  render failed: {index['stats']['render_failed']}")
 
 
 def run_all_cmd(slug: str, pool: str | None, reuse_discovery: bool = False) -> None:
@@ -290,9 +301,12 @@ def main(argv: list[str] | None = None) -> None:
                     help="with --pool: take S1 from the next unused S1 run of the pool instead of searching again (D15)")
     po = sub.add_parser("pool", help="D12: one dated snapshot with every S1 run of this version and the exploration")
     po.add_argument("api", help="slug in evaluation/apis.yaml")
+    po.add_argument("--from", dest="from_pool", metavar="NAME",
+                    help="take the S1 runs of that earlier pool (any version) instead of this version's")
+    po.add_argument("--name", metavar="NAME", help="folder name of the new pool (default: today's date)")
     args = p.parse_args(argv)
     if args.cmd == "pool":
-        return pool_cmd(args.api)
+        return pool_cmd(args.api, args.from_pool, args.name)
     if args.cmd == "run":
         if args.reuse_discovery and not args.pool:
             sys.exit("--reuse-discovery needs --pool DATE.")

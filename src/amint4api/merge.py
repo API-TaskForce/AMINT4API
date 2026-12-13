@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import time
 from pathlib import Path
 
@@ -219,13 +220,45 @@ def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
                                   for k in sorted({r["kind"] for r in registry})}}}
 
 
+def prefer_written_units(facts: list[dict], mapping: dict) -> int:
+    """The canonical name of a unit is the word the quota and price facts use most often for it,
+    not a synonym chosen by the canonicalizer: an API that sells one noun keeps that noun
+    (decision D16, iteration 3). Only one-word names are taken, in plural."""
+    counts: dict[str, dict[str, int]] = {}
+    for f in facts:
+        m = f.get("metric")
+        canon = mapping["metrics"].get(m or "")
+        if not canon or f["kind"] not in ("quota", "overage_price", "plan_price"):
+            continue
+        w = str(m).strip().lower()
+        if not re.fullmatch(r"[a-z]+", w):
+            continue
+        w = w if w.endswith("s") else w + "s"
+        counts.setdefault(canon, {}).setdefault(w, 0)
+        counts[canon][w] += 1
+    taken = set(mapping["metrics"].values())
+    renamed = 0
+    for canon, c in counts.items():
+        best = max(c.values())
+        top = [w for w, n in c.items() if n == best]
+        if len(top) != 1 or top[0] == canon or top[0] in taken:
+            continue
+        for k, v in mapping["metrics"].items():
+            if v == canon:
+                mapping["metrics"][k] = top[0]
+        taken.add(top[0])
+        renamed += 1
+    return renamed
+
+
 def run_merge(extract_dir: Path, settings: Settings, run: Run) -> dict:
     t0 = time.time()
     facts, dropped = load_facts(extract_dir)
     summary = json.loads((extract_dir / "facts" / "summary.json").read_text(encoding="utf-8"))
     mapping = canonicalize(facts, LLMClient(settings.llm), run)
+    units_renamed = prefer_written_units(facts, mapping)
     reg = merge(facts, mapping, summary["plans"])
-    reg["stats"].update(input_facts=len(facts), dropped=dropped)
+    reg["stats"].update(input_facts=len(facts), dropped=dropped, units_renamed=units_renamed)
     reg["plans"] = summary["plans"]
     run.write_json("canonical_names.json", mapping)
     run.write_json("registry.json", reg)

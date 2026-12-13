@@ -26,7 +26,7 @@ def test_build_pool_joins_runs_and_exploration(tmp_path, monkeypatch):
         runs.append(d)
     seen = {}
 
-    def fake_snapshot(sm, slug, date=None):
+    def fake_snapshot(sm, slug, date=None, name=None):
         seen["sources"] = sm["sources"]
         out = tmp_path / "snap"
         out.mkdir()
