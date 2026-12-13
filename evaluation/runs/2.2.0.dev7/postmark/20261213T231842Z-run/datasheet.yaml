@@ -1,0 +1,353 @@
+associated_saas: Postmark
+type: api_first  # no fact states the type; inferred because every fact describes API endpoints (F087, F104)
+url: https://postmarkapp.com/pricing
+syntax_version: 0.3
+date: 2026-12-13
+currency: USD  # F001, F002, F035, F048
+consumption_units: [emails]
+
+capacity:
+  quota_emails_monthly_free:
+    value: 100  # F067, F077
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F067, F077
+  quota_emails_monthly_basic:
+    value: 10000  # F074
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F074
+    overage_cost: {price: 1.8, value: 1000}  # F026
+  quota_emails_daily_basic:
+    value: unlimited  # F075
+    unit: emails
+    period: {value: 1, unit: DAY}  # F075
+  quota_emails_monthly_platform:
+    value: 10000  # F078
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F078
+    overage_cost: {price: 1.2, value: 1000}  # F030
+  quota_emails_daily_platform:
+    value: unlimited  # F079
+    unit: emails
+    period: {value: 1, unit: DAY}  # F079
+  quota_emails_monthly_pro:
+    value: 10000  # F080
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F080
+    overage_cost: {price: 1.3, value: 1000}  # F034
+  quota_emails_daily_pro:
+    value: unlimited  # F081
+    unit: emails
+    period: {value: 1, unit: DAY}  # F081
+  quota_emails_monthly_legacy_plan:
+    value: 10000  # F066
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F066
+    overage_cost: {price: 1.8, value: 1000}  # F020
+
+max_power: {}  # no numeric rate is stated; "unlimited emails/day" rates are in extensions (F082, F083, F084)
+
+plans:
+  free:
+    price: 0  # F048, F049
+    period: {value: 1, unit: MONTH}  # F048
+    quota: quota_emails_monthly_free  # F077
+    endpoints:
+      email/bulk:
+        quota: quota_emails_monthly_free  # F013, F067
+        workload:
+          unit: emails
+          min: 1  # F013 (one message per request, implied by sending)
+          max: null
+          description: "Every message counts toward the monthly email limit (F013). Max 50 To, 50 Cc, 50 Bcc per message (F098, F096, F095). Max 50 recipients combined per message (F103). 50 MB payload incl. attachments (F097)."
+      email/batch:
+        quota: quota_emails_monthly_free  # F087, F089
+        workload:
+          unit: emails
+          min: 1  # F087 (one message per request, implied by sending)
+          max: 500  # F087
+          description: "Up to 500 messages per batched request, counted as emails (F087, F089). Max 50 To, Cc, Bcc per message (F090, F085, F086). 50 MB total payload (F088)."
+      email/batchWithTemplates:
+        quota: quota_emails_monthly_free  # F093
+        workload:
+          unit: emails
+          min: 1  # F093 (one message per request, implied by sending)
+          max: null
+          description: "Up to 500 messages per call (F093); this counts messages, not emails, so max is null. Max 50 To, Cc, Bcc per message (F094, F092, F091)."
+      email/withTemplate:
+        quota: quota_emails_monthly_free  # F099, F100, F101
+        workload:
+          unit: emails
+          min: 1  # F101 (one message per request, implied by sending)
+          max: null
+          description: "Max 50 To, Cc, Bcc recipients per message (F101, F100, F099). Max 50 recipients combined (F103)."
+      email:
+        quota: quota_emails_monthly_free  # F105
+        workload:
+          unit: emails
+          min: 1  # F105 (one message per request, implied by sending)
+          max: null
+          description: "Max 50 recipients To, CC, BCC combined (F105, F103). Max 10 MB per email incl. attachments (F104, F102)."
+
+  basic:
+    price: 15  # F040, F041
+    period: {value: 1, unit: MONTH}  # F040, F041
+    quota: quota_emails_monthly_basic  # F074
+    endpoints:
+      email/bulk:
+        quota: [quota_emails_monthly_basic, quota_emails_daily_basic]  # F013, F074, F075
+        workload:
+          unit: emails
+          min: 1  # F013 (one message per request, implied by sending)
+          max: null
+          description: "Every message counts toward the monthly email limit (F013). Max 50 To, 50 Cc, 50 Bcc per message (F098, F096, F095). Max 50 recipients combined per message (F103). 50 MB payload incl. attachments (F097)."
+      email/batch:
+        quota: [quota_emails_monthly_basic, quota_emails_daily_basic]  # F074, F075, F087
+        workload:
+          unit: emails
+          min: 1  # F087 (one message per request, implied by sending)
+          max: 500  # F087
+          description: "Up to 500 messages per batched request, counted as emails (F087, F089). Max 50 To, Cc, Bcc per message (F090, F085, F086). 50 MB total payload (F088)."
+      email/batchWithTemplates:
+        quota: [quota_emails_monthly_basic, quota_emails_daily_basic]  # F074, F075, F093
+        workload:
+          unit: emails
+          min: 1  # F093 (one message per request, implied by sending)
+          max: null
+          description: "Up to 500 messages per call (F093); this counts messages, not emails, so max is null. Max 50 To, Cc, Bcc per message (F094, F092, F091)."
+      email/withTemplate:
+        quota: [quota_emails_monthly_basic, quota_emails_daily_basic]  # F074, F075, F099-F101
+        workload:
+          unit: emails
+          min: 1  # F101 (one message per request, implied by sending)
+          max: null
+          description: "Max 50 To, Cc, Bcc recipients per message (F101, F100, F099). Max 50 recipients combined (F103)."
+      email:
+        quota: [quota_emails_monthly_basic, quota_emails_daily_basic]  # F074, F075, F105
+        workload:
+          unit: emails
+          min: 1  # F105 (one message per request, implied by sending)
+          max: null
+          description: "Max 50 recipients To, CC, BCC combined (F105, F103). Max 10 MB per email incl. attachments (F104, F102)."
+
+  platform:
+    price: 18  # F050, F051
+    period: {value: 1, unit: MONTH}  # F050, F051
+    quota: quota_emails_monthly_platform  # F078
+    endpoints:
+      email/bulk:
+        quota: [quota_emails_monthly_platform, quota_emails_daily_platform]  # F013, F078, F079
+        workload:
+          unit: emails
+          min: 1  # F013 (one message per request, implied by sending)
+          max: null
+          description: "Every message counts toward the monthly email limit (F013). Max 50 To, 50 Cc, 50 Bcc per message (F098, F096, F095). Max 50 recipients combined per message (F103). 50 MB payload incl. attachments (F097)."
+      email/batch:
+        quota: [quota_emails_monthly_platform, quota_emails_daily_platform]  # F078, F079, F087
+        workload:
+          unit: emails
+          min: 1  # F087 (one message per request, implied by sending)
+          max: 500  # F087
+          description: "Up to 500 messages per batched request, counted as emails (F087, F089). Max 50 To, Cc, Bcc per message (F090, F085, F086). 50 MB total payload (F088)."
+      email/batchWithTemplates:
+        quota: [quota_emails_monthly_platform, quota_emails_daily_platform]  # F078, F079, F093
+        workload:
+          unit: emails
+          min: 1  # F093 (one message per request, implied by sending)
+          max: null
+          description: "Up to 500 messages per call (F093); this counts messages, not emails, so max is null. Max 50 To, Cc, Bcc per message (F094, F092, F091)."
+      email/withTemplate:
+        quota: [quota_emails_monthly_platform, quota_emails_daily_platform]  # F078, F079, F099-F101
+        workload:
+          unit: emails
+          min: 1  # F101 (one message per request, implied by sending)
+          max: null
+          description: "Max 50 To, Cc, Bcc recipients per message (F101, F100, F099). Max 50 recipients combined (F103)."
+      email:
+        quota: [quota_emails_monthly_platform, quota_emails_daily_platform]  # F078, F079, F105
+        workload:
+          unit: emails
+          min: 1  # F105 (one message per request, implied by sending)
+          max: null
+          description: "Max 50 recipients To, CC, BCC combined (F105, F103). Max 10 MB per email incl. attachments (F104, F102)."
+
+  pro:
+    price: 16.5  # F058, F059
+    period: {value: 1, unit: MONTH}  # F058, F059
+    quota: quota_emails_monthly_pro  # F080
+    endpoints:
+      email/bulk:
+        quota: [quota_emails_monthly_pro, quota_emails_daily_pro]  # F013, F080, F081
+        workload:
+          unit: emails
+          min: 1  # F013 (one message per request, implied by sending)
+          max: null
+          description: "Every message counts toward the monthly email limit (F013). Max 50 To, 50 Cc, 50 Bcc per message (F098, F096, F095). Max 50 recipients combined per message (F103). 50 MB payload incl. attachments (F097)."
+      email/batch:
+        quota: [quota_emails_monthly_pro, quota_emails_daily_pro]  # F080, F081, F087
+        workload:
+          unit: emails
+          min: 1  # F087 (one message per request, implied by sending)
+          max: 500  # F087
+          description: "Up to 500 messages per batched request, counted as emails (F087, F089). Max 50 To, Cc, Bcc per message (F090, F085, F086). 50 MB total payload (F088)."
+      email/batchWithTemplates:
+        quota: [quota_emails_monthly_pro, quota_emails_daily_pro]  # F080, F081, F093
+        workload:
+          unit: emails
+          min: 1  # F093 (one message per request, implied by sending)
+          max: null
+          description: "Up to 500 messages per call (F093); this counts messages, not emails, so max is null. Max 50 To, Cc, Bcc per message (F094, F092, F091)."
+      email/withTemplate:
+        quota: [quota_emails_monthly_pro, quota_emails_daily_pro]  # F080, F081, F099-F101
+        workload:
+          unit: emails
+          min: 1  # F101 (one message per request, implied by sending)
+          max: null
+          description: "Max 50 To, Cc, Bcc recipients per message (F101, F100, F099). Max 50 recipients combined (F103)."
+      email:
+        quota: [quota_emails_monthly_pro, quota_emails_daily_pro]  # F080, F081, F105
+        workload:
+          unit: emails
+          min: 1  # F105 (one message per request, implied by sending)
+          max: null
+          description: "Max 50 recipients To, CC, BCC combined (F105, F103). Max 10 MB per email incl. attachments (F104, F102)."
+
+  legacy_plan:
+    price: 15  # F035
+    period: {value: 1, unit: MONTH}  # F035
+    quota: quota_emails_monthly_legacy_plan  # F066
+    endpoints:
+      email/bulk:
+        quota: quota_emails_monthly_legacy_plan  # F013, F066
+        workload:
+          unit: emails
+          min: 1  # F013 (one message per request, implied by sending)
+          max: null
+          description: "Every message counts toward the monthly email limit (F013). Max 50 To, 50 Cc, 50 Bcc per message (F098, F096, F095). Max 50 recipients combined per message (F103). 50 MB payload incl. attachments (F097)."
+      email/batch:
+        quota: quota_emails_monthly_legacy_plan  # F066, F087
+        workload:
+          unit: emails
+          min: 1  # F087 (one message per request, implied by sending)
+          max: 500  # F087
+          description: "Up to 500 messages per batched request, counted as emails (F087, F089). Max 50 To, Cc, Bcc per message (F090, F085, F086). 50 MB total payload (F088)."
+      email/batchWithTemplates:
+        quota: quota_emails_monthly_legacy_plan  # F066, F093
+        workload:
+          unit: emails
+          min: 1  # F093 (one message per request, implied by sending)
+          max: null
+          description: "Up to 500 messages per call (F093); this counts messages, not emails, so max is null. Max 50 To, Cc, Bcc per message (F094, F092, F091)."
+      email/withTemplate:
+        quota: quota_emails_monthly_legacy_plan  # F066, F099-F101
+        workload:
+          unit: emails
+          min: 1  # F101 (one message per request, implied by sending)
+          max: null
+          description: "Max 50 To, Cc, Bcc recipients per message (F101, F100, F099). Max 50 recipients combined (F103)."
+      email:
+        quota: quota_emails_monthly_legacy_plan  # F066, F105
+        workload:
+          unit: emails
+          min: 1  # F105 (one message per request, implied by sending)
+          max: null
+          description: "Max 50 recipients To, CC, BCC combined (F105, F103). Max 10 MB per email incl. attachments (F104, F102)."
+
+conflicts:
+  - field: "pricing scope for monthly email volume"
+    values:
+      - {value: "pricing scales with monthly volume (no number stated)", facts: [F017]}
+      - {value: 1.0, facts: [F017]}
+  - field: "price of changing retention activity on the 10k plan (7 days vs 45 days)"
+    values:
+      - {value: 45.0, facts: [F011]}
+      - {value: 0.0, facts: [F011]}
+  - field: "maximum purchasable volume (metric split: emails vs messages)"
+    values:
+      - {value: 3000000, facts: [F068]}  # metric as written: emails
+      - {value: 5000000, facts: [F068]}  # metric as written: messages
+
+extensions:
+  concurrency:
+    - {endpoint: "CHANNEL:smtp", item: "recommended limit of 10 concurrent connections per IP, not enforced", facts: [F012]}
+  consumption_rules:
+    - {rule: "every message sent through the Bulk API counts toward the monthly email limit", facts: [F013]}
+    - {rule: "emails sent through Sandbox Servers count toward monthly sending volume", facts: [F018]}
+    - {rule: "bounce-testing messages count toward monthly sending volume but not toward bounce limits", facts: [F014, F015]}
+    - {rule: "inbound messages blocked by the application do not count toward usage", facts: [F016]}
+    - {rule: "Free plan does not allow overages", facts: [F019]}
+    - {rule: "transactional-only sending has no sending limits (no period stated)", facts: [F070]}
+  add_on_prices:
+    - {item: "custom activity retention", price: 5.0, currency: USD, period: "1 MONTH", applies_to: "Pro plans or higher", facts: [F001, F008, F009]}
+    - {item: "dedicated IP, per IP", price: 50.0, currency: USD, period: "1 MONTH", applies_to: "Pro plans or higher with 300,000+ emails/month", facts: [F005, F007, F010]}
+    - {item: "dedicated IP, flat monthly rate for high-volume senders", price: 50.0, currency: USD, period: "1 MONTH", facts: [F002]}
+    - {item: "DMARC monitoring, per domain (starts at)", price: 14.0, currency: USD, period: "1 MONTH", facts: [F004, F006]}
+  prices_by_volume:
+    basic:
+      - {volume: 50000, price: 55.0, facts: [F045]}
+      - {volume: 125000, price: 115.0, facts: [F042]}
+      - {volume: 300000, price: 245.0, facts: [F044]}
+      - {volume: 700000, price: 455.0, facts: [F046]}
+      - {volume: 1500000, price: 775.0, facts: [F043]}
+      - {volume: "above 1,500,000", price: custom, facts: [F047]}
+    platform:
+      - {volume: 50000, price: 66.0, facts: [F055]}
+      - {volume: 125000, price: 138.0, facts: [F052]}
+      - {volume: 300000, price: 294.0, facts: [F054]}
+      - {volume: 700000, price: 546.0, facts: [F056]}
+      - {volume: 1500000, price: 930.0, facts: [F053]}
+      - {volume: "above 1,500,000", price: custom, facts: [F057]}
+    pro:
+      - {volume: 50000, price: 60.5, facts: [F063]}
+      - {volume: 125000, price: 126.5, facts: [F060]}
+      - {volume: 300000, price: 269.5, facts: [F062]}
+      - {volume: 700000, price: 500.5, facts: [F064]}
+      - {volume: 1500000, price: 852.5, facts: [F061]}
+      - {volume: "above 1,500,000", price: custom, facts: [F065]}
+    volume_tiers:
+      - {tier: "10,000 emails plan (legacy)", price: 15.0, facts: [F036]}
+      - {tier: "50,000 emails plan", price: 55.0, facts: [F037]}
+      - {tier: "5 million plan", price: 1200.0, facts: [F038]}
+      - {tier: "Basic 10k plan", price: 15.0, facts: [F039]}
+  overage_prices_by_volume:
+    basic:
+      - {volume: "10,000-125,000", price: 1.8, per: 1000, facts: [F023]}
+      - {volume: "300,000-700,000", price: 1.7, per: 1000, facts: [F025]}
+      - {volume: 1500000, price: 1.7, per: 1000, facts: [F024]}
+    platform:
+      - {volume: "10,000-125,000", price: 1.2, per: 1000, facts: [F027]}
+      - {volume: "300,000-700,000", price: 1.15, per: 1000, facts: [F029]}
+      - {volume: 1500000, price: 1.15, per: 1000, facts: [F028]}
+    pro:
+      - {volume: "10,000-125,000", price: 1.3, per: 1000, facts: [F031]}
+      - {volume: "300,000-700,000", price: 1.25, per: 1000, facts: [F033]}
+      - {volume: 1500000, price: 1.2, per: 1000, facts: [F032]}
+    volume_tiers:
+      - {tier: "50,000 emails plan", price: 1.3, per: 1000, facts: [F021]}
+      - {tier: "5 million plan", price: 0.25, per: 1000, facts: [F022]}
+  volume_tier_quotas:
+    - {tier: "10,000 emails plan, allowance in original plan", quota: 10000, period: "1 MONTH", facts: [F071]}
+    - {tier: "50,000 emails plan", quota: 50000, period: "1 MONTH", facts: [F072]}
+    - {tier: "5 million plan", quota: 5000000, period: "1 MONTH", facts: [F073]}
+  rates_unlimited:
+    - {plan: basic, rate: "unlimited emails per day", facts: [F082]}
+    - {plan: platform, rate: "unlimited emails per day", facts: [F083]}
+    - {plan: pro, rate: "unlimited emails per day", facts: [F084]}
+  account_states:
+    - {state: "developer trial, no expiration", quota: "100 emails per month", facts: [F076]}
+    - {state: "signup grant, no renewal", quota: "25,000 credits", facts: [F069]}
+  maximum_purchasable_volume:
+    - {note: "published pricing covers volumes up to 3 million emails per month; conflicting values listed in conflicts", facts: [F068]}
+  request_limits:
+    - {endpoint: "email (POST)", item: "max 50 recipients To, CC, BCC combined", facts: [F105, F103]}
+    - {endpoint: "email (POST)", item: "max 10 MB email size including attachments", facts: [F104, F102]}
+    - {endpoint: "email/bulk", item: "max 50 Bcc, Cc, To recipients per message", facts: [F095, F096, F098]}
+    - {endpoint: "email/bulk", item: "50 MB payload including attachments", facts: [F097]}
+    - {endpoint: "email/batch", item: "max 50 Bcc, Cc, To recipients per message", facts: [F085, F086, F090]}
+    - {endpoint: "email/batch", item: "50 MB total payload", facts: [F088]}
+    - {endpoint: "email/batch", item: "up to 500 messages per request", facts: [F087, F089]}
+    - {endpoint: "email/batchWithTemplates", item: "max 50 Bcc, Cc, To recipients per message", facts: [F091, F092, F094]}
+    - {endpoint: "email/batchWithTemplates", item: "up to 500 messages per call", facts: [F093]}
+    - {endpoint: "email/withTemplate", item: "max 50 Bcc, Cc, To recipients per message", facts: [F099, F100, F101]}
+    - {endpoint: "message-streams suppressions create", item: "max 50 suppressions per call", facts: [F106]}
+    - {endpoint: "message-streams suppressions delete", item: "max 50 suppressions per call", facts: [F107]}
+    - {endpoint: "inbound webhook (inbound message JSON)", item: "35 MB total cumulative inbound attachments", facts: [F108]}

@@ -441,3 +441,20 @@ the 10,000 (dev3–dev6) and on SMTP2GO Professional (100,000, the reference val
 plain quota; nothing else. Hard stop agreed: after this measurement the version is frozen whatever
 the result, and what remains is reported as a limitation.
 
+Results of 2.2.0.dev7 (Postmark, one run per S1): 0.82 (103847Z); 103948Z ended not valid after
+five correction rounds (the last round left two facts uncited; scored for information only:
+0.88, P 0.79, R 1.00); 0.77 (104045Z). `mark_plan_minimums` gave Basic, Pro and Platform their
+10,000 where S4 had written it as a range (104045Z), but S6 still varies: an extra `legacy` plan in
+one run, the billing-cycle window and the batch workload (500, against `null` in the reference)
+in others; the "no daily limit" quota `unlimited` stays in every run.
+
+Freeze (hard stop agreed before this measurement): the code of 2.2.0.dev7 becomes v2.2.0. Final
+picture of the stability phase, F1 mean ± sd over one run per S1 (MailerSend: one S1):
+SMTP2GO 0.75 ± 0.09 (dev6), Postmark 0.79 ± 0.04 over the two valid dev7 runs (0.82 ± 0.06 with
+the invalid one scored), MailerSend 0.91 ± 0.02 (dev6). The development figures for the paper are
+the runs of the frozen v2.2.0 below, not these.
+Limitations carried to the paper: S1 coverage differs between runs (SMTP2GO llms.txt and the
+email/mime page); S2 does not move sliders (SMTP2GO Premier); S6 still names some things
+differently from run to run (extra plans, alias names) and can end without a valid Datasheet
+after five rounds; the reference conventions on batch workloads (C2) are not always followed.
+
