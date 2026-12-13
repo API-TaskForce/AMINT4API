@@ -1,18 +1,33 @@
 # APIs of the study. `split` decides when an API may be run:
-#   development: used to build and tune the pipeline (MailerSend only).
+#   development: used to build and tune the pipeline.
 #   evaluation:  run only once the pipeline version is frozen.
+#   excluded:    kept only so that the commands on its existing runs still work; not part of
+#                the study (see the reason next to it).
 # `seed_url` is the public pricing page of the API.
 # `domains` follows one fixed rule, so that no domain is chosen by hand: the host of the
 # seed URL without "www.". The web search tool includes subdomains (docs.example.com is
 # covered by example.com).
-# Slugs match A-MINT data/api-products.
 #
-# Excluded (not Product APIs: the API is not the product sold), checked on their pricing
-# pages on 2026-12-09:
-#   - Brevo: marketing platform; transactional email and its API are a feature included
-#     in every plan, with no price of their own.
-#   - Mailchimp Transactional (Mandrill): sold only as an add-on to Mailchimp Standard and
-#     Premium plans.
+# Set of APIs revised on 2026-12-13 (screening in the project notes, JCIS-2027-cribado-apis).
+# Inclusion criteria, fixed before writing any new reference:
+#   1. Email sending API.
+#   2. Single product = a single Datasheet: one plan ladder per account. What is bought
+#      apart without plans of its own (an SMS balance, validation credits, add-ons) is one
+#      more metric of that Datasheet. Multi-product = two or more plan ladders bought
+#      separately, each with its own capacity (out of scope, reported as a finding).
+#   3. Capacity spread over the site: at least one documentation or support page states
+#      limits, besides the pricing page.
+#   4. No cloud providers (services inside a cloud catalogue).
+#   5. The documentation is on the seed domain or its subdomains (the `domains` rule).
+#
+# Excluded, checked on the providers' pages on 2026-12-13 unless stated:
+#   - Multi-product: Mailgun (Send, Optimize, Inspect), Resend (transactional and marketing
+#     ladders), SendGrid (Email API and Marketing Campaigns), Mailtrap (Live Sending,
+#     Sandbox, Marketing), ZeptoMail (Zoho CPaaS: email, SMS/WhatsApp and voice credits).
+#   - Cloud providers: Amazon SES, Scaleway Transactional Email.
+#   - Capacity not documented: Sweego, MailPace.
+#   - Checked on 2026-12-09: Brevo (marketing platform; transactional email is a feature of
+#     every plan) and Mailchimp Transactional (only an add-on to Mailchimp plans).
 apis:
   - slug: mailersend
     name: MailerSend
@@ -20,34 +35,38 @@ apis:
     domains: [mailersend.com]
     split: development
 
-  - slug: amazon-ses
-    name: Amazon SES
-    seed_url: https://aws.amazon.com/ses/pricing/
-    domains: [aws.amazon.com]
+  - slug: postmark
+    name: Postmark
+    seed_url: https://postmarkapp.com/pricing
+    domains: [postmarkapp.com]
+    split: development        # evaluation until 2026-12-13; its v2.1.0 runs have been seen
+
+  - slug: smtp2go
+    name: SMTP2GO
+    seed_url: https://www.smtp2go.com/pricing/
+    domains: [smtp2go.com]
+    split: development
+
+  - slug: ahasend
+    name: AhaSend
+    seed_url: https://ahasend.com/pricing
+    domains: [ahasend.com]
     split: evaluation
 
+  - slug: lettermint
+    name: Lettermint
+    seed_url: https://lettermint.co/pricing
+    domains: [lettermint.co]
+    split: evaluation
 
+  - slug: emailit
+    name: Emailit
+    seed_url: https://emailit.com/pricing/
+    domains: [emailit.com]
+    split: evaluation
 
   - slug: mailgun
     name: Mailgun
     seed_url: https://www.mailgun.com/pricing/
     domains: [mailgun.com]
-    split: evaluation
-
-  - slug: postmark
-    name: Postmark
-    seed_url: https://postmarkapp.com/pricing
-    domains: [postmarkapp.com]
-    split: evaluation
-
-  - slug: resend
-    name: Resend
-    seed_url: https://resend.com/pricing
-    domains: [resend.com]
-    split: evaluation
-
-  - slug: twilio-sendgrid
-    name: SendGrid (Twilio)
-    seed_url: https://www.twilio.com/en-us/products/email-api/pricing
-    domains: [twilio.com]
-    split: evaluation
+    split: excluded           # multi-product; its v2.1.0 runs are kept as evidence of the finding
