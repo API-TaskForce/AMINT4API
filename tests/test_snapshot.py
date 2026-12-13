@@ -81,3 +81,11 @@ def test_a_captcha_script_in_the_head_is_not_a_bot_check(tmp_path):
                         '</script></head><body><main><p>Starter costs 15 a month, Free costs 0</p></main></body></html>',
                  200, tmp_path)
     assert entry["rendered"] is True
+
+
+def test_cookie_banners_are_not_content():
+    from amint4api.snapshot import clean_html
+    html = ('<html><body><div class="cky-consent-container"><p>We use cookies. Accept All</p></div>'
+            '<main><p>Plans start at 15 a month. Our cookie policy is linked below.</p></main></body></html>')
+    md = clean_html(html)
+    assert "Accept All" not in md and "15 a month" in md and "cookie policy" in md

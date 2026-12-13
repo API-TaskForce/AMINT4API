@@ -297,3 +297,25 @@ Iteration 3 (2.2.0.dev3), the last one allowed by D16, generic changes:
   `postmark/2026-12-13-js` (`pool --from`). MailerSend has no pool; its runs repeat S1 and S2
   renders. Before the runs, the MailerSend and Postmark references are checked against the
   rendered pages (built under the earlier "snapshot only" rule).
+
+Rendered pools (D17), 13 Dec:
+- First attempt discarded (not committed): support.smtp2go.com answers the headless browser with a
+  Cloudflare check, which replaced good raw pages; the clip filter removed everything below the
+  first screen of the scrolling documentation pages; a reCAPTCHA script in the head was taken for
+  a bot check. Fixed in 4d23851 and b841b22 (bot check on visible text only, raw kept when the
+  render is poorer, clip filter only on boxes up to 200 px and on the clipping axis), checked in
+  Chrome on the pricing page and a documentation page.
+- `smtp2go/2026-12-13-js`: 93 pages, 0 failed (5 recovered by `retry_failed.py`); 44 rendered, 44
+  kept raw (HTTP 403 from the Cloudflare check on support pages). The pricing page now shows the
+  Free plan, Starter $15 / 10,000 / $1.20 and Professional $75 / 100,000 / $0.85 (some noise of an
+  animated counter remains, e.g. "75170$15"); the reference pages S14, S23, S29, S34 and S35 now
+  carry their paths. Premier appears only after moving the slider, which S2 does not do.
+- `postmark/2026-12-13-js`: 172 pages, 171 rendered, S167 HTTP 404 as before. The rendered pages
+  carried a cookie banner (about 8,400 characters each); `clean_html` now drops cookie and consent
+  banners and `evaluation/tools/reclean.py` rebuilt the Markdown of both pools from the stored HTML
+  (tokens 290K, against 283K in the 2026-12-10 pool).
+- Postmark reference under the rendered rule: of its 32 sources, 30 differ by less than 5% from the
+  2026-12-10 snapshot; the pricing page adds only the labels of the volume slider and a banner,
+  S170 adds response-time figures. No fact of the reference changes, so it is kept as it is.
+  MailerSend has no pool; its reference is checked against the rendered snapshot of its run.
+

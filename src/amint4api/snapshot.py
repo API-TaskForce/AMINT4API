@@ -29,11 +29,25 @@ IDLE_TIMEOUT_MS = 8_000
 SETTLE_MS = 1_500          # after the network is idle, for widgets that fill in late
 
 
+CONSENT_ATTR = re.compile(r"cookie|consent|gdpr|onetrust|optanon|\bcky-|cookieyes|cc-window|qc-cmp", re.I)
+
+
+def _is_consent_banner(tag) -> bool:
+    """A cookie or consent banner: its id or class says so and its text talks about cookies."""
+    if tag.attrs is None:
+        return False
+    attrs = " ".join([tag.get("id") or ""] + list(tag.get("class") or []))
+    return bool(CONSENT_ATTR.search(attrs)) and "cookie" in tag.get_text(" ", strip=True).lower()
+
+
 def clean_html(html: str) -> str:
-    """Main content as Markdown: drop scripts, styles and site navigation; keep tables."""
+    """Main content as Markdown: drop scripts, styles, site navigation and cookie banners; keep tables."""
     soup = BeautifulSoup(html, "html.parser")
     for tag in soup(REMOVE_TAGS):
         tag.decompose()
+    for tag in soup.find_all(_is_consent_banner):
+        if not tag.decomposed:
+            tag.decompose()
     # Content hidden with inline styles or the hidden attribute is not visible to a reader.
     for tag in soup.select('[hidden], [aria-hidden="true"], [style*="display:none"], [style*="display: none"]'):
         tag.decompose()
