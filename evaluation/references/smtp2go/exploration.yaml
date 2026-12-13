@@ -1,0 +1,185 @@
+# Independent exploration of SMTP2GO (decision D12), done before any pipeline run on this API.
+# SMTP2GO is a development API (set revised on 2026-12-13); the exploration follows the same
+# procedure as the evaluation APIs so that its reference is built the same way. Its URLs join
+# the S1 runs in the pool (`python -m amint4api.cli pool smtp2go`). Tier and essential are a
+# first judgement, to be confirmed in sources.yaml.
+api: smtp2go
+checked: 2026-12-13
+built_by: Claude (Claude in Chrome), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as MailerSend, Mailgun and Postmark)
+coverage:
+  pricing_page: https://www.smtp2go.com/pricing/ rendered in Chrome and its raw HTML fetched without JavaScript (they differ, see pricing_page_variants)
+  help_center: 137 articles of support.smtp2go.com (Zendesk API, en-gb), all screened by title and by numeric pattern; 50 candidates, 30 read
+  developer_docs: 93 pages listed in https://developers.smtp2go.com/llms.txt, all fetched as Markdown and screened with a numeric/limit pattern; 30 matched, all read
+  marketing_site: 496 URLs in the sitemaps of www.smtp2go.com; 134 fetched and screened (358 blog posts and translated or comparison pages excluded by path before fetching); only /pricing/ and /faq/ hold capacity facts that are not repeated boilerplate
+  note: the "$79 / month, $948 / year" in the sign-up modal of every page is a leftover of the form, not a plan price; left out
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One product (email sending by API and SMTP relay) with one plan ladder: Free (1,000
+    emails/month), Starter (10K or 50K) and Professional (100K to 3M), Premier/custom above.
+    SMS messaging is enabled per account and charged per unit from its own balance, without
+    plans of its own: under the inclusion criterion of 2026-12-13 it is one more metric of the
+    same Datasheet, as SMS in MailerSend. Email archiving, extra dedicated IPs, extended activity
+    storage and email testing credits are add-ons or plan features.
+pricing_page_variants: >
+  The pricing page is built by JavaScript. The raw HTML (what S2 downloads) shows template text:
+  Starter "$10/mo, $100/year" and "Extra emails: $1 / thousand", and a volume selector labelled
+  1K, 10K, 40K, 100K, 250K, 500K, 1 Million, 3 Million+. Its data attributes give monthly rates
+  per tier: 10K $15, 50K $30, 100K to 1M $75 (the higher tiers repeat 75, which looks like a
+  placeholder), >3M custom. The page rendered in Chrome on 2026-12-13 showed Free ($0, 1,000
+  emails/month, 200 emails/day, no extra emails), Starter $15/mo or $150/year (10,000 emails,
+  extra $1.20 per thousand) and Professional $75/mo or $750/year (100,000 emails, extra $0.85
+  per thousand), and number tickers whose digits suggest 15, 30 (Starter) and 75, 170, 280, 520
+  (Professional at 100K, 250K, 500K, 1M). Moving the selector from a script did not update the
+  cards, so the price at each volume above the default could not be read. Decision for Daniel:
+  which variant the reference takes (proposal: the rendered page, with the raw HTML values listed
+  as a known S2 limitation; per-volume prices only where a page states them in text).
+scope: >
+  SMTP2GO email sending (API and SMTP relay) with its plans, overage and add-ons, and SMS
+  messaging as a metric of the same account.
+not_included_on_purpose: >
+  Deliverability advice and warm-up schedules (High Volume Warmup Schedule), bounce and spam rate
+  thresholds, provisioning limits (webhooks per account, scheduled reports, verified senders,
+  template ID length), data retention and activity storage duration (prices only in the app),
+  export and search caps (pagination-like: Data Exports 250,000 rows, activity search 1,000
+  events, archived or sent email search 5,000), setup guides for third-party software, blog
+  posts that announce changes, legal pages (the SLA credit in /terms/ is not capacity).
+
+urls:
+  # ---- Tier A ----
+  - url: https://www.smtp2go.com/pricing/
+    tier: A
+    essential: true
+    facts: Plans Free, Starter, Professional and >3 Million custom; monthly and annual prices (annual = 10 months); emails per month per plan; extra emails per thousand by plan; Free limited to 200 emails/day and no extra emails; volume selector and currency selector (USD billed). Two variants, see pricing_page_variants.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/20483715021081-Billing-Pricing-and-Plans-FAQ
+    tier: A
+    essential: true
+    facts: Monthly or annual subscriptions on every paid plan; plan levels from 10,000 to 5 million emails per month, larger volumes by custom plan; overage charged per 1,000 extra emails at a price that depends on the plan level; archiving billed per GB per month; all prices in USD.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/900002200943-Subscription-Plan-Differences-Explained
+    tier: A
+    essential: true
+    facts: Starter packages 10K or 50K; Professional packages 100K to 3M; overage up to 3x the subscription limit billed in 1,000-email increments; after full activation no daily or hourly limit; Professional includes one dedicated IP, additional dedicated IPs $19 per month; email testing tools on Professional; archiving and SMS as optional add-ons.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/360023547593-Email-Overage
+    tier: A
+    essential: true
+    facts: Paid plans can send up to three times the monthly limit (example Starter 50,000, up to 150,000), sending stops at 3x; each plan has its own overage cost, shown in the app and on the pricing page; overage needs a fully activated account.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/223087947-Free-Plan
+    tier: A
+    essential: true
+    facts: Free plan 1,000 emails per month and 200 emails per day, no time limit; emails above the daily limit are queued; at the monthly limit sending stops and further emails are rejected; 25 emails per hour if no sender domain is verified.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/223087647-Maximum-Sending-Speed
+    tier: A
+    essential: true
+    facts: Default maximum sending speed of 200,000 emails per hour per account; higher on request.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/223087587-Maximum-Recipients-Per-Email
+    tier: A
+    essential: true
+    facts: Technical maximum of 400 recipient addresses per email; on older Professional accounts with a dedicated IP, emails with 50 or more recipients are processed differently.
+  - url: https://developers.smtp2go.com/docs/getting-started
+    tier: A
+    essential: true
+    facts: API - maximum email size 50 MB; maximum 100 recipients in each of To, CC and BCC; each recipient counts as one email of the monthly quota.
+  - url: https://developers.smtp2go.com/reference/general-api-resources
+    tier: A
+    essential: false
+    facts: Same API points as getting-started (50 MB, 100 per To/CC/BCC field, each recipient counts as one email).
+  - url: https://developers.smtp2go.com/docs/smtp-relay
+    tier: A
+    essential: false
+    facts: SMTP - 50 MB maximum size, 400 recipients per email, 200,000 emails per hour, up to 40 simultaneous SMTP connections and up to 5,000 emails per connection.
+  - url: https://developers.smtp2go.com/docs/rate-limiting
+    tier: A
+    essential: true
+    facts: /activity/search limited to 60 requests per minute; 429 timeout of at least one minute on too many requests; new paid accounts temporarily limited to 1,000 emails per day; optional sending rate limits per API key.
+  - url: https://developers.smtp2go.com/reference/search-activity
+    tier: A
+    essential: false
+    facts: Endpoint rate-limited to 60 requests per minute.
+  - url: https://developers.smtp2go.com/reference/view-sent-emails
+    tier: A
+    essential: true
+    facts: Endpoint rate-limited to 20 requests per minute.
+  - url: https://developers.smtp2go.com/reference/add-api-key
+    tier: A
+    essential: true
+    facts: Endpoint rate-limited to 5 requests per minute.
+  - url: https://developers.smtp2go.com/reference/send-email-batch
+    tier: A
+    essential: true
+    facts: A batch of up to 1,000 emails per request; up to 100 addresses in to, cc and bcc.
+  - url: https://developers.smtp2go.com/docs/send-an-email
+    tier: A
+    essential: false
+    facts: Up to 100 addresses in each of to, cc and bcc.
+  - url: https://developers.smtp2go.com/reference/send-sms
+    tier: A
+    essential: true
+    facts: Send SMS to up to 100 numbers per request.
+  - url: https://developers.smtp2go.com/reference/changelog
+    tier: A
+    essential: false
+    facts: Request body limits 1 MB for non-email calls and 50 MB for /v3/email* (June 2026); scheduled emails up to 3 days ahead, at most 10,000 queued scheduled emails. Dated entries; candidate, decide whether a changelog counts as an announcement.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/6352101968409-SMS-Messaging-Overview
+    tier: A
+    essential: true
+    facts: SMS monthly message limit starts at 50 and rises to 10,000 once the account is fully activated, higher on request; messages over the limit are queued; SMS charged per unit; balance notification at $5.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/24392227915289-SMS-Messaging-Character-Limits
+    tier: A
+    essential: true
+    facts: Units per SMS by length - 160 GSM or 70 Unicode characters in one unit, multi-unit table up to 8 units (1,224 GSM / 536 Unicode); cost depends on units.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/115003599568-Email-Archiving
+    tier: A
+    essential: true
+    facts: Archiving add-on on paid plans, 3 months to 5 years; standard subscriptions USD 0.50 per GB per month.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/360002482233-Email-Testing
+    tier: A
+    essential: true
+    facts: Email testing on Professional plans (100,000 emails per month and above); allowance of 1,000 email testing credits per account per month.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/223087827-When-To-Use-A-Dedicated-IP-Address
+    tier: A
+    essential: false
+    facts: Plans of at least 100,000 emails per month get one dedicated IP automatically; about one dedicated IP per 2 million emails of plan size; 100K and 250K plans may drop the dedicated IP.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/20651852434073-Quota-Usage-Notifications
+    tier: A
+    essential: false
+    facts: Paid plans can continue up to three times the monthly limit in overage; Free plan limit of 200 emails per day.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/12922807451289-Migrating-to-SMTP2GO-FAQ
+    tier: A
+    essential: false
+    facts: Free plan 1,000 emails per month, 200 per day, 25 per hour without a verified sender domain.
+  - url: https://www.smtp2go.com/faq/
+    tier: A
+    essential: false
+    facts: Free plan 1,000 emails per month and 200 per day; attachments up to 50 MB per email; dedicated IP from 100,000 emails per month.
+  - url: https://www.smtp2go.com/blog/know-your-sending-limits/
+    tier: A
+    essential: false
+    facts: Table of every sending limit (Free 1,000/month, 200/day, 25/hour; paid 10K, 100K or custom; overage up to 3x; probation 1,000/day; 200,000 per hour; 5,000 per SMTP session; 40 concurrent connections). Published 2026-01-05, modified 2026-08-13, says it is kept current. A blog post, which the README excludes as dated; candidate for Daniel, all its facts also appear in support or docs pages.
+
+  # ---- Tier B ----
+  - url: https://support.smtp2go.com/hc/en-gb/articles/223087747-Maximum-Emails-Per-SMTP-Session
+    tier: B
+    facts: Maximum 5,000 emails per SMTP session and 40 simultaneous connections.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/223087427-New-Account-Limits-and-the-Review-Process
+    tier: B
+    facts: Initial sending quota of 1,000 emails per day for new accounts until review; emails above it are queued.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/223087547-Maximum-Attachment-Size
+    tier: B
+    facts: Maximum 50 MB per email via SMTP or API.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/900004307303-Subaccount-Management
+    tier: B
+    facts: Subaccount usage counts against the master account; each subaccount's monthly limit up to the master account's limit; SMS, archiving, overage and activity storage charged extra.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/13033516043161-Reselling-SMTP2GO
+    tier: B
+    facts: Subaccounts can be allocated up to 3x the monthly quota; dedicated IP option from 100,000 emails per month on Professional.
+  - url: https://support.smtp2go.com/hc/en-gb/articles/4402017520409-IP-Pooling
+    tier: B
+    facts: IP pools for plans of 100,000 emails per month and above that buy additional IPs.
+
+conflicts_seen:   # recorded for the reference; not resolved here
+  - Recipients per email - 400 in total (SMTP docs and support) versus 100 in each of To, CC and BCC (API docs).
+  - Concurrent SMTP connections - 40 (smtp-relay docs, support, blog) versus 20 (www.smtp2go.com/setupguide/rubyonrails/, a setup guide, left out).
+  - Paid plan sizes - 10K or 50K Starter and 100K to 3M Professional (support) versus plan levels up to 5 million (billing FAQ) versus "10K, 100K or custom" (blog).
+  - Starter price and overage - $15 and $1.20 per thousand (rendered page) versus $10 and $1 per thousand (raw HTML of the same page).
