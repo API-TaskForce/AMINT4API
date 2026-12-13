@@ -106,3 +106,15 @@ def test_unit_takes_the_word_the_quota_and_price_facts_use():
     mapping = {"metrics": {"emails": "messages", "messages": "messages", "message": "messages"}}
     assert mg.prefer_written_units(facts, mapping) == 1
     assert set(mapping["metrics"].values()) == {"emails"}
+
+
+def test_volume_named_plans_become_volume_tiers():
+    from amint4api.extraction import is_volume_name
+    assert all(is_volume_name(n) for n in ("10k", "50,000 emails plan", "Basic 10k", "5 million plan"))
+    assert not any(is_volume_name(n) for n in ("Pro", "Free Plan", "base plan", "100 emails per month for testing"))
+    facts = [{"kind": "plan_price", "plan": "10,000 emails plan", "endpoint": None, "context": None, "metric": None,
+              "value": 15, "min": None, "max": None, "period": None, "per": None, "currency": "USD",
+              "page_id": "S01", "url": "u", "quote": "q", "extractor": "pricing"}]
+    reg = mg.merge(facts, {"endpoints": {}, "metrics": {}, "contexts": {}}, ["Basic", "10,000 emails plan"])
+    f = reg["facts"][0]
+    assert f["plan"] is None and f["context"] == "volume_tier_10_000_emails_plan"

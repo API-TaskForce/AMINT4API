@@ -110,9 +110,14 @@ extensions:                    # facts the structure above cannot hold
   `fixed_billing_cycle`. Any other reset goes to `extensions`.
 - A quota with context `maximum_purchasable_volume` is not an allowance of the plan: put it in
   `extensions`, not in `capacity`.
-- An endpoint that consumes a unit the API sells always goes in `endpoints`, with its
-  `workload`, even when the quota of that unit cannot go in `capacity` (for example because no
-  period is stated). Only the quota goes to `extensions` then, not the endpoint. An endpoint
+- A fact whose context starts with `volume_tier_` is the price or quota of one size (volume) of
+  the plans, not a plan and not a condition: put it in `extensions` (prices by volume), never in
+  `plans`, `capacity` or an alias.
+- An endpoint that consumes a unit the API sells always goes in `endpoints`, in every plan that
+  includes that unit, with its `workload`, even when the quota of that unit cannot go in
+  `capacity` (for example because no period is stated), and even when its only facts are request
+  limits that go to `extensions` (size, recipients): every endpoint that sends the unit a plan
+  counts is listed, not only the ones with a fact about consumption. Only the quota goes to `extensions` then, not the endpoint. An endpoint
   whose requests consume nothing (not counted) is not added for that reason.
 - An allowance bought as an add-on or package (a monthly allowance with its own price) is a
   quota: put it in `capacity` with its `overage_cost`, and reference it from the endpoints that

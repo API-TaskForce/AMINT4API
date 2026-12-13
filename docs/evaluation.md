@@ -351,3 +351,25 @@ temperature (default), as in A-MINT. The work in progress of a fourth iteration 
 its page title → the page's path; a context stating the normal state of an account is no
 condition) is kept aside in `patches/2026-12-13-wip-endpoint-titles-normal-state.patch`.
 
+Variance, results (2.2.0.dev3, same S1 and snapshot, 4 runs per API, F1 mean ± sd): SMTP2GO
+0.53 ± 0.03 (0.50–0.57); MailerSend 0.95 ± 0.02 (0.93–0.97); Postmark 0.69 ± 0.18 (0.53–0.91).
+The upstream stages vary with the same input (S3 keeps 42–47 pages of Postmark; S4 extracts 337–417
+MailerSend facts) but that barely moves F1 in SMTP2GO and MailerSend. Postmark's spread comes from
+two S6 decisions: (1) in 2 of 4 runs only `/email/bulk` (the endpoint with a consumption fact) is
+listed instead of the five sending endpoints, 16 elements; (2) in 3 of 4 runs extra plans made from
+the old volume plans, with a new name each time (`email_plan_small`, `legacy_small`,
+`emails_plan_small`), which the volume-name validator does not catch: the plan vocabulary of S4
+already holds "10k", "10,000 email plan", "50,000 emails plan", "Basic 10k". Temperature is not a
+lever: the model thinks by default and the call sends none.
+
+Stability changes (2.2.0.dev4), generic:
+- S5: a plan name made of a volume and at most one other word (`is_volume_name`) is a size, not a
+  plan: its facts lose the plan and get the context `volume_tier_<name>`, and the name leaves the
+  plan vocabulary given to S6. Offline on the 12 dev3 runs: it acts only on Postmark (4–5 names per
+  run), never on SMTP2GO or MailerSend.
+- S6 prompt: a `volume_tier_` fact goes to `extensions`; every endpoint that sends the unit a plan
+  counts is listed in that plan, also when its only facts are request limits.
+Measurement: Postmark ×3 on the same S1 (20261210T103847Z) to compare with sd 0.18; one run with
+each of the other two S1 runs of the pool for Postmark and SMTP2GO, plus SMTP2GO on its first S1,
+to see what S1 adds.
+

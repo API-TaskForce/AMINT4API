@@ -27,6 +27,19 @@ EXTRACTORS = {
 }
 
 
+NUMBER_WORDS = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "twenty",
+                "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred",
+                "thousand", "million", "billion", "k", "m"}
+
+
+def is_volume_name(name) -> bool:
+    """A name made of a volume and at most one other word ("10k", "50,000 emails plan",
+    "Basic 10k") names a size of the plans, not a plan (decision D16)."""
+    toks = [x for x in re.split(r"[^a-z0-9]+", str(name or "").lower()) if x and x != "plan"]
+    nums = [x for x in toks if x in NUMBER_WORDS or re.fullmatch(r"\d+[km]?", x)]
+    return bool(nums) and len(toks) - len(nums) <= 1
+
+
 def plan_key(name: str | None) -> str | None:
     if not name:
         return None
