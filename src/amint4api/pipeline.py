@@ -127,12 +127,23 @@ def next_discovery(api_slug: str, snap: Path) -> Path:
     raise RuntimeError(f"Every S1 run of the pool {snap.name} has already been reused.")
 
 
+def find_run(api_slug: str, name: str) -> Path:
+    """A run with a source map, under any version."""
+    found = sorted(d for d in (EVALUATION_DIR / "runs").glob(f"*/{api_slug}/{name}") if (d / "sourcemap.json").exists())
+    if not found:
+        raise FileNotFoundError(f"No run {name} with a source map under evaluation/runs/*/{api_slug}")
+    return found[0]
+
+
 def run_pipeline(api: dict, settings: Settings, pool_date: str | None = None, label: str = "run",
-                 reuse_discovery: bool = False) -> tuple[Run, dict]:
+                 reuse_discovery: bool = False, discovery_from: str | None = None) -> tuple[Run, dict]:
     settings.discovery.crawl = True                      # decision D9
-    if reuse_discovery and not pool_date:
-        raise ValueError("reuse_discovery needs a pool date.")
-    src = next_discovery(api["slug"], EVALUATION_DIR / "snapshots" / api["slug"] / pool_date) if reuse_discovery else None
+    if (reuse_discovery or discovery_from) and not pool_date:
+        raise ValueError("reusing an S1 run needs a pool date.")
+    if discovery_from:                                    # a fixed S1 run, to measure the variance of S3-S6
+        src = find_run(api["slug"], discovery_from)
+    else:
+        src = next_discovery(api["slug"], EVALUATION_DIR / "snapshots" / api["slug"] / pool_date) if reuse_discovery else None
     run = Run(api["slug"], settings, label=label)
     out: dict = {}
     try:
@@ -140,9 +151,11 @@ def run_pipeline(api: dict, settings: Settings, pool_date: str | None = None, la
             sm = json.loads((src / "sourcemap.json").read_text(encoding="utf-8"))
             run.write_json("sourcemap.json", sm)
             s1 = json.loads((src / "run.json").read_text(encoding="utf-8"))
+            s1_only = not (src / "routing.json").exists()     # a full run's totals are not the cost of its S1
             run.meta["discovery_reused_from"] = src.name
-            run.meta["discovery_cost_usd"] = s1["totals"]["cost_usd"]
-            run.meta["discovery_seconds"] = s1["totals"]["seconds"]
+            run.meta["discovery_fixed"] = bool(discovery_from)
+            run.meta["discovery_cost_usd"] = s1["totals"]["cost_usd"] if s1_only else None
+            run.meta["discovery_seconds"] = s1["totals"]["seconds"] if s1_only else None
             run.stage("S1_discovery", 0.0, sources=sm["stats"]["total"], reused_from=src.name)
         else:
             sm = discover(api, settings, run)             # S1

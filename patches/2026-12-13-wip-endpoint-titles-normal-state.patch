@@ -1,0 +1,128 @@
+diff --git a/prompts/merge/canonicalize.md b/prompts/merge/canonicalize.md
+index 5e0c3cc..d1d5144 100644
+--- a/prompts/merge/canonicalize.md
++++ b/prompts/merge/canonicalize.md
+@@ -31,6 +31,9 @@ canonical name, so that strings that mean the same thing get the same name.
+   condition: a remark on how a limit is shared or counted ("shared between endpoints",
+   "counted per account") is not a condition. Use `informational` when it only says that a value is for information (for
+   example a price shown in another currency that is not charged).
++  A context that only states the normal state of an account or a resource (activated, approved,
++  verified, in good standing) is `none`: it is the state the plan's values already assume. Its
++  opposite (not yet activated, unverified, under review) is a real condition.
+ 
+ Return every input string exactly once, as a key.
+ 
+diff --git a/src/amint4api/merge.py b/src/amint4api/merge.py
+index 987475f..05892b0 100644
+--- a/src/amint4api/merge.py
++++ b/src/amint4api/merge.py
+@@ -7,13 +7,14 @@ extractor are dropped and counted.
+ """
+ from __future__ import annotations
+ 
++import gzip
+ import hashlib
+ import json
+ import re
+ import time
+ from pathlib import Path
+ 
+-from .config import PROMPTS_DIR, Settings
++from .config import EVALUATION_DIR, PROMPTS_DIR, Settings
+ from .discovery import _parse_with_repair
+ from .extraction import EXTRACTORS, plan_key
+ from .llm import LLMClient
+@@ -220,6 +221,53 @@ def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
+                                   for k in sorted({r["kind"] for r in registry})}}}
+ 
+ 
++PATH_IN_URL = re.compile(r"https?://[A-Za-z0-9.-]*api[A-Za-z0-9.-]*\.[a-z]{2,}(/[A-Za-z0-9_\-/{}.:]+)")
++PATH_WITH_METHOD = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE)\s+(/[A-Za-z0-9_\-/{}.:]+)")
++TITLE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
++
++
++def _norm_title(s: str) -> str:
++    return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
++
++
++def endpoint_catalog(snap: Path, page_ids) -> dict[str, str]:
++    """Title of a reference page -> the one path that page shows, for the pages of this run
++    (decision D16, iteration 4). A page with no path or with several is left out."""
++    catalog: dict[str, str] = {}
++    for pid in page_ids:
++        md_path = snap / f"{pid}.md"
++        html_path = snap / f"{pid}.rendered.html.gz"
++        if not html_path.exists():
++            html_path = snap / f"{pid}.html.gz"
++        if not md_path.exists() or not html_path.exists():
++            continue
++        md = md_path.read_text(encoding="utf-8", errors="replace")
++        paths = {m.group(1).rstrip("/.") for m in PATH_IN_URL.finditer(md)}
++        paths |= {m.group(2).rstrip("/.") for m in PATH_WITH_METHOD.finditer(md)}
++        if len(paths) != 1:
++            continue
++        m = TITLE.search(gzip.decompress(html_path.read_bytes()).decode("utf-8", errors="replace")[:20000])
++        if not m:
++            continue
++        title = re.split(r"\s[|\u2013\u2014-]\s", m.group(1).strip())[0]
++        if 0 < len(title) <= 80:
++            catalog.setdefault(_norm_title(title), next(iter(paths)))
++    return catalog
++
++
++def map_titles_to_paths(mapping: dict, catalog: dict[str, str]) -> int:
++    """An endpoint named by the title of its reference page gets that page's path."""
++    n = 0
++    for k, v in mapping["endpoints"].items():
++        if "/" in str(v) or str(v).startswith(("ALL", "CHANNEL:")):
++            continue
++        path = catalog.get(_norm_title(k)) or catalog.get(_norm_title(str(v)))
++        if path:
++            mapping["endpoints"][k] = path
++            n += 1
++    return n
++
++
+ def prefer_written_units(facts: list[dict], mapping: dict) -> int:
+     """The canonical name of a unit is the word the quota and price facts use most often for it,
+     not a synonym chosen by the canonicalizer: an API that sells one noun keeps that noun
+@@ -257,8 +305,17 @@ def run_merge(extract_dir: Path, settings: Settings, run: Run) -> dict:
+     summary = json.loads((extract_dir / "facts" / "summary.json").read_text(encoding="utf-8"))
+     mapping = canonicalize(facts, LLMClient(settings.llm), run)
+     units_renamed = prefer_written_units(facts, mapping)
++    titles_mapped = 0
++    routing_path = extract_dir / "routing.json"
++    if routing_path.exists():
++        routing = json.loads(routing_path.read_text(encoding="utf-8"))
++        snap = EVALUATION_DIR / "snapshots" / run.meta["api"] / Path(str(routing["snapshot"]).replace("\\", "/")).name
++        pages = routing["pages"]
++        ids = list(pages) if isinstance(pages, dict) else [p["id"] for p in pages]
++        titles_mapped = map_titles_to_paths(mapping, endpoint_catalog(snap, ids))
+     reg = merge(facts, mapping, summary["plans"])
+-    reg["stats"].update(input_facts=len(facts), dropped=dropped, units_renamed=units_renamed)
++    reg["stats"].update(input_facts=len(facts), dropped=dropped, units_renamed=units_renamed,
++                        titles_mapped=titles_mapped)
+     reg["plans"] = summary["plans"]
+     run.write_json("canonical_names.json", mapping)
+     run.write_json("registry.json", reg)
+diff --git a/tests/test_merge.py b/tests/test_merge.py
+index 6ac9bd3..05c99e0 100644
+--- a/tests/test_merge.py
++++ b/tests/test_merge.py
+@@ -106,3 +106,16 @@ def test_unit_takes_the_word_the_quota_and_price_facts_use():
+     mapping = {"metrics": {"emails": "messages", "messages": "messages", "message": "messages"}}
+     assert mg.prefer_written_units(facts, mapping) == 1
+     assert set(mapping["metrics"].values()) == {"emails"}
++
++
++def test_an_endpoint_named_by_its_page_title_gets_the_page_path(tmp_path):
++    import gzip
++    for pid, title, body in (("S01", "Add a new key | Docs", "curl --url https://api.example.com/v1/keys/add"),
++                             ("S02", "Overview", "POST /v1/a and POST /v1/b")):
++        (tmp_path / f"{pid}.md").write_text(body, encoding="utf-8")
++        (tmp_path / f"{pid}.html.gz").write_bytes(gzip.compress(f"<html><title>{title}</title></html>".encode()))
++    cat = mg.endpoint_catalog(tmp_path, ["S01", "S02"])
++    assert cat == {"add a new key": "/v1/keys/add"}
++    mapping = {"endpoints": {"Add a new key": "add a new key", "Send": "POST /v1/send", "everything": "ALL"}}
++    assert mg.map_titles_to_paths(mapping, cat) == 1
++    assert mapping["endpoints"] == {"Add a new key": "/v1/keys/add", "Send": "POST /v1/send", "everything": "ALL"}

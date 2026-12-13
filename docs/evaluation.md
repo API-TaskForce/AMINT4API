@@ -340,3 +340,14 @@ threshold (0.80) is not met and the three iterations allowed by D16 are used.
   reference is kept. Remaining false negatives: the SMS overage, the email-verification endpoints
   and two Enterprise rates.
 
+Variance measurement (13 Dec, after iteration 3, by the author's decision). Single runs vary too
+much to judge a change (Postmark v2.1.0: 0.86, 0.42, 0.43 with the same code). Before any further
+change, three more runs per API with the iteration-3 code (version label 2.2.0.dev3; only the CLI
+gained `--discovery-from`, which does not change the pipeline) on the same S1 run and the same
+snapshot as the iteration-3 run, so that only S3-S6 vary: SMTP2GO S1 20261213T131521Z on
+`2026-12-13-js`; Postmark S1 20261210T103847Z on `2026-12-13-js`; MailerSend S1 of its iteration-3
+run (20261213T174645Z-run) on the snapshot it wrote, `2026-12-13-2`. Note: the LLM calls send no
+temperature (default), as in A-MINT. The work in progress of a fourth iteration (endpoint named by
+its page title → the page's path; a context stating the normal state of an account is no
+condition) is kept aside in `patches/2026-12-13-wip-endpoint-titles-normal-state.patch`.
+

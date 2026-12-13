@@ -70,3 +70,14 @@ def test_next_discovery_finds_s1_runs_of_an_earlier_version(tmp_path, monkeypatc
     (used / "run.json").write_text(json.dumps({"discovery_reused_from": "R1"}))
     found = pipeline.next_discovery("x", snap)
     assert found.name == "R2" and found.parent.parent.name == "9.9.9"
+
+
+def test_find_run_looks_in_every_version(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "EVALUATION_DIR", tmp_path)
+    d = tmp_path / "runs" / "1.0.0" / "x" / "R1-run"
+    d.mkdir(parents=True)
+    (d / "sourcemap.json").write_text("{}")
+    assert pipeline.find_run("x", "R1-run") == d
+    import pytest
+    with pytest.raises(FileNotFoundError):
+        pipeline.find_run("x", "nope")
