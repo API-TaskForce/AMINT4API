@@ -71,3 +71,13 @@ def test_a_bot_check_or_a_poorer_render_keeps_the_raw_markdown(tmp_path):
     thin = {"id": "S01", "url": "u", "status": 200, "md_chars": 3000}
     apply_render(thin, "<html><body><main><p>Loading</p></main></body></html>", 200, tmp_path)
     assert thin["rendered"] is False and "shorter" in thin["render_error"]
+
+
+def test_a_captcha_script_in_the_head_is_not_a_bot_check(tmp_path):
+    from amint4api.snapshot import apply_render
+    (tmp_path / "S01.md").write_text("x" * 40, encoding="utf-8")
+    entry = {"id": "S01", "url": "u", "status": 200, "md_chars": 40}
+    apply_render(entry, '<html><head><title>Pricing</title><script src="https://www.google.com/recaptcha/api.js">'
+                        '</script></head><body><main><p>Starter costs 15 a month, Free costs 0</p></main></body></html>',
+                 200, tmp_path)
+    assert entry["rendered"] is True

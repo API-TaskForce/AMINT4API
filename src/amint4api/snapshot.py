@@ -75,7 +75,8 @@ def apply_render(entry: dict, html: str, status: int | None, out_dir: Path) -> d
     if not html or (status is not None and status >= 400):
         return reject(f"HTTP {status}" if status else "empty page")
     md = clean_html(html)
-    if BOT_CHECK.search(md[:2000]) or BOT_CHECK.search(html[:3000]):
+    title = re.search(r"<title[^>]*>(.*?)</title>", html[:5000], re.I | re.S)
+    if BOT_CHECK.search(md[:1500]) or (title and BOT_CHECK.search(title.group(1))):   # visible text only
         return reject("bot check")
     if "error" not in entry and len(md) < MIN_KEPT * entry.get("md_chars", 0):
         return reject(f"rendered text shorter than raw ({len(md)} < {entry.get('md_chars', 0)})")
@@ -94,18 +95,20 @@ def apply_render(entry: dict, html: str, status: int | None, out_dir: Path) -> d
 # positions of a slider) is not shown to a reader: drop it before taking the DOM. Content hidden
 # with display or visibility stays, as in the raw HTML (collapsed sections a reader can open).
 DROP_CLIPPED_JS = """() => {
+  const clips = v => v === 'hidden' || v === 'clip';
   const drop = [];
   for (const el of document.body.querySelectorAll('*')) {
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) continue;
     for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
       const s = getComputedStyle(a);
-      if (['hidden', 'clip'].includes(s.overflowX) || ['hidden', 'clip'].includes(s.overflowY)) {
-        const b = a.getBoundingClientRect();
-        if (b.width > 0 && b.height > 0 &&
-            (r.bottom <= b.top || r.top >= b.bottom || r.right <= b.left || r.left >= b.right)) drop.push(el);
-        break;
-      }
+      if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+      const b = a.getBoundingClientRect();
+      const outY = clips(s.overflowY) && (r.bottom <= b.top || r.top >= b.bottom);
+      const outX = clips(s.overflowX) && (r.right <= b.left || r.left >= b.right);
+      // only small clipping boxes (counters, sliders): a scrolling page body is not one
+      if (b.width > 0 && b.height > 0 && b.height <= 200 && (outY || outX)) drop.push(el);
+      break;
     }
   }
   drop.forEach(el => el.remove());
