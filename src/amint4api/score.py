@@ -60,7 +60,9 @@ METHODS = re.compile(r"^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+", re.I)
 
 
 def norm_plan(p) -> str:
-    return re.sub(r"\s+", "_", str(p).strip().lower())
+    """Plan names compare without a trailing generic word "plan" ("Free Plan" is "free", D18)."""
+    s = re.sub(r"\s+", "_", str(p).strip().lower())
+    return re.sub(r"(?<=.)_plan$", "", s)
 
 
 def norm_unit(u) -> str | None:
@@ -75,6 +77,8 @@ def norm_unit(u) -> str | None:
 
 def norm_endpoint(e) -> str:
     e = METHODS.sub("", str(e).strip()).strip().lower().lstrip("/").rstrip("/")
+    # the version segment belongs to the base URL: "v3/email/send" is "email/send" (D18)
+    e = re.sub(r"^v\d+(?:\.\d+)?/", "", e)
     return "*" if e in ("*", "") else e
 
 

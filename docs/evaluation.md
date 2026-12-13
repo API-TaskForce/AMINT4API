@@ -218,6 +218,9 @@ told apart. Adjudication after iteration 0 (2df8b7c): subaccount/add rate, 50 pe
 | 2 | 2.2.0.dev2 | SMTP2GO | 20261213T154227Z-run | 0.50 | 0.43 | 0.46 | $0.11 (S1 reused) | iteration 2 |
 | 2 | 2.2.0.dev2 | Postmark | 20261213T154647Z-run | 0.20 | 0.65 | 0.30 | $0.19 (S1 reused) | iteration 2 |
 | 2 | 2.2.0.dev2 | MailerSend | 20261213T155320Z-run | 0.93 | 0.93 | 0.93 | $0.40 (full S1) | iteration 2 |
+| 3 | 2.2.0.dev3 | SMTP2GO | 20261213T173852Z-run | 0.58 | 0.47 | 0.52 | $0.10 (S1 reused) | iteration 3 (0.36 before D18) |
+| 3 | 2.2.0.dev3 | Postmark | 20261213T174241Z-run | 0.62 | 1.00 | 0.76 | $0.16 (S1 reused) | iteration 3 |
+| 3 | 2.2.0.dev3 | MailerSend | 20261213T174645Z-run | 0.99 | 0.92 | 0.95 | $0.35 (full S1) | iteration 3 |
 
 Iteration 0, causes (from `registry.json`):
 - S2 without JavaScript: Starter $10 and Premier $75 (template values of the raw HTML); no Free
@@ -318,4 +321,22 @@ Rendered pools (D17), 13 Dec:
   2026-12-10 snapshot; the pricing page adds only the labels of the volume slider and a banner,
   S170 adds response-time figures. No fact of the reference changes, so it is kept as it is.
   MailerSend has no pool; its reference is checked against the rendered snapshot of its run.
+
+All scores above are after D18 (scorer: plan names without a trailing "plan", endpoint paths
+without the version segment), applied to every run of every version on 13 Dec; it changed only
+SMTP2GO 2.2.0.dev3 (0.36 → 0.52). D18 was decided after seeing that run and is declared as such.
+
+Iteration 3, results. Mean F1 0.74 (SMTP2GO 0.52, Postmark 0.76, MailerSend 0.95); the stopping
+threshold (0.80) is not met and the three iterations allowed by D16 are used.
+- Postmark: recall 1.00; the status-page rate and the volume-named plans are gone; the remaining
+  false positives are extra quotas and windows.
+- SMTP2GO: the rendered pages give Starter $15, the Free plan and the paths of the reference pages;
+  still lost: several endpoints named by their page title ("add a new api key") although the page
+  carries the path, the SMS quotas (not in `capacity`), and Premier (shown only after moving the
+  slider, which S2 does not do).
+- MailerSend: the run wrote the rendered snapshot `mailersend/2026-12-13-2` (107 pages, 52 rendered,
+  55 kept raw). Reference check: 23 of its 32 sources are in that snapshot (the other 9 were not
+  found by this run's S1), none differs by more than 10% from the 2026-12-09 snapshot, so the
+  reference is kept. Remaining false negatives: the SMS overage, the email-verification endpoints
+  and two Enterprise rates.
 

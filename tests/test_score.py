@@ -13,16 +13,16 @@ REF = {
 
 def test_normalisation():
     assert norm_unit("sms_messages") == "sms" and norm_unit("Emails") == "email"
-    assert norm_endpoint("POST /v1/send/") == "v1/send" and norm_endpoint("/*") == "*"
+    assert norm_endpoint("POST /v1/send/") == "send" and norm_endpoint("/*") == "*"  # version segment dropped (D18)
 
 
 def test_flatten_reaches_every_level():
     f = flatten(REF)
     assert f["plans"] == {("basic", 7.0)}
     assert ("basic", "*", "", 60.0, ("s", 60.0)) in f["max_power"]
-    assert ("basic", "v1/send", "slow", 10.0, ("s", 60.0)) in f["max_power"]  # alias rate, 60 SECOND == 1 MIN
-    assert f["workload"] == {("basic", "v1/send", "sms", 50.0)}
-    assert f["window"] and f["overage"] and f["endpoints"] == {("basic", "v1/send")}
+    assert ("basic", "send", "slow", 10.0, ("s", 60.0)) in f["max_power"]  # alias rate, 60 SECOND == 1 MIN; v1/ dropped (D18)
+    assert f["workload"] == {("basic", "send", "sms", 50.0)}
+    assert f["window"] and f["overage"] and f["endpoints"] == {("basic", "send")}
 
 
 def test_names_do_not_matter_values_do():
@@ -81,3 +81,11 @@ def test_an_endpoint_rate_equal_to_the_global_one_is_not_redundant():
            "plans": {"p": {"endpoints": {"/*": {"rate": "g"}, "v1/bulk": {"rate": "b"}}}}}
     mp = score(gen, ref)["blocks"]["max_power"]
     assert (mp["tp"], mp["fp"], mp["fn"]) == (2, 0, 0)
+
+
+def test_plan_suffix_and_version_segment_do_not_count():
+    from amint4api.score import norm_endpoint, norm_plan
+    assert norm_plan("Free Plan") == norm_plan("free") == "free"
+    assert norm_plan("plan") == "plan"
+    assert norm_endpoint("POST /v3/email/send") == norm_endpoint("email/send") == "email/send"
+    assert norm_endpoint("v1/bulk-email") == "bulk-email" and norm_endpoint("/*") == "*"
