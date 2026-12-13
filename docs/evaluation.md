@@ -373,3 +373,35 @@ Measurement: Postmark ×3 on the same S1 (20261210T103847Z) to compare with sd 0
 each of the other two S1 runs of the pool for Postmark and SMTP2GO, plus SMTP2GO on its first S1,
 to see what S1 adds.
 
+Stability, results (2.2.0.dev4, F1):
+- Postmark, same S1 (103847Z) ×3: 0.91, 0.94, 0.90 → 0.92 ± 0.02 (dev3: 0.69 ± 0.18). The five
+  sending endpoints are listed in every run and no volume-named plan appears.
+- Postmark, other S1 runs: 103948Z 0.70, 104045Z 0.75. All five runs: 0.84 ± 0.11. The two S1 runs
+  find the same reference pages (24–25 of 31 in each), so the drop is not missing pages: S4
+  labels the 10,000 emails a month of Basic, Pro and Platform with the context
+  `maximum_purchasable_volume` (min 10,000, "10K+" of the slider), which S6 sends to `extensions`
+  (3 capacity, 3 overage and 3 window elements), and the batch workload (500) is added.
+- SMTP2GO, S1 131521Z / 131600Z / 131637Z: 0.51 / 0.65 / 0.54 → 0.57 ± 0.07 (dev3, same S1:
+  0.53 ± 0.03).
+- MailerSend (not re-run): 0.95 ± 0.02 on one S1.
+- A stable error, not variance: Postmark's "no daily sending limit" becomes a quota `unlimited`
+  per day on every paid plan in every run (3 FP).
+
+SMTP2GO, causes of the low score (the three dev4 runs, errors present in all of them unless said):
+1. S2 bug, present since the first version: `clean_html` dropped every `<header>`, also the one
+   inside the main content where readme.io puts the title and the summary of a reference page,
+   including "This endpoint is rate-limited to N requests per minute". Lost: the rates of
+   email/search (20/min), api_keys/add (5/min) and subaccount/add (50/h) and the page titles,
+   about 24 elements; only the S1 run that found `llms.txt` got two of them, which is also part of
+   the spread between S1 runs. Fixed in 2.2.0.dev5 (a header or footer inside main or article is
+   kept); the three pools were re-cleaned from their stored HTML with `reclean.py` (SMTP2GO: S14,
+   S34 and S35 now carry title and limit; Postmark: page titles added on 65 pages; MailerSend: no
+   change).
+2. email/mime: no S1 run, nor the pool, found its page (about 5 elements).
+3. The Free alias of 25 per hour without a verified domain is extracted in every run but named
+   differently each time (`no_verified_sender_domains`, `sender_not_verified`, ...), so it does not
+   align with `unverified_sender_domain` (3 FN).
+4. SMS quotas (6 elements) lost in 2 of 3 runs (in `extensions`, or with unit `message`).
+5. Reference convention: workload max 400 / 1000 against `null` (C2), 8 FP in 2 of 3 runs.
+6. Not extracted: testing credits (2) and the billing-cycle window (2).
+

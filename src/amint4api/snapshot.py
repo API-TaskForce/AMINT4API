@@ -44,6 +44,10 @@ def clean_html(html: str) -> str:
     """Main content as Markdown: drop scripts, styles, site navigation and cookie banners; keep tables."""
     soup = BeautifulSoup(html, "html.parser")
     for tag in soup(REMOVE_TAGS):
+        # A header or footer inside main or article is part of the content (the title and summary
+        # of a reference page), not the site's: keep it.
+        if tag.name in ("header", "footer") and tag.find_parent(["main", "article"]) is not None:
+            continue
         tag.decompose()
     for tag in soup.find_all(_is_consent_banner):
         if not tag.decomposed:

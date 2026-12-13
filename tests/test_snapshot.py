@@ -89,3 +89,13 @@ def test_cookie_banners_are_not_content():
             '<main><p>Plans start at 15 a month. Our cookie policy is linked below.</p></main></body></html>')
     md = clean_html(html)
     assert "Accept All" not in md and "15 a month" in md and "cookie policy" in md
+
+
+def test_a_header_inside_the_content_is_kept():
+    from amint4api.snapshot import clean_html
+    html = ('<html><body><header>Site menu</header><main><header><h1>Add a key</h1>'
+            '<p>This endpoint is rate-limited to 5 requests per minute.</p></header><p>Body</p></main>'
+            '<footer>Site footer</footer></body></html>')
+    md = clean_html(html)
+    assert "Add a key" in md and "5 requests per minute" in md
+    assert "Site menu" not in md and "Site footer" not in md
