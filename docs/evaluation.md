@@ -194,3 +194,40 @@ Notes: run 1 is close to the development level; runs 2 and 3 lose single-send en
 `email/withTemplate`; run 3 keeps only `email/bulk`), and run 2 writes `messages` as the unit.
 No product mixing; the remaining false positives are modelling choices (daily `unlimited`,
 5-million tier as a plan) and the status-page rate.
+
+## Second development phase (D16, from 2026-12-13)
+
+Development APIs: MailerSend, Postmark (evaluation until 2026-12-13; its v2.1.0 runs are seen)
+and SMTP2GO. Evaluation APIs: AhaSend, Lettermint, Emailit, not run until v2.2.0 is frozen.
+One run per development API and iteration; every change is generic (D14, D16).
+
+### SMTP2GO reference (2026-12-13)
+
+Exploration 8523aff (before the S1 runs) → `discover --crawl` ×3 + `pool` (27a6d64; 93 URLs, 4
+HTTP 403 recovered) → judgement and reference, reviewed by ChatGPT (41 findings,
+`references/smtp2go/review_2026-12-13.md`) → bb434ec. First reference under the README rule of
+2026-12-13 (the rendered page wins); `sources.yaml` marks `in_snapshot` so that S2 losses can be
+told apart. Adjudication after iteration 0 (2df8b7c): subaccount/add rate, 50 per hour (S28).
+
+| Iteration | Version | API | Run | P | R | F1 | Cost (S1 + run) | Change |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 2.2.0.dev0 | SMTP2GO | 20261213T133710Z-run | 0.39 | 0.19 | 0.26 | $0.20 | none (code of v2.1.0) |
+
+Iteration 0, causes (from `registry.json`):
+- S2 without JavaScript: Starter $10 and Premier $75 (template values of the raw HTML); no Free
+  plan (its card exists only in the rendered page, so no price fact and S6 drops the plan,
+  although its quotas F032–F034 were extracted); endpoint paths lost in the Markdown of the
+  JavaScript reference pages (named by title: "add a new api key", "send-email-batch").
+- S5: the sizes of a plan (Starter 10K, 10K–50K, 50K) merged as a tied conflict, so the Starter
+  quota left `capacity`.
+- S6: SMS quotas (F027, F029, context account state, no plan) and `sms/send` sent to
+  `extensions` ("no plan allowance for SMS units"), applying the exception of the scope rule.
+
+Iteration 1 (2.2.0.dev1), generic changes:
+- S5 `mark_plan_sizes`: a quota of one plan whose values lie in a stated range of sizes is not a
+  contradiction; its smallest size is `chosen` and the sizes go to `plan_sizes`.
+- S6 prompt: `plan_sizes` rule; the scope rule covers every unit the API sells, and a quota with
+  no plan is itself an allowance of its unit; a context that only states the normal state of the
+  account (approved, fully activated, verified) is not a condition.
+- S6 validation `coverage_errors`: every price, overage, quota and rate fact must be cited
+  somewhere in the Datasheet (blocks, `conflicts` or `extensions`).

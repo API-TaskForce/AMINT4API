@@ -79,3 +79,13 @@ def test_specific_rate_facts_win_over_general_ones():
     ds = {"max_power": {"b": r15, "a": r120},
           "plans": {"pro": {"endpoints": {"v1/a": {"rate": "a"}, "v1/b": {"rate": "b"}}}}}
     assert placement_errors(ds, reg) == []
+
+
+def test_every_quota_and_rate_fact_is_used():
+    reg = {"facts": REG["facts"] + [
+        {"id": "F003", "kind": "quota", "conflict": False, "values": [{"value": 50.0}], "per": None,
+         "period": {"value": 1, "unit": "MONTH"}}]}
+    _, errors, _ = validate(GOOD, reg)
+    assert any("F003" in e and "not used anywhere" in e for e in errors)
+    _, errors, _ = validate(GOOD + "extensions:\n  other: {value: 50, facts: [F003]}\n", reg)
+    assert not any("not used anywhere" in e for e in errors)

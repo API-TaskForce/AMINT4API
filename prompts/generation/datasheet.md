@@ -80,7 +80,15 @@ extensions:                    # facts the structure above cannot hold
   the unit (for example `channel_a_messages`), and use the same unit everywhere.
 - Scope of a fact: a fact with no `plan` applies to every plan, so write it in every plan, with
   one exception: an endpoint that consumes a unit appears only in the plans that include that
-  unit, or that can buy it, according to the facts. A plan with no allowance, price or add-on
+  unit, or that can buy it, according to the facts. This holds for every unit the API sells, not
+  only the main one: a quota or a rate of a secondary unit with no `plan` goes in every plan
+  that offers that unit, under the endpoint that consumes it. Such a quota is itself an
+  allowance of that unit: the exception above applies only when no fact gives any allowance,
+  price or add-on for the unit.
+- A context that only says that the account is in its normal state (approved, fully activated,
+  verified) is not a condition: use the fact as the limit of the plan or endpoint itself. A
+  context for a restricted state (not approved, not yet activated, unverified, on trial) is an
+  alias of the endpoints it limits. A plan with no allowance, price or add-on
   for a unit does not get the endpoints that consume it. A fact
   with endpoint `ALL` goes under `/*`; with `ALL_EXCEPT:<path>` it goes under `/*` and the
   excluded path gets its own entry. A fact with an endpoint goes under that path. A fact whose
@@ -90,6 +98,9 @@ extensions:                    # facts the structure above cannot hold
   the fact belongs (capacity, max_power, plans, workload), and list all its values in
   `conflicts`. If `chosen` is null, leave the fact out of those blocks and list it only in
   `conflicts`. A fact with `window_conflict` is listed in `conflicts` too.
+- A fact with `plan_sizes` is a plan sold in several sizes (the numbers listed), not a
+  contradiction: its `chosen` value is the smallest size and is the plan's quota. Write the other
+  sizes in `extensions`, and list the fact in `conflicts` too.
 - A fact with `"metric_split": true` has values that were written with different metrics
   (`metric_as_written`); they may be different measures (for example a number of containers
   and the number of units they hold), not a contradiction, so it has no `chosen` value. In each

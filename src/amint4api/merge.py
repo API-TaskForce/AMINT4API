@@ -110,6 +110,29 @@ def mark_yearly_equivalents(registry: list[dict]) -> int:
     return n
 
 
+def mark_plan_sizes(registry: list[dict]) -> int:
+    """A plan sold in several sizes is not a contradiction. When the values of a quota of one plan
+    (no context) include a stated range of sizes (min and max) and every number lies in a stated
+    range, the plan's quota is its smallest size: it becomes `chosen`, and the sizes are listed in
+    `plan_sizes` (decision D16, iteration 1)."""
+    n = 0
+    for f in registry:
+        if f["kind"] != "quota" or not f["conflict"] or f["metric_split"] or f.get("context") or not f.get("plan"):
+            continue
+        ranges = [(v["min"], v["max"]) for v in f["values"]
+                  if isinstance(v.get("min"), (int, float)) and isinstance(v.get("max"), (int, float))]
+        numbers = [v["value"] for v in f["values"] if isinstance(v["value"], float)]
+        if not ranges or not numbers:
+            continue
+        if not all(any(lo <= x <= hi for lo, hi in ranges) for x in numbers):
+            continue
+        sizes = sorted(set(numbers) | {float(b) for r in ranges for b in r})
+        f["plan_sizes"] = sizes
+        f["chosen"] = {"value": sizes[0], "min": None, "max": None}
+        n += 1
+    return n
+
+
 def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
     display = {plan_key(p): p for p in plans}
     groups: dict[tuple, dict] = {}
@@ -170,9 +193,11 @@ def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
             "evidence": g["evidence"],
         })
     relabelled = mark_yearly_equivalents(registry)
+    sized = mark_plan_sizes(registry)
     return {"facts": registry,
             "stats": {"merged": len(registry), "conflicts": sum(r["conflict"] for r in registry),
                       "yearly_equivalents_relabelled": relabelled,
+                      "plan_sizes": sized,
                       "chosen_by_vote": sum(r["conflict"] and r["chosen"] is not None for r in registry),
                       "metric_splits": sum(r["metric_split"] for r in registry),
                       "conflicts_tied": sum(r["conflict"] and r["chosen"] is None and not r["metric_split"]

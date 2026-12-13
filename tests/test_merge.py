@@ -71,3 +71,17 @@ def test_monthly_equivalent_of_a_yearly_price_is_relabelled():
     by_value = {r["values"][0]["value"]: r for r in reg["facts"]}
     assert by_value[88.0]["context"] == "billed_yearly_per_month" and by_value[110.0]["context"] == "monthly_billing"
     assert reg["stats"]["yearly_equivalents_relabelled"] == 1
+
+
+def test_plan_sold_in_sizes_is_not_a_contradiction():
+    facts = [fact(plan="Small", value=10000, page_id="S01"),
+             fact(plan="Small", value="custom", min=10000, max=50000, page_id="S02"),
+             fact(plan="Small", value=50000, page_id="S03"),
+             fact(plan="Big", value=3000000, min=3000000, page_id="S01"),
+             fact(plan="Big", value="custom", min=3000000, page_id="S02")]
+    reg = mg.merge(facts, MAPPING, ["Small", "Big"])
+    by_plan = {r["plan"]: r for r in reg["facts"]}
+    small, big = by_plan["Small"], by_plan["Big"]
+    assert small["plan_sizes"] == [10000.0, 50000.0] and small["chosen"]["value"] == 10000.0
+    assert "plan_sizes" not in big            # an open range ("over N") is not a set of sizes
+    assert reg["stats"]["plan_sizes"] == 1

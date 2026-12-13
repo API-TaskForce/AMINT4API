@@ -32,6 +32,8 @@ def compact_facts(registry: dict) -> str:
                            "pages": len(v["pages"])} for v in f["values"]]
         if f["conflict"]:
             item["chosen"] = f.get("chosen")
+            if f.get("plan_sizes"):
+                item["plan_sizes"] = f["plan_sizes"]
             if f.get("metric_split"):
                 item["metric_split"] = True
                 for out, v in zip(item["values"], f["values"]):
@@ -140,11 +142,29 @@ def validate(text: str, registry: dict) -> tuple[dict | None, list[str], list[st
         if f.get("period") and isinstance(f["period"].get("value"), (int, float)):
             known.add(float(f["period"]["value"]))
     errors += placement_errors(ds, registry)
+    errors += coverage_errors(text, registry)
     core = {"capacity": cap, "max_power": mp, "plans": plans}
     untraceable = sorted({f"{p} = {n:g}" for p, n in _numbers(core) if n not in known and n not in (0.0, 1.0)})
     if untraceable:
         warnings.append("numbers not found in any fact (derived or invented): " + "; ".join(untraceable[:40]))
     return ds, errors, warnings
+
+
+COVERED_KINDS = {"plan_price", "overage_price", "quota", "rate"}
+FACT_ID = re.compile(r"\bF\d{3,}\b")
+
+
+def coverage_errors(text: str, registry: dict) -> list[str]:
+    """Every price, overage, quota and rate fact must be used somewhere in the Datasheet (its id
+    cited after a value, in `conflicts` or in `extensions`), so that a fact of a secondary unit or
+    without a plan is not dropped silently (decision D16, iteration 1)."""
+    cited = set(FACT_ID.findall(text))
+    missing = sorted(f["id"] for f in registry["facts"] if f.get("kind") in COVERED_KINDS and f["id"] not in cited)
+    if not missing:
+        return []
+    return ["facts not used anywhere in the Datasheet: " + ", ".join(missing) + ". Put each where it belongs "
+            "(capacity, max_power, plans or an endpoint alias, in every plan it applies to) and cite its id; "
+            "only if the structure cannot hold it, put it in `extensions` with its id"]
 
 
 CONTAINER_WORDS = {"object", "item", "record", "entry", "batch", "list", "element", "recipient",

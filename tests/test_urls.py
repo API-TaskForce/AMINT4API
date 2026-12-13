@@ -46,7 +46,8 @@ def test_apis_yaml_domains_follow_the_rule():
 
     from amint4api.config import EVALUATION_DIR
     apis = yaml.safe_load((EVALUATION_DIR / "apis.yaml").read_text(encoding="utf-8"))["apis"]
-    assert sum(a["split"] == "development" for a in apis) == 1
+    assert {a["split"] for a in apis} <= {"development", "evaluation", "excluded"}
+    assert sum(a["split"] == "development" for a in apis) == 3      # set of 2026-12-13
     for a in apis:
         host = urlsplit(a["seed_url"]).hostname.removeprefix("www.")
         assert a["domains"] == [host], a["slug"]
