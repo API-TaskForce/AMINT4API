@@ -1,0 +1,194 @@
+associated_saas: Postmark
+type: api_first  # no fact states the type; the facts describe only API endpoints (F011, F073, F075), so this is a choice, not a stated fact
+url: https://postmarkapp.com/pricing
+syntax_version: 0.3
+date: 2026-12-13
+currency: USD  # F003, F005, F009, F015, F028
+consumption_units: [emails]
+
+capacity:
+  quota_emails_free:
+    value: 100  # F065
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F065
+
+  quota_emails_basic:
+    value: 10000  # F062
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F062
+    overage_cost: {price: 1.8, value: 1000}  # F019
+
+  quota_emails_platform:
+    value: 10000  # F067
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F067
+    overage_cost: {price: 1.2, value: 1000}  # F023
+
+  quota_emails_pro:
+    value: 10000  # F069
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F069
+    overage_cost: {price: 1.3, value: 1000}  # F027
+
+  quota_emails_legacy_small:
+    value: 10000  # F054
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F054
+
+  quota_emails_legacy_medium:
+    value: 50000  # F056
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F056
+    overage_cost: {price: 1.3, value: 1000}  # F015
+
+max_power: {}  # no rate fact gives a numeric limit; unlimited rates are in extensions
+
+plans:
+  free:
+    price: 0  # F039
+    period: {value: 1, unit: MONTH}  # F039
+    quota: quota_emails_free  # F065
+    endpoints:
+      email/bulk:
+        quota: quota_emails_free  # F011, F073
+        workload:
+          unit: emails
+          min: 1  # F073: one message counts as one email
+          max: null
+          description: "One email per message sent through the Bulk API (F073, F011). No per-request total is stated. Recipients per request are not capped in the facts except by the 50 MB payload (F091, F088). Max 50 To recipients (F092), 50 CC (F090) and 50 BCC (F089) per request."
+
+  basic:
+    price: 15  # F036, F030, F037
+    period: {value: 1, unit: MONTH}  # F036
+    quota: quota_emails_basic  # F062
+    endpoints:
+      email/bulk:
+        quota: quota_emails_basic  # F011, F073
+        workload:
+          unit: emails
+          min: 1  # F073: one message counts as one email
+          max: null
+          description: "One email per message sent through the Bulk API (F073, F011). No per-request total is stated. Recipients per request are not capped in the facts except by the 50 MB payload (F091, F088). Max 50 To recipients (F092), 50 CC (F090) and 50 BCC (F089) per request."
+
+  platform:
+    price: 18  # F046, F040
+    period: {value: 1, unit: MONTH}  # F046
+    quota: quota_emails_platform  # F067
+    endpoints:
+      email/bulk:
+        quota: quota_emails_platform  # F011, F073
+        workload:
+          unit: emails
+          min: 1  # F073: one message counts as one email
+          max: null
+          description: "One email per message sent through the Bulk API (F073, F011). No per-request total is stated. Recipients per request are not capped in the facts except by the 50 MB payload (F091, F088). Max 50 To recipients (F092), 50 CC (F090) and 50 BCC (F089) per request."
+
+  pro:
+    price: 16.5  # F053, F047
+    period: {value: 1, unit: MONTH}  # F053
+    quota: quota_emails_pro  # F069
+    endpoints:
+      email/bulk:
+        quota: quota_emails_pro  # F011, F073
+        workload:
+          unit: emails
+          min: 1  # F073: one message counts as one email
+          max: null
+          description: "One email per message sent through the Bulk API (F073, F011). No per-request total is stated. Recipients per request are not capped in the facts except by the 50 MB payload (F091, F088). Max 50 To recipients (F092), 50 CC (F090) and 50 BCC (F089) per request."
+
+  legacy_small:
+    price: 15  # F028
+    period: {value: 1, unit: MONTH}  # F028
+    quota: quota_emails_legacy_small  # F054
+    endpoints:
+      email/bulk:
+        quota: quota_emails_legacy_small  # F011, F073
+        workload:
+          unit: emails
+          min: 1  # F073: one message counts as one email
+          max: null
+          description: "One email per message sent through the Bulk API (F073, F011). No per-request total is stated. Recipients per request are not capped in the facts except by the 50 MB payload (F091, F088). Max 50 To recipients (F092), 50 CC (F090) and 50 BCC (F089) per request."
+
+  legacy_medium:
+    price: 55  # F029
+    period: {value: 1, unit: MONTH}  # F029
+    quota: quota_emails_legacy_medium  # F056
+    endpoints:
+      email/bulk:
+        quota: quota_emails_legacy_medium  # F011, F073
+        workload:
+          unit: emails
+          min: 1  # F073: one message counts as one email
+          max: null
+          description: "One email per message sent through the Bulk API (F073, F011). No per-request total is stated. Recipients per request are not capped in the facts except by the 50 MB payload (F091, F088). Max 50 To recipients (F092), 50 CC (F090) and 50 BCC (F089) per request."
+
+conflicts: []  # no fact is flagged conflict, metric_split, plan_sizes or window_conflict
+
+extensions:
+  trial_and_restricted_states:
+    - "Developer plan, trial state: price 0 (F038); 100 emails per month, given to every new account (F063, F064). A trial state is not a plan, so it is listed here."
+    - "New account before first purchase: 25,000 free credits (F058). Credits are not in consumption_units."
+    - "Sandbox servers: emails sent through them count toward the monthly sending volume (F014)."
+
+  unlimited_and_volume_scope:
+    - "Unlimited emails when the account meets the stated qualifications, with no plan given (F057)."
+    - "Unlimited sending with transactional emails only, no sending limits (F060)."
+    - "Published pricing covers volumes up to 3,000,000 emails per month (F059)."
+    - "Unlimited emails per day, Basic plan (F061, pages 2) and Platform plan (F066); Pro plan (F068)."
+    - "Unlimited rate of emails per day: Basic (F070), Platform (F071), Pro (F072)."
+
+  plan_volume_tiers_basic:
+    - "Monthly volume price, 10,000 emails: $15 (F030)."
+    - "Monthly volume price, 50,000 emails: $55 (F034)."
+    - "Monthly volume price, 125,000 emails: $115 (F031)."
+    - "Monthly volume price, 300,000 emails: $245 (F033)."
+    - "Monthly volume price, 700,000 emails: $455 (F035)."
+    - "Monthly volume price, 1,500,000 emails: $775 (F032)."
+    - "Overage per 1,000 emails, 10,000 to 125,000 volume: $1.80 (F016); 300,000 to 700,000: $1.70 (F018); 1,500,000: $1.70 (F017)."
+
+  plan_volume_tiers_platform:
+    - "Monthly volume price, 10,000 emails: $18 (F040)."
+    - "Monthly volume price, 50,000 emails: $66 (F044)."
+    - "Monthly volume price, 125,000 emails: $138 (F041)."
+    - "Monthly volume price, 300,000 emails: $294 (F043)."
+    - "Monthly volume price, 700,000 emails: $546 (F045)."
+    - "Monthly volume price, 1,500,000 emails: $930 (F042)."
+    - "Overage per 1,000 emails, 10,000 to 125,000 volume: $1.20 (F020); 300,000 to 700,000: $1.15 (F022); 1,500,000: $1.15 (F021)."
+
+  plan_volume_tiers_pro:
+    - "Monthly volume price, 10,000 emails: $16.50 (F047)."
+    - "Monthly volume price, 50,000 emails: $60.50 (F051)."
+    - "Monthly volume price, 125,000 emails: $126.50 (F048)."
+    - "Monthly volume price, 300,000 emails: $269.50 (F050)."
+    - "Monthly volume price, 700,000 emails: $500.50 (F052)."
+    - "Monthly volume price, 1,500,000 emails: $852.50 (F049)."
+    - "Overage per 1,000 emails, 10,000 to 125,000 volume: $1.30 (F024); 300,000 to 700,000: $1.25 (F026); 1,500,000: $1.20 (F025)."
+
+  plan_offers_without_datasheet_price:
+    - "Plan of 5,000,000 messages per month (F055). The $1,200 monthly price appears only in the quote of F055 and no plan_price fact gives it, so the plan is not listed as a plan."
+
+  consumption_rules:
+    - "Overages of an upgraded 10,000 plan are absorbed into the 50,000 plan in the same billing period, with no overage paid (F010)."
+    - "Emails sent and received are the basis for pricing, scaled by monthly volume (F012)."
+    - "Over the plan quota, sending is not paused and additional emails are charged (F013)."
+    - "Bulk API messages count toward the monthly email limit (F011, F073, used in the endpoint workload)."
+
+  addon_prices:
+    - "Retention, 7 days, Basic 10k plan: $45 per month (F002)."
+    - "Retention, 45 days, Basic 10k plan: $0 by default; changing to it is a scheduled downgrade (F001)."
+    - "Custom activity retention, Pro plan or higher: from $5 per month (F003)."
+    - "Custom Return-Path and DKIM domain: free (F004)."
+    - "Dedicated IP: $50 per month flat (F005); $50 per IP per month (F006); from $50 per IP for Pro plan or higher at 300,000 monthly (F007)."
+    - "Dedicated IP setup fee: none (F008)."
+    - "DMARC monitoring: from $14 per domain per month (F009)."
+
+  request_limits:
+    - "/email: total message size including attachments up to 10 MB (F074, F096); size limit 10 MB for the Email API (F075)."
+    - "/email: max 50 recipients across To, CC and BCC combined (F076, F097)."
+    - "/email/batch: up to 500 messages per call (F077, F081, F082); up to 50 MB payload including attachments (F077, F080, F100)."
+    - "/email/batch: max 50 BCC (F078), 50 CC (F079), 50 To (F083) per address field."
+    - "/email/batchWithTemplates: up to 500 messages per call (F086); max 50 BCC (F084), 50 CC (F085), 50 To (F087)."
+    - "/email/bulk: payload up to 50 MB including attachments (F088, F091); no recipient cap per call beyond the payload (F091); max 50 BCC (F089), 50 CC (F090), 50 To (F092)."
+    - "/email/withTemplate: max 50 BCC (F093), 50 CC (F094), 50 To (F095)."
+    - "POST /message-streams/{stream_id}/suppressions: max 50 suppressions created per call (F098)."
+    - "POST /message-streams/{stream_id}/suppressions/delete: max 50 suppressions removed per call (F099)."
