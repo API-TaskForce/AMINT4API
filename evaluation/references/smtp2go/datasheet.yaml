@@ -1,0 +1,294 @@
+# Reference Datasheet of SMTP2GO (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-13), before any S3-S6 run for SMTP2GO. SMTP2GO is a
+#   development API (D16): this reference is what the second development phase is tuned against.
+#   To be checked by Daniel Ruiz López before the first `run`; after that, D13 applies (facts only).
+# Sources: the pages of evaluation/references/smtp2go/sources.yaml. Rule of 2026-12-13 (README):
+#   the reference states what a user sees in a browser. Facts read from pages that the snapshot
+#   does not hold or holds differently are marked `in_snapshot: false/partial` in sources.yaml;
+#   the main case is the pricing page [S03], whose raw HTML shows template values (Starter $10,
+#   $1 per thousand) that the rendered page replaces. Page ids as [Sxx]; table in `metadata`.
+# Blind: no S3-S6 run exists for SMTP2GO when this is written; only the URL lists of the three
+#   S1 runs (the pool) were seen.
+# Scope: SMTP2GO email sending (API and SMTP relay), its plans, overage and add-ons; SMS as a
+#   metric of the same account (inclusion criterion of 2026-12-13).
+# Conventions C1, C2, C3 (D13) and the path rule of the Mailgun reference (operation path as the
+#   API reference writes it, without method or leading slash). Plans at their smallest size, as
+#   in the Postmark reference; the other sizes and their prices are in extensions.billing.
+# Revisions:
+#   2026-12-13, before any S3-S6 run: independent check by another model (ChatGPT, 41 findings),
+#     triaged in references/smtp2go/review_2026-12-13.md.
+# Accepted deviations from 0.3, as on MailerSend and Mailgun: an endpoint may list several quotas;
+#   `max: null` means no page states the total; `window_type` only where a page states the reset.
+
+associated_saas: SMTP2GO
+type: partial_saas         # not scored (D11)
+url: https://www.smtp2go.com/pricing/
+syntax_version: 0.3
+date: 2026-12-13
+currency: USD              # [S03] "All prices in USD"; [S08]
+consumption_units:
+  - emails
+  - sms
+  - requests
+  - testing_credits
+
+capacity:
+  quota_email_free:
+    value: 1000                                         # [S03][S26] "1,000 emails/mo"
+    unit: emails
+    period: {value: 1, unit: MONTH}                     # [S26]
+  quota_email_daily_free:
+    value: 200                                          # [S03] "Limited to 200 emails/day"; [S26][S07][S92]
+    unit: emails
+    period: {value: 1, unit: DAY}
+  quota_email_starter:
+    value: 10000                                        # [S03] Starter 10K, "10,000 emails/mo"; [S12]
+    unit: emails
+    period: {value: 1, unit: MONTH}
+    window_type: fixed_billing_cycle                    # [S15] "in the billing month"
+    overage_cost: {price: 1.20, value: 1000}            # [S03] "Extra emails: $1.20 / thousand" (10K size)
+  quota_email_professional:
+    value: 100000                                       # [S03] Professional 100K; [S12]
+    unit: emails
+    period: {value: 1, unit: MONTH}
+    window_type: fixed_billing_cycle                    # [S15]
+    overage_cost: {price: 0.85, value: 1000}            # [S03] "Extra emails: $0.85 / thousand" (100K size)
+  quota_email_daily_not_activated:
+    value: 1000                                         # [S02] new paid accounts "temporarily 1,000 emails per day"; [S25]
+    unit: emails
+    period: {value: 1, unit: DAY}
+  quota_sms:
+    value: 10000                                        # [S13] "initial limit of 10,000 once your account has been fully activated"
+    unit: sms
+    period: {value: 1, unit: MONTH}
+  quota_sms_not_activated:
+    value: 50                                           # [S13] "This limit starts at 50"
+    unit: sms
+    period: {value: 1, unit: MONTH}
+  quota_testing_credits_professional:
+    value: 1000                                         # [S91] "1000 email testing credits ... per month"
+    unit: testing_credits
+    period: {value: 1, unit: MONTH}
+  quota_testing_credits_premier:
+    value: 1000                                         # [S91] Professional-level plans (100,000 and above); Premier has Professional's perks [S12]
+    unit: testing_credits
+    period: {value: 1, unit: MONTH}
+
+max_power:
+  rate_email_account:          {value: 200000, unit: emails,   period: {value: 1, unit: HOUR}}   # [S10] per account, all accounts; [S05]
+  rate_email_free_unverified:  {value: 25,     unit: emails,   period: {value: 1, unit: HOUR}}   # [S26][S92] Free plan without a verified sender domain
+  rate_activity_search:        {value: 60,     unit: requests, period: {value: 1, unit: MIN}}    # [S02][S23]
+  rate_email_search:           {value: 20,     unit: requests, period: {value: 1, unit: MIN}}    # [S14]
+  rate_api_keys_add:           {value: 5,      unit: requests, period: {value: 1, unit: MIN}}    # [S34]
+
+plans:
+  free:
+    price: 0.0                                          # [S03] "$0/mo"
+    period: {value: 1, unit: MONTH}                     # [S03]
+    rate: rate_email_account                            # [S10]
+    endpoints:
+      email/send:                                       # path [S16][S21]
+        quota: [quota_email_free, quota_email_daily_free]   # [S03][S26]
+        workload: {unit: emails, min: 1, max: null, description: "up to 100 addresses in each of to, cc and bcc [S04][S21]; each recipient counts as one email [S04]; total not stated (C2)"}
+        unverified_sender_domain: {rate: rate_email_free_unverified}   # [S26][S92]
+      email/mime:                                       # path [S16]
+        quota: [quota_email_free, quota_email_daily_free]
+        workload: {unit: emails, min: 1, max: null, description: "each recipient counts as one email [S04]; 50 MB per email [S04]; total not stated (C2)"}
+        unverified_sender_domain: {rate: rate_email_free_unverified}
+      email/batch:                                      # path [S18]
+        quota: [quota_email_free, quota_email_daily_free]
+        workload: {unit: emails, min: 1, max: null, description: "up to 1,000 emails per request, same email object as email/send [S18]; total in recipients not stated (C2)"}
+        unverified_sender_domain: {rate: rate_email_free_unverified}
+      activity/search: {rate: rate_activity_search}     # [S02][S23]
+      email/search: {rate: rate_email_search}           # [S14]; path [S16]
+      api_keys/add: {rate: rate_api_keys_add}           # [S34]
+
+  starter:
+    price: 15.00                                        # [S03] Starter 10K "$15/mo" (rendered); yearly and other sizes in extensions
+    period: {value: 1, unit: MONTH}
+    rate: rate_email_account                            # [S10]
+    endpoints:
+      email/send:
+        quota: quota_email_starter                      # [S03]
+        workload: {unit: emails, min: 1, max: null, description: "up to 100 addresses in each of to, cc and bcc [S04][S21]; each recipient counts as one email [S04]; total not stated (C2)"}
+        not_activated: {quota: quota_email_daily_not_activated}   # [S02][S25]
+      email/mime:
+        quota: quota_email_starter
+        workload: {unit: emails, min: 1, max: null, description: "each recipient counts as one email [S04]; 50 MB per email [S04]; total not stated (C2)"}
+        not_activated: {quota: quota_email_daily_not_activated}
+      email/batch:
+        quota: quota_email_starter
+        workload: {unit: emails, min: 1, max: null, description: "up to 1,000 emails per request [S18]; total in recipients not stated (C2)"}
+        not_activated: {quota: quota_email_daily_not_activated}
+      sms/send:                                         # path [S16]; SMS on Starter and Professional [S03]; paid plans [S16]
+        quota: quota_sms                                # [S13]
+        workload: {unit: sms, min: 1, max: null, description: "up to 100 destination numbers per request [S16][S29][S13]; whether the monthly limit counts messages or units is not stated [S13][S33]; total not stated (C2)"}
+        not_activated: {quota: quota_sms_not_activated}  # [S13]
+      activity/search: {rate: rate_activity_search}
+      email/search: {rate: rate_email_search}
+      api_keys/add: {rate: rate_api_keys_add}
+
+  professional:
+    price: 75.00                                        # [S03] Professional 100K "$75/mo"
+    period: {value: 1, unit: MONTH}
+    rate: rate_email_account                            # [S10]
+    quota: quota_testing_credits_professional           # [S91]
+    endpoints:
+      email/send:
+        quota: quota_email_professional                 # [S03]
+        workload: {unit: emails, min: 1, max: null, description: "up to 100 addresses in each of to, cc and bcc [S04][S21]; each recipient counts as one email [S04]; total not stated (C2)"}
+        not_activated: {quota: quota_email_daily_not_activated}
+      email/mime:
+        quota: quota_email_professional
+        workload: {unit: emails, min: 1, max: null, description: "each recipient counts as one email [S04]; 50 MB per email [S04]; total not stated (C2)"}
+        not_activated: {quota: quota_email_daily_not_activated}
+      email/batch:
+        quota: quota_email_professional
+        workload: {unit: emails, min: 1, max: null, description: "up to 1,000 emails per request [S18]; total in recipients not stated (C2)"}
+        not_activated: {quota: quota_email_daily_not_activated}
+      sms/send:
+        quota: quota_sms
+        workload: {unit: sms, min: 1, max: null, description: "up to 100 destination numbers per request [S16][S29][S13]; whether the monthly limit counts messages or units is not stated [S13][S33]; total not stated (C2)"}
+        not_activated: {quota: quota_sms_not_activated}
+      activity/search: {rate: rate_activity_search}
+      email/search: {rate: rate_email_search}
+      api_keys/add: {rate: rate_api_keys_add}
+
+  premier:
+    price: custom                                       # [S03] "Premier Custom", over 3,000,000 emails/mo; [S12] "3M and up"
+    period: {value: 1, unit: MONTH}                     # [S08] monthly or annual subscriptions for all paid-level plans
+    rate: rate_email_account                            # [S10][S12]
+    quota: quota_testing_credits_premier                # [S91] Professional-level plans, 100,000 and above; [S03] email testing on Premier; [S12]
+    endpoints:                                          # C1: email quota not stated (custom)
+      email/send:
+        workload: {unit: emails, min: 1, max: null, description: "up to 100 addresses in each of to, cc and bcc [S04][S21]; each recipient counts as one email [S04]; total not stated (C2)"}
+        not_activated: {quota: quota_email_daily_not_activated}   # [S02] new paid accounts
+      email/mime:
+        workload: {unit: emails, min: 1, max: null, description: "each recipient counts as one email [S04]; total not stated (C2)"}
+        not_activated: {quota: quota_email_daily_not_activated}   # [S02]
+      email/batch:
+        workload: {unit: emails, min: 1, max: null, description: "up to 1,000 emails per request [S18]; total not stated (C2)"}
+        not_activated: {quota: quota_email_daily_not_activated}   # [S02]
+      sms/send:
+        quota: quota_sms                                # [S13]; SMS on Premier [S03]
+        workload: {unit: sms, min: 1, max: null, description: "up to 100 destination numbers per request [S16][S29][S13]; whether the monthly limit counts messages or units is not stated [S13][S33]; total not stated (C2)"}
+        not_activated: {quota: quota_sms_not_activated}  # [S13]
+      activity/search: {rate: rate_activity_search}     # [S02][S23]
+      email/search: {rate: rate_email_search}           # [S14]
+      api_keys/add: {rate: rate_api_keys_add}           # [S34]
+
+conflicts:
+  - field: largest standard plan size
+    values:
+      - {value: "Professional packages 100K to 3M; Premier 3M and up", source: S12}
+      - {value: "plan levels from 10,000 to 5 million emails per month", source: S08}
+      - {value: "volume selector up to 1 Million; Premier custom over 3,000,000", source: S03}
+  - field: SMS sent over the monthly limit
+    values:
+      - {value: "messages are queued and sent when the account allows it", source: S13}
+      - {value: "attempts to send SMS over 100% are rejected and not held in the queue", source: S07}
+  - field: hourly limit of paid accounts
+    values:
+      - {value: "default sending speed 200,000 emails per hour per account, can be increased", source: [S10, S12, S05]}
+      - {value: "paid plans have no daily or hourly limitations once fully activated", source: [S92, S93, S12]}
+    note: "kept in max_power: S12 states both for Professional and Premier (no daily limitation, default speed 200,000 per hour), so 'no hourly limit' is read as no hourly quota; not excluded from scoring"
+  - field: scope of the 1,000 emails per day review limit
+    values:
+      - {value: "new paid accounts", source: [S02, S07]}
+      - {value: "all new accounts", source: S25}
+    note: "written as an alias of the paid plans, the more specific statement; the Free plan has its own 200 per day"
+
+extensions:
+  rules:
+    - {rule: "Free plan: extra emails not permitted; at the monthly limit sending stops and further emails are rejected, not queued; over the daily limit emails are queued", source: [S03, S26, S07]}
+    - {rule: "Free plan without a verified sender domain: emails over 25 per hour are queued and delivered at up to 25 per hour", source: [S07, S26]}
+    - {rule: "paid plans may send up to three times the monthly allowance (overage); sending stops at 3x", source: [S12, S15, S07]}
+    - {rule: "Starter: after full activation no daily or hourly limitation, only the monthly allowance plus overage", source: S12}
+    - {rule: "Professional and Premier: after full activation no daily limitation; default sending speed 200,000 per hour, can be increased", source: S12}
+    - {rule: "maximum sending speed higher than 200,000 per hour on request", source: [S10, S12]}
+    - {rule: "SMS monthly limit higher than 10,000 on request (see conflicts for what happens over the limit)", source: [S13, S07]}
+    - {rule: "optional sending rate limits per API key, SMTP user or IP, set by the account; an API key's rate limit defaults to unlimited", source: [S02, S04, S30]}
+    - {rule: "a subaccount may go 10% over its own limit; then sending is blocked, not queued; each subaccount limit up to the master account's monthly limit", source: S65}
+  consumption_rules:
+    - {rule: "each recipient counts as one email of the monthly quota", source: [S04, S06]}
+    - {rule: "SMS priced per unit; a single-unit message holds 160 GSM or 70 Unicode characters; multi-unit messages hold 153 GSM or 67 Unicode characters per unit", source: [S13, S33]}
+    - {rule: "email to SMS: the maximum message size is 10 units (1,530 characters)", source: S13, note: "in the page HTML; not in the snapshot Markdown"}
+    - {rule: "subaccount usage counts against the master account's allowance", source: S65}
+  account_states:
+    not_activated: {rule: "new paid accounts are reviewed: 1,000 emails per day and 50 SMS per month until fully activated; emails over the daily limit are queued; overage needs a fully activated account", source: [S02, S25, S07, S13, S15]}
+    unverified_sender_domain: {rule: "Free plan: 25 emails per hour while no sender domain is verified", source: [S26, S92, S93, S07]}
+  rate_limiting:
+    - {rule: "too many requests or error responses: HTTP 429 and the originating IP timed out for at least one minute", source: [S02, S06]}
+  billing:
+    annual: {rule: "monthly or annual subscription on every paid plan; annual price = 10 months (two months free)", source: [S03, S08]}
+    prices_by_volume:                                   # rendered pricing page, 2026-12-13 [S03]
+      - {plan: starter,      emails: 10000,   monthly: 15.00,  yearly: 150.00,  overage_per_1000: 1.20}
+      - {plan: starter,      emails: 50000,   monthly: 30.00,  yearly: 300.00,  overage_per_1000: 1.00}
+      - {plan: professional, emails: 100000,  monthly: 75.00,  yearly: 750.00,  overage_per_1000: 0.85}
+      - {plan: professional, emails: 250000,  monthly: 170.00, yearly: 1700.00, overage_per_1000: 0.70}
+      - {plan: professional, emails: 500000,  monthly: 280.00, yearly: 2800.00, overage_per_1000: 0.60}
+      - {plan: professional, emails: 1000000, monthly: 520.00, yearly: 5200.00, overage_per_1000: 0.50}
+      - {plan: premier,      emails: "over 3,000,000", monthly: custom, overage: "extra emails available"}
+    plan_sizes: {starter: [10000, 50000], professional: "100K to 3M", premier: "3M and up", source: S12}
+    overage_billing: {rule: "standard subscriptions: billed per 1,000 extra emails; legacy subscriptions (being phased out): price per extra email", source: [S12, S08]}
+    discounts:
+      non_profit: {value: 0.20, rule: "on the subscription (monthly or annual) and on overage, on request", source: [S50, S08]}
+  addon_prices:
+    dedicated_ip_additional: {price: 19.00, per: IP, period: MONTH, rule: "Professional and Premier include one dedicated IP; additional IPs; a subaccount with a limit of 100,000 or more can add one for $19 per month", source: [S08, S12, S74, S65]}
+    email_archiving: {price: 0.50, per: GB, period: MONTH, rule: "standard subscriptions, paid plans; legacy subscriptions pay per email archived", source: [S08, S90]}
+    sms_dedicated_number:
+      - {price: 5.00, period: MONTH, scope: "United States / Canada (+1); required to send to USA/Canada recipients", source: S13}
+      - {price: 10.00, period: MONTH, scope: "United Kingdom (+44)", source: S13}
+      - {price: 10.00, period: MONTH, scope: "Australia (+61)", source: S13}
+  plan_features:
+    dedicated_ip_included: {plans: [professional, premier], rule: "one dedicated IP from 100,000 emails per month", source: [S03, S08, S67]}
+    sms_messaging: {plans: [starter, professional, premier], source: [S03, S16]}
+    email_testing: {plans: [professional, premier], source: [S03, S91, S12]}
+  request_limits:
+    - {endpoint: "email/*", what: message size, value: 50, unit: MB, context: "API and SMTP, including attachments", source: [S04, S05, S44]}
+    - {endpoint: "email/send", what: recipients, value: 100, unit: addresses, context: "in each of to, cc and bcc (API)", source: [S04, S21]}
+    - {endpoint: smtp, what: recipients, value: 400, unit: addresses, context: "per email (SMTP relay; technical maximum)", source: [S05, S31]}
+    - {endpoint: "email/batch", what: queued emails, value: 50000, unit: emails, context: "queued at any one time", source: S18}
+  channels:
+    smtp: {concurrent_connections: 40, scope: "per IP address", emails_per_connection: 5000, rate: "200,000 emails per hour", source: [S30, S05, S11]}
+
+metadata:
+  sources_visited:
+    - {id: S02, url: "https://developers.smtp2go.com/docs/rate-limiting"}
+    - {id: S03, url: "https://www.smtp2go.com/pricing"}
+    - {id: S04, url: "https://developers.smtp2go.com/docs/getting-started"}
+    - {id: S05, url: "https://developers.smtp2go.com/docs/smtp-relay"}
+    - {id: S06, url: "https://developers.smtp2go.com/reference/general-api-resources"}
+    - {id: S07, url: "https://support.smtp2go.com/hc/en-gb/articles/20651852434073-Quota-Usage-Notifications"}
+    - {id: S08, url: "https://support.smtp2go.com/hc/en-gb/articles/20483715021081-Billing-Pricing-and-Plans-FAQ"}
+    - {id: S10, url: "https://support.smtp2go.com/hc/en-gb/articles/223087647-Maximum-Sending-Speed"}
+    - {id: S11, url: "https://support.smtp2go.com/hc/en-gb/articles/223087747-Maximum-Emails-Per-SMTP-Session"}
+    - {id: S12, url: "https://support.smtp2go.com/hc/en-gb/articles/900002200943-Subscription-Plan-Differences-Explained"}
+    - {id: S13, url: "https://support.smtp2go.com/hc/en-gb/articles/6352101968409-SMS-Messaging-Overview"}
+    - {id: S14, url: "https://developers.smtp2go.com/reference/view-sent-emails"}
+    - {id: S15, url: "https://support.smtp2go.com/hc/en-gb/articles/360023547593-Email-Overage"}
+    - {id: S16, url: "https://developers.smtp2go.com/docs/api-features-guide"}
+    - {id: S18, url: "https://developers.smtp2go.com/reference/send-email-batch"}
+    - {id: S21, url: "https://developers.smtp2go.com/docs/send-an-email"}
+    - {id: S23, url: "https://developers.smtp2go.com/reference/search-activity"}
+    - {id: S25, url: "https://support.smtp2go.com/hc/en-gb/articles/223087427-New-Account-Limits-and-the-Review-Process"}
+    - {id: S26, url: "https://support.smtp2go.com/hc/en-gb/articles/223087947-Free-Plan"}
+    - {id: S29, url: "https://developers.smtp2go.com/reference/send-sms"}
+    - {id: S30, url: "https://support.smtp2go.com/hc/en-gb/articles/13990494697369-Common-Sending-Errors"}
+    - {id: S31, url: "https://support.smtp2go.com/hc/en-gb/articles/223087587-Maximum-Recipients-Per-Email"}
+    - {id: S33, url: "https://support.smtp2go.com/hc/en-gb/articles/24392227915289-SMS-Messaging-Character-Limits"}
+    - {id: S34, url: "https://developers.smtp2go.com/reference/add-api-key"}
+    - {id: S44, url: "https://support.smtp2go.com/hc/en-gb/articles/223087547-Maximum-Attachment-Size"}
+    - {id: S50, url: "https://support.smtp2go.com/hc/en-gb/articles/12996451328537-Non-profit-Discount"}
+    - {id: S65, url: "https://support.smtp2go.com/hc/en-gb/articles/900004307303-Subaccount-Management"}
+    - {id: S67, url: "https://support.smtp2go.com/hc/en-gb/articles/223087827-When-To-Use-A-Dedicated-IP-Address"}
+    - {id: S74, url: "https://support.smtp2go.com/hc/en-gb/articles/12747932085145-Getting-Started-with-SMTP2GO"}
+    - {id: S90, url: "https://support.smtp2go.com/hc/en-gb/articles/115003599568-Email-Archiving"}
+    - {id: S91, url: "https://support.smtp2go.com/hc/en-gb/articles/360002482233-Email-Testing"}
+    - {id: S92, url: "https://support.smtp2go.com/hc/en-gb/articles/12922807451289-Migrating-to-SMTP2GO-FAQ"}
+    - {id: S93, url: "https://www.smtp2go.com/faq/"}
+  path_notes:
+    - "email/batch: path in the HTML of S18 (OpenAPI path /email/batch), lost in the Markdown conversion"
+    - "S14, S23, S29, S34 need JavaScript: their facts and paths were read from the rendered pages (OpenAPI definition: POST /email/search, /activity/search, /sms/send, /api_keys/add)"
+    - "email/search is marked deprecated in favour of activity/search [S14]; it is still documented and rate-limited, so it is kept"
