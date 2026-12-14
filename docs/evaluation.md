@@ -532,3 +532,43 @@ Decision (14 Dec, by the author): both changes kept; the code of 2.3.0.dev0 is f
 re-running (only the version string changes), so these nine runs are the development results of
 v2.3.0. Postmark's spread is reported as it is.
 
+
+## Evaluation with the frozen v2.3.0 (from 14 Dec)
+
+Evaluation APIs: AhaSend, Lettermint, Emailit, in this order, with the code of the tag v2.3.0 and no
+change. Protocol per API (D12, D15): independent exploration with the browser, committed before any
+S1 → `discover --crawl` ×3 → `pool` (rendered, then `retry_failed.py`) → judgement (`sources.yaml`) →
+reference (rendered-page rule) → independent review (ChatGPT) → commit → three runs with
+`run <api> --pool <date> --discovery-from <S1a>,<S1b>,<S1c>` (S1 = union of the three S1 runs of the
+pool, as in the development of v2.3.0) → score → adjudication (facts only). RQ2 per run = run + the
+three S1 runs.
+
+### AhaSend (2026-12-14)
+
+Exploration 1bcea8d (before the S1 runs) → S1 ×3 and pool 7fba0c9 (87 URLs, 10 only from the
+exploration; all downloaded and rendered, nothing to retry) → judgement and reference, reviewed by
+ChatGPT (36 findings, `references/ahasend/review_2026-12-14.md`) → fddadc1 → three runs.
+
+S2 findings: four marketing pages were rendered in Dutch (`<html lang="nl">`) although their HTML is
+English; the operation paths of the API reference pages are in the rendered HTML but not in the
+snapshot Markdown; the volume tiers of the pricing page are only behind the calculator slider.
+
+Discovery recall (RQ1a), each S1 run against the judged pool: essential 11/13, tier A 22, 23 and 23
+of 30. The two essential pages missed by every S1 run (test-campaign and test-and-send) came only from
+the exploration.
+
+| Run | Valid | P | R | F1 | Cost (S1 ×3 + run) | Time |
+|---|---|---|---|---|---|---|
+| 20261214T023502Z-run | no | 0.62 | 0.90 | 0.73 | $0.47 | 6.8 min |
+| 20261214T024043Z-run | yes | 0.69 | 0.80 | 0.74 | $0.45 | 6.0 min |
+| 20261214T024542Z-run | no | 0.84 | 0.90 | 0.87 | $0.46 | 7.6 min |
+
+F1 0.78 ± 0.08 (P 0.72, R 0.86); validity 1/3. Plans, capacity, overage (but one Free overage in run
+3) and windows are right in every run; the errors are in max_power (rates repeated per endpoint, a
+wildcard for the three statistics paths, `ping`), endpoints (the two campaign endpoints, whose paths S2
+lost, in every run) and workloads (runs 1 and 2 write `max` 100, 50, 5 or 3 against C2). The two
+invalid runs fail on the placement of the account rate, whose scope S4 copied as prose (adjudication:
+`references/ahasend/adjudication_2026-12-14.md`; no factual error of the reference). The score files of
+the three runs were written with the scorer of the tag and the cost of the three S1 runs added by hand,
+because `evaluation/tools/score_all.py` reads `discovery_cost_usd`, which is null with
+`--discovery-from` (evaluation tooling, not pipeline; not changed).

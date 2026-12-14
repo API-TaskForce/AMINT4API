@@ -1,0 +1,248 @@
+associated_saas: AhaSend
+type: api_first  # F004, F005: API v2 product; no fact states the type explicitly
+url: https://ahasend.com/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: EUR  # F024, F034, F036, F039
+consumption_units: [emails, test_emails, requests]
+
+capacity:
+  quota_emails_free:
+    value: 1000  # F021, F033, F046, F047
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F021, F046
+  quota_emails_pro:
+    value: 25000  # F039, F040, F049
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F040, F049
+    overage_cost: {price: 0.45, value: 1000}  # F032
+  quota_emails_max:
+    value: 100000  # F037, F048
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F037, F048
+    overage_cost: {price: 0.45, value: 1000}  # F031
+  quota_test_emails:
+    value: 50  # F044, F045
+    unit: test_emails
+    period: {value: 1, unit: DAY}  # F044, F045
+    window_type: fixed_utc_midnight  # F044, F045
+
+max_power:
+  rate_requests_general:
+    value: 100  # F052, F053, F056, F057
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F052, F053, F056, F057
+  rate_requests_other_endpoints:
+    value: 100  # F055 (all other v2 endpoints, including /v2/ping, account members, sub-accounts and sub-account usage)
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F055
+  rate_requests_transactional_statistics:
+    value: 1  # F050, F051, F058
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F050, F051, F058
+  rate_requests_events_batch:
+    value: 10  # F054
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F054
+
+plans:
+  free:
+    price: 0  # F033, F034, F035
+    period: {value: 1, unit: MONTH}  # F033, F034
+    quota: quota_emails_free  # F021, F046, F047
+    rate: rate_requests_general  # F053
+    endpoints:
+      /*: {rate: rate_requests_general}  # F052, F056, F057 (ALL and general endpoints)
+      v2/ping:
+        rate: rate_requests_other_endpoints  # F055, F005
+      statistics/transactional/*:
+        rate: rate_requests_transactional_statistics  # F050, F058
+      v2/accounts/{account_id}/statistics/transactional/deliverability:
+        rate: rate_requests_transactional_statistics  # F051
+      v2/accounts/{account_id}/statistics/transactional/bounce:
+        rate: rate_requests_transactional_statistics  # F051
+      v2/accounts/{account_id}/statistics/transactional/delivery-time:
+        rate: rate_requests_transactional_statistics  # F051
+      v2/accounts/{account_id}/events/batch:
+        rate: rate_requests_events_batch  # F054
+      v1/email/send:
+        quota: quota_emails_free  # F021, F046
+        workload: {unit: emails, min: null, max: 100, description: "Up to 100 recipients per request (F065)"}  # F065
+      v2/accounts/{account_id}/messages:
+        quota: quota_emails_free  # F021, F046
+        workload: {unit: emails, min: null, max: 100, description: "Up to 100 per request (F075); each recipient is a separate email (F059)"}  # F075, F059
+      v2/accounts/{account_id}/messages/template:
+        quota: quota_emails_free  # F021, F046
+        workload: {unit: emails, min: null, max: 100, description: "Up to 100 per request (F082)"}  # F082
+      v2/accounts/{account_id}/messages/conversation:
+        quota: quota_emails_free  # F021, F046
+        workload: {unit: emails, min: 1, max: 50, description: "to: 1-50 (F081); cc: 1-50 (F079); bcc: 1-50 (F078); up to 50 addresses combined (F080)"}  # F078, F079, F080, F081
+      campaign test send:
+        quota: quota_test_emails  # F044, F045
+        workload: {unit: test_emails, min: null, max: 3, description: "Up to 3 addresses per test in the dashboard (F083)"}  # F083
+        via_api:
+          quota: quota_test_emails  # F044, F045
+          workload: {unit: test_emails, min: null, max: 5, description: "Up to 5 addresses per test through the API (F083)"}  # F083
+
+  pro:
+    price: 9  # F039, F040, F041
+    period: {value: 1, unit: MONTH}  # F039, F040
+    quota: quota_emails_pro  # F040, F049
+    rate: rate_requests_general  # F053
+    endpoints:
+      /*: {rate: rate_requests_general}  # F052, F056, F057 (ALL and general endpoints)
+      v2/ping:
+        rate: rate_requests_other_endpoints  # F055, F005
+      statistics/transactional/*:
+        rate: rate_requests_transactional_statistics  # F050, F058
+      v2/accounts/{account_id}/statistics/transactional/deliverability:
+        rate: rate_requests_transactional_statistics  # F051
+      v2/accounts/{account_id}/statistics/transactional/bounce:
+        rate: rate_requests_transactional_statistics  # F051
+      v2/accounts/{account_id}/statistics/transactional/delivery-time:
+        rate: rate_requests_transactional_statistics  # F051
+      v2/accounts/{account_id}/events/batch:
+        rate: rate_requests_events_batch  # F054
+      v1/email/send:
+        quota: quota_emails_pro  # F049
+        workload: {unit: emails, min: null, max: 100, description: "Up to 100 recipients per request (F065)"}  # F065
+      v2/accounts/{account_id}/messages:
+        quota: quota_emails_pro  # F049
+        workload: {unit: emails, min: null, max: 100, description: "Up to 100 per request (F075); each recipient is a separate email (F059)"}  # F075, F059
+      v2/accounts/{account_id}/messages/template:
+        quota: quota_emails_pro  # F049
+        workload: {unit: emails, min: null, max: 100, description: "Up to 100 per request (F082)"}  # F082
+      v2/accounts/{account_id}/messages/conversation:
+        quota: quota_emails_pro  # F049
+        workload: {unit: emails, min: 1, max: 50, description: "to: 1-50 (F081); cc: 1-50 (F079); bcc: 1-50 (F078); up to 50 addresses combined (F080)"}  # F078, F079, F080, F081
+      campaign test send:
+        quota: quota_test_emails  # F044, F045
+        workload: {unit: test_emails, min: null, max: 3, description: "Up to 3 addresses per test in the dashboard (F083)"}  # F083
+        via_api:
+          quota: quota_test_emails  # F044, F045
+          workload: {unit: test_emails, min: null, max: 5, description: "Up to 5 addresses per test through the API (F083)"}  # F083
+
+  max:
+    price: 72  # F036
+    period: {value: 1, unit: MONTH}  # F036
+    quota: quota_emails_max  # F037, F048
+    rate: rate_requests_general  # F053
+    endpoints:
+      /*: {rate: rate_requests_general}  # F052, F056, F057 (ALL and general endpoints)
+      v2/ping:
+        rate: rate_requests_other_endpoints  # F055, F005
+      statistics/transactional/*:
+        rate: rate_requests_transactional_statistics  # F050, F058
+      v2/accounts/{account_id}/statistics/transactional/deliverability:
+        rate: rate_requests_transactional_statistics  # F051
+      v2/accounts/{account_id}/statistics/transactional/bounce:
+        rate: rate_requests_transactional_statistics  # F051
+      v2/accounts/{account_id}/statistics/transactional/delivery-time:
+        rate: rate_requests_transactional_statistics  # F051
+      v2/accounts/{account_id}/events/batch:
+        rate: rate_requests_events_batch  # F054
+      v1/email/send:
+        quota: quota_emails_max  # F048
+        workload: {unit: emails, min: null, max: 100, description: "Up to 100 recipients per request (F065)"}  # F065
+      v2/accounts/{account_id}/messages:
+        quota: quota_emails_max  # F048
+        workload: {unit: emails, min: null, max: 100, description: "Up to 100 per request (F075); each recipient is a separate email (F059)"}  # F075, F059
+      v2/accounts/{account_id}/messages/template:
+        quota: quota_emails_max  # F048
+        workload: {unit: emails, min: null, max: 100, description: "Up to 100 per request (F082)"}  # F082
+      v2/accounts/{account_id}/messages/conversation:
+        quota: quota_emails_max  # F048
+        workload: {unit: emails, min: 1, max: 50, description: "to: 1-50 (F081); cc: 1-50 (F079); bcc: 1-50 (F078); up to 50 addresses combined (F080)"}  # F078, F079, F080, F081
+      campaign test send:
+        quota: quota_test_emails  # F044, F045
+        workload: {unit: test_emails, min: null, max: 3, description: "Up to 3 addresses per test in the dashboard (F083)"}  # F083
+        via_api:
+          quota: quota_test_emails  # F044, F045
+          workload: {unit: test_emails, min: null, max: 5, description: "Up to 5 addresses per test through the API (F083)"}  # F083
+
+conflicts:
+  - field: campaign consumption, metric split (email / monthly e-mail volume vs emails)
+    values:
+      - {value: custom, facts: [F008]}
+  - field: general email consumption (API request limits vs included monthly volume)
+    values:
+      - {value: custom, facts: [F012]}
+  - field: sandbox mail consumption, metric split (email vs emails)
+    values:
+      - {value: custom, facts: [F015]}
+  - field: per-email overage price by volume (usage_pricing_pro_max)
+    values:
+      - {value: 0.00045, facts: [F025]}  # 25,001 to 1,000,000
+      - {value: 0.00036, facts: [F025]}  # 1,000,001 to 2,500,000
+      - {value: 0.00032, facts: [F025]}  # 2,500,001 to 5,000,000
+      - {value: 0.00027, facts: [F025]}  # 5,000,001 to 7,500,000
+      - {value: 0.00023, facts: [F025]}  # 7,500,001 to 10,000,000
+      - {value: 0.00018, facts: [F025]}  # 10,000,001 to 15,000,000
+      - {value: 0.00015, facts: [F025]}  # 15,000,001 to 30,000,000
+
+extensions:
+  plan_names:
+    - '"Gratis plan" is the Dutch-page name of plan free (1,000 free emails per month, price 0): F022, F023, F035, F047'
+  window_types:
+    - 'quota_emails_free resets on a "fixed_calendar" window, which is not a supported window_type: F046'
+  bursts:
+    - 'Transactional statistics endpoints (/statistics/transactional/*) burst 1 request: F001'
+    - 'Transactional statistics v2 endpoints (deliverability, bounce, delivery-time) have no burst: F002'
+    - 'ALL endpoints burst 200: F003, F004'
+    - 'Other v2 endpoints (including /v2/ping, account members, sub-accounts, sub-account usage) burst 200: F005'
+    - 'Message operations burst 200: F006'
+    - 'Message sends and other general endpoints burst 200: F007'
+  rate_paths_without_stated_path:
+    - 'Rate 100 requests per second for account members, sub-accounts and sub-account usage endpoints: modelled as rate_requests_other_endpoints (F055); the facts give no separate paths for these endpoints, so only /v2/ping is listed by name and the others are covered by the general /* entry: F055'
+  prices_other_currencies:
+    - 'Max, GBP 65 per month: F037'
+    - 'Max, USD 80 per month: F038'
+    - 'Pro, GBP 8 per month: F042'
+    - 'Pro, USD 10 per month: F043'
+  prices_by_volume:
+    - 'Extra emails from EUR 0.45 per 1,000, cheaper at more volume (no plan stated): F024'
+    - 'Extra emails EUR 0.45 per 1,000, falling with volume, 25,001 to 1M: F026'
+    - 'Extra emails EUR 0.00011 per email above 30,000,000: F027'
+    - 'Volume rates up to 1M per month: EUR 0.45, GBP 0.40, USD 0.50 per 1,000 emails: F028, F029, F030'
+  consumption_rules:
+    - 'Campaign test sends count toward the test limit: F009'
+    - 'Each inbound email received by your domain counts as one email: F010'
+    - 'API and SMTP mail from a marketing-type domain counts: F011'
+    - 'Email consumption: API request limits and included monthly volume are separate limits; chosen value custom: F012'
+    - 'Sandbox sends do not use monthly email credits (1 month period): F013'
+    - 'Sandbox sends are completely free and do not count toward credits: F014'
+    - 'Usage from sub-accounts soft-deleted in the period is billed to the parent: F016'
+    - 'No charge per sub-account; sub-account volume counts on the parent plan: F017'
+    - 'Mail to a suppressed address does not count: F018'
+    - 'API and SMTP mail from a transactional-type domain does not count; it uses the hourly limit: F019'
+    - 'Campaign test send that fails with 502 is not counted: F020'
+    - 'Free plan: 1,000 emails per month shared by app and campaigns: F021'
+    - 'Free plan (Dutch page): sandbox sends do not count toward free emails: F023'
+  request_consumption:
+    - 'Multiple recipients in one message send separate emails: F059'
+    - 'Each recipient of a messages request becomes its own message: F060'
+  request_limits:
+    - 'Request body up to 30 MB on all endpoints: F061'
+    - 'SMTP channel: recipients per message up to 50: F062'
+    - 'SMTP channel: message size up to 20 MiB after base64 encoding: F063'
+    - 'Statistics emails endpoint: up to 50 domain names: F064'
+    - 'POST v1/email/send: up to 100 recipients per request (also used in workload): F065'
+    - 'POST v1/email/send: body up to 30 MB, resulting message must fit 20 MiB: F066'
+    - 'POST api-keys and api key update: up to 100 IP allow list entries: F067, F068'
+    - 'POST contacts/batch: 1 to 1,000 contacts per request: F069'
+    - 'POST events: body over 64,000 bytes is rejected (413): F070'
+    - 'POST events: event data up to 32,768 bytes: F071'
+    - 'POST events/batch: body up to 500,000 bytes: F072'
+    - 'POST events/batch: up to 100 custom events per request: F073'
+    - 'POST lists/{list_id}/contacts/batch: up to 1,000 contacts per request: F074'
+    - 'POST messages: up to 100 emails per request (also used in workload): F075'
+    - 'POST messages: request body up to 30 MB: F076'
+    - 'POST messages: resulting message up to 20 MiB: F077'
+    - 'POST messages/conversation: bcc 1 to 50 elements: F078'
+    - 'POST messages/conversation: cc 1 to 50 elements: F079'
+    - 'POST messages/conversation: up to 50 addresses combined: F080'
+    - 'POST messages/conversation: to 1 to 50 elements: F081'
+    - 'POST messages/template: up to 100 emails per request (also used in workload): F082'
+    - 'Campaign test send via API: up to 5 addresses per test (also used in workload): F083'
+    - 'Contact import: up to 1,000 contacts per API request: F084'
+    - 'Creating a campaign via API: up to 50 lists per campaign: F085'

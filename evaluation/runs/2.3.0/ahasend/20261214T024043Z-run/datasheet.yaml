@@ -1,0 +1,205 @@
+associated_saas: AhaSend
+type: full_saas  # F098, F099 (dashboard features); no fact states the type directly
+url: https://ahasend.com/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: EUR  # F046, F048, F051
+consumption_units: [emails, test_emails, requests]
+
+capacity:
+  quota_emails_free:
+    value: 1000  # F025, F057, F058
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F025, F057, F058
+
+  quota_emails_max:
+    value: 100000  # F059
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F059
+    overage_cost: {price: 0.45, value: 1000}  # F043, F032
+
+  quota_emails_pro:
+    value: 25000  # F060
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F060
+    overage_cost: {price: 0.45, value: 1000}  # F044, F045
+
+  quota_test_emails_campaign_test:
+    value: 50  # F055, F056
+    unit: test_emails
+    period: {value: 1, unit: DAY}  # F055, F056
+    window_type: fixed_utc_midnight  # F055, F056
+
+max_power:
+  rate_requests:
+    value: 100  # F063, F064, F065, F068
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F063, F064, F065
+
+  rate_requests_transactional_statistics:
+    value: 1  # F061, F062, F069
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F061, F062, F069
+
+  rate_requests_events_batch:
+    value: 10  # F066, F067
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F066, F067
+
+plans:
+  Free:
+    price: 0  # F046, F047
+    period: {value: 1, unit: MONTH}  # F046, F047
+    quota: quota_emails_free  # F025, F057, F058
+    endpoints:
+      "/*": {rate: rate_requests}  # F063, F064
+      "statistics/transactional/*": {rate: rate_requests_transactional_statistics}  # F061
+      v2/accounts/{account_id}/statistics/transactional/deliverability: {rate: rate_requests_transactional_statistics}  # F062, F004
+      v2/accounts/{account_id}/statistics/transactional/bounce: {rate: rate_requests_transactional_statistics}  # F062, F004
+      v2/accounts/{account_id}/statistics/transactional/delivery-time: {rate: rate_requests_transactional_statistics}  # F062, F004
+      v2/accounts/{account_id}/events/batch: {rate: rate_requests_events_batch}  # F066, F067
+      v2/accounts/{account_id}/messages:
+        quota: quota_emails_free  # F025, F057, F058
+        rate: rate_requests  # F063, F068
+        workload: {unit: emails, min: 1, max: null, description: "One message is created per recipient; up to 100 recipients per request (F091, F092)."}  # F071, F091, F092
+      v1/email/send:
+        quota: quota_emails_free  # F025, F057, F058
+        rate: rate_requests  # F063
+        workload: {unit: emails, min: 1, max: null, description: "Up to 100 recipients per request (F080)."}  # F080
+      "campaign test send":
+        quota: quota_test_emails_campaign_test  # F055, F056
+        rate: rate_requests  # F063
+        workload: {unit: test_emails, min: 1, max: 5, description: "Up to 5 addresses per test through the API (F098); each address counts toward the daily test limit (F056)."}  # F098, F056
+
+  Max:
+    price: 72  # F048
+    period: {value: 1, unit: MONTH}  # F048
+    quota: quota_emails_max  # F059
+    endpoints:
+      "/*": {rate: rate_requests}  # F063, F064
+      "statistics/transactional/*": {rate: rate_requests_transactional_statistics}  # F061
+      v2/accounts/{account_id}/statistics/transactional/deliverability: {rate: rate_requests_transactional_statistics}  # F062, F004
+      v2/accounts/{account_id}/statistics/transactional/bounce: {rate: rate_requests_transactional_statistics}  # F062, F004
+      v2/accounts/{account_id}/statistics/transactional/delivery-time: {rate: rate_requests_transactional_statistics}  # F062, F004
+      v2/accounts/{account_id}/events/batch: {rate: rate_requests_events_batch}  # F066, F067
+      v2/accounts/{account_id}/messages:
+        quota: quota_emails_max  # F059
+        rate: rate_requests  # F063, F068
+        workload: {unit: emails, min: 1, max: null, description: "One message is created per recipient; up to 100 recipients per request (F091, F092)."}  # F071, F091, F092
+      v1/email/send:
+        quota: quota_emails_max  # F059
+        rate: rate_requests  # F063
+        workload: {unit: emails, min: 1, max: null, description: "Up to 100 recipients per request (F080)."}  # F080
+      "campaign test send":
+        quota: quota_test_emails_campaign_test  # F055, F056
+        rate: rate_requests  # F063
+        workload: {unit: test_emails, min: 1, max: 5, description: "Up to 5 addresses per test through the API (F098); each address counts toward the daily test limit (F056)."}  # F098, F056
+
+  Pro:
+    price: 9  # F051, F054
+    period: {value: 1, unit: MONTH}  # F051, F054
+    quota: quota_emails_pro  # F060
+    endpoints:
+      "/*": {rate: rate_requests}  # F063, F064
+      "statistics/transactional/*": {rate: rate_requests_transactional_statistics}  # F061
+      v2/accounts/{account_id}/statistics/transactional/deliverability: {rate: rate_requests_transactional_statistics}  # F062, F004
+      v2/accounts/{account_id}/statistics/transactional/bounce: {rate: rate_requests_transactional_statistics}  # F062, F004
+      v2/accounts/{account_id}/statistics/transactional/delivery-time: {rate: rate_requests_transactional_statistics}  # F062, F004
+      v2/accounts/{account_id}/events/batch: {rate: rate_requests_events_batch}  # F066, F067
+      v2/accounts/{account_id}/messages:
+        quota: quota_emails_pro  # F060
+        rate: rate_requests  # F063, F068
+        workload: {unit: emails, min: 1, max: null, description: "One message is created per recipient; up to 100 recipients per request (F091, F092)."}  # F071, F091, F092
+      v1/email/send:
+        quota: quota_emails_pro  # F060
+        rate: rate_requests  # F063
+        workload: {unit: emails, min: 1, max: null, description: "Up to 100 recipients per request (F080)."}  # F080
+      "campaign test send":
+        quota: quota_test_emails_campaign_test  # F055, F056
+        rate: rate_requests  # F063
+        workload: {unit: test_emails, min: 1, max: 5, description: "Up to 5 addresses per test through the API (F098); each address counts toward the daily test limit (F056)."}  # F098, F056
+
+conflicts:
+  - field: email consumption limits (API request limits vs included monthly email volume)
+    values:
+      - {value: custom, facts: [F017]}  # pages 4 value
+      - {value: null, facts: [F017]}  # second value, no value stated
+
+extensions:
+  bursts:
+    - {scope: "ALL (general API endpoints), burst 200 requests", value: 200, facts: [F005, F006, F008, F009, F010]}
+    - {scope: "ALL_EXCEPT:/v2/* (excluded endpoints), burst 200 requests", value: 200, facts: [F007]}
+    - {scope: "statistics/transactional/* and v2 transactional statistics endpoints, burst 1 request", value: 1, facts: [F002, F003, F004]}
+
+  quota_resets:
+    - {quota: quota_emails_free, reset: fixed_calendar, facts: [F057]}  # not in the allowed window_type list
+
+  endpoints_without_path_stated:
+    - {endpoints: "webhook, route stream and test-trigger endpoints", rate: "1 request per second", facts: [F062, F069]}
+    - {endpoints: "message operations (account-level)", rate: "100 requests per second", burst: 200, facts: [F068, F010]}
+
+  marketing_and_campaigns:
+    - {rule: "campaigns use the daily marketing limit whatever the sending type of the domain", facts: [F011]}
+    - {rule: "campaign emails count towards the monthly volume of the plan; no separate price", facts: [F012]}
+    - {rule: "marketing mail uses a separate daily marketing limit (no number stated)", facts: [F016]}
+    - {rule: "API and SMTP mail from a domain with sending type marketing counts toward emails", facts: [F015]}
+    - {rule: "each recipient of marketing mail counts as one email", facts: [F070]}
+    - {rule: "campaign test sends count toward emails", facts: [F013]}
+
+  not_counted_or_special_consumption:
+    - {rule: "transactional sending type does not count toward emails; uses the hourly limit (value not stated)", facts: [F023]}
+    - {rule: "inbound mail does not count", facts: [F014]}
+    - {rule: "mail to a suppressed address does not count", facts: [F022]}
+    - {rule: "sandbox mail does not count", facts: [F020]}
+    - {rule: "sandbox credits: completely free, does not count toward email credits", facts: [F019]}
+    - {rule: "Free plan: sandbox sends do not count toward free emails", facts: [F027]}
+    - {rule: "only total message size counts (no separate size consumption)", facts: [F018]}
+    - {rule: "Test Campaign answers 502 when the mail server rejects the test; nothing sent and not counted toward daily test limit", facts: [F024]}
+    - {rule: "Free plan: 1,000 free emails per month shared by app and campaigns", facts: [F026]}
+
+  sub_accounts:
+    - {rule: "no charge per sub-account; volume of all sub-accounts is pooled on the parent's plan", facts: [F001, F021, F029, F031]}
+    - {rule: "Max and Pro: usage from sub-accounts soft-deleted during the period is still billed to the parent and reported separately", facts: [F028, F030]}
+
+  overage_prices:
+    - {rule: "general extra usage price, EUR, per 1,000 emails", value: 0.45, per: 1000, currency: EUR, facts: [F032]}
+    - {rule: "general extra usage price, GBP, per 1,000 emails", value: 0.4, per: 1000, currency: GBP, facts: [F033]}
+    - {rule: "general extra usage price, USD, per 1,000 emails", value: 0.5, per: 1000, currency: USD, facts: [F034]}
+    - {rule: "Pro overage price decreases as volume increases", facts: [F044, F045]}
+
+  volume_tier_prices_EUR_per_email:
+    - {tier: "25,001 to 1,000,000", value: 0.00045, facts: [F039]}
+    - {tier: "1,000,001 to 2,500,000", value: 0.00036, facts: [F036]}
+    - {tier: "2,500,001 to 5,000,000", value: 0.00032, facts: [F038]}
+    - {tier: "5,000,001 to 7,500,000", value: 0.00027, facts: [F040]}
+    - {tier: "7,500,001 to 10,000,000", value: 0.00023, facts: [F041]}
+    - {tier: "10,000,001 to 15,000,000", value: 0.00018, facts: [F035]}
+    - {tier: "15,000,001 to 30,000,000", value: 0.00015, facts: [F037]}
+    - {tier: "above 30,000,000", value: 0.00011, facts: [F042]}
+
+  plan_prices_other_currencies:
+    - {plan: Max, currency: GBP, price_per_month: 65, facts: [F049]}
+    - {plan: Max, currency: USD, price_per_month: 80, facts: [F050]}
+    - {plan: Pro, currency: GBP, price_per_month: 8, facts: [F052]}
+    - {plan: Pro, currency: USD, price_per_month: 10, facts: [F053]}
+
+  request_limits:
+    - {endpoint: "v2/accounts/{account_id}/messages", limit: "up to 100 recipients per request", facts: [F072, F091, F092]}
+    - {endpoint: "v2/accounts/{account_id}/messages", limit: "request body 30 MB; rejected, not truncated", facts: [F088, F089]}
+    - {endpoint: "v2/accounts/{account_id}/messages", limit: "resulting message 20 MiB complete message incl. attachments after base64", facts: [F090, F078]}
+    - {endpoint: "v1/email/send", limit: "API request body 30 MB; message must still fit 20 MiB", facts: [F079]}
+    - {endpoint: "v1/email/send", limit: "up to 100 recipients per request", facts: [F080]}
+    - {endpoint: "v2/accounts/{account_id}/messages/template", limit: "up to 100 recipients per request (transactional templates)", facts: [F097]}
+    - {endpoint: "v2/accounts/{account_id}/messages/conversation", limit: "to, cc, bcc each 1-50 items; combined recipients at most 50", facts: [F093, F094, F095, F096]}
+    - {endpoint: "campaign test send", limit: "up to 3 addresses per test in the dashboard, 5 through the API", facts: [F098]}
+    - {endpoint: "creating a campaign (API)", limit: "up to 50 lists per campaign", facts: [F100]}
+    - {endpoint: "contact import", limit: "up to 1,000 contacts per API request; CSV up to 100 MB in the dashboard", facts: [F099]}
+    - {endpoint: "v2/accounts/{account_id}/contacts/batch", limit: "up to 1,000 contacts per request", facts: [F082]}
+    - {endpoint: "v2/accounts/{account_id}/lists/{list_id}/contacts/batch", limit: "1-1000 elements", facts: [F087]}
+    - {endpoint: "v2/accounts/{account_id}/events", limit: "event data at most 32,768 bytes; request body over 64,000 bytes answers 413", facts: [F083, F084]}
+    - {endpoint: "v2/accounts/{account_id}/events/batch", limit: "request body at most 500,000 bytes; up to 100 custom events per request", facts: [F085, F086]}
+    - {endpoint: "v2/accounts/{account_id}/api-keys", limit: "at most 100 ip_allow_list entries after de-duplication", facts: [F081]}
+    - {endpoint: "GET v2/accounts/{account_id}/statistics/emails", limit: "at most 50 comma-separated domains, deleted included", facts: [F077]}
+
+  smtp_channel:
+    - {channel: smtp, limits: "message size 20 MiB complete message; 50 recipients per message; 20 MB per message incl. base64 attachments; 10,000 messages per connection; 60-second idle timeout", facts: [F073, F074, F075, F076]}
