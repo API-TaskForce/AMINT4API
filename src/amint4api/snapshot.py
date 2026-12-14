@@ -49,6 +49,11 @@ def clean_html(html: str) -> str:
         # of a reference page), not the site's: keep it.
         if tag.name in ("header", "footer") and tag.find_parent(["main", "article"]) is not None:
             continue
+        # A form that wraps the main content is the page itself (ASP.NET puts the whole page in one
+        # form): keep what it holds and drop only the form element (D22).
+        if tag.name == "form" and tag.find(["main", "article"]) is not None:
+            tag.unwrap()
+            continue
         tag.decompose()
     for tag in soup.find_all(_is_consent_banner):
         if not tag.decomposed:

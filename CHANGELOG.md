@@ -6,6 +6,7 @@ Development of the multi-domain version (email, web search, weather; geocoding h
 
 - S2: a page whose bare host (example.com) fails is fetched and rendered again on www.example.com;
   the page records `fetched_url` (D21).
+- S2: a `<form>` that wraps the main content (ASP.NET pages) is unwrapped instead of removed (D22).
 
 ## [2.1.0] - 2026-12-10
 

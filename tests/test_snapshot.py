@@ -111,3 +111,11 @@ def test_a_bare_host_that_fails_is_fetched_again_with_www(tmp_path, monkeypatch)
     assert first["status"] == 200 and first["url"] == "https://x.com/ok"
     assert first["fetched_url"] == "https://www.x.com/ok"
     assert "error" in second and "fetched_url" not in second      # subdomains are not changed
+
+
+def test_a_form_that_wraps_the_page_keeps_its_content():
+    html = """<html><body><form id="aspnetForm"><nav>Menu</nav><main><h1>Pricing</h1>
+    <p>500 requests per day</p><form><input name="q"><button>Search</button></form></main></form></body></html>"""
+    md = snap.clean_html(html)
+    assert "500 requests per day" in md and "# Pricing" in md
+    assert "Menu" not in md and "Search" not in md          # nav and the inner search form still go
