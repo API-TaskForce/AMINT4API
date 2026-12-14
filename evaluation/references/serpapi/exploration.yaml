@@ -1,0 +1,188 @@
+# Independent exploration of SerpApi (decision D12), done before any pipeline run on this API.
+# SerpApi is an evaluation API (web search domain); pipeline frozen at v2.4.0. No S1 run, pool,
+# snapshot or pipeline output exists for this API at the time of writing. Its URLs join the S1 runs in
+# the pool. Tier and essential are a first judgement, to be confirmed in sources.yaml. Facts read as
+# the rendered page shows them, or as text of the HTML served without JavaScript (checked against the
+# rendered page for /pricing, where they differ).
+api: serpapi
+checked: 2026-12-14
+built_by: Claude (built-in browser of the Claude desktop app), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as AhaSend and Lettermint)
+coverage:
+  pricing_page: >
+    https://serpapi.com/pricing rendered (the six cards; the "All plans" table of 62 plans with its
+    check/cross icons; the Speed mode switch Best Effort / Ludicrous Speed / Ludicrous Speed Max, which
+    reprices the table and sets ?speed= in the URL; the tooltips held as HTML in attributes - guaranteed
+    throughput per plan, U.S. Legal Shield, ZeroTrace Mode, Speed mode; the collapsed FAQ answers, read
+    from the DOM) and its HTML fetched without JavaScript (they differ, see pricing_page_variants). The
+    Markdown copy https://serpapi.com/pricing.md (linked from /llms.txt) was also read.
+  site: >
+    https://serpapi.com/sitemap.xml lists 835 URLs (one host). /careers (24), /users (2) and one
+    comparison page excluded by path; the other 808 fetched (HTML without JavaScript, main content,
+    credentials omitted) and screened with a cost/limit pattern after dropping lines repeated on more
+    than four pages; matches read. The blog sitemap (/blog/sitemap.xml) excluded. /llms.txt (52 KB)
+    lists 233 links, mostly .md copies of the docs pages for agents (pages of their own, not read as
+    sources).
+  path_check: >
+    Every engine is GET https://serpapi.com/search with an `engine` parameter (about 230 engines named
+    in the docs pages), plus GET /account (Account API), /locations.json, /searches/{search_id}
+    (Search Archive), the Image API and the Extract API (engine with mode scrape/map/crawl). The paths
+    are in the text of the HTML served without JavaScript of the docs pages [Probable for all, checked
+    on /search-api].
+  note: >
+    The device shell has no network to serpapi.com; every page was read through the browser (page
+    context). No sign-in was used.
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One plan ladder per account, monthly - Free (250 searches/month), Starter, Developer, Production,
+    Big Data, Searcher, Volume, Infrastructure, Cloud 1M to Cloud 54M (62 plans in the table), and an
+    Enterprise plan on /enterprise. Every paid plan can be bought in three speed modes - Best Effort,
+    Ludicrous Speed (2x the price) and Ludicrous Speed Max (4x) - with the same searches and throughput.
+    Every engine (Google, Bing, Amazon, ...), Markdown output and the Extract API draw on the same
+    monthly searches, so they are operations of one product.
+pricing_page_variants: >
+  The HTML served without JavaScript holds only the six cards at Best Effort - Starter $25/month 1,000
+  searches 200/hour; Developer $75 5,000 1,000/hour; Production $150 15,000 3,000/hour; Big Data $275
+  30,000 6,000/hour; Free $0 250 50/hour; Enterprise custom - the tooltips (as attribute HTML) and the
+  FAQ. The "All plans" table (Searcher $725 100,000 20,000/hour; Volume $1,475 250,000 50,000;
+  Infrastructure $2,750 500,000 100,000; Cloud 1M $3,750 1,000,000 110,000; then Cloud nM, n = 2..54,
+  n x 1,000,000 searches and 100,000 + n x 10,000 per hour, Cloud 54M $106,050) is drawn only in the
+  rendered page; its figures are not page text without JavaScript. Ludicrous Speed doubles and Ludicrous
+  Speed Max quadruples every price (Starter $50 / $100 ... Cloud 54M $212,100 / $424,200), only after the
+  switch. Icons of the table - U.S. Legal Shield from Production up; ZeroTrace Mode and Priority support
+  from Cloud 1M up; none for Starter and Developer (pricing.md says No for Free too). Read on 2026-12-14.
+  Rule (2026-12-13): the reference takes the rendered page; switch-only values are facts a user can see,
+  and a known S2 limitation.
+scope: >
+  SerpApi searches (GET /search with any engine) and the Extract API, with the plans, speed modes,
+  monthly searches, hourly throughput, what is counted (successful, uncached searches), renewal and
+  extra credits, the Enterprise plan with on-demand and reserved searches, and the free operations
+  (Account, Locations, Search Archive) and their limits.
+not_included_on_purpose: >
+  Plan features without a capacity figure (U.S. Legal Shield up to $2M, ZeroTrace Mode, priority
+  support, SLA credits), retention (31 days), per-engine parameter limits (query lengths, image size
+  500 KB, image IDs expire after 10 minutes, cache 1 hour as a technical fact), refund and
+  upgrade/downgrade terms beyond extra credits, SDK and integration pages (they repeat the rules),
+  Pixel Position ("free up to a certain usage limit", no figure), /careers, the blog, comparison pages,
+  the .md copies for agents.
+
+urls:
+  # ---- Tier A ----
+  - url: https://serpapi.com/pricing
+    tier: A
+    essential: true
+    facts: >
+      Plans with monthly price, searches per month and throughput per hour (see pricing_page_variants);
+      tooltips - "N successful searches per hour is the guaranteed throughput for this plan"; Speed mode
+      switch (Ludicrous Speed 2x, Max 4x); Free $0 250 searches/month 50/hour; Enterprise custom; FAQ -
+      only successful searches count, cached, errored and failed searches do not, one search whatever
+      the number of results; upgrade pays the difference, renewal date kept; downgrade at renewal,
+      remaining searches added to 'Extra Credits'; out of searches - Automatic Early Renewal or manual
+      renewal replenishes the searches and moves the renewal date; refund within 7 days if no more than
+      20% of the searches were used.
+  - url: https://serpapi.com/
+    tier: A
+    essential: true
+    facts: >
+      FAQ - hourly throughput limit is 20% of the plan volume for plans under 1 million searches per
+      month (Developer 5,000 -> 1,000 per hour), and 100,000 + 1% of the plan volume for plans of 1
+      million or more; no other specific rate limit; one search credit per search whatever the number of
+      results; 99.95% SLA with credits up to 100% of the monthly price.
+  - url: https://serpapi.com/enterprise
+    tier: A
+    essential: true
+    facts: >
+      Enterprise plan $3,750 per month with 100,000 complimentary searches per month (50,000 with
+      Ludicrous Speed, 25,000 with Ludicrous Speed Max); searches billed in addition - on-demand $7.50
+      per 1,000 ($15.00 Ludicrous, $30.00 Max), no commitment, prepay or postpay; or reserved $2.75 per
+      1,000 ($5.50 / $11.00) with a monthly commitment, unused reserved searches do not roll over; only
+      fully successful searches counted, blocked, errored or CAPTCHA searches not; empty results counted;
+      each pagination query is a separate search.
+  - url: https://serpapi.com/ludicrous-speed
+    tier: A
+    essential: true
+    facts: Ludicrous Speed priced at 2x the price of Best Effort; available on all paid plans (self-served, high-volume, enterprise) and all search APIs; uses 2x the server resources with parallel requests; takes precedence over Best Effort searches.
+  - url: https://serpapi.com/ludicrous-speed-max
+    tier: A
+    essential: true
+    facts: Ludicrous Speed Max priced at 4x the price of Best Effort; all paid plans and all search APIs; 4x the server resources; precedence over Best Effort and Ludicrous Speed.
+  - url: https://serpapi.com/account-api
+    tier: A
+    essential: true
+    facts: >
+      GET /account - searches this month, plan monthly limit, searches left, next renewal date
+      (plan_renewal_date, null without an active monthly plan, e.g. enterprise credit-pool accounts),
+      hourly throughput limit, remaining credits for accounts with no monthly plan; free of charge and
+      not counted toward the monthly quota.
+  - url: https://serpapi.com/api-status-and-error-codes
+    tier: A
+    essential: true
+    facts: HTTP 429 when the requests of an API key exceed the hourly throughput limit or the account has run out of searches.
+  - url: https://serpapi.com/search-api
+    tier: A
+    essential: true
+    facts: >
+      Representative engine page - GET /search with engine=google; no_cache - a cached result is served
+      only for identical parameters, cache expires after 1 hour, cached searches are free and not
+      counted toward the monthly searches (same sentence on every engine page). The other ~230 engine
+      pages have the same form and are tier A for C1; list in the pool, not repeated here.
+  - url: https://serpapi.com/extract-api
+    tier: A
+    essential: true
+    facts: Extract API (scrape, map, crawl modes); crawl consumes one search credit per successfully extracted page including the starting page, max_pages default 10, maximum 100; failed pages and cached responses not charged; search_metadata.credits_consumed shows the cost.
+  - url: https://serpapi.com/markdown-output
+    tier: A
+    essential: false
+    facts: Markdown output (output=md) at no extra cost on all plans; one search credit, same as a JSON search.
+  - url: https://serpapi.com/locations-api
+    tier: A
+    essential: false
+    facts: GET /locations.json - free to use.
+  - url: https://serpapi.com/search-archive-api
+    tier: A
+    essential: false
+    facts: GET /searches/{search_id} - retrieve a search up to 31 days after completion (free of charge per the SDK pages).
+  - url: https://serpapi.com/pricing.md
+    tier: A
+    essential: false
+    facts: Markdown copy of the pricing page for agents (linked from /llms.txt) - table of plans with price, searches, throughput and the three features, Free included; month-to-month.
+  - url: https://serpapi.com/legal
+    tier: A
+    essential: false
+    facts: Section 9 - full refund within 7 days unless more than 20% of the searches were used; search data retained 31 days (candidate - a legal page).
+
+  # ---- Tier B ----
+  - url: https://serpapi.com/integrations/mcp
+    tier: B
+    facts: HTTP 429 when the hourly throughput limit is hit or the account ran out of searches; crawling consumes one search credit per extracted page on an uncached request.
+  - url: https://serpapi.com/integrations/cli
+    tier: B
+    facts: Crawl counts one search per successfully extracted page (default max_pages 10); cached and failed pages free; a different --fields can miss the cache and count as a new search.
+  - url: https://serpapi.com/pixel-position
+    tier: B
+    facts: Pixel Position free of charge up to a certain usage limit (no figure).
+  - url: https://serpapi.com/tools/uule-generator
+    tier: B
+    facts: Free plan with 250 searches per month.
+
+conflicts_seen:   # recorded for the reference; not resolved here
+  - >
+    Enterprise vs Cloud 1M - /enterprise sells a $3,750 per month plan with 100,000 searches and
+    searches billed in addition, while the pricing table sells Cloud 1M at $3,750 per month with
+    1,000,000 searches.
+  - >
+    Features of Free - the Free card lists U.S. Legal Shield, ZeroTrace Mode and Priority support,
+    while pricing.md says No for all three; the card icons were not conclusive.
+  - >
+    Counting - the pricing FAQ says errored searches do not count; /enterprise says legitimately empty
+    queries are counted (consistent with "empty result sets count as 1 search").
+  - >
+    Concurrency (criterion 6) - none stated as a plan limit; speed modes are sold as parallel requests
+    without a figure. Criterion 6 holds [Probable].
+
+issues_for_daniel:   # decisions not taken here
+  - C1 with ~230 engines (same issue as SearchApi.io; one rule for both before writing either reference).
+  - Speed modes (x2, x4) - 62 plans x 3 modes; same modelling decision as the Enhanced speed of SearchApi.io.
+  - 62 plans in the table (Cloud 1M..54M) - plans at their smallest size with the others in extensions, or every plan; the convention for volume sizes (Lettermint) suggests the former only if they are sizes of one plan, and here each has its own name.
