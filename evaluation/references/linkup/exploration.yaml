@@ -1,0 +1,172 @@
+# Independent exploration of Linkup (decision D12), done before any pipeline run on this API.
+# Linkup is a DEVELOPMENT API of the web search domain (set revised on 2026-12-14, notes in the
+# project doc JCIS-2027-cribado-dominios), chosen for development because it has no plan ladder.
+# No S1 run, pool, snapshot or pipeline output exists for this API at the time of writing. Its URLs
+# join the S1 runs in the pool (`python -m amint4api.cli pool linkup`). Tier and essential are a
+# first judgement, to be confirmed in sources.yaml.
+api: linkup
+checked: 2026-12-14
+built_by: Claude (Claude in Chrome), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as the email APIs)
+coverage:
+  pricing_page: >
+    https://www.linkup.so/pricing rendered in Chrome, scrolled to the end and with every collapsed
+    element opened; its full text read from the DOM. It has three product cards (Fetch, Search,
+    Research) with price ranges per request, a free allowance and an Enterprise block.
+  help_center: >
+    No separate help centre; the FAQ is in the docs (/pages/faq/faq), covered below. Support by
+    e-mail (support@linkup.so, contact@linkup.so).
+  developer_docs: >
+    114 pages in https://docs.linkup.so/sitemap.xml (Mintlify), all fetched as Markdown and screened
+    with a numeric/limit pattern after removing lines repeated on more than four pages; integration
+    and tutorial pages were screened but hold only examples. Read in full: platform/pricing,
+    platform/rate-limits, platform/errors, platform/x402, the overview, reference and best-practice
+    pages of search, fetch, research, extract and tasks, account/balance, the FAQ and the pricing
+    changelog entries.
+  marketing_site: >
+    www.linkup.so/sitemap.xml (and its sub-sitemaps): 93 URLs; blog and news posts excluded by path;
+    33 pages fetched and screened. Capacity facts only on /pricing; case studies quote prices or
+    "100+ QPS" of a customer workload (not a limit of Linkup).
+  note: Every page was read through Chrome because the device shell has no network to linkup.so.
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One API with one prepaid balance and no plan ladder: pay as you go (balance in USD, charged per
+    successful request at a price that depends on the endpoint and its parameters), a free monthly
+    top-up of USD 20 for accounts with a professional e-mail ("Run 4,000 queries for free" on the
+    pricing page), free bonus credits for top-ups of USD 1,000 or more, and a custom Enterprise
+    plan. Search, Fetch, Research, Extract (closed beta) and Tasks draw on the same balance, so the
+    three cards of the pricing page are not separate products. x402 (pay per request in USDC, no
+    account, minimum USD 0.01) is another way to pay for the same API. The RL platform
+    (/product/rl-platform, "request access") is sales-only without plans or published capacity.
+pricing_page_variants: >
+  To be compared with the HTML served without JavaScript when judging the pool.
+concurrency_check: >
+  Concurrency appears without a number: the 429 error is described as "run out of credit or ...
+  sending too many concurrent requests" (platform/errors), and GET /v1/tasks returns a quota
+  "maximum number of concurrent pending or processing tasks allowed" (value only in the response).
+  It is not a published limit of a plan (there are no plans), so the API stays in the set; any
+  such fact goes to `extensions`. Recorded for the decision of 2026-12-14 (no concurrency as a plan
+  limit).
+sources:
+  - url: https://www.linkup.so/pricing
+    tier: A
+    essential: true
+    facts: >
+      Pay as you go; "Run 4,000 queries for free"; price per request Fetch USD 0.001-0.006, Search
+      USD 0.005-0.006 (fast, standard; deep not priced on the card), Research USD 0.25-2.50;
+      Enterprise with custom pricing models.
+  - url: https://docs.linkup.so/pages/documentation/platform/pricing
+    tier: A
+    essential: true
+    facts: >
+      USD 20 credited on sign-up with a professional e-mail and topped back up to USD 20 each month;
+      free credits for top-ups of USD 1,000 or more; Search: flash/fast/standard USD 0.005
+      (searchResults) or 0.006 (sourcedAnswer/structured), deep USD 0.05 or 0.055; Fetch: standard
+      USD 0.001 (no JS) or 0.005 (JS), pro 0.005 or 0.01, schema adds USD 0.001; Research S 0.25,
+      M 0.50, L 1.50, XL 2.50; Extract (closed beta) variable, most tasks USD 2-10, minimum balance
+      USD 10 to submit; Tasks billed as the underlying call; x402 same prices with a USD 0.01
+      minimum; no charge on errors; 429 when the account runs out.
+  - url: https://docs.linkup.so/pages/documentation/platform/rate-limits
+    tier: A
+    essential: true
+    facts: >
+      Search and Fetch: 10 queries per second per organization (per IP address for x402 requests);
+      higher limits on Custom plans.
+  - url: https://docs.linkup.so/pages/documentation/endpoints/search/reference
+    tier: A
+    essential: true
+    facts: POST /v1/search; maxResults maximum 20.
+  - url: https://docs.linkup.so/pages/documentation/endpoints/search/overview
+    tier: A
+    essential: false
+    facts: >
+      Search price by depth and outputType (same as platform/pricing); maxResults default 10 from
+      2026-12-01 (20 before), price per call independent of it.
+  - url: https://docs.linkup.so/pages/documentation/endpoints/fetch/reference
+    tier: A
+    essential: true
+    facts: POST /v1/fetch.
+  - url: https://docs.linkup.so/pages/documentation/endpoints/fetch/overview
+    tier: A
+    essential: false
+    facts: >
+      Fetch price by mode, renderJs and schema (same table as platform/pricing); points to the
+      rate-limits page.
+  - url: https://docs.linkup.so/pages/documentation/endpoints/fetch/for-agents
+    tier: B
+    essential: false
+    facts: HTML up to 20 MB and PDF up to 100 MB per fetched document; instructions up to 4,000 characters.
+  - url: https://docs.linkup.so/pages/documentation/endpoints/research/post
+    tier: A
+    essential: true
+    facts: POST /v1/research.
+  - url: https://docs.linkup.so/pages/documentation/endpoints/research/overview
+    tier: A
+    essential: false
+    facts: >
+      Research price by reasoningDepth (S 0.25, M 0.50, L 1.50, XL 2.50 USD per call); polling above
+      1 request per second is rate-limited.
+  - url: https://docs.linkup.so/pages/documentation/endpoints/research/get
+    tier: A
+    essential: false
+    facts: GET /v1/research/{id} (polling, at most 1 request per second per research/best-practices).
+  - url: https://docs.linkup.so/pages/documentation/endpoints/research/best-practices
+    tier: A
+    essential: false
+    facts: Maximum poll rate 1 request per second; no credit deducted for failed tasks.
+  - url: https://docs.linkup.so/pages/documentation/endpoints/extract/post
+    tier: B
+    essential: false
+    facts: POST /v1/extract (closed beta).
+  - url: https://docs.linkup.so/pages/documentation/endpoints/extract/overview
+    tier: B
+    essential: false
+    facts: Extract (closed beta) cost variable, most tasks USD 2-10; minimum balance USD 10; poll at most 1/s.
+  - url: https://docs.linkup.so/pages/documentation/endpoints/tasks/overview
+    tier: A
+    essential: false
+    facts: >
+      POST /v1/tasks; maximum 100 tasks per submission; each task billed as the underlying call
+      (price table repeated).
+  - url: https://docs.linkup.so/pages/documentation/endpoints/tasks/list
+    tier: B
+    essential: false
+    facts: GET /v1/tasks; response quota = maximum number of concurrent pending or processing tasks (no value).
+  - url: https://docs.linkup.so/pages/documentation/endpoints/tasks/best-practices
+    tier: B
+    essential: false
+    facts: Hard limit of 100 tasks per submission; poll at most 1 request per second.
+  - url: https://docs.linkup.so/pages/documentation/endpoints/account/balance
+    tier: B
+    essential: false
+    facts: GET /v1/credits/balance returns the remaining credit balance.
+  - url: https://docs.linkup.so/pages/documentation/platform/errors
+    tier: B
+    essential: false
+    facts: 429 means out of credit or too many concurrent requests.
+  - url: https://docs.linkup.so/pages/documentation/platform/x402
+    tier: B
+    essential: false
+    facts: x402 requests billed at a flat USD 0.01 per request.
+  - url: https://docs.linkup.so/pages/changelog/usd-pricing
+    tier: A
+    essential: false
+    facts: Prices now in USD (1:1 from EUR); monthly free top-up USD 20; price table repeated.
+  - url: https://docs.linkup.so/pages/faq/faq
+    tier: B
+    essential: false
+    facts: Description of the depths (flash, fast, standard, deep); no limits.
+notes:
+  - >
+    Unit: the balance is in USD and every price is a USD amount per request, so the consumed unit
+    is the dollar of credit; the free allowance is USD 20 a month ("4,000 queries" at USD 0.005).
+    The reference has to state this unit without ambiguity (consumption_units rule).
+  - >
+    Plans: there is no plan ladder; pay as you go and Enterprise (custom) are the only commercial
+    options. The free monthly top-up is a quota of the pay-as-you-go account, not a plan with a
+    price of its own.
+  - >
+    Window of the free top-up: "each month", without saying calendar month or billing cycle; no
+    window_type.

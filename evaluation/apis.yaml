@@ -8,9 +8,13 @@
 # seed URL without "www.". The web search tool includes subdomains (docs.example.com is
 # covered by example.com).
 #
-# Set of APIs revised on 2026-12-13 (screening in the project notes, JCIS-2027-cribado-apis).
-# Inclusion criteria, fixed before writing any new reference:
-#   1. Email sending API.
+# Set of APIs revised on 2026-12-13 (screening in the project notes, JCIS-2027-cribado-apis)
+# and extended on 2026-12-14 to four domains (email, web search, weather, geocoding; project
+# note JCIS-2027-cribado-dominios). Geocoding is held out: test only, not looked at before the
+# version is frozen. Inclusion criteria, fixed before writing any new reference:
+#   1. Usage-based API of one of the four domains (until 2026-12-13: email sending API).
+#   6. (2026-12-14) No concurrency limit as a plan limit: ACM2YAML 0.3 cannot represent it, so
+#      domains where it is a main plan limit (web scraping) are left out.
 #   2. Single product = a single Datasheet: one plan ladder per account. What is bought
 #      apart without plans of its own (an SMS balance, validation credits, add-ons) is one
 #      more metric of that Datasheet. Multi-product = two or more plan ladders bought
@@ -19,6 +23,8 @@
 #      limits, besides the pricing page.
 #   4. No cloud providers (services inside a cloud catalogue).
 #   5. The documentation is on the seed domain or its subdomains (the `domains` rule).
+#      (2026-12-14) This leaves out the APILayer APIs (weatherstack, serpstack): their
+#      documentation is on docs.apilayer.com.
 #
 # Excluded, checked on the providers' pages on 2026-12-13 unless stated:
 #   - Multi-product: Mailgun (Send, Optimize, Inspect), Resend (transactional and marketing
@@ -29,6 +35,7 @@
 #   - Checked on 2026-12-09: Brevo (marketing platform; transactional email is a feature of
 #     every plan) and Mailchimp Transactional (only an add-on to Mailchimp plans).
 apis:
+  # --- email ---
   - slug: mailersend
     name: MailerSend
     seed_url: https://www.mailersend.com/pricing
@@ -51,7 +58,7 @@ apis:
     name: AhaSend
     seed_url: https://ahasend.com/pricing
     domains: [ahasend.com]
-    split: evaluation
+    split: excluded           # evaluated with v2.3.0 (email only) and its errors seen; neither development nor test from 2026-12-14
 
   - slug: lettermint
     name: Lettermint
@@ -70,3 +77,16 @@ apis:
     seed_url: https://www.mailgun.com/pricing/
     domains: [mailgun.com]
     split: excluded           # multi-product; its v2.1.0 runs are kept as evidence of the finding
+
+  # --- web search (2026-12-14) ---
+  - slug: tavily
+    name: Tavily
+    seed_url: https://www.tavily.com/pricing
+    domains: [tavily.com]
+    split: development
+
+  - slug: linkup
+    name: Linkup
+    seed_url: https://www.linkup.so/pricing
+    domains: [linkup.so]
+    split: development        # no plan ladder (pay as you go + Enterprise), chosen for development

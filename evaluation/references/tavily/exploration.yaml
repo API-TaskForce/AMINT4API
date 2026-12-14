@@ -1,0 +1,224 @@
+# Independent exploration of Tavily (decision D12), done before any pipeline run on this API.
+# Tavily is a DEVELOPMENT API of the web search domain (set revised on 2026-12-14, notes in the
+# project doc JCIS-2027-cribado-dominios). No S1 run, pool, snapshot or pipeline output exists for
+# this API at the time of writing. Its URLs join the S1 runs in the pool
+# (`python -m amint4api.cli pool tavily`). Tier and essential are a first judgement, to be
+# confirmed in sources.yaml.
+api: tavily
+checked: 2026-12-14
+built_by: Claude (Claude in Chrome), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as the email APIs)
+coverage:
+  pricing_page: >
+    https://www.tavily.com/pricing rendered in Chrome: the four cards, the Project slider moved
+    through its 4 positions (Project, Bootstrap, Startup, Growth), and the 4 FAQ answers (collapsed
+    in the page, read from the DOM). Its HTML fetched without JavaScript was also checked (see
+    pricing_page_variants).
+  help_center: >
+    help.tavily.com (Intercom): 62 articles listed in its sitemap, all fetched and screened with a
+    numeric/limit pattern after removing sentences repeated on more than three articles; 19 matched
+    and were read.
+  developer_docs: >
+    124 pages in https://docs.tavily.com/sitemap.xml (Mintlify), all fetched as Markdown
+    (`<page>.md`) and screened with the same pattern after removing lines repeated on more than four
+    pages; the pages with capacity facts were read in full (api-credits, rate-limits, the API
+    reference of search, extract, crawl, map, research, research-get, usage, faq, changelog,
+    keyless, managing-organizations, best-practices-search, best-practices-crawl). The search API
+    reference was also rendered in Chrome to check what a user sees (see notes).
+  marketing_site: >
+    www.tavily.com/sitemap.xml: 199 URLs; 87 blog posts and author pages excluded by path; the
+    other 92 fetched and screened. Capacity facts only on /pricing; /enterprise, /snapshot and
+    /startups only say "custom rate limits", "contact us" or describe programmes without limits.
+  note: >
+    Every page was read through Chrome (page context) because the device shell has no network to
+    tavily.com.
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One product with one plan ladder and one credit balance: Researcher (free, 1,000 credits a
+    month), Pay As You Go (USD 0.008 per credit), Project (USD 30, 4,000 credits), Bootstrap
+    (USD 100, 15,000), Startup (USD 220, 38,000), Growth (USD 500, 100,000) and Enterprise
+    (custom). Search, Extract, Crawl, Map and Research draw credits from the same balance. Tavily
+    Snapshot (www.tavily.com/snapshot, "a frozen web for training") is sales-only with no plans or
+    published capacity, so it does not form a second plan ladder. The site shows "tavily by
+    NEBIUS" (Nebius is a cloud company); Tavily keeps its own site, plans and billing, so it is not
+    a service inside a cloud catalogue (criterion 4).
+pricing_page_variants: >
+  The HTML served without JavaScript has the cards in their default state: Researcher, Pay As You
+  Go, Project (USD 30, 4,000 credits) and Enterprise, plus the FAQ answers. Bootstrap, Startup and
+  Growth and their credits are not in the HTML nor in its inline data: they appear only when the
+  slider is moved. They are also in the docs page api-credits, which S2 can read.
+concurrency_check: >
+  No plan states a concurrency limit. "Concurrency" appears only as client advice (cap in-flight
+  requests to stay under your RPM, best-practices-search; asynchronous calls, help centre). Snapshot
+  mentions "peak concurrency" in a contact form. Criterion of 2026-12-14 (no concurrency as a plan
+  limit) is met.
+sources:
+  - url: https://www.tavily.com/pricing
+    tier: A
+    essential: true
+    facts: >
+      Researcher free 1,000 API credits/month; Pay As You Go USD 0.008/credit; Project USD 30 4,000
+      credits/month (slider: Bootstrap USD 100 15,000; Startup USD 220 38,000; Growth USD 500
+      100,000; only after moving the slider); Enterprise custom with custom rate limits; credits
+      reset on the first day of each month regardless of the billing date; requests stop when the
+      monthly credits run out until reset or upgrade.
+  - url: https://docs.tavily.com/documentation/api-credits
+    tier: A
+    essential: true
+    facts: >
+      Plan table (Researcher 1,000 free; Project 4,000 USD 30; Bootstrap 15,000 USD 100; Startup
+      38,000 USD 220; Growth 100,000 USD 500; Pay as you go USD 0.008/credit; Enterprise custom);
+      pay-as-you-go charges per credit once the plan's credit limit is reached; credit costs:
+      search basic 1, advanced 2; extract every 5 successful URLs 1 (basic) or 2 (advanced); map
+      every 10 successful pages 1, or 2 with instructions; crawl = map cost + extract cost; research
+      dynamic with bounds per request (pro 15-250 credits, mini 4-110).
+  - url: https://docs.tavily.com/documentation/rate-limits
+    tier: A
+    essential: true
+    facts: >
+      Limits per organization (or per user), shared by all keys; each request counts once. RPM by
+      plan: Researcher 100; PAYGO enabled 1,000; Project/Bootstrap/Startup 1,000; Growth 1,500;
+      Scale 1,500 (no plan called Scale on the pricing page); Enterprise custom. Endpoint limits on
+      every plan: /crawl 100 RPM, /map 100 RPM, /research 20 RPM. Usage endpoint 10 requests per 10
+      minutes. 429 with Retry-After; flex tier (434) for max_age_hours on non-paying plans.
+  - url: https://docs.tavily.com/documentation/api-reference/endpoint/search
+    tier: A
+    essential: true
+    facts: >
+      POST /search; basic, fast, ultra-fast 1 credit, advanced 2 credits; max_results up to 20;
+      include_domains max 300, exclude_domains max 150; auto_parameters may switch to advanced
+      (2 credits).
+  - url: https://docs.tavily.com/documentation/api-reference/endpoint/extract
+    tier: A
+    essential: true
+    facts: >
+      POST /extract; 1 to 20 URLs per request (more is a 400 "Max 20 URLs are allowed"); basic 1
+      credit per 5 successful URLs, advanced 2 per 5; failed URLs not charged.
+  - url: https://docs.tavily.com/documentation/api-reference/endpoint/crawl
+    tier: A
+    essential: true
+    facts: >
+      POST /crawl; cost = mapping (1 credit per 10 pages, 2 with instructions) + extraction (1 or 2
+      credits per 5 successful extractions); max_depth max 5, max_breadth max 500, limit max 150 (to
+      be confirmed against the parameter names in sources.yaml).
+  - url: https://docs.tavily.com/documentation/api-reference/endpoint/map
+    tier: A
+    essential: true
+    facts: >
+      POST /map; 1 credit per 10 successful pages, 2 with instructions; same parameter maxima as
+      crawl (5 / 500 / 150).
+  - url: https://docs.tavily.com/documentation/api-reference/endpoint/research
+    tier: A
+    essential: true
+    facts: >
+      POST /research (create research task); include/exclude domains max 20 entries; up to 5 files
+      per request, 80,000 words per file and combined. Cost bounds are on api-credits; its RPM on
+      rate-limits.
+  - url: https://docs.tavily.com/documentation/api-reference/endpoint/research-get
+    tier: B
+    essential: false
+    facts: GET /research/{request_id} (polling; example responses with credits 16 and 0).
+  - url: https://docs.tavily.com/documentation/api-reference/endpoint/usage
+    tier: A
+    essential: false
+    facts: >
+      GET /usage; credits used per key and per plan, by endpoint, in the current period (its rate
+      limit is on rate-limits).
+  - url: https://docs.tavily.com/faq/faq
+    tier: A
+    essential: false
+    facts: >
+      Free 1,000 credits/month; PAYG USD 0.008/credit; monthly plans USD 0.0075-0.005 per credit;
+      credits reset on the first day of each month regardless of the billing date; Extract up to 20
+      URLs per call.
+  - url: https://docs.tavily.com/changelog
+    tier: A
+    essential: false
+    facts: >
+      Rate limits now per user/organization, shared by all keys including development and
+      production keys; fast and ultra-fast search cost 1 credit; advanced 2; keyless search and
+      extract within a fair-use rate limit.
+  - url: https://docs.tavily.com/documentation/keyless
+    tier: B
+    essential: false
+    facts: Keyless access (no account) is free and rate-limited; no numbers given.
+  - url: https://docs.tavily.com/documentation/platform/managing-organizations
+    tier: B
+    essential: false
+    facts: >
+      Workspaces with their own credit limit set by the customer (a ceiling inside the plan, not
+      sold); key and workspace limits can reset on the 1st of each month at midnight UTC.
+  - url: https://docs.tavily.com/documentation/best-practices/best-practices-search
+    tier: B
+    essential: false
+    facts: max_results max 20; auto_parameters may set advanced (2 credits); client concurrency advice.
+  - url: https://help.tavily.com/articles/3240802908-rate-limits
+    tier: A
+    essential: false
+    facts: >
+      CONFLICT with docs rate-limits: limits by key type, Development key 100 RPM, Production key
+      1,000 RPM (article "last updated 10 months ago"); crawl endpoint has its own limit for both
+      key types.
+  - url: https://help.tavily.com/articles/9170796666-how-can-i-create-an-api-key
+    tier: A
+    essential: false
+    facts: Same conflict (Development key up to 100 requests per minute, Production key up to ...).
+  - url: https://help.tavily.com/articles/8816424538-pricing
+    tier: A
+    essential: false
+    facts: >
+      Researcher 1,000 credits/month free; Project USD 30 4,000; Bootstrap USD 100 15,000; Startup
+      USD 220 38,000; Growth USD 500 100,000; Pay-As-You-Go USD 0.008/credit; Enterprise custom
+      rate limits.
+  - url: https://help.tavily.com/articles/3116968635-when-do-my-monthly-api-credits-reset
+    tier: A
+    essential: false
+    facts: Credits reset on the first day of each month regardless of the billing date.
+  - url: https://help.tavily.com/articles/6846808029-understanding-api-credits-reset
+    tier: A
+    essential: false
+    facts: Credits reset on the first day of each month.
+  - url: https://help.tavily.com/articles/3950309978-understanding-pay-as-you-go-and-billing-resets
+    tier: A
+    essential: false
+    facts: Pay-As-You-Go usage resets on the first day of every calendar month.
+  - url: https://help.tavily.com/articles/8298987937-billing-credits-usage-limits
+    tier: A
+    essential: false
+    facts: >
+      Free Researcher 1,000 credits/month, no charge unless pay-as-you-go is turned on; basic search
+      1 credit, advanced 2; 429 handling; rate limits are in the docs.
+  - url: https://help.tavily.com/articles/8721959612-what-is-the-tavily-extract-api
+    tier: A
+    essential: false
+    facts: Extract accepts a list of URLs, maximum 20.
+  - url: https://help.tavily.com/articles/2808196592-how-does-upgrading-or-downgrading-my-plan-work
+    tier: B
+    essential: false
+    facts: Proration on upgrade (example Project USD 30 4,000 to Bootstrap USD 100 15,000).
+  - url: https://help.tavily.com/articles/6606514713-student-account
+    tier: B
+    essential: false
+    facts: Students get 4 months of the Project plan (4,000 credits/month) free.
+notes:
+  - >
+    Window: credits reset on the first day of the calendar month regardless of the billing date.
+    None of the window_type values of ACM2YAML 0.3 (rolling, fixed_utc_midnight,
+    fixed_billing_cycle) fits a calendar month, so the reference leaves window_type out, as with
+    the free plan of AhaSend.
+  - >
+    Rate limits: the docs (rate-limits page, changelog) give limits per plan; two help-centre
+    articles still give limits per key type (100 / 1,000). For Growth (1,500 vs 1,000) and the free
+    plan the pages disagree; the reference records these as conflicts.
+  - >
+    "Scale" (1,500 RPM) appears only in the rate-limits table; it has no price anywhere, so it is not
+    a plan.
+  - >
+    Web Agents (Private Beta) endpoints are listed in the API reference navigation without prices or
+    limits; out of the reference.
+  - >
+    The rendered API reference shows "POST /search" in a request bar that is not part of the page's
+    innerText; the path is in the HTML served without JavaScript (embedded OpenAPI). Whether S2
+    keeps it is checked in the pool (in_snapshot).
