@@ -146,6 +146,7 @@ def validate(text: str, registry: dict) -> tuple[dict | None, list[str], list[st
     errors += coverage_errors(text, registry)
     errors += free_plan_errors(ds, registry)
     errors += duplicate_free_plan_errors(ds, registry)
+    errors += unlimited_errors(ds)
     errors += volume_plan_errors(ds)
     core = {"capacity": cap, "max_power": mp, "plans": plans}
     untraceable = sorted({f"{p} = {n:g}" for p, n in _numbers(core) if n not in known and n not in (0.0, 1.0)})
@@ -181,6 +182,17 @@ def volume_plan_errors(ds: dict) -> list[str]:
                           "Keep only the plans the facts name; give each its price and quota at its smallest "
                           "size, and put the prices of the other volumes in `extensions`")
     return errors
+
+
+def unlimited_errors(ds: dict) -> list[str]:
+    """No limit is not a limit (v2.3.0): `unlimited` does not go in capacity or max_power."""
+    out = []
+    for block in ("capacity", "max_power"):
+        for key, q in (ds.get(block) or {}).items():
+            if isinstance(q, dict) and str(q.get("value")).strip().lower() == "unlimited":
+                out.append(f"`{key}` has value `unlimited`: a statement that there is no limit is not a limit; "
+                           "remove it from `{block}` (and its references) and put it in `extensions`".replace("{block}", block))
+    return out
 
 
 def duplicate_free_plan_errors(ds: dict, registry: dict) -> list[str]:

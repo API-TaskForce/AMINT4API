@@ -234,10 +234,33 @@ def match_rates(g: set, r: set) -> tuple[set, set]:
     return fps, fns
 
 
+def align_aliases_by_content(g: dict[str, set], r: dict[str, set]) -> dict[str, str]:
+    """An alias name is a label, not a fact (D19): a generated alias whose limits (plan, endpoint,
+    value, period) are those of exactly one reference alias takes that alias's name. Aliases
+    that share no limit, or match several, keep their names."""
+    def content(side):
+        out: dict[str, set] = {}
+        for e in side["max_power"]:
+            if e[2]:
+                out.setdefault(e[2], set()).add((e[0], e[1], e[3], e[4]))
+        return out
+    gc, rc = content(g), content(r)
+    mapping = {}
+    for name, lim in gc.items():
+        if name in rc:
+            continue
+        cands = [rn for rn, rl in rc.items() if lim & rl and len(lim & rl) / len(lim | rl) >= 0.5]
+        if len(cands) == 1:
+            mapping[name] = cands[0]
+    g["max_power"] = {e[:2] + (mapping.get(e[2], e[2]),) + e[3:] for e in g["max_power"]}
+    return mapping
+
+
 def score(generated: dict, reference: dict) -> dict:
     g, r = flatten(generated), flatten(reference)
     unit_map = align_units(g, r)
     alias_map = align_units(g, r, ALIAS_POS)
+    alias_map.update(align_aliases_by_content(g, r))
     g["max_power"], r["max_power"] = drop_redundant_aliases(g["max_power"]), drop_redundant_aliases(r["max_power"])
     patterns = ((reference.get("scoring") or {}).get("exclude")) or []
     removed = 0

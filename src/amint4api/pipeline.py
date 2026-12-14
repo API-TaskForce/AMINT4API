@@ -27,7 +27,7 @@ import yaml
 
 from . import __version__
 from .config import EVALUATION_DIR, Settings
-from .discovery import discover
+from .discovery import discover, discover_union, union_sourcemaps
 from .extraction import extract
 from .generation import generate
 from .merge import run_merge
@@ -140,14 +140,26 @@ def run_pipeline(api: dict, settings: Settings, pool_date: str | None = None, la
     settings.discovery.crawl = True                      # decision D9
     if (reuse_discovery or discovery_from) and not pool_date:
         raise ValueError("reusing an S1 run needs a pool date.")
-    if discovery_from:                                    # a fixed S1 run, to measure the variance of S3-S6
-        src = find_run(api["slug"], discovery_from)
+    srcs = None
+    if discovery_from:                                    # fixed S1 run(s), to measure the variance of S3-S6
+        srcs = [find_run(api["slug"], n.strip()) for n in discovery_from.split(",") if n.strip()]
+        src = srcs[0]
     else:
         src = next_discovery(api["slug"], EVALUATION_DIR / "snapshots" / api["slug"] / pool_date) if reuse_discovery else None
     run = Run(api["slug"], settings, label=label)
     out: dict = {}
     try:
-        if src is not None:                               # S1, reused from the pool (D15)
+        if srcs and len(srcs) > 1:                        # S1, the union of several reused runs (v2.3.0)
+            maps = [json.loads((d / "sourcemap.json").read_text(encoding="utf-8")) for d in srcs]
+            sm = union_sourcemaps(maps, [d.name for d in srcs])
+            run.write_json("sourcemap.json", sm)
+            run.meta["discovery_reused_from"] = ",".join(d.name for d in srcs)
+            run.meta["discovery_fixed"] = True
+            run.meta["discovery_cost_usd"] = None
+            run.meta["discovery_seconds"] = None
+            run.stage("S1_discovery", 0.0, sources=sm["stats"]["total"], reused_from=run.meta["discovery_reused_from"],
+                      in_every_pass=sm["stats"]["in_every_pass"])
+        elif src is not None:                             # S1, reused from the pool (D15)
             sm = json.loads((src / "sourcemap.json").read_text(encoding="utf-8"))
             run.write_json("sourcemap.json", sm)
             s1 = json.loads((src / "run.json").read_text(encoding="utf-8"))
@@ -158,7 +170,7 @@ def run_pipeline(api: dict, settings: Settings, pool_date: str | None = None, la
             run.meta["discovery_seconds"] = s1["totals"]["seconds"] if s1_only else None
             run.stage("S1_discovery", 0.0, sources=sm["stats"]["total"], reused_from=src.name)
         else:
-            sm = discover(api, settings, run)             # S1
+            sm = discover_union(api, settings, run)       # S1 (passes, v2.3.0)
         t0 = time.time()
         if pool_date:                                     # S2, pool mode
             snap = EVALUATION_DIR / "snapshots" / api["slug"] / pool_date

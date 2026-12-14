@@ -51,6 +51,9 @@ class DiscoverySettings:
     crawl_max_urls: int = 5000
     crawl_batch_size: int = 800
     restrict_to_official_domains: bool = True
+    # v2.3.0: S1 runs this many independent passes and keeps the union of their sources, so that
+    # the input does not depend on what a single search happened to find.
+    passes: int = 3
 
 
 @dataclass

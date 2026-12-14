@@ -81,3 +81,12 @@ def test_find_run_looks_in_every_version(tmp_path, monkeypatch):
     import pytest
     with pytest.raises(FileNotFoundError):
         pipeline.find_run("x", "nope")
+
+
+def test_union_of_s1_passes():
+    from amint4api.discovery import union_sourcemaps
+    a = {"api": "x", "sources": [{"url": "https://x.com/a"}, {"url": "https://x.com/b/"}], "stats": {}}
+    b = {"api": "x", "sources": [{"url": "https://www.x.com/b"}, {"url": "https://x.com/c"}], "stats": {}}
+    u = union_sourcemaps([a, b], ["p1", "p2"])
+    assert [s["url"] for s in u["sources"]] == ["https://x.com/a", "https://x.com/b/", "https://x.com/c"]
+    assert u["stats"] == {"total": 3, "per_pass": [2, 2], "in_every_pass": 1}

@@ -116,3 +116,10 @@ def test_two_free_plans_with_the_same_allowances_are_one():
                     "basic": {"price": 15, "quota": "quota_a"}}}
     errs = duplicate_free_plan_errors(ds, {"plans": ["Free", "Basic", "Developer"]})
     assert len(errs) == 1 and "keep only `free`" in errs[0]
+
+
+def test_unlimited_is_not_a_limit():
+    from amint4api.generation import unlimited_errors
+    ds = {"capacity": {"quota_a": {"value": "unlimited"}, "quota_b": {"value": 10}}, "max_power": {}}
+    errs = unlimited_errors(ds)
+    assert len(errs) == 1 and "quota_a" in errs[0]

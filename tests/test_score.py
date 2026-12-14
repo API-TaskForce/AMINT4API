@@ -89,3 +89,15 @@ def test_plan_suffix_and_version_segment_do_not_count():
     assert norm_plan("plan") == "plan"
     assert norm_endpoint("POST /v3/email/send") == norm_endpoint("email/send") == "email/send"
     assert norm_endpoint("v1/bulk-email") == "bulk-email" and norm_endpoint("/*") == "*"
+
+
+def test_aliases_align_by_content_not_by_name():
+    from amint4api.score import align_aliases_by_content
+    g = {"max_power": {("pro", "send", "account_under_review", 10.0, ("s", 60.0)),
+                       ("free", "send", "account_under_review", 10.0, ("s", 60.0)),
+                       ("pro", "send", "other", 99.0, ("s", 60.0))}}
+    r = {"max_power": {("pro", "send", "under_review_reputation", 10.0, ("s", 60.0)),
+                       ("free", "send", "under_review_reputation", 10.0, ("s", 60.0))}}
+    m = align_aliases_by_content(g, r)
+    assert m == {"account_under_review": "under_review_reputation"}
+    assert ("pro", "send", "under_review_reputation", 10.0, ("s", 60.0)) in g["max_power"]

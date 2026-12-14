@@ -458,3 +458,56 @@ email/mime page); S2 does not move sliders (SMTP2GO Premier); S6 still names som
 differently from run to run (extra plans, alias names) and can end without a valid Datasheet
 after five rounds; the reference conventions on batch workloads (C2) are not always followed.
 
+## Development results of the frozen v2.2.0 (13–14 Dec)
+
+Nine runs with the tagged code, every Datasheet valid (1–2 correction rounds); S1 reused
+(`--discovery-from`), rendered pools of D17, scorer of D18.
+
+| API | Runs | F1 per run | P (mean) | R (mean) | F1 mean ± sd | Cost per run |
+|---|---|---|---|---|---|---|
+| SMTP2GO | one per S1 of the pool | 0.78, 0.77, 0.70 | 0.86 | 0.67 | 0.75 ± 0.05 | ~$0.10 |
+| Postmark | one per S1 of the pool | 0.75, 0.85, 0.82 | 0.75 | 0.88 | 0.80 ± 0.05 | ~$0.17 |
+| MailerSend | three on one S1 | 0.90, 0.88, 0.81 | 0.88 | 0.86 | 0.87 ± 0.05 | ~$0.26 |
+
+Macro mean F1 0.81; every standard deviation at or below 0.05 (at the start of the stability phase,
+Postmark had 0.18 on a fixed S1). MailerSend is lower than at 2.2.0.dev3 (0.95 ± 0.02); in the worst
+run the WhatsApp add-on allowances and prices are missing and Starter and Professional take the
+yearly-billing monthly equivalents (28 and 88 instead of 35 and 110). Which later change caused the
+drop, if any, was not isolated.
+
+### Diagnosis of v2.2.0 (9 runs), errors grouped by cause
+
+Counts are elements summed over the three runs of each API.
+1. Alias names (the same limit under another name: `account_under_review` vs
+   `under_review_reputation`, `sender_not_verified` vs `unverified_sender_domain`): MailerSend about
+   28, SMTP2GO about 16. The scorer aligns alias names only when one name's words contain the
+   other's.
+2. Batch workloads against C2 (max 500 or 1,000 "messages per call" written as a maximum in emails,
+   while each recipient counts as one email): Postmark 20 FP, SMTP2GO 10 FP. The S6 prompt states
+   C2; the pipeline does not follow it.
+3. Secondary units: SMTP2GO SMS quotas and `sms/send` (18, in 2 of 3 runs); MailerSend WhatsApp
+   add-on (17 FN in one run; 24 FP of windows and `unlimited` quotas in the others).
+4. Discovery coverage (S1): SMTP2GO email/mime (12, every run) and subaccount/add with its rate
+   (16, 2 of 3 runs); MailerSend email-verification (10, 2 of 3).
+5. `unlimited` written as a quota ("no daily limit"): Postmark 10 FP, MailerSend 6 FP.
+6. Billing-cycle windows not found: SMTP2GO 6, Postmark 6. Testing credits (SMTP2GO 6), yearly
+   equivalents taken as prices (MailerSend 4, one run).
+Offline upper bound, removing the FP of causes 2 and 5 and aligning aliases by content (same plan,
+endpoint, value and period): SMTP2GO 0.75 → 0.80, Postmark 0.80 → 0.93, MailerSend 0.87 → 0.90.
+
+## Second improvement phase, v2.3.0 (D20)
+
+Changes in 2.3.0.dev0:
+- S1 (`discover_union`): three independent passes, union of their sources (`passes` in
+  `DiscoverySettings`); with `--discovery-from A,B,C` the union of three existing S1 runs, which is
+  how it is measured here (the three S1 runs of each pool; MailerSend: the S1 of its dev1, dev2
+  and dev3 runs, on its rendered snapshot `2026-12-13-2`).
+- S6 validation `unlimited_errors`: `unlimited` is not a limit and does not go in capacity or
+  max_power. Offline: fires on the three v2.2.0 Postmark runs (3–4 entries) and on two MailerSend
+  runs (1 entry); not on SMTP2GO.
+- Dropped: a C2 check in code. In the registries S4 writes "emails" for "500 messages per API
+  call" (Postmark) and SMTP2GO's batch fact says "1,000 emails", so the facts cannot tell a count
+  of messages from a total of the consumed unit.
+- Scorer D19 (aliases by content): v2.2.0 becomes SMTP2GO 0.77 ± 0.06, Postmark 0.80 ± 0.05,
+  MailerSend 0.87 ± 0.05; these are the baseline of the phase.
+

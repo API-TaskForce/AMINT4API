@@ -144,7 +144,7 @@ def run_crawl_agent(api: dict, settings: Settings, llm: LLMClient, run: Run) -> 
     return out
 
 
-def discover(api: dict, settings: Settings, run: Run) -> dict:
+def discover(api: dict, settings: Settings, run: Run, tag: str = "") -> dict:
     llm = LLMClient(settings.llm)
     t0 = time.time()
     agents = AGENTS + (["crawl"] if settings.discovery.crawl else [])
@@ -155,7 +155,7 @@ def discover(api: dict, settings: Settings, run: Run) -> dict:
     with ThreadPoolExecutor(max_workers=len(agents)) as pool:
         results = dict(zip(agents, pool.map(work, agents)))
     for agent, r in results.items():
-        run.write_json(f"discovery/{agent}.json", r)
+        run.write_json(f"discovery{tag}/{agent}.json", r)
     if "crawl" in results:
         stats = results["crawl"]["crawl"]
         run.stage("S1_crawl", stats.get("seconds_total", 0),
@@ -172,7 +172,42 @@ def discover(api: dict, settings: Settings, run: Run) -> dict:
         "agents_failed": sorted(set(agents) - set(ok)),
         **sourcemap,
     }
-    run.write_json("sourcemap.json", sourcemap)
-    run.stage("S1_discovery", time.time() - t0, sources=sourcemap["stats"]["total"],
+    run.write_json(f"sourcemap{tag}.json", sourcemap)
+    run.stage(f"S1_discovery{tag}", time.time() - t0, sources=sourcemap["stats"]["total"],
               agents_failed=sourcemap["agents_failed"])
     return sourcemap
+
+
+def _url_key(u: str) -> str:
+    import re as _re
+    return _re.sub(r"^https?://(www\.)?", "", u.strip().lower()).rstrip("/")
+
+
+def union_sourcemaps(maps: list[dict], names: list[str]) -> dict:
+    """One source map with every source of several S1 passes, in order of first appearance."""
+    seen: dict[str, dict] = {}
+    for m, name in zip(maps, names):
+        for s in m["sources"]:
+            k = _url_key(s["url"])
+            if k not in seen:
+                seen[k] = {**s, "found_by_passes": []}
+            seen[k]["found_by_passes"].append(name)
+    sources = list(seen.values())
+    base = {k: v for k, v in maps[0].items() if k not in ("sources", "stats")}
+    return {**base, "passes": names, "sources": sources,
+            "stats": {"total": len(sources), "per_pass": [len(m["sources"]) for m in maps],
+                      "in_every_pass": sum(len(s["found_by_passes"]) == len(maps) for s in sources)}}
+
+
+def discover_union(api: dict, settings: Settings, run: Run) -> dict:
+    """S1 with `passes` independent passes; the union of their sources (v2.3.0)."""
+    n = max(1, settings.discovery.passes)
+    if n == 1:
+        return discover(api, settings, run)
+    t0 = time.time()
+    maps = [discover(api, settings, run, tag=f"_pass{i + 1}") for i in range(n)]
+    sm = union_sourcemaps(maps, [f"pass{i + 1}" for i in range(n)])
+    run.write_json("sourcemap.json", sm)
+    run.stage("S1_discovery", time.time() - t0, sources=sm["stats"]["total"], passes=n,
+              per_pass=sm["stats"]["per_pass"], in_every_pass=sm["stats"]["in_every_pass"])
+    return sm
