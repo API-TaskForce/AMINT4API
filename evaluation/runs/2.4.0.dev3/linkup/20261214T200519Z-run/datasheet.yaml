@@ -1,0 +1,128 @@
+associated_saas: Linkup
+type: api_first
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units: [queries, requests]
+
+capacity: {}
+
+max_power:
+  rate_queries_standard:
+    value: 10  # F043
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F043
+  rate_requests:
+    value: 1  # F045
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F045
+  rate_requests_polling_task_status:
+    value: 1  # F044, F046, F048, F049
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F044, F046, F048, F049
+
+plans:
+  Pay as you go:
+    price: 0  # F039, F040, F041 (paid per call, no fixed fee stated)
+    endpoints:
+      v1/search:
+        workload: {unit: queries, min: 1, max: 1, description: "One request counts as one query. Per-request prices in extensions (F041, F023)."}  # F022, F042
+        non_x402:
+          rate: rate_queries_standard  # F043
+      v1/fetch:
+        workload: {unit: queries, min: 1, max: 1, description: "One request counts as one query. Accepts one url per request (F054). Per-request prices in extensions (F039)."}  # F014, F015, F042, F054
+        non_x402:
+          rate: rate_queries_standard  # F043
+      v1/research:
+        workload: {unit: queries, min: 1, max: 1, description: "One request counts as one query. Per-request prices by reasoningDepth in extensions (F040, F019)."}  # F017, F018, F042
+      v1/tasks:
+        workload: {unit: queries, min: 1, max: null, description: "Each task is billed like the corresponding Search, Fetch, Research or Extract call (F026). Up to 100 tasks per request (F037, F061, F064, F065); batch of up to 100 calls (F060)."}  # F025, F026, F037, F060, F061, F064, F065
+      v1/research/:id:
+        rate: rate_requests  # F045
+        polling_task_status:
+          rate: rate_requests_polling_task_status  # F046, F048, F049
+      v1/extract/:id:
+        polling_task_status:
+          rate: rate_requests_polling_task_status  # F044
+  Enterprise:
+    price: custom  # F038
+
+conflicts: []
+
+extensions:
+  free_allowance:
+    - item: "Run 4,000 queries for free on Pay as you go; no period stated, so not a capacity entry"
+      value: 4000  # F042
+      unit: queries
+      plan: Pay as you go
+
+  prices_per_request_usd:
+    - endpoint: v1/fetch
+      plan: Pay as you go
+      price_range_usd: {min: 0.001, max: 0.006}  # F039
+      note: "Billed per call"  # F015
+    - endpoint: v1/search
+      plan: Pay as you go
+      price_range_usd: {min: 0.005, max: 0.006}  # F041
+      note: "Cost depends on depth and outputType"  # F023
+    - endpoint: v1/research
+      plan: Pay as you go
+      price_range_usd: {min: 0.25, max: 2.50}  # F040
+      note: "Cost depends on reasoningDepth"  # F019
+    - endpoint: v1/tasks
+      plan: Pay as you go
+      note: "Billed like the corresponding direct call"  # F026
+
+  enterprise_pricing:
+    - item: "Custom pricing models"  # F038
+
+  consumption_rules:
+    - "No credit is deducted for failed tasks"  # F001, F051
+    - "No credit is subtracted when an error occurs"  # F002
+
+  request_size_limits:
+    - endpoint: v1/fetch
+      html_max_mb: 20  # F052
+      pdf_max_mb: 100  # F053
+      urls_per_request: 1  # F054
+    - endpoint: v1/research
+      included_domains_max: 100  # F055, F062
+    - endpoint: v1/search
+      included_domains_max: 100  # F058, F063
+      excluded_domains: unlimited  # F057
+      results_max: 20  # F059
+      depth_deep_agentic_iterations_max: 10  # F056
+    - endpoint: v1/tasks
+      tasks_per_request: {min: 1, max: 100}  # F037, F061, F064, F065
+
+  concurrency:
+    - scope: all endpoints
+      limit: "1,000,000 queries per second, throughput for frontier-lab training runs; no plan stated"  # F047
+
+  non_http_channels:
+    - endpoint: v1/fetch
+      context: x402_payment
+      metric: requests
+      note: "x402 payment channel"  # F016
+    - endpoint: v1/search
+      context: x402_payment
+      metric: requests
+      note: "x402 payment channel"  # F024
+
+  closed_beta_extract:
+    - "Extract is in closed beta, access granted by request"  # F008
+    - "Extract cost is variable and scales with crawl complexity"  # F009
+    - "POST v1/extract creates an asynchronous extract task"  # F010, F033
+    - "GET v1/extract lists extract tasks (beta)"  # F028
+    - "GET v1/extract/:id retrieves an extract task (beta)"  # F012, F029
+
+  extract_credits:
+    - "Extract consumes credits, one per call (creditsUsed 1)"  # F011, F050
+    - "Credit balance endpoint returns current credits balance"  # F007
+
+  operations_without_unit:
+    - "v1/extract is billed in credits, not in a plan of this datasheet"  # F010, F011, F050
+    - "pause, play and rewind operations (no consumption fact)"  # F003, F004, F005
+    - "tasks/:id retrieval and GET operations (no consumption fact)"  # F006, F013, F020, F027, F030, F031, F032
+    - "POST v1/fetch, v1/research and v1/search same as direct calls"  # F034, F035, F036

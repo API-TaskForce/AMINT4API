@@ -1,0 +1,83 @@
+associated_saas: Linkup
+type: api_first  # no fact states the type; api_first assumed (API-only operations and pricing)
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F031, F032, F033
+consumption_units: [requests, queries]
+
+max_power:
+  rate_queries_not_x_payment:
+    value: 10  # F035
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F035
+  rate_queries:
+    value: 1000000  # F040
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F040
+  rate_requests:
+    value: 1  # F036
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F036
+  rate_requests_polling_extract_task:
+    value: 1  # F037
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F037
+  rate_requests_polling_research_task:
+    value: 1  # F038
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F038
+  rate_requests_polling_tasks:
+    value: 1  # F039
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F039
+
+plans:
+  Enterprise:
+    price: custom  # F034
+    rate: rate_queries  # F040
+    endpoints:
+      v1/fetch: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; item and size limits in extensions"}, not_x_payment: {rate: rate_queries_not_x_payment}}  # F009, F010, F027, F031, F035
+      v1/research: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; price per request in extensions"}}  # F012, F028, F032
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; default 10 results, capped at 20 (see extensions)"}, not_x_payment: {rate: rate_queries_not_x_payment}}  # F015, F016, F029, F033, F035
+      v1/tasks: {workload: {unit: requests, min: 1, max: null, description: "batch of 1-100 elements (F052), each element one Search, Fetch or Research call; up to 100 tasks per submission (F054, F055); no total in requests stated, so max is null"}, polling_tasks: {rate: rate_requests_polling_tasks}}  # F018, F030, F039, F052, F054, F055
+      "v1/tasks/{id}": {workload: {unit: requests, min: 1, max: 1, description: "one request per poll"}, polling_tasks: {rate: rate_requests_polling_tasks}}  # F019, F025, F039
+      "v1/research/{id}": {workload: {unit: requests, min: 1, max: 1, description: "one request per poll"}, polling_research_task: {rate: rate_requests_polling_research_task}}  # F014, F023, F038
+      "v1/extract/{id}": {workload: {unit: requests, min: 1, max: 1, description: "one request per poll"}, rate: rate_requests, polling_extract_task: {rate: rate_requests_polling_extract_task}}  # F008, F021, F036, F037
+
+conflicts: []
+
+extensions:
+  overage_prices_per_request:
+    - {endpoint: "v1/fetch", price: 0.001, range: [0.001, 0.006], per: "1 request", currency: USD, facts: [F031]}
+    - {endpoint: "v1/research", price: 0.25, range: [0.25, 2.5], per: "1 request", currency: USD, facts: [F032]}
+    - {endpoint: "v1/search", price: 0.005, range: [0.005, 0.006], per: "1 request", currency: USD, facts: [F033]}
+  request_limits:
+    - {endpoint: "v1/fetch", limit: "HTML pages over 20 MB return a 400 error", value: 20, unit: MB, facts: [F042]}
+    - {endpoint: "v1/fetch", limit: "PDFs over 100 MB return a 400 error", value: 100, unit: MB, facts: [F043]}
+    - {endpoint: "v1/research", limit: "include_domain_entries, up to 100 trusted domains", value: 100, facts: [F044]}
+    - {endpoint: "v1/search", context: depth_deep, limit: "up to 10 iterations", value: 10, facts: [F045]}
+    - {endpoint: "v1/search", context: depth_standard, limit: "scrapes at most one URL per call", value: 1, facts: [F046]}
+    - {endpoint: "v1/search", context: max_results_not_set, limit: "returns up to 10 results when maxResults is not set", value: 10, facts: [F047]}
+    - {endpoint: "v1/search", context: max_results_not_set_before_2026_12_01, limit: "returns up to 20 results when maxResults is not set, before 2026-12-01 (snapshot date is 2026-12-14, so not applicable at the snapshot)", value: 20, facts: [F048]}
+    - {endpoint: "v1/search", limit: "exclude_domain_entries, up to 100 domains", value: 100, facts: [F049]}
+    - {endpoint: "v1/search", limit: "include_domain_entries, up to 100 domains", value: 100, facts: [F050]}
+    - {endpoint: "v1/search", limit: "maxResults capped at 20", value: 20, facts: [F051]}
+    - {endpoint: "v1/tasks", limit: "100 tasks per submission", value: 100, facts: [F054, F055]}
+  polling_without_endpoint:
+    - {context: polling_tasks, rate: "1 request per second, no endpoint stated", value: 1, facts: [F041]}
+  channels:
+    - {endpoint: "v1/fetch", context: x402_payment, note: "operation listed under x402 payment channel", facts: [F011]}
+    - {endpoint: "v1/search", context: x402_payment, note: "operation listed under x402 payment channel", facts: [F017]}
+  credits:
+    - {endpoint: "v1/credits/balance", note: "retrieves the current credits balance", facts: [F004]}
+    - {endpoint: "v1/extract", context: closed_beta, note: "metric credits, no value stated", facts: [F006]}
+    - {endpoint: "v1/research", note: "metric credits, no value stated", facts: [F013]}
+  closed_beta_operations:
+    - {endpoint: "v1/extract", context: closed_beta, facts: [F005, F007, F020, F026]}
+    - {endpoint: "v1/extract/{id}", context: closed_beta, facts: [F021]}
+  other_operations_not_tied_to_unit:
+    - {endpoint: "v1/research", note: "list of research tasks (GET)", facts: [F022]}
+    - {endpoint: "/pause", facts: [F001]}
+    - {endpoint: "/play", facts: [F002]}
+    - {endpoint: "/rewind", facts: [F003]}

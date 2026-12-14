@@ -1,0 +1,84 @@
+associated_saas: Linkup
+type: api_first  # F010, F012, F015 (API endpoints; no facts describe a SaaS application)
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: null  # no fact gives an ISO 4217 price; x402 prices are in usdc (F011, F017), see extensions
+consumption_units: [requests]
+
+capacity: {}
+
+max_power:
+  rate_requests_enterprise:
+    value: 10  # F034
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F034
+  rate_requests_polling_enterprise:
+    value: 1  # F029, F030
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F029, F030
+  rate_requests_polling_task_status_enterprise:
+    value: 1  # F028, F033
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F028, F033
+  rate_requests_polling_pending_research_task_enterprise:
+    value: 1  # F031
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F031
+
+plans:
+  Enterprise:
+    price: custom  # F027
+    endpoints:
+      v1/search: {rate: rate_requests_enterprise}  # F034
+      v1/fetch: {rate: rate_requests_enterprise}  # F034
+      v1/tasks:
+        rate: rate_requests_enterprise  # F034
+        polling_task_status:
+          rate: rate_requests_polling_task_status_enterprise  # F028, F033
+      "v1/extract/{id}": {rate: rate_requests_polling_enterprise}  # F029
+      "v1/research/{id}":
+        rate: rate_requests_polling_enterprise  # F030
+        polling_pending_research_task:
+          rate: rate_requests_polling_pending_research_task_enterprise  # F031
+
+conflicts:
+  - field: "limit on domains in excludeDomains for v1/search (values differ by metric: domains vs items; metric_split, no chosen value)"
+    values:
+      - {value: 100, facts: [F038]}
+      - {value: unlimited, facts: [F038]}
+
+extensions:
+  request_limits:
+    - "v1/fetch: HTML page size up to 20 MB  # F035"
+    - "v1/fetch: PDF page size up to 100 MB  # F036"
+    - "v1/research: up to 100 domains in includeDomains  # F037"
+    - "v1/search: up to 100 domains in includeDomains  # F039"
+    - "v1/search: maxResults defaults to 10 and is capped at 20  # F040"
+    - "v1/search: without maxResults, 10 results  # F041 (snapshot date 2026-12-14 is after 2026-12-01)"
+    - "v1/search: without maxResults, 20 results before 2026-12-01  # F042 (does not apply to the snapshot date)"
+    - "POST v1/research: up to 100 domains in includeDomains  # F045"
+    - "v1/tasks: up to 100 Search/Fetch/Research calls per batch  # F043"
+    - "v1/tasks: 1 to 100 tasks per submission  # F044"
+    - "POST v1/tasks: up to 100 tasks per call  # F046, F047"
+  throughput:
+    - "1M queries per second, sized for frontier-lab training runs; no endpoint or plan stated  # F032"
+  payment_channels:
+    - "v1/fetch via x402 access, priced in usdc  # F011"
+    - "v1/search via x402 access, priced in usdc  # F017"
+  closed_beta:
+    - "v1/extract available in closed beta, listing extract tasks  # F005"
+    - "v1/extract/{id} in closed beta  # F008"
+    - "v1/extract with credits metric in closed beta  # F006"
+  operations:
+    - "pause  # F001"
+    - "play  # F002"
+    - "rewind  # F003"
+    - "v1/credits/balance  # F004"
+    - "v1/extract  # F007, F009 (v1/extract/{id}), F005, F006, F008"
+    - "v1/fetch  # F010, F023"
+    - "v1/research  # F012, F024"
+    - "v1/research/{id}  # F014, F020, F030, F031"
+    - "v1/search  # F015, F016, F025"
+    - "v1/tasks  # F018, F021, F026"
+    - "v1/tasks/{id}  # F019, F022"
