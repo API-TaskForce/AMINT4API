@@ -1,0 +1,105 @@
+# Reference Datasheet of Linkup (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-14). Linkup is a DEVELOPMENT API of the web search domain; D13 does not
+#   bind it (errors found later are corrected with a dated note).
+# Sources: evaluation/references/linkup/sources.yaml (pool 2026-12-14b). Page ids as [Sxx].
+# Scope: Search, Fetch, Research and Tasks; Extract (closed beta) and the RL platform (sales only) out. USD.
+# Unit: the account holds a prepaid balance in USD and each successful request deducts a USD amount [S01];
+#   the consumed unit is the dollar of credit (`usd_credits`).
+# Plans: there is no plan ladder. Pay as you go is the self-serve option (no fee; free top-up of USD 20 a
+#   month for eligible accounts) and Enterprise is custom [S06][S01]. Paid top-ups are prepaid money, not an
+#   overage of a quota, so no overage_cost.
+# C2: every endpoint states its cost per call [S01], so min and max of the workload are the cheapest and the
+#   dearest call; Tasks bills each task as the underlying call and takes up to 100 tasks [S18], so its total
+#   is not stated (max null).
+# Enterprise: custom pricing [S06] with no stated credit allowance, so no quota; no rate either, since higher
+#   limits are offered on Custom plans [S03]. Corrected on 2026-12-14 after the ChatGPT review (the draft had
+#   a custom monthly quota and a monthly price period on Pay as you go).
+# Window: "topped back up to USD 20 each month" [S01] without saying calendar month or billing cycle: no
+#   window_type.
+
+associated_saas: Linkup
+type: api_first            # not scored (D11)
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units:
+  - usd_credits
+  - requests
+
+capacity:
+  quota_usd_credits_pay_as_you_go:
+    value: 20                                     # [S01] "topped back up to $20 each month"; [S06] "4,000 queries for free"
+    unit: usd_credits
+    period: {value: 1, unit: MONTH}
+
+max_power:
+  rate_requests_search_fetch: {value: 10, unit: requests, period: {value: 1, unit: SECOND}}   # [S03] per organization
+  rate_requests_polling:      {value: 1,  unit: requests, period: {value: 1, unit: SECOND}}   # [S13][S53][S16] maximum poll rate
+
+plans:
+  pay_as_you_go:
+    price: 0.0                                    # [S06] "Pay as you go"; no fee (convention: a self-serve option with no fee is price 0)
+    endpoints:
+      v1/search:                                  # path [S08]
+        quota: quota_usd_credits_pay_as_you_go
+        rate: rate_requests_search_fetch
+        workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "flash/fast/standard 0.005 (searchResults) or 0.006 (sourcedAnswer, structured); deep 0.05 or 0.055 [S01][S14]"}
+      v1/fetch:                                   # path [S24]
+        quota: quota_usd_credits_pay_as_you_go
+        rate: rate_requests_search_fetch
+        workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "standard 0.001 (no JS) or 0.005 (JS), pro 0.005 or 0.01, schema +0.001 [S01][S17]"}
+      v1/research:                                # path [S27]
+        quota: quota_usd_credits_pay_as_you_go
+        workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "reasoningDepth S 0.25, M 0.50, L 1.50, XL 2.50 [S01][S13]"}
+      v1/research/{id}: {rate: rate_requests_polling}      # path [S42]; poll rate [S13][S53]
+      v1/tasks:                                   # path [S09]
+        quota: quota_usd_credits_pay_as_you_go
+        workload: {unit: usd_credits, min: 0.001, max: null, description: "each task billed as the underlying Search, Fetch or Research call, up to 100 tasks per submission [S18][S09][S16]; total not stated (C2)"}
+        list:                                     # GET v1/tasks, bulk polling [S02][S55]
+          rate: rate_requests_polling
+      v1/tasks/{id}: {rate: rate_requests_polling}         # path [S43]; poll rate [S16][S02]
+
+  enterprise:
+    price: custom                                 # [S06] "Custom pricing models"; [S03] higher limits on Custom plans
+    endpoints:
+      v1/search:
+        workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "as pay as you go [S01]"}
+      v1/fetch:
+        workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "as pay as you go [S01]"}
+      v1/research:
+        workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "as pay as you go [S01]"}
+      v1/research/{id}: {rate: rate_requests_polling}
+      v1/tasks:
+        workload: {unit: usd_credits, min: 0.001, max: null, description: "as pay as you go [S18]"}
+        list:                                     # GET v1/tasks, bulk polling [S02][S55]
+          rate: rate_requests_polling
+      v1/tasks/{id}: {rate: rate_requests_polling}
+
+conflicts:
+  - field: price of a request paid with x402
+    values:
+      - {value: "the endpoint prices with a minimum of USD 0.01 per request", source: S01}
+      - {value: "a flat USD 0.01 per request", source: S21}
+
+extensions:
+  billing:
+    free_top_up: "USD 20 on sign-up with a professional e-mail, topped back up to USD 20 each month for eligible accounts [S01]"
+    volume_bonus: "free credits for top-ups of USD 1,000 or more [S01]"
+    no_charge_on_errors: "no credit deducted on errors or when nothing relevant is found [S01]"
+    out_of_credit: "HTTP 429 when the account runs out [S01][S11]"
+    x402: "pay per request in USDC on Base without an account: same prices with a minimum of USD 0.01 per request [S01] versus a flat USD 0.01 per request [S21] (see conflicts); only v1/search and v1/fetch [S21]; rate limits per IP [S03]"
+  concurrency:
+    note: "429 also for too many concurrent requests [S11]; the GET v1/tasks response has inFlight and limit fields (example values only, no published limit) [S55]"
+  limits_per_request:
+    search_max_results: "up to 20, default 10, price independent of it [S08][S14]"
+    tasks_per_submission: "1 to 100 [S09][S18][S16]"
+    search_domains: "includeDomains / excludeDomains up to 100 domains [S14]"
+    search_standard_scrape: "a standard call scrapes at most one URL [S22]"
+    search_max_tokens_per_snippet: "1 <= maxTokensPerSnippet, approximate [S08][S14]"
+    research_domains: "includeDomains up to 100 domains [S27]"
+    fetch_size: "HTML over 20 MB and PDF over 100 MB return 400 [S17]"
+    fetch_instructions: "at most 4,000 characters (with schema) [S17]"
+  out_of_scope:
+    extract: "closed beta, variable cost mostly USD 2-10 per task, minimum balance USD 10 [S04]; S01 lists Extract among the task types, S02, S09 and S18 list Search, Fetch and Research"

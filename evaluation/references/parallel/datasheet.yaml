@@ -1,0 +1,251 @@
+# Reference Datasheet of Parallel (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-14). Parallel is a DEVELOPMENT API of the web search domain (replaces
+#   Serper); D13 does not bind it.
+# Sources: evaluation/references/parallel/sources.yaml (pool 2026-12-14b). Page ids as [Sxx].
+# Scope: the APIs priced per request [S03] with the Build, Scale and Enterprise plans [S02]. Launch (free MCP
+#   access without an account) is not an account plan [S02 FAQ] and goes to extensions. USD.
+# Unit: a prepaid USD balance; every request deducts a USD amount [S03] (`usd_credits`). Usage beyond the
+#   included credits draws on prepaid funds [S02], so no overage_cost (as Linkup).
+# Rates: defaults of [S01] for Build; Scale raises Search and Extract to 3,000/min (Search excluding Turbo)
+#   and keeps the others [S02]; per-minute limits use a rolling one-minute window [S17]. Enterprise custom.
+# C2: endpoints with one fixed or bounded price per request state their total (min and max); prices that grow
+#   with results, URLs, runs or matches have max null.
+# Enterprise: per contract [S02], no stated credit allowance, so no quota and no rates.
+# Review of 2026-12-14 (ChatGPT) applied: Enterprise quota removed; Scale Search rate as an alias for the
+#   modes other than Turbo; Tasks rate counted in task runs; usage endpoint with its rate; fuller workloads.
+# Window: Build's USD 5 is "monthly" and Scale's credits "expire at the end of each paid month" [S02]:
+#   fixed_billing_cycle for Scale; none stated for Build.
+
+associated_saas: Parallel
+type: api_first            # not scored (D11)
+url: https://parallel.ai/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units:
+  - usd_credits
+  - requests
+  - task_runs
+
+capacity:
+  quota_usd_credits_build:
+    value: 5                                      # [S02] "$5 free monthly with a card on file"; "Up to 5,000 free requests per month"
+    unit: usd_credits
+    period: {value: 1, unit: MONTH}
+  quota_usd_credits_scale:
+    value: 1000                                   # [S02] "$1,000 in credits each month"
+    unit: usd_credits
+    period: {value: 1, unit: MONTH}
+    window_type: fixed_billing_cycle              # [S02] "Unused monthly credits expire at the end of each paid month"
+
+max_power:
+  rate_requests_search_build:    {value: 600,  unit: requests, period: {value: 1, unit: MIN}}    # [S01][S02]
+  rate_requests_search_scale:    {value: 3000, unit: requests, period: {value: 1, unit: MIN}}    # [S02] excluding Turbo
+  rate_requests_extract_build:   {value: 600,  unit: requests, period: {value: 1, unit: MIN}}    # [S01][S02]
+  rate_requests_extract_scale:   {value: 3000, unit: requests, period: {value: 1, unit: MIN}}    # [S02]
+  rate_requests_decisions:       {value: 600,  unit: requests, period: {value: 1, unit: MIN}}    # [S01][S02]
+  rate_requests_images:          {value: 600,  unit: requests, period: {value: 1, unit: MIN}}    # [S01]
+  rate_requests_places:          {value: 300,  unit: requests, period: {value: 1, unit: MIN}}    # [S01]
+  rate_requests_shopping:        {value: 120,  unit: requests, period: {value: 1, unit: MIN}}    # [S01]
+  rate_requests_flights:         {value: 120,  unit: requests, period: {value: 1, unit: MIN}}    # [S01]
+  rate_requests_hotels:          {value: 120,  unit: requests, period: {value: 1, unit: MIN}}    # [S01]
+  rate_task_runs:                {value: 2000, unit: task_runs, period: {value: 1, unit: MIN}}    # [S01][S02] each task run created
+  rate_requests_findall:         {value: 300,  unit: requests, period: {value: 1, unit: HOUR}}   # [S01]
+  rate_requests_entity_search:   {value: 600,  unit: requests, period: {value: 1, unit: MIN}}    # [S01]
+  rate_requests_usage:           {value: 10,   unit: requests, period: {value: 1, unit: MIN}}    # [S11] per organization
+  rate_requests_monitors:        {value: 300,  unit: requests, period: {value: 1, unit: MIN}}    # [S01]
+
+plans:
+  build:
+    price: 0.0                                   # [S02] "Pay-as-you-go", no subscription fee
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      v1/search:
+        quota: quota_usd_credits_build
+        rate: rate_requests_search_build
+        workload: {unit: usd_credits, min: 0.001, max: null, description: "turbo and fast USD 1, basic and advanced USD 5 per 1,000 requests with 10 results; USD 1 per 1,000 results beyond 10 [S03][S42]; total not stated (C2)"}
+      v1/extract:
+        quota: quota_usd_credits_build
+        rate: rate_requests_extract_build
+        workload: {unit: usd_credits, min: 0.001, max: null, description: "USD 1 per 1,000 URLs, up to 20 URLs per request [S03][S05]; total not stated (C2)"}
+      v1/decisions:
+        quota: quota_usd_credits_build
+        rate: rate_requests_decisions
+        workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "USD 1 per 1,000 requests, up to 100 questions per request [S03]"}
+      v1/images/search:
+        quota: quota_usd_credits_build
+        rate: rate_requests_images
+        workload: {unit: usd_credits, min: 0.001, max: 0.005, description: "fast USD 1, advanced USD 5 per 1,000 requests, up to 20 results [S03]"}
+      v1/places/search:
+        quota: quota_usd_credits_build
+        rate: rate_requests_places
+        workload: {unit: usd_credits, min: 0.001, max: 0.005, description: "fast USD 1, advanced USD 5 per 1,000 requests, up to 20 results [S03]"}
+      v1/shopping/search:
+        quota: quota_usd_credits_build
+        rate: rate_requests_shopping
+        workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "USD 5 per 1,000 requests, up to 40 results [S03]"}
+      v1/flights/search:
+        quota: quota_usd_credits_build
+        rate: rate_requests_flights
+        workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "USD 5 per 1,000 requests, up to 20 results [S03]"}
+      v1/hotels/search:
+        quota: quota_usd_credits_build
+        rate: rate_requests_hotels
+        workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "USD 5 per 1,000 requests, up to 40 results [S03]"}
+      v1/tasks/runs:
+        quota: quota_usd_credits_build
+        rate: rate_task_runs
+        workload: {unit: usd_credits, min: 0.005, max: 2.4, description: "per 1,000 successful runs by processor - lite 5, base 10, core 25, core2x 50, pro 100, ultra 300, ultra2x 600, ultra4x 1,200, ultra8x 2,400 USD; failed runs are not billed [S03]"}
+      v1/tasks/groups/{taskgroup_id}/runs:
+        quota: quota_usd_credits_build
+        rate: rate_task_runs
+        workload: {unit: usd_credits, min: 0.005, max: null, description: "each input creates a run that counts toward the Tasks limit and is billed by processor; failed runs not billed [S01][S03]; total not stated (C2)"}
+      v1/responses:
+        quota: quota_usd_credits_build
+        workload: {unit: usd_credits, min: 0.01, max: null, description: "reasoning effort low USD 10, medium (default) 50, high 250 per 1,000 successful responses; auto is billed as the effort it picked (low or medium); pay_per_use data partners are billed per call on top [S03][S37]; total not stated (C2)"}
+      v1/monitors:
+        quota: quota_usd_credits_build
+        rate: rate_requests_monitors
+        workload: {unit: usd_credits, min: 0.003, max: null, description: "billed per execution (check) lite USD 3, base 10, core 25 per 1,000 checks [S03]; total per monitor not stated (C2)"}
+      v1beta/findall/runs:
+        quota: quota_usd_credits_build
+        rate: rate_requests_findall
+        workload: {unit: usd_credits, min: 0.1, max: null, description: "fixed plus per match by generator - preview 0.10 + 0, base 0.25 + 0.03, core 2 + 0.15, pro 10 + 1 USD; each enrichment adds its Task processor cost per match; match_limit 5 to 1,000 [S03][S08]; total not stated (C2)"}
+      v1beta/findall/entity-search:
+        quota: quota_usd_credits_build
+        rate: rate_requests_entity_search
+        workload: {unit: usd_credits, min: 0.005, max: null, description: "USD 5 per 1,000 requests with 100 results plus USD 0.05 per 1,000 additional results; results 5 to 1,000, default 100 [S03][S21][S115]; total not stated (C2)"}
+      account/service/v1/usage: {rate: rate_requests_usage}   # path and rate [S11]
+
+  scale:
+    price: 1000.0                                   # [S02] "$1,000/mo"
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      v1/search:
+        quota: quota_usd_credits_scale
+        workload: {unit: usd_credits, min: 0.001, max: null, description: "turbo and fast USD 1, basic and advanced USD 5 per 1,000 requests with 10 results; USD 1 per 1,000 results beyond 10 [S03][S42]; total not stated (C2)"}
+        non_turbo:                                # modes other than Turbo [S02] "The Scale limit excludes Turbo mode Search requests"
+          rate: rate_requests_search_scale
+      v1/extract:
+        quota: quota_usd_credits_scale
+        rate: rate_requests_extract_scale
+        workload: {unit: usd_credits, min: 0.001, max: null, description: "USD 1 per 1,000 URLs, up to 20 URLs per request [S03][S05]; total not stated (C2)"}
+      v1/decisions:
+        quota: quota_usd_credits_scale
+        rate: rate_requests_decisions
+        workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "USD 1 per 1,000 requests, up to 100 questions per request [S03]"}
+      v1/images/search:
+        quota: quota_usd_credits_scale
+        rate: rate_requests_images
+        workload: {unit: usd_credits, min: 0.001, max: 0.005, description: "fast USD 1, advanced USD 5 per 1,000 requests, up to 20 results [S03]"}
+      v1/places/search:
+        quota: quota_usd_credits_scale
+        rate: rate_requests_places
+        workload: {unit: usd_credits, min: 0.001, max: 0.005, description: "fast USD 1, advanced USD 5 per 1,000 requests, up to 20 results [S03]"}
+      v1/shopping/search:
+        quota: quota_usd_credits_scale
+        rate: rate_requests_shopping
+        workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "USD 5 per 1,000 requests, up to 40 results [S03]"}
+      v1/flights/search:
+        quota: quota_usd_credits_scale
+        rate: rate_requests_flights
+        workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "USD 5 per 1,000 requests, up to 20 results [S03]"}
+      v1/hotels/search:
+        quota: quota_usd_credits_scale
+        rate: rate_requests_hotels
+        workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "USD 5 per 1,000 requests, up to 40 results [S03]"}
+      v1/tasks/runs:
+        quota: quota_usd_credits_scale
+        rate: rate_task_runs
+        workload: {unit: usd_credits, min: 0.005, max: 2.4, description: "per 1,000 successful runs by processor - lite 5, base 10, core 25, core2x 50, pro 100, ultra 300, ultra2x 600, ultra4x 1,200, ultra8x 2,400 USD; failed runs are not billed [S03]"}
+      v1/tasks/groups/{taskgroup_id}/runs:
+        quota: quota_usd_credits_scale
+        rate: rate_task_runs
+        workload: {unit: usd_credits, min: 0.005, max: null, description: "each input creates a run that counts toward the Tasks limit and is billed by processor; failed runs not billed [S01][S03]; total not stated (C2)"}
+      v1/responses:
+        quota: quota_usd_credits_scale
+        workload: {unit: usd_credits, min: 0.01, max: null, description: "reasoning effort low USD 10, medium (default) 50, high 250 per 1,000 successful responses; auto is billed as the effort it picked (low or medium); pay_per_use data partners are billed per call on top [S03][S37]; total not stated (C2)"}
+      v1/monitors:
+        quota: quota_usd_credits_scale
+        rate: rate_requests_monitors
+        workload: {unit: usd_credits, min: 0.003, max: null, description: "billed per execution (check) lite USD 3, base 10, core 25 per 1,000 checks [S03]; total per monitor not stated (C2)"}
+      v1beta/findall/runs:
+        quota: quota_usd_credits_scale
+        rate: rate_requests_findall
+        workload: {unit: usd_credits, min: 0.1, max: null, description: "fixed plus per match by generator - preview 0.10 + 0, base 0.25 + 0.03, core 2 + 0.15, pro 10 + 1 USD; each enrichment adds its Task processor cost per match; match_limit 5 to 1,000 [S03][S08]; total not stated (C2)"}
+      v1beta/findall/entity-search:
+        quota: quota_usd_credits_scale
+        rate: rate_requests_entity_search
+        workload: {unit: usd_credits, min: 0.005, max: null, description: "USD 5 per 1,000 requests with 100 results plus USD 0.05 per 1,000 additional results; results 5 to 1,000, default 100 [S03][S21][S115]; total not stated (C2)"}
+      account/service/v1/usage: {rate: rate_requests_usage}   # path and rate [S11]
+
+  enterprise:
+    price: custom                                   # [S02] "Custom pricing, rate limits, and contract terms"
+    endpoints:
+      v1/search:
+        workload: {unit: usd_credits, min: 0.001, max: null, description: "turbo and fast USD 1, basic and advanced USD 5 per 1,000 requests with 10 results; USD 1 per 1,000 results beyond 10 [S03][S42]; total not stated (C2)"}
+      v1/extract:
+        workload: {unit: usd_credits, min: 0.001, max: null, description: "USD 1 per 1,000 URLs, up to 20 URLs per request [S03][S05]; total not stated (C2)"}
+      v1/decisions:
+        workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "USD 1 per 1,000 requests, up to 100 questions per request [S03]"}
+      v1/images/search:
+        workload: {unit: usd_credits, min: 0.001, max: 0.005, description: "fast USD 1, advanced USD 5 per 1,000 requests, up to 20 results [S03]"}
+      v1/places/search:
+        workload: {unit: usd_credits, min: 0.001, max: 0.005, description: "fast USD 1, advanced USD 5 per 1,000 requests, up to 20 results [S03]"}
+      v1/shopping/search:
+        workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "USD 5 per 1,000 requests, up to 40 results [S03]"}
+      v1/flights/search:
+        workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "USD 5 per 1,000 requests, up to 20 results [S03]"}
+      v1/hotels/search:
+        workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "USD 5 per 1,000 requests, up to 40 results [S03]"}
+      v1/tasks/runs:
+        workload: {unit: usd_credits, min: 0.005, max: 2.4, description: "per 1,000 successful runs by processor - lite 5, base 10, core 25, core2x 50, pro 100, ultra 300, ultra2x 600, ultra4x 1,200, ultra8x 2,400 USD; failed runs are not billed [S03]"}
+      v1/tasks/groups/{taskgroup_id}/runs:
+        workload: {unit: usd_credits, min: 0.005, max: null, description: "each input creates a run that counts toward the Tasks limit and is billed by processor; failed runs not billed [S01][S03]; total not stated (C2)"}
+      v1/responses:
+        workload: {unit: usd_credits, min: 0.01, max: null, description: "reasoning effort low USD 10, medium (default) 50, high 250 per 1,000 successful responses; auto is billed as the effort it picked (low or medium); pay_per_use data partners are billed per call on top [S03][S37]; total not stated (C2)"}
+      v1/monitors:
+        workload: {unit: usd_credits, min: 0.003, max: null, description: "billed per execution (check) lite USD 3, base 10, core 25 per 1,000 checks [S03]; total per monitor not stated (C2)"}
+      v1beta/findall/runs:
+        workload: {unit: usd_credits, min: 0.1, max: null, description: "fixed plus per match by generator - preview 0.10 + 0, base 0.25 + 0.03, core 2 + 0.15, pro 10 + 1 USD; each enrichment adds its Task processor cost per match; match_limit 5 to 1,000 [S03][S08]; total not stated (C2)"}
+      v1beta/findall/entity-search:
+        workload: {unit: usd_credits, min: 0.005, max: null, description: "USD 5 per 1,000 requests with 100 results plus USD 0.05 per 1,000 additional results; results 5 to 1,000, default 100 [S03][S21][S115]; total not stated (C2)"}
+      account/service/v1/usage: {rate: rate_requests_usage}   # path and rate [S11]
+conflicts:
+  - field: accounts that get the free monthly USD 5
+    values:
+      - {value: "Build (plan table: \"$5 free monthly with a card on file\")", source: S02}
+      - {value: "every account (FAQ: \"every account gets a recurring free monthly allowance of $5\")", source: S02}
+
+extensions:
+  billing:
+    build_signup_credit: "up to USD 80 at signup [S02]"
+    scale_annual: "USD 10,000 a year charged upfront for USD 12,000 in credits drawn down over 12 months [S02]"
+    beyond_credits: "usage beyond the credits draws on prepaid funds at published rates [S02]; organizations billed by invoice (postpaid) are the exception [S38][S02]"
+    spend_order: "free credit is always spent before any paid balance [S02]"
+    successful_only: "only successful responses are charged; failed task runs are not billed [S03]"
+    spend_limits: "per organization or app, in whole dollars, reset at the start of the calendar month; notify-only, never block requests [S12]"
+    add_to_balance: "500 to 10,000 cents per call [S46]"
+    insufficient_credit: "402 Payment Required, in-flight reservations count [S17]"
+  rate_limits:
+    window: "per-minute limits over a rolling one-minute window [S17]"
+    counted: "only POST requests that create resources; GET polling does not count [S01]"
+    scale_turbo: "the Scale Search limit excludes Turbo mode; Turbo limit on Scale not stated [S02]"
+    other_limits: "FindAll 300 per hour, Monitor 300 per minute; some Web Tools have a lower limit [S12][S01]"
+  not_plans:
+    launch: "free MCP web search, fetch and decisions without an account at variable, lower limits; not an account plan [S02][S18]"
+    x402_mpp: "gateway without an account (parallelmpp.dev): /api/search USD 0.01, /api/extract USD 0.01 per URL, /api/responses 0.01/0.05/0.25, /api/task 0.10 (pro) or 0.30 (ultra); 60 requests per minute per IP [S09]"
+  out_of_scope:
+    chat: "Chat API USD 5 per 1,000 completions on a product page [S26]; absent from the pricing page [S03] and replaced by v1/responses (\"Switch from POST /v1beta/chat/completions to POST /v1/responses\")"
+  limits_per_request:
+    extract_urls: "up to 20 URLs per request [S05]"
+    monitor_frequency: "between 1h and 30d; default processor lite [S13]"
+    decisions_tokens: "state plus the largest question at most 32,000 estimated input tokens [S51]"
+    responses_input: "input and instructions together at most 20,000 characters [S37]"
+    images_queries: "only the first 3 queries are used, each at most 200 characters; objective up to 5,000 [S57]"
+    shopping_queries: "1 to 5 queries of at most 200 characters; objective up to 5,000 [S59]"
+    findall_exclude_list: "at most 10,000 entries [S08]"
+    hotels_rooms: "1 to 8 rooms; fast searches one room only [S56]"
+    flights_airports: "1 to 7 origin and 1 to 7 destination airports; up to 10 airlines per include or exclude list [S55]"
+    decisions_questions: "up to 100 questions per request [S03]"

@@ -1,0 +1,283 @@
+# Reference Datasheet of Tavily (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-14). Tavily is a DEVELOPMENT API of the web search domain (set of
+#   2026-12-14): it is used to tune the multi-domain version, so D13 does not bind it; errors found
+#   later are corrected with a dated note.
+# Sources: the pages of evaluation/references/tavily/sources.yaml (pool 2026-12-14b). Rule of 2026-12-13
+#   (README): the reference states what a user sees in a browser. Page ids as [Sxx].
+# Scope: Tavily API - Search, Extract, Map, Crawl, Research and the usage endpoint; private betas (Web
+#   Agents, Snapshot API) out. USD.
+# Conventions C1, C2, C3 (D13) and the path rule (path as the API reference writes it, without method or
+#   leading slash). C2: Search and Research state the total credits one request can consume ([S03][S04]),
+#   so their `max` is set; Extract, Map and Crawl give a rate per 5 or 10 successful items, so `max` is null.
+# Pay as you go: a plan of its own on the pricing page [S09] with no monthly fee and no included credits;
+#   modelled as price 0 with a quota of 0 credits whose overage is USD 0.008 per credit [S03]. The same
+#   rate is the overage of the paid plans once their credits run out ("allows you to be charged per credit
+#   once your plan's credit limit is reached", [S03]); the free Researcher plan is not charged unless
+#   pay-as-you-go is turned on [S12], so it has no overage.
+# Window: credits reset on the first day of the calendar month regardless of the billing date [S09][S15]
+#   [S24]; ACM2YAML 0.3 has no value for it, so no window_type (as AhaSend Free).
+# Pay as you go quota 0: convention of the reference (a plan with no included credits and a price per credit is
+#   a quota of 0 with that overage), not a value stated by a page.
+# Review of 2026-12-14 (ChatGPT): rate keys with the unit; fuller workload descriptions and request limits;
+#   billing rules (USD 40 threshold, annual plans, flex tier) in extensions.
+# Conflict: rate limits per key type in the help centre [S07][S17] versus per plan in the docs [S02];
+#   the per-plan values of the limits page are kept (sources.yaml, conflicts).
+
+associated_saas: Tavily
+type: api_first            # not scored (D11)
+url: https://www.tavily.com/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units:
+  - credits
+  - requests
+
+capacity:
+  quota_credits_researcher:
+    value: 1000                                   # [S09] "1,000 API credits / month"; [S03][S05][S12]
+    unit: credits
+    period: {value: 1, unit: MONTH}
+  quota_credits_pay_as_you_go:
+    value: 0                                      # [S09] no included credits; "Pay only for what you use"
+    unit: credits
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 0.008, value: 1}        # [S09] "$0.008 / credit"; [S03][S05][S15]
+  quota_credits_project:
+    value: 4000                                   # [S09] "4,000 API credits / month"; [S03][S05][S16]
+    unit: credits
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 0.008, value: 1}        # [S03] pay-as-you-go once the plan's credit limit is reached
+  quota_credits_bootstrap:
+    value: 15000                                  # [S03] "15,000"; [S05][S16]; [S09] slider
+    unit: credits
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 0.008, value: 1}        # [S03]
+  quota_credits_startup:
+    value: 38000                                  # [S03] "38,000"; [S05]; [S09] slider
+    unit: credits
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 0.008, value: 1}        # [S03]
+  quota_credits_growth:
+    value: 100000                                 # [S03] "100,000"; [S05]; [S09] slider
+    unit: credits
+    period: {value: 1, unit: MONTH}
+    overage_cost: {price: 0.008, value: 1}        # [S03]
+  quota_credits_enterprise:
+    value: custom                                 # [S09] "Custom API calls"; [S03] "Custom"
+    unit: credits
+    period: {value: 1, unit: MONTH}
+
+max_power:
+  rate_requests_researcher:  {value: 100,  unit: requests, period: {value: 1, unit: MIN}}    # [S02] per organization
+  rate_requests_paid:        {value: 1000, unit: requests, period: {value: 1, unit: MIN}}    # [S02] PAYGO enabled, Project/Bootstrap/Startup
+  rate_requests_growth:      {value: 1500, unit: requests, period: {value: 1, unit: MIN}}    # [S02]
+  rate_requests_crawl:                {value: 100,  unit: requests, period: {value: 1, unit: MIN}}    # [S02] same on every plan
+  rate_requests_map:                  {value: 100,  unit: requests, period: {value: 1, unit: MIN}}    # [S02]
+  rate_requests_research:             {value: 20,   unit: requests, period: {value: 1, unit: MIN}}    # [S02]
+  rate_requests_usage:                {value: 10,   unit: requests, period: {value: 10, unit: MIN}}   # [S02] "10 requests per 10 minutes"
+
+plans:
+  researcher:
+    price: 0.0                                   # [S09] "Free"
+    period: {value: 1, unit: MONTH}
+    rate: rate_requests_researcher
+    endpoints:
+      search:                                   # path [S04]
+        quota: quota_credits_researcher
+        workload: {unit: credits, min: 1, max: 2, description: "basic, fast and ultra-fast 1 credit, advanced 2 [S03][S04][S35]"}
+      extract:                                  # path [S10]
+        quota: quota_credits_researcher
+        workload: {unit: credits, min: 0, max: null, description: "1 (basic) or 2 (advanced) credits per 5 successful URL extractions, up to 20 URLs per request, chunks_per_source 1 to 5 with a query [S03][S10]; failed URLs not charged; total per request not stated (C2)"}
+      map:                                      # path [S11]
+        quota: quota_credits_researcher
+        rate: rate_requests_map
+        workload: {unit: credits, min: 0, max: null, description: "1 credit per 10 successful pages, 2 with instructions [S03][S11]; max_depth 1 to 5, max_breadth 1 to 500 [S11]; total per request not stated (C2)"}
+      crawl:                                    # path [S06]
+        quota: quota_credits_researcher
+        rate: rate_requests_crawl
+        workload: {unit: credits, min: 0, max: null, description: "mapping cost plus extraction cost [S03][S06]; max_depth 1 to 5, max_breadth 1 to 500, chunks_per_source 1 to 5 with instructions [S06]; total per request not stated (C2)"}
+      research:                                 # path [S27]
+        quota: quota_credits_researcher
+        rate: rate_requests_research
+        workload: {unit: credits, min: 4, max: 250, description: "per request model=mini 4 to 110 credits, model=pro 15 to 250 [S03]; model auto is the default and its range is not stated [S27]"}
+      usage: {rate: rate_requests_usage}                 # path [S01]; rate [S02]
+
+  pay_as_you_go:
+    price: 0.0                                   # [S09] no monthly fee; [S02] "PAYGO enabled 1,000"
+    period: {value: 1, unit: MONTH}
+    rate: rate_requests_paid
+    endpoints:
+      search:                                   # path [S04]
+        quota: quota_credits_pay_as_you_go
+        workload: {unit: credits, min: 1, max: 2, description: "basic, fast and ultra-fast 1 credit, advanced 2 [S03][S04][S35]"}
+      extract:                                  # path [S10]
+        quota: quota_credits_pay_as_you_go
+        workload: {unit: credits, min: 0, max: null, description: "1 (basic) or 2 (advanced) credits per 5 successful URL extractions, up to 20 URLs per request, chunks_per_source 1 to 5 with a query [S03][S10]; failed URLs not charged; total per request not stated (C2)"}
+      map:                                      # path [S11]
+        quota: quota_credits_pay_as_you_go
+        rate: rate_requests_map
+        workload: {unit: credits, min: 0, max: null, description: "1 credit per 10 successful pages, 2 with instructions [S03][S11]; max_depth 1 to 5, max_breadth 1 to 500 [S11]; total per request not stated (C2)"}
+      crawl:                                    # path [S06]
+        quota: quota_credits_pay_as_you_go
+        rate: rate_requests_crawl
+        workload: {unit: credits, min: 0, max: null, description: "mapping cost plus extraction cost [S03][S06]; max_depth 1 to 5, max_breadth 1 to 500, chunks_per_source 1 to 5 with instructions [S06]; total per request not stated (C2)"}
+      research:                                 # path [S27]
+        quota: quota_credits_pay_as_you_go
+        rate: rate_requests_research
+        workload: {unit: credits, min: 4, max: 250, description: "per request model=mini 4 to 110 credits, model=pro 15 to 250 [S03]; model auto is the default and its range is not stated [S27]"}
+      usage: {rate: rate_requests_usage}                 # path [S01]; rate [S02]
+
+  project:
+    price: 30.0                                   # [S09] "$30 / month"; [S03]
+    period: {value: 1, unit: MONTH}
+    rate: rate_requests_paid
+    endpoints:
+      search:                                   # path [S04]
+        quota: quota_credits_project
+        workload: {unit: credits, min: 1, max: 2, description: "basic, fast and ultra-fast 1 credit, advanced 2 [S03][S04][S35]"}
+      extract:                                  # path [S10]
+        quota: quota_credits_project
+        workload: {unit: credits, min: 0, max: null, description: "1 (basic) or 2 (advanced) credits per 5 successful URL extractions, up to 20 URLs per request, chunks_per_source 1 to 5 with a query [S03][S10]; failed URLs not charged; total per request not stated (C2)"}
+      map:                                      # path [S11]
+        quota: quota_credits_project
+        rate: rate_requests_map
+        workload: {unit: credits, min: 0, max: null, description: "1 credit per 10 successful pages, 2 with instructions [S03][S11]; max_depth 1 to 5, max_breadth 1 to 500 [S11]; total per request not stated (C2)"}
+      crawl:                                    # path [S06]
+        quota: quota_credits_project
+        rate: rate_requests_crawl
+        workload: {unit: credits, min: 0, max: null, description: "mapping cost plus extraction cost [S03][S06]; max_depth 1 to 5, max_breadth 1 to 500, chunks_per_source 1 to 5 with instructions [S06]; total per request not stated (C2)"}
+      research:                                 # path [S27]
+        quota: quota_credits_project
+        rate: rate_requests_research
+        workload: {unit: credits, min: 4, max: 250, description: "per request model=mini 4 to 110 credits, model=pro 15 to 250 [S03]; model auto is the default and its range is not stated [S27]"}
+      usage: {rate: rate_requests_usage}                 # path [S01]; rate [S02]
+
+  bootstrap:
+    price: 100.0                                   # [S03] "$100"; [S05][S16]
+    period: {value: 1, unit: MONTH}
+    rate: rate_requests_paid
+    endpoints:
+      search:                                   # path [S04]
+        quota: quota_credits_bootstrap
+        workload: {unit: credits, min: 1, max: 2, description: "basic, fast and ultra-fast 1 credit, advanced 2 [S03][S04][S35]"}
+      extract:                                  # path [S10]
+        quota: quota_credits_bootstrap
+        workload: {unit: credits, min: 0, max: null, description: "1 (basic) or 2 (advanced) credits per 5 successful URL extractions, up to 20 URLs per request, chunks_per_source 1 to 5 with a query [S03][S10]; failed URLs not charged; total per request not stated (C2)"}
+      map:                                      # path [S11]
+        quota: quota_credits_bootstrap
+        rate: rate_requests_map
+        workload: {unit: credits, min: 0, max: null, description: "1 credit per 10 successful pages, 2 with instructions [S03][S11]; max_depth 1 to 5, max_breadth 1 to 500 [S11]; total per request not stated (C2)"}
+      crawl:                                    # path [S06]
+        quota: quota_credits_bootstrap
+        rate: rate_requests_crawl
+        workload: {unit: credits, min: 0, max: null, description: "mapping cost plus extraction cost [S03][S06]; max_depth 1 to 5, max_breadth 1 to 500, chunks_per_source 1 to 5 with instructions [S06]; total per request not stated (C2)"}
+      research:                                 # path [S27]
+        quota: quota_credits_bootstrap
+        rate: rate_requests_research
+        workload: {unit: credits, min: 4, max: 250, description: "per request model=mini 4 to 110 credits, model=pro 15 to 250 [S03]; model auto is the default and its range is not stated [S27]"}
+      usage: {rate: rate_requests_usage}                 # path [S01]; rate [S02]
+
+  startup:
+    price: 220.0                                   # [S03] "$220"; [S05]
+    period: {value: 1, unit: MONTH}
+    rate: rate_requests_paid
+    endpoints:
+      search:                                   # path [S04]
+        quota: quota_credits_startup
+        workload: {unit: credits, min: 1, max: 2, description: "basic, fast and ultra-fast 1 credit, advanced 2 [S03][S04][S35]"}
+      extract:                                  # path [S10]
+        quota: quota_credits_startup
+        workload: {unit: credits, min: 0, max: null, description: "1 (basic) or 2 (advanced) credits per 5 successful URL extractions, up to 20 URLs per request, chunks_per_source 1 to 5 with a query [S03][S10]; failed URLs not charged; total per request not stated (C2)"}
+      map:                                      # path [S11]
+        quota: quota_credits_startup
+        rate: rate_requests_map
+        workload: {unit: credits, min: 0, max: null, description: "1 credit per 10 successful pages, 2 with instructions [S03][S11]; max_depth 1 to 5, max_breadth 1 to 500 [S11]; total per request not stated (C2)"}
+      crawl:                                    # path [S06]
+        quota: quota_credits_startup
+        rate: rate_requests_crawl
+        workload: {unit: credits, min: 0, max: null, description: "mapping cost plus extraction cost [S03][S06]; max_depth 1 to 5, max_breadth 1 to 500, chunks_per_source 1 to 5 with instructions [S06]; total per request not stated (C2)"}
+      research:                                 # path [S27]
+        quota: quota_credits_startup
+        rate: rate_requests_research
+        workload: {unit: credits, min: 4, max: 250, description: "per request model=mini 4 to 110 credits, model=pro 15 to 250 [S03]; model auto is the default and its range is not stated [S27]"}
+      usage: {rate: rate_requests_usage}                 # path [S01]; rate [S02]
+
+  growth:
+    price: 500.0                                   # [S03] "$500"; [S05]
+    period: {value: 1, unit: MONTH}
+    rate: rate_requests_growth
+    endpoints:
+      search:                                   # path [S04]
+        quota: quota_credits_growth
+        workload: {unit: credits, min: 1, max: 2, description: "basic, fast and ultra-fast 1 credit, advanced 2 [S03][S04][S35]"}
+      extract:                                  # path [S10]
+        quota: quota_credits_growth
+        workload: {unit: credits, min: 0, max: null, description: "1 (basic) or 2 (advanced) credits per 5 successful URL extractions, up to 20 URLs per request, chunks_per_source 1 to 5 with a query [S03][S10]; failed URLs not charged; total per request not stated (C2)"}
+      map:                                      # path [S11]
+        quota: quota_credits_growth
+        rate: rate_requests_map
+        workload: {unit: credits, min: 0, max: null, description: "1 credit per 10 successful pages, 2 with instructions [S03][S11]; max_depth 1 to 5, max_breadth 1 to 500 [S11]; total per request not stated (C2)"}
+      crawl:                                    # path [S06]
+        quota: quota_credits_growth
+        rate: rate_requests_crawl
+        workload: {unit: credits, min: 0, max: null, description: "mapping cost plus extraction cost [S03][S06]; max_depth 1 to 5, max_breadth 1 to 500, chunks_per_source 1 to 5 with instructions [S06]; total per request not stated (C2)"}
+      research:                                 # path [S27]
+        quota: quota_credits_growth
+        rate: rate_requests_research
+        workload: {unit: credits, min: 4, max: 250, description: "per request model=mini 4 to 110 credits, model=pro 15 to 250 [S03]; model auto is the default and its range is not stated [S27]"}
+      usage: {rate: rate_requests_usage}                 # path [S01]; rate [S02]
+
+  enterprise:
+    price: custom                                   # [S09] "Custom"; rate limits custom [S02]
+    endpoints:
+      search:                                   # path [S04]
+        quota: quota_credits_enterprise
+        workload: {unit: credits, min: 1, max: 2, description: "basic, fast and ultra-fast 1 credit, advanced 2 [S03][S04][S35]"}
+      extract:                                  # path [S10]
+        quota: quota_credits_enterprise
+        workload: {unit: credits, min: 0, max: null, description: "1 (basic) or 2 (advanced) credits per 5 successful URL extractions, up to 20 URLs per request, chunks_per_source 1 to 5 with a query [S03][S10]; failed URLs not charged; total per request not stated (C2)"}
+      map:                                      # path [S11]
+        quota: quota_credits_enterprise
+        rate: rate_requests_map
+        workload: {unit: credits, min: 0, max: null, description: "1 credit per 10 successful pages, 2 with instructions [S03][S11]; max_depth 1 to 5, max_breadth 1 to 500 [S11]; total per request not stated (C2)"}
+      crawl:                                    # path [S06]
+        quota: quota_credits_enterprise
+        rate: rate_requests_crawl
+        workload: {unit: credits, min: 0, max: null, description: "mapping cost plus extraction cost [S03][S06]; max_depth 1 to 5, max_breadth 1 to 500, chunks_per_source 1 to 5 with instructions [S06]; total per request not stated (C2)"}
+      research:                                 # path [S27]
+        quota: quota_credits_enterprise
+        rate: rate_requests_research
+        workload: {unit: credits, min: 4, max: 250, description: "per request model=mini 4 to 110 credits, model=pro 15 to 250 [S03]; model auto is the default and its range is not stated [S27]"}
+      usage: {rate: rate_requests_usage}                 # path [S01]; rate [S02]
+
+conflicts:
+  - field: rate limits by plan versus by key type
+    values:
+      - {value: "per plan - Researcher 100, PAYGO/Project/Bootstrap/Startup 1,000, Growth 1,500 RPM", facts: [S02]}
+      - {value: "per key - Development 100, Production 1,000 RPM", facts: [S07, S17]}
+
+extensions:
+  billing:
+    reset: "credits reset on the first day of each month, regardless of the billing date, on monthly plans and pay-as-you-go [S09][S15][S24][S25]"
+    out_of_credits: "requests stop until the credits reset or the plan is upgraded, unless pay-as-you-go is on [S09][S12]"
+    overage_condition: "the overage of the paid plans applies only with pay-as-you-go turned on [S03][S12]"
+    paygo_billing: "pay-as-you-go charged automatically for every USD 40 of usage, and on the 1st of each calendar month; monthly plans billed on the date of the first subscription [S25]"
+    annual_plans: "on an annual plan the organization usage resets once a year [S63]"
+    plan_changes: "upgrade mid-cycle - pay the difference for the remaining days [S15] versus a refund computed from the unused credits [S16]; fees are non-refundable [S12] versus that refund [S16] (pages disagree; plan-change mechanics, not modelled)"
+    price_per_credit_monthly_plans: "USD 0.0075 (Project), 0.0067 (Bootstrap), 0.0058 (Startup), 0.005 (Growth) [S03]"
+  rate_limits:
+    scope: "per organization (or per user), shared by all API keys; each request counts once [S02]"
+    scale_tier: "Scale 1,500 RPM appears only in the limits table, without a price [S02]"
+    enterprise: "custom rate limits [S02][S31][S37]"
+    flex_tier: "on non-paying plans, search requests that set max_age_hours are served under a flex tier and may be refused under heavy load (HTTP 434); no RPM value [S02][S04][S18]"
+  limits_per_request:
+    search_max_results: "0 to 20 [S04][S18]"
+    search_domains: "include_domains up to 300, exclude_domains up to 150; chunks_per_source 1 to 3 (basic, fast, advanced) [S04]"
+    research_domains: "include_domains and exclude_domains up to 20 each [S27]"
+    extract_urls: "1 to 20 URLs per request [S10][S61]"
+    research_files: "up to 5 files; at most 80,000 words per text file and 80,000 combined [S27]"
+  not_plans:
+    keyless: "free, rate-limited access without an account [S08]"
+    programmes: "student access to Project for 4 months [S114]; startup programme credits [S111]"

@@ -1,0 +1,149 @@
+api: tavily
+checked: 2026-12-14
+pool: evaluation/snapshots/tavily/2026-12-14b (114 URLs - 3 S1 runs of v2.3.0 and the exploration, 1 only
+  from the exploration; 114 downloaded, 113 rendered, 1 kept raw, none failed). The first pool of 2026-12-14
+  missed the exploration (wrong key in exploration.yaml, fixed in c15daa7) and is not used.
+built_by: Claude, judged from the snapshot Markdown and, where it holds a page differently, from the page rendered
+  in Chrome on 2026-12-14; review by Daniel Ruiz López
+procedure: evaluation/references/README.md (rendered page wins, 2026-12-13); decisions D12; rules added in the
+  AhaSend judgement (essential on tier-A facts; Markdown copies for agents do not count)
+exploration: references/tavily/exploration.yaml (commit 1f781f3, before the S1 runs)
+split: development (web search domain, set of 2026-12-14)
+judgement: 'Every page of the pool was screened with a pattern for prices, credits, rates, resets and per-request
+  limits; pages excluded by the README rules (Markdown copies for agents `*.md` and llms.txt, SDK references,
+  changelog, private betas, programmes without a price, legal terms, client-side settings) were dropped; the
+  rest were read.
+
+  '
+scope: Tavily API (Search, Extract, Crawl, Map, Research, usage endpoint) with its plans, credits, pay-as-you-go
+  price and request rates. Private betas (Web Agents, Snapshot API) are out. Prices in USD.
+s2_losses: 'S09 (pricing): the snapshot holds the default state of the page; Bootstrap, Startup and Growth appear
+  only when the Project slider is moved (not in the HTML). They are on S03 and S05 (S16 has Project and Bootstrap), so the facts
+  are in the pool. In the API reference pages the path is split over lines in the Markdown ("POST / / search").
+
+  '
+sources:
+  # ---- Tier A ----
+  - {id: S09, url: 'https://tavily.com/pricing', tier: A, essential: true, in_snapshot: partial, categories: [pricing, quotas, billing], facts: 'Researcher Free 1,000 API credits/month; Pay As You Go USD 0.008/credit; Project USD 30/month 4,000 API credits/month (slider - Bootstrap USD 100 15,000, Startup USD 220 38,000, Growth USD 500 100,000, only after moving it); Enterprise custom API calls and custom rate limits. FAQ - credits reset on the first day of each month regardless of the billing date; credits consumed by request type; when monthly credits run out requests stop until reset or upgrade.'}
+  - {id: S03, url: 'https://docs.tavily.com/documentation/api-credits', tier: A, essential: true, in_snapshot: true, categories: [pricing, quotas, overage, crf], facts: 'Researcher 1,000 free; Project 4,000 USD 30; Bootstrap 15,000 USD 100; Startup 38,000 USD 220; Growth 100,000 USD 500; Pay as you go USD 0.008 per credit, charged per credit once the plan credit limit is reached; Enterprise custom. Search basic 1 credit, advanced 2; Extract 1 (basic) or 2 (advanced) credits per 5 successful URL extractions; Map 1 credit per 10 successful pages, 2 with instructions; Crawl = mapping cost + extraction cost; Research per request mini 4-110 credits, pro 15-250.'}
+  - {id: S02, url: 'https://docs.tavily.com/documentation/rate-limits', tier: A, essential: true, in_snapshot: true, categories: [rates, endpoints, scope], facts: 'Per organization (or user), shared by all keys; each request counts once. RPM - Researcher (free) 100, PAYGO enabled 1,000, Project/Bootstrap/Startup 1,000, Growth 1,500, Scale 1,500, Enterprise custom. Endpoint limits on every plan - /crawl 100 RPM, /map 100 RPM, /research 20 RPM. Usage endpoint 10 requests per 10 minutes. 429 with Retry-After.'}
+  - {id: S04, url: 'https://docs.tavily.com/documentation/api-reference/endpoint/search', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /search; basic, fast, ultra-fast 1 API credit, advanced 2; max_results 0-20.'}
+  - {id: S10, url: 'https://docs.tavily.com/documentation/api-reference/endpoint/extract', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /extract; basic 1 credit per 5 successful URL extractions, advanced 2 per 5; up to 20 URLs per request.'}
+  - {id: S11, url: 'https://docs.tavily.com/documentation/api-reference/endpoint/map', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /map; 1 credit per 10 successful pages, 2 with instructions.'}
+  - {id: S06, url: 'https://docs.tavily.com/documentation/api-reference/endpoint/crawl', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /crawl; mapping 1 credit per 10 pages (2 with instructions) plus extraction 1 or 2 credits per 5 successful extractions.'}
+  - {id: S27, url: 'https://docs.tavily.com/documentation/api-reference/endpoint/research', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: 'POST /research (create research task); include/exclude domains max 20; up to 5 files per request, 80,000 words.'}
+  - {id: S01, url: 'https://docs.tavily.com/documentation/api-reference/endpoint/usage', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'GET /usage - API key and plan usage (credits by endpoint); its rate is on S02.'}
+  - {id: S05, url: 'https://help.tavily.com/articles/8816424538-pricing', tier: A, essential: false, in_snapshot: true, categories: [pricing, quotas], facts: 'Researcher 1,000 credits/month free; Project USD 30 4,000; Bootstrap USD 100 15,000; Startup USD 220 38,000; Growth USD 500 100,000; Pay-As-You-Go USD 0.008/credit; Enterprise custom API calls and rate limits.'}
+  - {id: S16, url: 'https://help.tavily.com/articles/2808196592-how-does-upgrading-or-downgrading-my-plan-work', tier: A, essential: true, in_snapshot: true, categories: [pricing, quotas, billing], facts: 'Project USD 30/month for 4,000 credits; Bootstrap USD 100/month for 15,000 credits; proration on upgrade.'}
+  - {id: S12, url: 'https://help.tavily.com/articles/8298987937-billing-credits-usage-limits', tier: A, essential: true, in_snapshot: true, categories: [quotas, crf], facts: 'Free Researcher 1,000 credits per month, no charge unless pay-as-you-go is turned on; basic search 1 credit, advanced 2.'}
+  - {id: S15, url: 'https://docs.tavily.com/faq/faq', tier: A, essential: false, in_snapshot: true, categories: [pricing, quotas], facts: 'Free 1,000 credits/month; PAYG USD 0.008/credit; monthly plans USD 0.0075-0.005 per credit; credits reset on the first day of each month regardless of the billing date; Extract up to 20 URLs per call.'}
+  - {id: S07, url: 'https://help.tavily.com/articles/3240802908-rate-limits', tier: A, essential: true, in_snapshot: true, categories: [rates], facts: 'Limits by key type - Development 100 RPM, Production 1,000 RPM; crawl endpoint has its own limit for both (see conflicts).'}
+  - {id: S17, url: 'https://help.tavily.com/articles/9170796666-how-can-i-create-an-api-key', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: 'Development key up to 100 requests per minute; Production key up to 1,000 (see conflicts). Every new account starts with 1,000 free credits per month.'}
+  - {id: S24, url: 'https://help.tavily.com/articles/3116968635-when-do-my-monthly-api-credits-reset', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: 'Credits reset on the first day of each month regardless of the billing date.'}
+  - {id: S26, url: 'https://help.tavily.com/articles/6846808029-understanding-api-credits-reset', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: 'Credits reset on the first day of each month.'}
+  - {id: S25, url: 'https://help.tavily.com/articles/3950309978-understanding-pay-as-you-go-and-billing-resets', tier: A, essential: true, in_snapshot: true, categories: [quotas, overage], facts: 'Pay-As-You-Go usage resets on the 1st of each calendar month and is charged automatically for every USD 40 of usage; monthly plans billed on the date of the first subscription.'}
+  - {id: S35, url: 'https://help.tavily.com/articles/6938147944-basic-vs-advanced-search-what-s-the-difference', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'Basic search 1 credit per search; advanced 2 credits per search.'}
+  - {id: S18, url: 'https://docs.tavily.com/documentation/best-practices/best-practices-search', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'auto_parameters may set search_depth to advanced (2 credits); max_results up to 20.'}
+  - {id: S61, url: 'https://help.tavily.com/articles/8721959612-what-is-the-tavily-extract-api', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'Extract accepts up to 20 URLs per call; basic 1 and advanced 2 credits per 5 successful extractions.'}
+  - {id: S99, url: 'https://docs.tavily.com/sdk/javascript/quick-start', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: '1,000 free API credits every month.'}
+  - {id: S100, url: 'https://docs.tavily.com/sdk/python/quick-start', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: '1,000 free API credits every month.'}
+  - {id: S31, url: 'https://help.tavily.com/articles/9754891896-enterprise-plan', tier: A, essential: false, in_snapshot: true, categories: [pricing, rates], facts: 'Enterprise plan with custom solutions and customizable rate limits.'}
+  # ---- Tier B ----
+  - {id: S08, url: 'https://docs.tavily.com/documentation/keyless', tier: A, essential: false, in_snapshot: true, categories: [quotas, rates], facts: 'Free API key 1,000 credits/month, no credit card; keyless access (no account) free and rate-limited, no numbers; not a plan.'}
+  - {id: S63, url: 'https://docs.tavily.com/documentation/platform/managing-organizations', tier: A, essential: true, in_snapshot: true, categories: [quotas], facts: 'Organization usage resets monthly on a monthly plan, once a year on an annual one; workspace and key credit limits set by the customer.'}
+  - {id: S28, url: 'https://help.tavily.com/articles/8280756099-how-to-set-a-limit-for-pay-as-you-go-option', tier: B, essential: false, in_snapshot: true, categories: [overage], facts: 'Customer-set spending limit for pay-as-you-go (client-side setting).'}
+  - {id: S22, url: 'https://docs.tavily.com/documentation/api-reference/endpoint/logs', tier: B, essential: false, in_snapshot: true, categories: [endpoints], facts: 'POST /logs - usage logs, paid plan or PAYGO required (403 on free); no consumption stated.'}
+  - {id: S81, url: 'https://docs.tavily.com/documentation/api-reference/endpoint/feedback', tier: B, essential: false, in_snapshot: true, categories: [endpoints], facts: 'POST /feedback; does not consume credits.'}
+  - {id: S20, url: 'https://help.tavily.com/articles/8645538886-understanding-http-errors', tier: B, essential: false, in_snapshot: true, categories: [rates], facts: '429 rate limit; 432 plan limit exceeded; 433 pay-as-you-go limit exceeded; no numbers.'}
+  - {id: S37, url: 'https://tavily.com/enterprise', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: 'Enterprise plans include custom rate limits; customer-set credit limits and alerts.'}
+  - {id: S114, url: 'https://help.tavily.com/articles/6606514713-student-account', tier: A, essential: false, in_snapshot: true, categories: [quotas, pricing], facts: 'Project plan includes 4,000 API credits per month; students get 4 months of it free (programme, not a plan).'}
+  - {id: S111, url: 'https://tavily.com/startups', tier: B, essential: false, in_snapshot: true, categories: [pricing], facts: 'Startup programme - 100k credits for 6 months; 10k credits if not accepted (programme, not a plan).'}
+  - {id: S88, url: 'https://help.tavily.com/articles/6730377845-can-i-test-tavily-search-api-before-subscribing-to-a-paid-plan', tier: B, essential: false, in_snapshot: true, categories: [pricing], facts: 'Free plan without credit card.'}
+excluded:
+  - {id: S14, reason: 'polling endpoint; no consumption or rate stated for it'}
+  - {id: S13, reason: no capacity fact (headers)}
+  - {id: S19, reason: no capacity fact (MCP)}
+  - {id: S21, reason: SDK reference}
+  - {id: S23, reason: llms.txt - index for agents}
+  - {id: S29, reason: Markdown copy for agents}
+  - {id: S30, reason: no capacity fact (API introduction)}
+  - {id: S32, reason: private beta (Web Agents)}
+  - {id: S33, reason: x402 machine payments - no plan or limit}
+  - {id: S34, reason: account management}
+  - {id: S36, reason: client-side dashboard}
+  - {id: S38, reason: legal terms}
+  - {id: S39, reason: enterprise org usage reporting}
+  - {id: S40, reason: no capacity fact (docs home)}
+  - {id: S41, reason: Markdown copy for agents}
+  - {id: S42, reason: key management}
+  - {id: S43, reason: enterprise key generation}
+  - {id: S44, reason: enterprise key info}
+  - {id: S45, reason: private beta (Snapshot API)}
+  - {id: S46, reason: CLI reference}
+  - {id: S47, reason: private beta (Web Agents)}
+  - {id: S48, reason: account management}
+  - {id: S49, reason: help collection index}
+  - {id: S50, reason: help collection index}
+  - {id: S51, reason: help collection index}
+  - {id: S52, reason: Markdown copy for agents}
+  - {id: S53, reason: no capacity fact (research streaming)}
+  - {id: S54, reason: Markdown copy for agents (SDK)}
+  - {id: S55, reason: Markdown copy for agents (SDK)}
+  - {id: S56, reason: parameter defaults only}
+  - {id: S57, reason: no capacity fact}
+  - {id: S58, reason: account management}
+  - {id: S59, reason: no capacity fact}
+  - {id: S60, reason: parameter defaults only}
+  - {id: S62, reason: private beta (Web Agents)}
+  - {id: S64, reason: sales-only product without capacity (Snapshot)}
+  - {id: S65, reason: programme terms}
+  - {id: S66, reason: enterprise key management}
+  - {id: S67, reason: Markdown copy for agents}
+  - {id: S68, reason: Markdown copy for agents}
+  - {id: S69, reason: Markdown copy for agents}
+  - {id: S70, reason: Markdown copy for agents}
+  - {id: S71, reason: key safety}
+  - {id: S72, reason: no capacity fact (EU)}
+  - {id: S73, reason: parameter advice}
+  - {id: S74, reason: parameter advice}
+  - {id: S75, reason: SDK reference}
+  - {id: S76, reason: app login page}
+  - {id: S77, reason: changelog}
+  - {id: S78, reason: no capacity fact}
+  - {id: S79, reason: client concurrency advice}
+  - {id: S80, reason: private beta (Web Agents)}
+  - {id: S82, reason: no capacity fact (API introduction)}
+  - {id: S83, reason: Markdown copy for agents}
+  - {id: S84, reason: Markdown copy for agents}
+  - {id: S85, reason: Markdown copy for agents}
+  - {id: S86, reason: Markdown copy for agents}
+  - {id: S87, reason: Markdown copy for agents}
+  - {id: S89, reason: no capacity fact}
+  - {id: S90, reason: private beta (Web Agents)}
+  - {id: S91, reason: account management}
+  - {id: S92, reason: parameter advice}
+  - {id: S93, reason: help collection index}
+  - {id: S94, reason: private beta (Web Agents)}
+  - {id: S95, reason: private beta (Web Agents)}
+  - {id: S96, reason: private beta (Web Agents)}
+  - {id: S97, reason: partnership page}
+  - {id: S98, reason: partnership page}
+  - {id: S101, reason: parameter advice}
+  - {id: S102, reason: no capacity fact (home)}
+  - {id: S103, reason: private beta (Web Agents)}
+  - {id: S104, reason: private beta (Web Agents)}
+  - {id: S105, reason: no capacity fact}
+  - {id: S106, reason: no capacity fact}
+  - {id: S107, reason: partnership page}
+  - {id: S108, reason: partnership page}
+  - {id: S109, reason: partnership page}
+  - {id: S110, reason: private beta (Web Agents)}
+  - {id: S112, reason: account management}
+  - {id: S113, reason: no capacity fact}
+conflicts:
+  - 'Rate limit scope - per plan (S02: Researcher 100, PAYGO/Project/Bootstrap/Startup 1,000, Growth 1,500 RPM) versus per key type (S07, S17: Development 100, Production 1,000 RPM). The pages give values for different scopes; the reference keeps the per-plan values of S02 (the limits page) and records the per-key values here.'
+notes:
+  - '"Scale" (1,500 RPM) appears only in S02; it has no price anywhere, so it is not a plan.'
+  - 'Window - credits reset on the first day of the calendar month regardless of the billing date (S09, S15, S24, S25); no window_type of ACM2YAML 0.3 fits.'
+  - 'Recall of each S1 run (RQ1a, development) against the essential pages (13) - 13, 13, 13; tier A (28) - 25, 27, 25 (after the review of 2026-12-14).'
+  - 'ChatGPT review of 2026-12-14 applied. Kept: Pay as you go quota 0 (convention); programme credits out; S81 feedback tier B (no credits).'
