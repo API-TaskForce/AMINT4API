@@ -511,3 +511,24 @@ Changes in 2.3.0.dev0:
 - Scorer D19 (aliases by content): v2.2.0 becomes SMTP2GO 0.77 ± 0.06, Postmark 0.80 ± 0.05,
   MailerSend 0.87 ± 0.05; these are the baseline of the phase.
 
+Results of 2.3.0.dev0 (three runs per API, S1 = union of the three S1 runs; F1 mean ± sd):
+
+| API | Runs (F1) | P | R | F1 | v2.2.0 (D19) | D20 rule |
+|---|---|---|---|---|---|---|
+| SMTP2GO | 0.77, 0.73, 0.81 | 0.81 | 0.73 | 0.77 ± 0.04 | 0.77 ± 0.06 | no gain |
+| Postmark | 0.74, 0.95, 0.99 | 0.93 | 0.86 | 0.89 ± 0.13 | 0.80 ± 0.05 | mean +0.09, sd up: not met |
+| MailerSend | 0.90, 0.98, 0.97 | 0.96 | 0.94 | 0.95 ± 0.04 | 0.87 ± 0.05 | met (+0.08, sd down) |
+
+Macro F1 0.87 (v2.2.0: 0.81); no API is worse on average. The two changes were measured together,
+so the gain cannot be split between them: MailerSend recovers the WhatsApp add-on and the
+email-verification endpoints (pages found by only one of its S1 runs), probably the union of S1;
+Postmark loses its `unlimited` quotas (validator) in every run. Postmark's low run (0.74) is S6
+again: the two template endpoints left out of every plan and an extra `high_volume_plans` plan.
+SMTP2GO does not gain: email/mime is in none of the three S1 runs, so the union does not add it.
+Cost per run: SMTP2GO ~$0.12, Postmark ~$0.19, MailerSend ~$0.37 (S1 not included; three passes
+of S1 add about $0.30 per run in production).
+
+Decision (14 Dec, by the author): both changes kept; the code of 2.3.0.dev0 is frozen as v2.3.0 without
+re-running (only the version string changes), so these nine runs are the development results of
+v2.3.0. Postmark's spread is reported as it is.
+
