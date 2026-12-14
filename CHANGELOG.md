@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.4.0.dev3] - unreleased
+
+Last development round of the multi-domain phase (D25).
+
+- S6: a quota that every endpoint of a plan consumes is written once at plan level (output length).
+- S6: an operation is tied to a unit by any fact about its path; paths with and without the method
+  are one operation.
+- Scorer: plan names compare with any non-alphanumeric run as one separator (all runs re-scored).
+
 ## [2.4.0.dev2] - unreleased
 
 Two corrections of D23 after its runs (D24).

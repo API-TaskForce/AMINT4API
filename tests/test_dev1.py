@@ -27,3 +27,8 @@ def test_a_free_plan_under_another_name_is_enough():
 def test_no_domain_word_is_dropped_from_units_and_path_parameters_compare_by_position():
     assert norm_unit("kind_a_messages") == "kind_a_message"
     assert norm_endpoint("v1/items/:id") == norm_endpoint("items/<item_id>") == "items/{}"
+
+
+def test_plan_names_ignore_separators():
+    from amint4api.score import norm_plan
+    assert norm_plan("AB-100") == norm_plan("ab_100") == norm_plan("Ab 100 Plan") == "ab_100"

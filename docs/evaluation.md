@@ -625,3 +625,21 @@ Domain means: email 0.85 -> 0.52, web search 0.42 -> 0.56, weather 0.24 -> 0.66;
 0.50 -> 0.58. The rule is not met (email falls by more than its standard deviation). Validity 26/27 (Tavily
 3/3, from 0/3). Causes and corrections: D24.
 
+Results of 2.4.0.dev2 (commit 1f92747; D23 scorer; a Datasheet that does not parse scores 0):
+
+| Domain | API | dev0 | dev1 | dev2 | dev2 valid |
+|---|---|---|---|---|---|
+| email | MailerSend | 0.93 | 0.87 | 0.58 +- 0.50 | 2/3 |
+| email | Postmark | 0.85 | 0.31 | 0.75 +- 0.16 | 3/3 |
+| email | SMTP2GO | 0.77 | 0.38 | 0.81 +- 0.04 | 0/3 |
+| web search | Tavily | 0.73 | 0.69 | 0.75 +- 0.17 | 3/3 |
+| web search | Linkup | 0.28 | 0.48 | 0.27 +- 0.01 | 3/3 |
+| web search | Parallel | 0.26 | 0.52 | 0.45 +- 0.07 | 2/3 |
+| weather | WeatherAPI.com | 0.46 | 0.88 | 0.82 +- 0.02 | 3/3 |
+| weather | Stormglass | 0.08 | 0.26 | 0.26 +- 0.00 | 3/3 |
+| weather | World Weather Online | 0.18 | 0.85 | 0.79 +- 0.02 | 3/3 |
+
+Domain means: email 0.71, web search 0.49, weather 0.62; mean of the domain means 0.61 (dev0 0.50,
+dev1 0.58). MailerSend run 20261214T182659Z-run was cut at the S6 output limit and does not parse (F1 0;
+the other two 0.84 and 0.90). The rule is not met with the baseline deviation of email (0.09). D25.
+

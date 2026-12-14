@@ -60,8 +60,9 @@ METHODS = re.compile(r"^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+", re.I)
 
 
 def norm_plan(p) -> str:
-    """Plan names compare without a trailing generic word "plan" ("Free Plan" is "free", D18)."""
-    s = re.sub(r"\s+", "_", str(p).strip().lower())
+    """Plan names compare without a trailing generic word "plan" ("Free Plan" is "free", D18), and
+    any run of characters other than letters and digits is one separator ("AB-1" is "ab_1", D25)."""
+    s = re.sub(r"[^a-z0-9]+", "_", str(p).strip().lower()).strip("_")
     return re.sub(r"(?<=.)_plan$", "", s)
 
 

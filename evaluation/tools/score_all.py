@@ -11,7 +11,7 @@ import statistics as st
 import sys
 
 from amint4api.config import EVALUATION_DIR
-from amint4api.score import score_files, table
+from amint4api.score import BLOCKS, score_files, table
 
 
 def _s1(run_dir, meta: dict, key: str) -> float:
@@ -34,7 +34,13 @@ def main(slug: str, version: str) -> None:
                   if (d / "datasheet.yaml").exists())
     f1 = []
     for d in runs:
-        result = score_files(d / "datasheet.yaml", reference)
+        try:
+            result = score_files(d / "datasheet.yaml", reference)
+        except Exception as exc:   # a Datasheet that does not parse is an empty answer: F1 0 (D25)
+            blocks = {b: {"tp": 0, "fp": 0, "fn": 0, "precision": None, "recall": 0.0, "f1": 0.0} for b in BLOCKS}
+            result = {"overall": {"tp": 0, "fp": 0, "fn": 0, "precision": 0.0, "recall": 0.0, "f1": 0.0},
+                      "blocks": blocks, "conflicts": {"generated": 0, "reference": 0},
+                      "parse_error": str(exc).splitlines()[0]}
         val = json.loads((d / "validation.json").read_text(encoding="utf-8"))
         meta = json.loads((d / "run.json").read_text(encoding="utf-8"))
         result.update(generated=str(d.relative_to(EVALUATION_DIR)),
