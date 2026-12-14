@@ -1,0 +1,170 @@
+# Independent exploration of Geocodio (decision D12), done before any pipeline run on this API.
+# Geocodio is an evaluation API of the held-out geocoding domain; not looked at (beyond the screening of
+# its pricing page) before v2.4.0 was frozen. No S1 run, pool, snapshot or pipeline output exists for
+# this API at the time of writing. Tier and essential are a first judgement, to be confirmed in
+# sources.yaml. Facts read as the rendered page shows them, or as text of the HTML served without
+# JavaScript (checked against the rendered page for /pricing, where they differ).
+# OPEN: criterion 2 (single product) may fail - see product_structure and issues_for_daniel.
+api: geocodio
+checked: 2026-12-14
+built_by: Claude (built-in browser of the Claude desktop app), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as AhaSend and Lettermint)
+coverage:
+  pricing_page: >
+    https://www.geocod.io/pricing (the seed https://www.geocod.io/pricing/ redirects there) rendered:
+    an Alpine.js configurator - volume / region / enrichment sentence (default "about 250,000
+    addresses in the US every month"), tabs Pay as you go / Flex / Unlimited / Enterprise, Flex sizes
+    350 / 650 / 850, Monthly / Annual, currency USD / GBP, "+ More info" panels, the comparison tables
+    (self-serve and enterprise, rows hidden behind "View more" read from the DOM), the plan finder.
+    Every tab x billing period x currency was read. Its HTML fetched without JavaScript differs (see
+    pricing_page_variants). /enterprise-pricing (the Enterprise tab) read too. The Markdown copies
+    /pricing.md and /enterprise-pricing.md are linked from /llms.txt (pages of their own, not read as
+    sources).
+  site: >
+    https://www.geocod.io/sitemap.xml - 387 URLs; /updates (96, release notes), /compare-geocoding-
+    services (7), /schedule (6), /careers and "alternative" pages excluded by path; geoids-sitemap.xml
+    (census geography data pages) excluded. 272 pages fetched (HTML without JavaScript, credentials
+    omitted), plus /docs/ (one page of ~430,000 characters, not in the sitemap). /guides (122) and
+    /code-and-coordinates (25) were fetched; only their matches on the cost pattern were read. Every
+    page screened with a credit/lookup/limit pattern after dropping lines repeated on more than four
+    pages; matches read. /llms.txt (21 KB) lists the API reference for agents.
+  path_check: >
+    Operations - GET/POST https://api.geocod.io/v2.2/geocode (single and batch, up to 10,000), /reverse,
+    /distance, /distance-matrix, /distance-jobs, /lists; MCP at https://api.geocod.io/mcp; Enterprise at
+    https://api.enterprise.geocod.io/v2.2/. Paths are in the text of /docs/ without JavaScript
+    [Probable that S2 sees them].
+  note: >
+    The device shell has no network to geocod.io; every page was read through the browser (page
+    context). No sign-in was used.
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: true   # [Probable] - decision for Daniel, see issues_for_daniel
+  plan_names_shared_across_products: true
+  description: >
+    Two plan ladders on the seed domain. Self-serve (/pricing, dash.geocod.io, api.geocod.io) -
+    Pay-as-you-go (2,500 free lookups per day, then $1/1,000), Flex 350 / 650 / 850 (credits per month
+    that roll over), Unlimited (dedicated instance, flat fee). Enterprise (/enterprise-pricing,
+    dash.enterprise.geocod.io, api.enterprise.geocod.io) - Enterprise Flex (annual only, from 500,000
+    credits/year), Enterprise Unlimited, On-Premises - with its own demo account (100 free credits),
+    dashboard, API host, prices ($2/1,000) and capacity (100 lookups/min on Enterprise Flex). The
+    names "Flex" and "Unlimited" exist in both ladders. Within each ladder, geocoding, data appends
+    ("fields") and distance draw on the same credits, so they are metrics of one Datasheet.
+pricing_page_variants: >
+  Rendered, default state - Pay-as-you-go tab, Monthly, USD, volume 250,000 US addresses/month.
+  Pay-as-you-go - 2,500 lookups free per day, forever; additional credits $1/1,000 (GBP 0.75/1,000);
+  estimate "$247.50 / month" for the default volume ("$2,970.00 / year" annual; GBP 247.50 / month and
+  GBP 2,227.50 / year); save 5% pre-purchasing credits; 1 user, 5 API keys (card) - 3 API keys (More
+  info); rate limit 1,000 lookups/min. Flex (Monthly / Annual, USD) - Flex 350: 350,000 credits/month,
+  $315/month, additional $0.90/1,000; annual 4.2 million credits/year, $3,465/year, $0.83/1,000; Flex
+  650: 650,000/month, $575, $0.88; annual 7.8 M/year, $6,325, $0.81; Flex 850: 850,000/month, $725,
+  $0.85; annual 10.2 M/year, $7,975, $0.78; credits roll over; +300,000 credits/month (+1,000,000/year)
+  per additional user (shared pool); 10 API keys. GBP - Flex monthly 245 / 445 / 545, extra 0.70 / 0.68
+  / 0.64; annual 2,695 / 4,895 / 5,995, extra 0.64 / 0.63 / 0.59. Unlimited - dedicated private
+  instance, up to 5M lookups per day, starts at $1,600/month ($16,890/year; GBP 1,200 / 12,650) +
+  $1,000/month per additional instance; Distance API credits $0.75/1,000 (GBP 0.57) on the card,
+  "billed separately at $1/1,000" in the More-info text; unlimited API keys; no rate limit.
+  Comparison table - PAYG excludes UK; rate limit 1,000/min, 1,000/min, no limit; concurrent list
+  processing 1, 1, 3; Enterprise table - Enterprise Flex 100 lookups/min, Enterprise Unlimited no rate
+  limit, On-Premises self-hosted; minimum commitment 1 year, 1 month, 1 year. Additional users -
+  $250/month or $750/year (GBP 185 / 560) per user in the More-info text, "(UK access only)" in another
+  panel. The HTML served without JavaScript holds the static texts (2,500 free per day, $1/1,000, 5M
+  lookups/day, 1,000/min, the More-info texts with $250/$750 per user and $1,000 per instance) but none
+  of the Flex sizes or plan prices, which the configurator writes. Read on 2026-12-14.
+scope: >
+  Self-serve Geocodio (Pay-as-you-go, Flex, Unlimited) with credits, free daily lookups, per-minute
+  rate limit, concurrent list processing, data appends and distance as workload, billing periods,
+  currency, additional users and instances - if the API stays in scope. Enterprise recorded only as
+  the second ladder.
+not_included_on_purpose: >
+  Security and compliance features (SOC 2, HIPAA, SSO, DPA, BAA), hosting location, data retention
+  (lists deleted after 72 hours), support levels, non-profit/academic 5% discount, data coverage by
+  country and field documentation beyond its billing rule, comparison pages, guides and articles
+  (they repeat the pricing; some quote older figures, e.g. 25,000 lookups per month for Enterprise),
+  /updates, census data pages.
+
+urls:
+  # ---- Tier A ----
+  - url: https://www.geocod.io/pricing
+    tier: A
+    essential: true
+    facts: Self-serve plans, prices, credits, rate limits and tables (see pricing_page_variants); purchased credits do not expire; volume discount from 500,000 credits; billing limit to prevent runaway lookups; PAYG usage billed on the 1st of the following month; 1 lookup = 1 credit, each data append = 1 credit, distance by matrix size and type.
+  - url: https://www.geocod.io/enterprise-pricing
+    tier: A
+    essential: true
+    facts: >
+      Enterprise ladder - Enterprise Flex annual only, 500,000 credits/year base, +400,000 credits/year
+      per additional user ($750 or GBP 625 per user/year), 10% discount on top-up credits, credits never
+      expire, 10 API keys; Enterprise Unlimited dedicated instance up to 5M lookups/day, add-on custom
+      SLA, distance needs add-on credits; On-Premises (no internet, quarterly data updates). The pricing
+      tab also shows "Starts at $8,375 / year - $5,000 base + 2,500,000 topup" and top-up credits
+      $1.80/1,000 for Enterprise Flex.
+  - url: https://www.geocod.io/docs/
+    tier: A
+    essential: true
+    facts: >
+      Each address counts as one lookup and each field append as an additional lookup per address
+      (census ACS categories each one lookup, basic census included with acs fields; a field with no
+      data is not charged; skipGeocoding bills only the appends); batch up to 10,000 lookups per request
+      including appends (reverse too); distance charged per origin-destination pair, driving distance
+      and time count double (2x straightline), addresses given instead of coordinates also count as
+      geocoding lookups; distance matrix up to 10,000 (2,500 pairs), one origin to up to 100
+      destinations; lists - 1 GB file, 10M lookups recommended per list, PAYG and Flex 1 list at a time,
+      Unlimited and Enterprise Unlimited up to 3 per instance, extra lists enqueued; OVER_QUERY_LIMIT /
+      429 for rate limit; MCP lookups billed like API lookups (Unlimited - only distance billed).
+  - url: https://www.geocod.io/geocodio-429-too-many-requests-error
+    tier: A
+    essential: true
+    facts: HTTP 429 when a PAYG account used its 2,500 free lookups of the day with no credit card, or reached its configured usage limit; usage billed monthly on the 1st.
+  - url: https://www.geocod.io/distance-matrix-api-pricing-comparison
+    tier: A
+    essential: false
+    facts: Distance 1 credit per pair straightline, 2 credits per pair driving; $1/1,000 self-serve, $2/1,000 Enterprise; 2,500 free credits/day shared across all Geocodio products.
+  - url: https://www.geocod.io/free-geocoding
+    tier: A
+    essential: false
+    facts: 2,500 free lookups daily, no credit card; commercial use allowed on the free tier.
+  - url: https://www.geocod.io/au-nz
+    tier: A
+    essential: false
+    facts: Australia and New Zealand at A$1.50 per 1,000 lookups, first 2,500 per day free; batches up to 10,000; Lists API up to 10M lookups.
+  - url: https://www.geocod.io/add-congressional-districts-to-latitude-longitude-coordinates
+    tier: A
+    essential: false
+    facts: Results billed as geocode + congressional district info, two lookups per address (same rule on the other append landing pages - ZIP+4, ACS economics, FFIEC).
+  - url: https://www.geocod.io/api
+    tier: A
+    essential: false
+    facts: Unlimited - dedicated instance, no rate limits, no per-lookup charges for geocoding or data enrichment; at least 3,000 lookups per minute per instance with batch processing.
+  - url: https://www.geocod.io/contact-enterprise-sales
+    tier: A
+    essential: false
+    facts: Enterprise demo account with 100 free lookup credits.
+
+  # ---- Tier B ----
+  - url: https://www.geocod.io/healthcare
+    tier: B
+    facts: Enterprise - "25,000 lookups per month" included, then $2/1,000 (contradicts the 500,000 credits/year of /enterprise-pricing).
+  - url: https://www.geocod.io/academia
+    tier: B
+    facts: 2,500 free lookups per day; flat-rate plan "200,000 lookups per hour" per instance.
+  - url: https://www.geocod.io/geo-analytics
+    tier: B
+    facts: Unlimited single instance "up to 4.8 million lookups per day" (vs 5M on /pricing).
+
+conflicts_seen:   # recorded for the reference; not resolved here
+  - API keys on PAYG - 5 (card) vs 3 (More info).
+  - Distance API credits on Unlimited - $0.75/1,000 (card) vs $1/1,000 (More info text).
+  - Additional users - "+300,000 credits/month per user" (Flex card) vs "$250/month per additional user" (More info), and "(UK access only)" in another panel.
+  - Unlimited capacity - 5M lookups/day (pricing), 4.8M/day (geo-analytics), 200,000/hour (academia), at least 3,000/min (api).
+  - Enterprise Flex - 500,000 credits/year base (enterprise-pricing), "$5,000 base + 2,500,000 topup" from $8,375/year (pricing tab), "25,000 lookups per month" (healthcare page).
+  - GBP PAYG estimate - GBP 247.50 / month (same number as in USD) vs GBP 2,227.50 / year.
+  - Concurrency (criterion 6) - "concurrent list processing" 1 / 1 / 3 is a plan limit (lists only, not API requests). Criterion 6 may fail for the Lists API [Probable that it is minor].
+
+issues_for_daniel:   # decisions not taken here
+  - >
+    Criterion 2 (single product). Self-serve and Enterprise are two ladders bought separately, each
+    with its own capacity, account, dashboard and API host, and both on the seed domain - the rule of
+    apis.yaml calls this multi-product. If confirmed, Geocodio leaves the test set as a finding (like
+    Mailgun) and geocoding keeps 2 APIs (allowed by the calendar cut "geocodificación a 2 APIs"); or the
+    reference covers only the self-serve ladder, stated before any run.
+  - Concurrent list processing (1 / 1 / 3) is a plan limit that ACM2YAML 0.3 cannot represent (criterion 6); it affects only the Lists API.
+  - Pay-as-you-go has a daily free allowance and monthly billing of usage - quota per day plus PAYG price per 1,000; same pattern as the PAYG = price 0 rule of D23.
