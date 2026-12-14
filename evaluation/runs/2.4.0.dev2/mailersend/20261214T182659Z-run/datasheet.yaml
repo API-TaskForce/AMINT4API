@@ -1,0 +1,552 @@
+associated_saas: MailerSend
+type: null  # no fact states the SaaS type
+url: https://www.mailersend.com/pricing
+syntax_version: 0.3
+date: 2026-12-13
+currency: USD  # main currency of the plan prices (F221, F234, F242)
+consumption_units:
+  - emails                       # emails sent through send endpoints (F075, F068, F107, F090)
+  - requests                     # API requests counted against the daily quota (F073, F074)
+  - sms                          # SMS messages / segments sent (F134, F284, F298, F342, F343)
+  - whatsapp_messages            # WhatsApp messages created by a send request (F170, F258)
+  - email_verification_credits   # credits, 1 per verified email address (F072, F340)
+
+capacity:
+  quota_emails_monthly_free:
+    value: 500  # F268, F269, F216
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F268
+  quota_emails_monthly_hobby:
+    value: 5000  # F275
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F275
+    overage_cost: {price: 1.5, value: 1000}  # F193, F192 (chosen value, conflict listed)
+  quota_emails_monthly_starter:
+    value: 50000  # F295, F300 (chosen value, conflict listed)
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F300
+    overage_cost: {price: 1.3, value: 1000}  # F208, F204 (chosen value, conflict listed)
+  quota_emails_monthly_professional:
+    value: 50000  # F282, F288 (chosen value, conflict listed)
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F288
+    overage_cost: {price: 1.3, value: 1000}  # F200, F196 (chosen value, conflict listed)
+  quota_requests_daily_free:
+    value: 100  # F270, F326
+    unit: requests
+    period: {value: 1, unit: DAY}  # F270
+    window_type: fixed_utc_midnight  # F073
+  quota_requests_daily_hobby:
+    value: 1000  # F276, F328
+    unit: requests
+    period: {value: 1, unit: DAY}  # F276
+    window_type: fixed_utc_midnight  # F276, F073
+  quota_requests_daily_starter:
+    value: 100000  # F297, F337
+    unit: requests
+    period: {value: 1, unit: DAY}  # F297
+    window_type: fixed_utc_midnight  # F297, F073
+  quota_requests_daily_professional:
+    value: 500000  # F283, F331
+    unit: requests
+    period: {value: 1, unit: DAY}  # F283
+    window_type: fixed_utc_midnight  # F283, F073
+  quota_requests_daily_enterprise:
+    value: 500000  # F265
+    unit: requests
+    period: {value: 1, unit: DAY}  # F265
+    window_type: fixed_utc_midnight  # F265, F073
+  quota_sms_monthly_starter:
+    value: 100  # F298
+    unit: sms
+    period: {value: 1, unit: MONTH}  # F298
+    overage_cost: {price: 1.4, value: 100}  # F207
+  quota_sms_monthly_professional:
+    value: 150  # F284
+    unit: sms
+    period: {value: 1, unit: MONTH}  # F284
+    overage_cost: {price: 1.4, value: 100}  # F199
+  quota_whatsapp_messages_addon_small:
+    value: 1000  # F255, F258
+    unit: whatsapp_messages
+    period: {value: 1, unit: MONTH}  # F258
+    window_type: fixed_billing_cycle  # F258
+    overage_cost: {price: 2.5, value: 1000}  # F184, F187
+  quota_whatsapp_messages_addon_medium:
+    value: 10000  # F256, F259
+    unit: whatsapp_messages
+    period: {value: 1, unit: MONTH}  # F259
+    window_type: fixed_billing_cycle  # F259
+    overage_cost: {price: 0.5, value: 1000}  # F183, F186
+  quota_whatsapp_messages_addon_large:
+    value: 50000  # F257, F260
+    unit: whatsapp_messages
+    period: {value: 1, unit: MONTH}  # F260
+    window_type: fixed_billing_cycle  # F260
+    overage_cost: {price: 0.2, value: 1000}  # F185, F188
+
+max_power:
+  rate_requests_default:
+    value: 60  # F307, F313, F316
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_email_endpoints:
+    value: 120  # F305, F321, F322, F304
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_under_review_email:
+    value: 10  # F306
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_under_review_bulk_email:
+    value: 1  # F303
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_bulk_email_hobby:
+    value: 10  # F327, F329
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_bulk_email_starter:
+    value: 15  # F336, F338
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_bulk_email_professional:
+    value: 30  # F330, F333, F334
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_bulk_email_enterprise:
+    value: 60  # F323, F324
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_shared_activity_emails:
+    value: 10  # F311, F312 (shared by both endpoints)
+    unit: requests
+    period: {value: 1, unit: MIN}
+
+plans:
+  Free:
+    price: 0  # F216, F217, F218
+    period: {value: 1, unit: MONTH}  # F216
+    quota: quota_emails_monthly_free  # F268
+    endpoints:
+      /*: {rate: rate_requests_default}  # F307
+      /analytics: {quota: quota_requests_daily_free, workload: &wreq {unit: requests, min: 1, max: 1}}  # F077
+      /v1/account: {quota: quota_requests_daily_free, workload: *wreq}  # F078
+      /v1/activities/{activity_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F079
+      /v1/activity: {quota: quota_requests_daily_free, rate: rate_requests_shared_activity_emails, workload: *wreq}  # F080, F311
+      /v1/activity/{domain_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F081
+      /v1/analytics/country: {quota: quota_requests_daily_free, workload: *wreq}  # F082
+      /v1/analytics/date: {quota: quota_requests_daily_free, workload: *wreq}  # F083
+      /v1/analytics/ua-name: {quota: quota_requests_daily_free, workload: *wreq}  # F084
+      /v1/analytics/ua-type: {quota: quota_requests_daily_free, workload: *wreq}  # F085
+      /v1/blocklist-monitoring: {quota: quota_requests_daily_free, workload: *wreq}  # F087
+      /v1/blocklist-monitoring/{monitor_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F088
+      /v1/dmarc-monitoring: {quota: quota_requests_daily_free, workload: *wreq}  # F093
+      /v1/dmarc-monitoring/{monitor_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F094
+      /v1/dmarc-monitoring/{monitor_id}/favorite/{ip}: {quota: quota_requests_daily_free, workload: *wreq}  # F095
+      /v1/dmarc-monitoring/{monitor_id}/report: {quota: quota_requests_daily_free, workload: *wreq}  # F096
+      /v1/dmarc-monitoring/{monitor_id}/report-sources: {quota: quota_requests_daily_free, workload: *wreq}  # F097
+      /v1/dmarc-monitoring/{monitor_id}/report/{ip}: {quota: quota_requests_daily_free, workload: *wreq}  # F098
+      /v1/domains: {quota: quota_requests_daily_free, workload: *wreq}  # F099
+      /v1/domains/{domain_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F100
+      /v1/domains/{domain_id}/dns-records: {quota: quota_requests_daily_free, workload: *wreq}  # F101
+      /v1/domains/{domain_id}/recipients: {quota: quota_requests_daily_free, workload: *wreq}  # F102
+      /v1/domains/{domain_id}/settings: {quota: quota_requests_daily_free, workload: *wreq}  # F103
+      /v1/domains/{domain_id}/smtp-users: {quota: quota_requests_daily_free, workload: *wreq}  # F104
+      /v1/domains/{domain_id}/smtp-users/{smtp_user_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F105
+      /v1/domains/{domain_id}/verify: {quota: quota_requests_daily_free, workload: *wreq}  # F106
+      /v1/email:  # F107, F108, F075
+        quota: [quota_requests_daily_free, quota_emails_monthly_free]  # F107, F268
+        rate: rate_requests_email_endpoints  # F321, F322
+        workload: {unit: emails, min: 1, max: null, description: "one email object per request; recipient limits in extensions (F352, F364)"}  # F075, F357
+        under_review_reputation: {rate: rate_requests_under_review_email}  # F306
+      /v1/email/{email_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F116
+      /v1/emails: {quota: quota_requests_daily_free, rate: rate_requests_shared_activity_emails, workload: *wreq}  # F117, F312
+      /v1/email-verification: {quota: quota_requests_daily_free, workload: *wreq}  # F109
+      /v1/email-verification/verify:  # F110
+        quota: quota_requests_daily_free  # F270
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "1 credit per email address"}  # F072, F340
+      /v1/email-verification/verify-async:  # F111
+        quota: quota_requests_daily_free  # F270
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "1 credit per email address; up to 10000 items per request in extensions"}  # F072, F341, F367
+      /v1/email-verification/verify-async/{email_verification_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F112
+      /v1/email-verification/{email_verification_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F113
+      /v1/email-verification/{email_verification_id}/results: {quota: quota_requests_daily_free, workload: *wreq}  # F114
+      /v1/email-verification/{email_verification_id}/verify:  # F115
+        quota: quota_requests_daily_free  # F270
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "1 credit per email address"}  # F072
+      /v1/identities: {quota: quota_requests_daily_free, workload: *wreq}  # F118
+      /v1/identities/email/{email}: {quota: quota_requests_daily_free, workload: *wreq}  # F119
+      /v1/identities/{identity_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F120
+      /v1/identities/{identity_id}/resend: {quota: quota_requests_daily_free, workload: *wreq}  # F121
+      /v1/inbound: {quota: quota_requests_daily_free, workload: *wreq}  # F122
+      /v1/inbound/{inbound_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F123
+      /v1/invites: {quota: quota_requests_daily_free, workload: *wreq}  # F124
+      /v1/invites/{invite_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F125
+      /v1/invites/{invite_id}/resend: {quota: quota_requests_daily_free, workload: *wreq}  # F126
+      /v1/message-schedules: {quota: quota_requests_daily_free, workload: *wreq}  # F127
+      /v1/message-schedules/{message_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F128
+      /v1/messages: {quota: quota_requests_daily_free, workload: *wreq}  # F129
+      /v1/messages/{message_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F130
+      /v1/recipients: {quota: quota_requests_daily_free, workload: *wreq}  # F131
+      /v1/recipients/{recipient_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F132
+      /v1/sms-activity: {quota: quota_requests_daily_free, workload: *wreq}  # F135
+      /v1/sms-inbounds: {quota: quota_requests_daily_free, workload: *wreq}  # F136
+      /v1/sms-inbounds/{sms_inbound_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F137
+      /v1/sms-messages: {quota: quota_requests_daily_free, workload: *wreq}  # F138
+      /v1/sms-messages/{sms_message_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F139
+      /v1/sms-numbers: {quota: quota_requests_daily_free, workload: *wreq}  # F140
+      /v1/sms-numbers/{sms_number_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F141
+      /v1/sms-recipients: {quota: quota_requests_daily_free, workload: *wreq}  # F142
+      /v1/sms-recipients/{sms_recipient_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F143
+      /v1/sms-webhooks: {quota: quota_requests_daily_free, workload: *wreq}  # F144
+      /v1/sms-webhooks/{sms_webhook_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F145
+      /v1/suppressions/blocklist: {quota: quota_requests_daily_free, workload: *wreq}  # F146
+      /v1/suppressions/hard-bounces: {quota: quota_requests_daily_free, workload: *wreq}  # F147
+      /v1/suppressions/on-hold-list: {quota: quota_requests_daily_free, workload: *wreq}  # F148
+      /v1/suppressions/spam-complaints: {quota: quota_requests_daily_free, workload: *wreq}  # F149
+      /v1/suppressions/unsubscribes: {quota: quota_requests_daily_free, workload: *wreq}  # F150
+      /v1/templates: {quota: quota_requests_daily_free, workload: *wreq}  # F151
+      /v1/templates/{template_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F152
+      /v1/token: {quota: quota_requests_daily_free, workload: *wreq}  # F153, F175, F177
+      /v1/token/{token_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F154, F174, F176, F178
+      /v1/token/{token_id}/settings: {quota: quota_requests_daily_free, workload: *wreq}  # F155, F179
+      /v1/users: {quota: quota_requests_daily_free, workload: *wreq}  # F156
+      /v1/users/{user_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F157
+      /v1/webhooks: {quota: quota_requests_daily_free, workload: *wreq}  # F158
+      /v1/webhooks/{webhook_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F159
+      /v1/whatsapp/activities: {quota: quota_requests_daily_free, workload: *wreq}  # F160
+      /v1/whatsapp/inbound-messages: {quota: quota_requests_daily_free, workload: *wreq}  # F161
+      /v1/whatsapp/inbound-messages/{inbound_message_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F162
+      /v1/whatsapp/items: {quota: quota_requests_daily_free, workload: *wreq}  # F163
+      /v1/whatsapp/items/{item_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F164
+      /v1/whatsapp/messages: {quota: quota_requests_daily_free, workload: *wreq}  # F165
+      /v1/whatsapp/messages/{message_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F166
+      /v1/whatsapp/recipients: {quota: quota_requests_daily_free, workload: *wreq}  # F167
+      /v1/whatsapp/recipients/{recipient_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F168
+      /v1/whatsapp/templates: {quota: quota_requests_daily_free, workload: *wreq}  # F172
+      /v1/whatsapp/templates/{template_id}: {quota: quota_requests_daily_free, workload: *wreq}  # F173
+      /v1/sms: {quota: quota_requests_daily_free, workload: *wreq}  # F133, F134 (no SMS allowance on Free, see extensions)
+
+  Hobby:
+    price: 7  # F221, F230 (chosen value, conflict listed)
+    period: {value: 1, unit: MONTH}  # F221
+    quota: quota_emails_monthly_hobby  # F275
+    endpoints:
+      /*: {rate: rate_requests_default}  # F307
+      /analytics: {quota: quota_requests_daily_hobby, workload: *wreq}  # F077
+      /v1/account: {quota: quota_requests_daily_hobby, workload: *wreq}  # F078
+      /v1/activities/{activity_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F079
+      /v1/activity: {quota: quota_requests_daily_hobby, rate: rate_requests_shared_activity_emails, workload: *wreq}  # F080, F311
+      /v1/activity/{domain_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F081
+      /v1/analytics/country: {quota: quota_requests_daily_hobby, workload: *wreq}  # F082
+      /v1/analytics/date: {quota: quota_requests_daily_hobby, workload: *wreq}  # F083
+      /v1/analytics/ua-name: {quota: quota_requests_daily_hobby, workload: *wreq}  # F084
+      /v1/analytics/ua-type: {quota: quota_requests_daily_hobby, workload: *wreq}  # F085
+      /v1/blocklist-monitoring: {quota: quota_requests_daily_hobby, workload: *wreq}  # F087
+      /v1/blocklist-monitoring/{monitor_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F088
+      /v1/bulk-email:  # F090, F089, F091
+        quota: quota_requests_daily_hobby  # F276
+        rate: rate_requests_bulk_email_hobby  # F327, F329
+        workload: {unit: emails, min: 1, max: null, description: "500 email objects per request per F389/F395/F400; 35000 emails per request per F401 (conflict listed)"}  # F395, F400, F401
+        under_review_reputation: {rate: rate_requests_under_review_bulk_email}  # F303
+      /v1/bulk-email/{bulk_email_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F092
+      /v1/dmarc-monitoring: {quota: quota_requests_daily_hobby, workload: *wreq}  # F093
+      /v1/dmarc-monitoring/{monitor_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F094
+      /v1/dmarc-monitoring/{monitor_id}/favorite/{ip}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F095
+      /v1/dmarc-monitoring/{monitor_id}/report: {quota: quota_requests_daily_hobby, workload: *wreq}  # F096
+      /v1/dmarc-monitoring/{monitor_id}/report-sources: {quota: quota_requests_daily_hobby, workload: *wreq}  # F097
+      /v1/dmarc-monitoring/{monitor_id}/report/{ip}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F098
+      /v1/domains: {quota: quota_requests_daily_hobby, workload: *wreq}  # F099
+      /v1/domains/{domain_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F100
+      /v1/domains/{domain_id}/dns-records: {quota: quota_requests_daily_hobby, workload: *wreq}  # F101
+      /v1/domains/{domain_id}/recipients: {quota: quota_requests_daily_hobby, workload: *wreq}  # F102
+      /v1/domains/{domain_id}/settings: {quota: quota_requests_daily_hobby, workload: *wreq}  # F103
+      /v1/domains/{domain_id}/smtp-users: {quota: quota_requests_daily_hobby, workload: *wreq}  # F104
+      /v1/domains/{domain_id}/smtp-users/{smtp_user_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F105
+      /v1/domains/{domain_id}/verify: {quota: quota_requests_daily_hobby, workload: *wreq}  # F106
+      /v1/email:  # F107, F108, F075
+        quota: [quota_requests_daily_hobby, quota_emails_monthly_hobby]  # F107, F275
+        rate: rate_requests_email_endpoints  # F321, F322
+        workload: {unit: emails, min: 1, max: null, description: "one email object per request; recipient limits in extensions"}  # F075, F357
+        under_review_reputation: {rate: rate_requests_under_review_email}  # F306
+      /v1/email/{email_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F116
+      /v1/emails: {quota: quota_requests_daily_hobby, rate: rate_requests_shared_activity_emails, workload: *wreq}  # F117, F312
+      /v1/email-verification: {quota: quota_requests_daily_hobby, workload: *wreq}  # F109
+      /v1/email-verification/verify:  # F110
+        quota: quota_requests_daily_hobby  # F276
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "1 credit per email address"}  # F072, F340
+      /v1/email-verification/verify-async:  # F111
+        quota: quota_requests_daily_hobby  # F276
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "1 credit per email address"}  # F072, F341
+      /v1/email-verification/verify-async/{email_verification_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F112
+      /v1/email-verification/{email_verification_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F113
+      /v1/email-verification/{email_verification_id}/results: {quota: quota_requests_daily_hobby, workload: *wreq}  # F114
+      /v1/email-verification/{email_verification_id}/verify:  # F115
+        quota: quota_requests_daily_hobby  # F276
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "1 credit per email address"}  # F072
+      /v1/identities: {quota: quota_requests_daily_hobby, workload: *wreq}  # F118
+      /v1/identities/email/{email}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F119
+      /v1/identities/{identity_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F120
+      /v1/identities/{identity_id}/resend: {quota: quota_requests_daily_hobby, workload: *wreq}  # F121
+      /v1/inbound: {quota: quota_requests_daily_hobby, workload: *wreq}  # F122
+      /v1/inbound/{inbound_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F123
+      /v1/invites: {quota: quota_requests_daily_hobby, workload: *wreq}  # F124
+      /v1/invites/{invite_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F125
+      /v1/invites/{invite_id}/resend: {quota: quota_requests_daily_hobby, workload: *wreq}  # F126
+      /v1/message-schedules: {quota: quota_requests_daily_hobby, workload: *wreq}  # F127
+      /v1/message-schedules/{message_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F128
+      /v1/messages: {quota: quota_requests_daily_hobby, workload: *wreq}  # F129
+      /v1/messages/{message_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F130
+      /v1/recipients: {quota: quota_requests_daily_hobby, workload: *wreq}  # F131
+      /v1/recipients/{recipient_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F132
+      /v1/sms-activity: {quota: quota_requests_daily_hobby, workload: *wreq}  # F135
+      /v1/sms-inbounds: {quota: quota_requests_daily_hobby, workload: *wreq}  # F136
+      /v1/sms-inbounds/{sms_inbound_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F137
+      /v1/sms-messages: {quota: quota_requests_daily_hobby, workload: *wreq}  # F138
+      /v1/sms-messages/{sms_message_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F139
+      /v1/sms-numbers: {quota: quota_requests_daily_hobby, workload: *wreq}  # F140
+      /v1/sms-numbers/{sms_number_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F141
+      /v1/sms-recipients: {quota: quota_requests_daily_hobby, workload: *wreq}  # F142
+      /v1/sms-recipients/{sms_recipient_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F143
+      /v1/sms-webhooks: {quota: quota_requests_daily_hobby, workload: *wreq}  # F144
+      /v1/sms-webhooks/{sms_webhook_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F145
+      /v1/suppressions/blocklist: {quota: quota_requests_daily_hobby, workload: *wreq}  # F146
+      /v1/suppressions/hard-bounces: {quota: quota_requests_daily_hobby, workload: *wreq}  # F147
+      /v1/suppressions/on-hold-list: {quota: quota_requests_daily_hobby, workload: *wreq}  # F148
+      /v1/suppressions/spam-complaints: {quota: quota_requests_daily_hobby, workload: *wreq}  # F149
+      /v1/suppressions/unsubscribes: {quota: quota_requests_daily_hobby, workload: *wreq}  # F150
+      /v1/templates: {quota: quota_requests_daily_hobby, workload: *wreq}  # F151
+      /v1/templates/{template_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F152
+      /v1/token: {quota: quota_requests_daily_hobby, workload: *wreq}  # F153, F175, F177
+      /v1/token/{token_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F154, F174, F176, F178
+      /v1/token/{token_id}/settings: {quota: quota_requests_daily_hobby, workload: *wreq}  # F155, F179
+      /v1/users: {quota: quota_requests_daily_hobby, workload: *wreq}  # F156
+      /v1/users/{user_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F157
+      /v1/webhooks: {quota: quota_requests_daily_hobby, workload: *wreq}  # F158
+      /v1/webhooks/{webhook_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F159
+      /v1/whatsapp/activities: {quota: quota_requests_daily_hobby, workload: *wreq}  # F160
+      /v1/whatsapp/inbound-messages: {quota: quota_requests_daily_hobby, workload: *wreq}  # F161
+      /v1/whatsapp/inbound-messages/{inbound_message_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F162
+      /v1/whatsapp/items: {quota: quota_requests_daily_hobby, workload: *wreq}  # F163
+      /v1/whatsapp/items/{item_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F164
+      /v1/whatsapp/messages: {quota: quota_requests_daily_hobby, workload: *wreq}  # F165
+      /v1/whatsapp/messages/{message_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F166
+      /v1/whatsapp/recipients: {quota: quota_requests_daily_hobby, workload: *wreq}  # F167
+      /v1/whatsapp/recipients/{recipient_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F168
+      /v1/whatsapp/send:  # F170, F171, F169
+        quota: [quota_requests_daily_hobby, quota_whatsapp_messages_addon_small, quota_whatsapp_messages_addon_medium, quota_whatsapp_messages_addon_large]  # F255-F257; one add-on bundle is bought, not all
+        workload: {unit: whatsapp_messages, min: 1, max: 1, description: "one request creates one message; up to 10 recipients (F379)"}  # F170, F379
+      /v1/whatsapp/templates: {quota: quota_requests_daily_hobby, workload: *wreq}  # F172
+      /v1/whatsapp/templates/{template_id}: {quota: quota_requests_daily_hobby, workload: *wreq}  # F173
+
+  Starter:
+    price: 35  # F242
+    period: {value: 1, unit: MONTH}  # F242
+    quota: quota_emails_monthly_starter  # F300
+    endpoints:
+      /*: {rate: rate_requests_default}  # F307
+      /analytics: {quota: quota_requests_daily_starter, workload: *wreq}  # F077
+      /v1/account: {quota: quota_requests_daily_starter, workload: *wreq}  # F078
+      /v1/activities/{activity_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F079
+      /v1/activity: {quota: quota_requests_daily_starter, rate: rate_requests_shared_activity_emails, workload: *wreq}  # F080, F311
+      /v1/activity/{domain_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F081
+      /v1/analytics/country: {quota: quota_requests_daily_starter, workload: *wreq}  # F082
+      /v1/analytics/date: {quota: quota_requests_daily_starter, workload: *wreq}  # F083
+      /v1/analytics/ua-name: {quota: quota_requests_daily_starter, workload: *wreq}  # F084
+      /v1/analytics/ua-type: {quota: quota_requests_daily_starter, workload: *wreq}  # F085
+      /v1/blocklist-monitoring: {quota: quota_requests_daily_starter, workload: *wreq}  # F087
+      /v1/blocklist-monitoring/{monitor_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F088
+      /v1/bulk-email:  # F090, F089, F091
+        quota: quota_requests_daily_starter  # F297
+        rate: rate_requests_bulk_email_starter  # F336, F338
+        workload: {unit: emails, min: 1, max: null, description: "500 email objects per request per F389/F395/F412; 35000 emails per request per F418 (conflict listed)"}  # F412, F417, F418
+        under_review_reputation: {rate: rate_requests_under_review_bulk_email}  # F303
+      /v1/bulk-email/{bulk_email_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F092
+      /v1/dmarc-monitoring: {quota: quota_requests_daily_starter, workload: *wreq}  # F093
+      /v1/dmarc-monitoring/{monitor_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F094
+      /v1/dmarc-monitoring/{monitor_id}/favorite/{ip}: {quota: quota_requests_daily_starter, workload: *wreq}  # F095
+      /v1/dmarc-monitoring/{monitor_id}/report: {quota: quota_requests_daily_starter, workload: *wreq}  # F096
+      /v1/dmarc-monitoring/{monitor_id}/report-sources: {quota: quota_requests_daily_starter, workload: *wreq}  # F097
+      /v1/dmarc-monitoring/{monitor_id}/report/{ip}: {quota: quota_requests_daily_starter, workload: *wreq}  # F098
+      /v1/domains: {quota: quota_requests_daily_starter, workload: *wreq}  # F099
+      /v1/domains/{domain_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F100
+      /v1/domains/{domain_id}/dns-records: {quota: quota_requests_daily_starter, workload: *wreq}  # F101
+      /v1/domains/{domain_id}/recipients: {quota: quota_requests_daily_starter, workload: *wreq}  # F102
+      /v1/domains/{domain_id}/settings: {quota: quota_requests_daily_starter, workload: *wreq}  # F103
+      /v1/domains/{domain_id}/smtp-users: {quota: quota_requests_daily_starter, workload: *wreq}  # F104
+      /v1/domains/{domain_id}/smtp-users/{smtp_user_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F105
+      /v1/domains/{domain_id}/verify: {quota: quota_requests_daily_starter, workload: *wreq}  # F106
+      /v1/email:  # F107, F108, F075
+        quota: [quota_requests_daily_starter, quota_emails_monthly_starter]  # F107, F300
+        rate: rate_requests_email_endpoints  # F321, F322
+        workload: {unit: emails, min: 1, max: null, description: "one email object per request; recipient limits in extensions"}  # F075, F357
+        under_review_reputation: {rate: rate_requests_under_review_email}  # F306
+      /v1/email/{email_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F116
+      /v1/emails: {quota: quota_requests_daily_starter, rate: rate_requests_shared_activity_emails, workload: *wreq}  # F117, F312
+      /v1/email-verification: {quota: quota_requests_daily_starter, workload: *wreq}  # F109
+      /v1/email-verification/verify:  # F110
+        quota: quota_requests_daily_starter  # F297
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "1 credit per email address"}  # F072, F340
+      /v1/email-verification/verify-async:  # F111
+        quota: quota_requests_daily_starter  # F297
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "1 credit per email address"}  # F072, F341
+      /v1/email-verification/verify-async/{email_verification_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F112
+      /v1/email-verification/{email_verification_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F113
+      /v1/email-verification/{email_verification_id}/results: {quota: quota_requests_daily_starter, workload: *wreq}  # F114
+      /v1/email-verification/{email_verification_id}/verify:  # F115
+        quota: quota_requests_daily_starter  # F297
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "1 credit per email address"}  # F072
+      /v1/identities: {quota: quota_requests_daily_starter, workload: *wreq}  # F118
+      /v1/identities/email/{email}: {quota: quota_requests_daily_starter, workload: *wreq}  # F119
+      /v1/identities/{identity_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F120
+      /v1/identities/{identity_id}/resend: {quota: quota_requests_daily_starter, workload: *wreq}  # F121
+      /v1/inbound: {quota: quota_requests_daily_starter, workload: *wreq}  # F122
+      /v1/inbound/{inbound_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F123
+      /v1/invites: {quota: quota_requests_daily_starter, workload: *wreq}  # F124
+      /v1/invites/{invite_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F125
+      /v1/invites/{invite_id}/resend: {quota: quota_requests_daily_starter, workload: *wreq}  # F126
+      /v1/message-schedules: {quota: quota_requests_daily_starter, workload: *wreq}  # F127
+      /v1/message-schedules/{message_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F128
+      /v1/messages: {quota: quota_requests_daily_starter, workload: *wreq}  # F129
+      /v1/messages/{message_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F130
+      /v1/recipients: {quota: quota_requests_daily_starter, workload: *wreq}  # F131
+      /v1/recipients/{recipient_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F132
+      /v1/sms:  # F133, F134, F342, F343
+        quota: [quota_requests_daily_starter, quota_sms_monthly_starter]  # F297, F298
+        workload: {unit: sms, min: null, max: null, description: "segments per message: 3 in GSM-7, 6 in UCS-2 for one 355-character example (F342, F343)"}  # F342, F343
+      /v1/sms-activity: {quota: quota_requests_daily_starter, workload: *wreq}  # F135
+      /v1/sms-inbounds: {quota: quota_requests_daily_starter, workload: *wreq}  # F136
+      /v1/sms-inbounds/{sms_inbound_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F137
+      /v1/sms-messages: {quota: quota_requests_daily_starter, workload: *wreq}  # F138
+      /v1/sms-messages/{sms_message_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F139
+      /v1/sms-numbers: {quota: quota_requests_daily_starter, workload: *wreq}  # F140
+      /v1/sms-numbers/{sms_number_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F141
+      /v1/sms-recipients: {quota: quota_requests_daily_starter, workload: *wreq}  # F142
+      /v1/sms-recipients/{sms_recipient_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F143
+      /v1/sms-webhooks: {quota: quota_requests_daily_starter, workload: *wreq}  # F144
+      /v1/sms-webhooks/{sms_webhook_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F145
+      /v1/suppressions/blocklist: {quota: quota_requests_daily_starter, workload: *wreq}  # F146
+      /v1/suppressions/hard-bounces: {quota: quota_requests_daily_starter, workload: *wreq}  # F147
+      /v1/suppressions/on-hold-list: {quota: quota_requests_daily_starter, workload: *wreq}  # F148
+      /v1/suppressions/spam-complaints: {quota: quota_requests_daily_starter, workload: *wreq}  # F149
+      /v1/suppressions/unsubscribes: {quota: quota_requests_daily_starter, workload: *wreq}  # F150
+      /v1/templates: {quota: quota_requests_daily_starter, workload: *wreq}  # F151
+      /v1/templates/{template_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F152
+      /v1/token: {quota: quota_requests_daily_starter, workload: *wreq}  # F153, F175, F177
+      /v1/token/{token_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F154, F174, F176, F178
+      /v1/token/{token_id}/settings: {quota: quota_requests_daily_starter, workload: *wreq}  # F155, F179
+      /v1/users: {quota: quota_requests_daily_starter, workload: *wreq}  # F156
+      /v1/users/{user_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F157
+      /v1/webhooks: {quota: quota_requests_daily_starter, workload: *wreq}  # F158
+      /v1/webhooks/{webhook_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F159
+      /v1/whatsapp/activities: {quota: quota_requests_daily_starter, workload: *wreq}  # F160
+      /v1/whatsapp/inbound-messages: {quota: quota_requests_daily_starter, workload: *wreq}  # F161
+      /v1/whatsapp/inbound-messages/{inbound_message_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F162
+      /v1/whatsapp/items: {quota: quota_requests_daily_starter, workload: *wreq}  # F163
+      /v1/whatsapp/items/{item_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F164
+      /v1/whatsapp/messages: {quota: quota_requests_daily_starter, workload: *wreq}  # F165
+      /v1/whatsapp/messages/{message_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F166
+      /v1/whatsapp/recipients: {quota: quota_requests_daily_starter, workload: *wreq}  # F167
+      /v1/whatsapp/recipients/{recipient_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F168
+      /v1/whatsapp/send:  # F170, F171, F169
+        quota: [quota_requests_daily_starter, quota_whatsapp_messages_addon_small, quota_whatsapp_messages_addon_medium, quota_whatsapp_messages_addon_large]  # F255-F257; one add-on bundle is bought
+        workload: {unit: whatsapp_messages, min: 1, max: 1, description: "one request creates one message; up to 10 recipients (F379)"}  # F170, F379
+      /v1/whatsapp/templates: {quota: quota_requests_daily_starter, workload: *wreq}  # F172
+      /v1/whatsapp/templates/{template_id}: {quota: quota_requests_daily_starter, workload: *wreq}  # F173
+
+  Professional:
+    price: 110  # F234
+    period: {value: 1, unit: MONTH}  # F234
+    quota: quota_emails_monthly_professional  # F288
+    endpoints:
+      /*: {rate: rate_requests_default}  # F307
+      /analytics: {quota: quota_requests_daily_professional, workload: *wreq}  # F077
+      /v1/account: {quota: quota_requests_daily_professional, workload: *wreq}  # F078
+      /v1/activities/{activity_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F079
+      /v1/activity: {quota: quota_requests_daily_professional, rate: rate_requests_shared_activity_emails, workload: *wreq}  # F080, F311
+      /v1/activity/{domain_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F081
+      /v1/analytics/country: {quota: quota_requests_daily_professional, workload: *wreq}  # F082
+      /v1/analytics/date: {quota: quota_requests_daily_professional, workload: *wreq}  # F083
+      /v1/analytics/ua-name: {quota: quota_requests_daily_professional, workload: *wreq}  # F084
+      /v1/analytics/ua-type: {quota: quota_requests_daily_professional, workload: *wreq}  # F085
+      /v1/blocklist-monitoring: {quota: quota_requests_daily_professional, workload: *wreq}  # F087
+      /v1/blocklist-monitoring/{monitor_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F088
+      /v1/bulk-email:  # F090, F089, F091
+        quota: quota_requests_daily_professional  # F283
+        rate: rate_requests_bulk_email_professional  # F330, F333
+        workload: {unit: emails, min: 1, max: null, description: "500 email objects per request per F389/F403/F409; 35000 emails per request per F410 (conflict listed)"}  # F403, F409, F410
+        under_review_reputation: {rate: rate_requests_under_review_bulk_email}  # F303
+      /v1/bulk-email/{bulk_email_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F092
+      /v1/dmarc-monitoring: {quota: quota_requests_daily_professional, workload: *wreq}  # F093
+      /v1/dmarc-monitoring/{monitor_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F094
+      /v1/dmarc-monitoring/{monitor_id}/favorite/{ip}: {quota: quota_requests_daily_professional, workload: *wreq}  # F095
+      /v1/dmarc-monitoring/{monitor_id}/report: {quota: quota_requests_daily_professional, workload: *wreq}  # F096
+      /v1/dmarc-monitoring/{monitor_id}/report-sources: {quota: quota_requests_daily_professional, workload: *wreq}  # F097
+      /v1/dmarc-monitoring/{monitor_id}/report/{ip}: {quota: quota_requests_daily_professional, workload: *wreq}  # F098
+      /v1/domains: {quota: quota_requests_daily_professional, workload: *wreq}  # F099
+      /v1/domains/{domain_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F100
+      /v1/domains/{domain_id}/dns-records: {quota: quota_requests_daily_professional, workload: *wreq}  # F101
+      /v1/domains/{domain_id}/recipients: {quota: quota_requests_daily_professional, workload: *wreq}  # F102
+      /v1/domains/{domain_id}/settings: {quota: quota_requests_daily_professional, workload: *wreq}  # F103
+      /v1/domains/{domain_id}/smtp-users: {quota: quota_requests_daily_professional, workload: *wreq}  # F104
+      /v1/domains/{domain_id}/smtp-users/{smtp_user_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F105
+      /v1/domains/{domain_id}/verify: {quota: quota_requests_daily_professional, workload: *wreq}  # F106
+      /v1/email:  # F107, F108, F182, F075
+        quota: [quota_requests_daily_professional, quota_emails_monthly_professional]  # F107, F288
+        rate: rate_requests_email_endpoints  # F321, F322
+        workload: {unit: emails, min: 1, max: null, description: "one email object per request; recipient limits in extensions"}  # F075, F405
+        under_review_reputation: {rate: rate_requests_under_review_email}  # F306
+      /v1/email/{email_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F116
+      /v1/emails: {quota: quota_requests_daily_professional, rate: rate_requests_shared_activity_emails, workload: *wreq}  # F117, F312
+      /v1/email-verification: {quota: quota_requests_daily_professional, workload: *wreq}  # F109
+      /v1/email-verification/verify:  # F110
+        quota: quota_requests_daily_professional  # F283
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "1 credit per email address"}  # F072, F340
+      /v1/email-verification/verify-async:  # F111
+        quota: quota_requests_daily_professional  # F283
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "1 credit per email address"}  # F072, F341
+      /v1/email-verification/verify-async/{email_verification_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F112
+      /v1/email-verification/{email_verification_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F113
+      /v1/email-verification/{email_verification_id}/results: {quota: quota_requests_daily_professional, workload: *wreq}  # F114
+      /v1/email-verification/{email_verification_id}/verify:  # F115
+        quota: quota_requests_daily_professional  # F283
+        workload: {unit: email_verification_credits, min: 1, max: null, description: "1 credit per email address"}  # F072
+      /v1/identities: {quota: quota_requests_daily_professional, workload: *wreq}  # F118
+      /v1/identities/email/{email}: {quota: quota_requests_daily_professional, workload: *wreq}  # F119
+      /v1/identities/{identity_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F120
+      /v1/identities/{identity_id}/resend: {quota: quota_requests_daily_professional, workload: *wreq}  # F121
+      /v1/inbound: {quota: quota_requests_daily_professional, workload: *wreq}  # F122
+      /v1/inbound/{inbound_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F123
+      /v1/invites: {quota: quota_requests_daily_professional, workload: *wreq}  # F124
+      /v1/invites/{invite_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F125
+      /v1/invites/{invite_id}/resend: {quota: quota_requests_daily_professional, workload: *wreq}  # F126
+      /v1/message-schedules: {quota: quota_requests_daily_professional, workload: *wreq}  # F127
+      /v1/message-schedules/{message_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F128
+      /v1/messages: {quota: quota_requests_daily_professional, workload: *wreq}  # F129
+      /v1/messages/{message_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F130
+      /v1/recipients: {quota: quota_requests_daily_professional, workload: *wreq}  # F131
+      /v1/recipients/{recipient_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F132
+      /v1/sms:  # F133, F134, F342, F343
+        quota: [quota_requests_daily_professional, quota_sms_monthly_professional]  # F283, F284
+        workload: {unit: sms, min: null, max: null, description: "segments per message: 3 in GSM-7, 6 in UCS-2 for one 355-character example (F342, F343)"}  # F342, F343
+      /v1/sms-activity: {quota: quota_requests_daily_professional, workload: *wreq}  # F135
+      /v1/sms-inbounds: {quota: quota_requests_daily_professional, workload: *wreq}  # F136
+      /v1/sms-inbounds/{sms_inbound_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F137
+      /v1/sms-messages: {quota: quota_requests_daily_professional, workload: *wreq}  # F138
+      /v1/sms-messages/{sms_message_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F139
+      /v1/sms-numbers: {quota: quota_requests_daily_professional, workload: *wreq}  # F140
+      /v1/sms-numbers/{sms_number_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F141
+      /v1/sms-recipients: {quota: quota_requests_daily_professional, workload: *wreq}  # F142
+      /v1/sms-recipients/{sms_recipient_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F143
+      /v1/sms-webhooks: {quota: quota_requests_daily_professional, workload: *wreq}  # F144
+      /v1/sms-webhooks/{sms_webhook_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F145
+      /v1/suppressions/blocklist: {quota: quota_requests_daily_professional, workload: *wreq}  # F146
+      /v1/suppressions/hard-bounces: {quota: quota_requests_daily_professional, workload: *wreq}  # F147
+      /v1/suppressions/on-hold-list: {quota: quota_requests_daily_professional, workload: *wreq}  # F148
+      /v1/suppressions/spam-complaints: {quota: quota_requests_daily_professional, workload: *wreq}  # F149
+      /v1/suppressions/unsubscribes: {quota: quota_requests_daily_professional, workload: *wreq}  # F150
+      /v1/templates: {quota: quota_requests_daily_professional, workload: *wreq}  # F151
+      /v1/templates/{template_id}: {quota: quota_requests_daily_professional, workload: *wreq}  # F152
+      /v1/token: {quota: quota_requests_daily_professional, workload: *wreq}  # F153, F175, F177
+      /v1/token/{token_id

@@ -1,0 +1,81 @@
+associated_saas: Linkup
+type: api_first                # inferred: every fact describes an API endpoint or limit; no fact states the type
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency:                      # no fact states a currency
+consumption_units: [queries, requests]
+
+capacity: {}                   # no fact gives a quota
+
+max_power:
+  rate_queries_enterprise:
+    value: 10                  # F031
+    unit: queries
+    period: {value: 1, unit: SECOND}
+  rate_requests_enterprise:
+    value: 1                   # F032
+    unit: requests
+    period: {value: 1, unit: SECOND}
+  rate_requests_polling_research_task_enterprise:
+    value: 1                   # F033
+    unit: requests
+    period: {value: 1, unit: SECOND}
+
+plans:
+  Enterprise:
+    price: custom              # F030
+    endpoints:
+      v1/search:
+        rate: rate_queries_enterprise        # F031
+      v1/fetch:
+        rate: rate_queries_enterprise        # F031
+      v1/extract/:id:
+        rate: rate_requests_enterprise       # F032
+      v1/research/:id:
+        polling_research_task:
+          rate: rate_requests_polling_research_task_enterprise   # F033
+
+conflicts:
+  - field: excluded domains limit on v1/search (includeDomains / excludeDomains)
+    values:
+      - {value: 100, facts: [F043]}
+      - {value: unlimited, facts: [F043]}
+
+extensions:
+  request_limits:
+    - {endpoint: v1/fetch, context: html_page, limit: "max HTML page size 20 MB", value: 20, facts: [F036, F037]}
+    - {endpoint: v1/fetch, context: pdf_page, limit: "max PDF size 100 MB", value: 100, facts: [F039, F040]}
+    - {endpoint: v1/fetch, limit: "URLs per request", value: 1, facts: [F038]}
+    - {endpoint: v1/search, context: depth_standard, limit: "URLs scraped per standard call", value: 1, facts: [F042]}
+    - {endpoint: v1/search, limit: "included domains", value: 100, facts: [F044]}
+    - {endpoint: v1/search, limit: "results per request (default 10)", value: 20, facts: [F045]}
+    - {endpoint: v1/research, limit: "included domains", value: 100, facts: [F041]}
+    - {endpoint: v1/tasks, limit: "requests per batch (Search/Fetch/Research)", value: 100, facts: [F046]}
+    - {endpoint: v1/tasks, limit: "tasks per call (array length 1-100)", value: 100, facts: [F047, F048]}
+  unattributed_rates:
+    - {rate: "1,000,000 queries per second", value: 1000000, facts: [F034]}
+    - {rate: "1 request per second, polling task status (endpoint not stated)", value: 1, facts: [F035]}
+  closed_beta_and_payment_contexts:
+    - {endpoint: v1/extract (POST), context: closed_beta, facts: [F005, F025]}
+    - {endpoint: v1/extract (POST), context: closed_beta, metric: credits, facts: [F006]}
+    - {endpoint: v1/extract (GET list), context: closed_beta, facts: [F007, F019]}
+    - {endpoint: v1/extract/:id (GET), context: closed_beta, facts: [F020]}
+    - {endpoint: v1/fetch, context: x402_payment_access, facts: [F011]}
+    - {endpoint: v1/search, context: x402_payment_access, facts: [F016]}
+  credits:
+    - {endpoint: v1/credits/balance, facts: [F004]}
+  operations_without_unit_or_quota:
+    - {path: pause, facts: [F001]}
+    - {path: play, facts: [F002]}
+    - {path: rewind, facts: [F003]}
+    - {path: v1/extract (POST), facts: [F008]}
+    - {path: v1/extract (GET list), facts: [F021, F008]}
+    - {path: v1/extract/:id (GET), facts: [F009]}
+    - {path: v1/fetch, facts: [F010, F026]}
+    - {path: v1/research (POST), facts: [F012, F027]}
+    - {path: v1/research/:id (GET), facts: [F013, F022]}
+    - {path: v1/search, facts: [F014, F015, F028]}
+    - {path: v1/tasks (POST), facts: [F017, F029]}
+    - {path: v1/tasks/:id (GET), facts: [F018, F024]}
+    - {path: v1/tasks (GET), facts: [F023]}

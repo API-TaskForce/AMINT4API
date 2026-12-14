@@ -1,0 +1,84 @@
+associated_saas: Linkup
+type: api_first  # F009, F015, F031, F033 (API-only pricing: per-call, per-request and rate facts)
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F015
+consumption_units: [requests, credits, queries]  # F009, F012, F015, F031
+
+capacity: {}  # no quota with a stated value in the facts
+
+max_power:
+  rate_queries_not_x_payment_enterprise:
+    value: 10  # F031, F033
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F031, F033
+  rate_requests_enterprise:
+    value: 1  # F034
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F034
+  rate_requests_polling_task_status_enterprise:
+    value: 1  # F032, F035
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F032, F035
+
+plans:
+  Enterprise:
+    price: custom  # F030
+    endpoints:
+      v1/extract/:id:
+        rate: rate_requests_enterprise  # F034
+      v1/fetch:
+        not_x402:
+          rate: rate_queries_not_x_payment_enterprise  # F031
+      v1/search:
+        not_x402:
+          rate: rate_queries_not_x_payment_enterprise  # F033
+      v1/research/:id:
+        polling_task_status:
+          rate: rate_requests_polling_task_status_enterprise  # F032, F035
+
+conflicts:
+  - field: request size limit for fetch (MB), by target type (HTML page vs PDF document)
+    values:
+      - {value: 20, facts: [F040]}   # HTML page size
+      - {value: 100, facts: [F040]}  # PDF document size
+  - field: default number of search results when maxResults is not given
+    values:
+      - {value: 10, facts: [F046]}   # current default
+      - {value: 20, facts: [F047]}   # before December 1, 2026
+
+extensions:
+  operations_by_path:
+    - {paths: [v1/fetch], facts: [F008, F009, F026]}           # fetch operations (F009: metric requests)
+    - {paths: [v1/search], facts: [F014, F015, F028]}          # search operations (F015: metric requests)
+    - {paths: [v1/research], facts: [F011, F012, F021, F027]}  # research operations (F012: metric credits)
+    - {paths: [v1/research/:id], facts: [F013, F022]}
+    - {paths: [v1/extract], facts: [F006, F019, F025, F005]}   # F005, F019, F025: closed beta
+    - {paths: [v1/extract/:id], facts: [F007, F020]}           # F020: closed beta
+    - {paths: [v1/tasks], facts: [F017, F023, F029]}
+    - {paths: [v1/tasks/:id], facts: [F018, F024]}
+    - {paths: [v1/credits/balance], facts: [F004]}
+    - {paths: [pause, play, rewind], facts: [F001, F002, F003]}
+    - {paths: [v1/fetch, v1/search], context: x402_payment, facts: [F010, F016]}  # x402 payment channel
+  pricing:
+    - {item: search price per call, price: 0.005, currency: USD, unit: requests, facts: [F015]}
+  consumption_rules:
+    - {endpoint: v1/research, rule: no credit deducted for failed tasks or tasks with no result, value: 0, unit: credits, facts: [F038]}
+  request_limits:
+    - {endpoint: v1/fetch, context: html_target, limit_mb: 20, facts: [F039]}
+    - {endpoint: v1/fetch, context: pdf_target, limit_mb: 100, facts: [F041]}
+    - {endpoint: v1/research, field: included domains, max: 100, facts: [F042]}
+    - {endpoint: POST v1/research, field: included domains, max: 100, facts: [F052]}
+    - {endpoint: v1/search, field: included domains, max: 100, facts: [F044]}
+    - {endpoint: v1/search, field: excluded domains, max: 100, facts: [F043]}
+    - {endpoint: v1/search, field: results, max: 20, facts: [F045]}
+    - {endpoint: v1/tasks, field: request body elements, range: "1-100", facts: [F048]}
+    - {endpoint: v1/tasks, field: requests per batch, max: 100, facts: [F049]}
+    - {endpoint: v1/tasks, field: tasks per submission, max: 100, facts: [F050, F051]}
+    - {endpoint: POST v1/tasks, field: tasks per call, max: 100, facts: [F053]}
+  rate_scope:
+    - {scope: all endpoints, rate_queries_per_second: 1000000, facts: [F036]}  # no endpoint or plan stated
+    - {scope: polling task status, rate_requests_per_second: 1, facts: [F037]}  # no endpoint stated
+  plans_other:
+    - {plan: Enterprise, note: only plan with a stated price, facts: [F030]}

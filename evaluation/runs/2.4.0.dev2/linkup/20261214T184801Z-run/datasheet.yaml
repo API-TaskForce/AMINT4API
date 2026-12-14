@@ -1,0 +1,105 @@
+associated_saas: Linkup
+type: api_first  # F001-F058: every fact describes an API operation, limit or price
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units: [requests, queries, credits]
+
+capacity: {}
+
+max_power:
+  rate_queries:
+    value: 10  # F037
+    unit: queries  # metric written as "querys" in F037
+    period: {value: 1, unit: SECOND}  # F037
+  rate_requests_polling_task_status:
+    value: 1  # F038, F039, F042
+    unit: requests  # F038, F039, F042
+    period: {value: 1, unit: SECOND}  # F038, F039, F042
+
+plans:
+  Enterprise:
+    price: custom  # F036
+    endpoints:
+      v1/search:
+        rate: rate_queries  # F037
+        workload: {unit: requests, min: 1, max: 1, description: "one synchronous search call per request; per-request price range in extensions"}  # F016, F034
+      v1/fetch:
+        rate: rate_queries  # F037
+        workload: {unit: requests, min: 1, max: 1, description: "one url per request; per-request price range in extensions"}  # F012, F032, F049
+      v1/research:
+        workload: {unit: requests, min: 1, max: 1, description: "one asynchronous research task per request; per-request price range in extensions"}  # F029, F033
+      "v1/extract/{id}":
+        polling_task_status:
+          rate: rate_requests_polling_task_status  # F038, F042
+      "v1/research/{id}":
+        polling_task_status:
+          rate: rate_requests_polling_task_status  # F039, F042
+
+conflicts: []
+
+extensions:
+  overage_prices_usd:
+    - {endpoint: v1/fetch, metric: requests, per: 1, min: 0.001, max: 0.006, facts: [F032]}
+    - {endpoint: v1/research, metric: requests, per: 1, min: 0.25, max: 2.5, facts: [F033]}
+    - {endpoint: v1/search, metric: requests, per: 1, min: 0.005, max: 0.006, facts: [F034]}
+    - {metric: queries, per: 1000, value: 0.25, facts: [F035]}
+
+  rates_not_placed_in_structure:
+    - {metric: queries, value: 1000000, period: "1 SECOND", note: "up to 1M queries per second; no endpoint or plan stated", facts: [F040]}
+    - {scope: polling_task_results, metric: requests, value: 1, period: "1 SECOND", facts: [F041]}
+    - {scope: "linkup-get-research", metric: requests, value: 1, period: "1 SECOND", note: "not an API path", facts: [F043]}
+
+  credits:
+    - {endpoint: v1/extract, metric: credits, note: "POST consumes credits; amount not stated", facts: [F008]}
+    - {endpoint: v1/research, context: failed_task, metric: credits, value: 0, note: "no credit deducted for failed tasks or tasks that return no result", facts: [F044]}
+    - {endpoint: v1/credits/balance, note: "retrieves the current credits balance", facts: [F005]}
+
+  operations:
+    - {path: pause, note: "snapshot, identical results", facts: [F001]}
+    - {path: play, note: "query, live results", facts: [F002]}
+    - {path: rewind, note: "query and date, past results", facts: [F003]}
+    - {path: tasks, note: "asynchronous batch wrapper", facts: [F004]}
+    - {path: tasks, method: POST, note: "up to 100 tasks per call", facts: [F025, F058]}
+    - {path: tasks, method: GET, note: "list, bulk polling", facts: [F019]}
+    - {path: v1/credits/balance, facts: [F005]}
+    - {path: v1/extract, context: closed_beta, facts: [F006]}
+    - {path: v1/extract, method: GET, note: "lists extract tasks", facts: [F007]}
+    - {path: v1/extract, method: POST, metric: credits, facts: [F008]}
+    - {path: v1/extract, method: GET, context: beta, facts: [F020]}
+    - {path: v1/extract, method: POST, context: beta, facts: [F026]}
+    - {path: "v1/extract/{id}", context: closed_beta, facts: [F009]}
+    - {path: "v1/extract/{id}", note: "subsequent polls return the result", facts: [F010]}
+    - {path: "v1/extract/{id}", method: GET, context: beta, facts: [F021]}
+    - {path: v1/fetch, facts: [F011]}
+    - {path: v1/fetch, metric: requests, facts: [F012]}
+    - {path: v1/fetch, context: x402_pay_per_request, note: "non-HTTP payment channel", facts: [F013]}
+    - {path: v1/fetch, method: POST, note: "fetch mode standard or pro", facts: [F027]}
+    - {path: v1/fetch, context: task_type_fetch, facts: [F028]}
+    - {path: v1/research, facts: [F014]}
+    - {path: v1/research, method: POST, note: "creates an asynchronous research task", facts: [F029]}
+    - {path: v1/research, method: GET, note: "lists research tasks", facts: [F022]}
+    - {path: v1/research, context: task_type_research, facts: [F030]}
+    - {path: "v1/research/{id}", facts: [F015, F023]}
+    - {path: v1/search, facts: [F016]}
+    - {path: v1/search, context: x402_pay_per_request, note: "non-HTTP payment channel", facts: [F017]}
+    - {path: v1/search, context: task_type_search, facts: [F031]}
+    - {path: "v1/tasks/{id}", facts: [F018, F024]}
+
+  request_limits:
+    - {endpoint: tasks, metric: elements, value: 100, note: "array length 1 to 100", facts: [F045]}
+    - {endpoint: tasks, metric: requests, value: 100, note: "batch of up to 100 Search/Fetch/Research calls", facts: [F046]}
+    - {endpoint: tasks, metric: tasks, value: 100, facts: [F047, F058]}
+    - {endpoint: v1/fetch, context: html_page, metric: mb, value: 20, facts: [F048, F051]}
+    - {endpoint: v1/fetch, context: pdf_document, metric: mb, value: 100, facts: [F050, F051]}
+    - {endpoint: v1/fetch, metric: urls, value: 1, facts: [F049]}
+    - {endpoint: v1/research, metric: included domains, value: 100, facts: [F052]}
+    - {endpoint: v1/search, context: depth_standard, metric: urls, value: 1, facts: [F053]}
+    - {endpoint: v1/search, metric: excluded domains, value: 100, facts: [F054]}
+    - {endpoint: v1/search, metric: included domains, value: 100, facts: [F055]}
+    - {endpoint: v1/search, metric: results, value: 20, note: "maxResults is capped at 20", facts: [F056]}
+    - {context: max_results_unset, metric: results, value: 10, note: "default when maxResults is not set; F057 gives 20 before 2026-12-01, which is before the snapshot date", facts: [F057]}
+
+  account_states:
+    - {note: "closed beta and beta contexts; no price of their own; their operations are listed under operations", facts: [F006, F009, F020, F021, F026]}
