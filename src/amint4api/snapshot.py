@@ -44,14 +44,16 @@ def _is_consent_banner(tag) -> bool:
 def clean_html(html: str) -> str:
     """Main content as Markdown: drop scripts, styles, site navigation and cookie banners; keep tables."""
     soup = BeautifulSoup(html, "html.parser")
+    page_chars = len(soup.get_text(" ", strip=True))
     for tag in soup(REMOVE_TAGS):
         # A header or footer inside main or article is part of the content (the title and summary
         # of a reference page), not the site's: keep it.
         if tag.name in ("header", "footer") and tag.find_parent(["main", "article"]) is not None:
             continue
         # A form that wraps the main content is the page itself (ASP.NET puts the whole page in one
-        # form): keep what it holds and drop only the form element (D22).
-        if tag.name == "form" and tag.find(["main", "article"]) is not None:
+        # form, with or without <main>): keep what it holds and drop only the form element (D22).
+        if tag.name == "form" and (tag.find(["main", "article"]) is not None
+                                   or len(tag.get_text(" ", strip=True)) > 0.5 * page_chars):
             tag.unwrap()
             continue
         tag.decompose()

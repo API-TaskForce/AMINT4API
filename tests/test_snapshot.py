@@ -119,3 +119,10 @@ def test_a_form_that_wraps_the_page_keeps_its_content():
     md = snap.clean_html(html)
     assert "500 requests per day" in md and "# Pricing" in md
     assert "Menu" not in md and "Search" not in md          # nav and the inner search form still go
+
+
+def test_a_form_that_holds_most_of_the_page_keeps_its_content():
+    html = """<html><body><form id="aspnetForm"><div><h1>Plans</h1><p>Free 500 requests per day.
+    Pro from $1 per month with more requests per day.</p></div></form><p>x</p></body></html>"""
+    md = snap.clean_html(html)
+    assert "500 requests per day" in md and "# Plans" in md
