@@ -569,6 +569,6 @@ wildcard for the three statistics paths, `ping`), endpoints (the two campaign en
 lost, in every run) and workloads (runs 1 and 2 write `max` 100, 50, 5 or 3 against C2). The two
 invalid runs fail on the placement of the account rate, whose scope S4 copied as prose (adjudication:
 `references/ahasend/adjudication_2026-12-14.md`; no factual error of the reference). The score files of
-the three runs were written with the scorer of the tag and the cost of the three S1 runs added by hand,
-because `evaluation/tools/score_all.py` reads `discovery_cost_usd`, which is null with
-`--discovery-from` (evaluation tooling, not pipeline; not changed).
+the three runs come from `evaluation/tools/score_all.py ahasend 2.3.0`; the tool was fixed after the
+runs to add the cost and time of the reused S1 runs (`discovery_reused_from`), which it read as
+`discovery_cost_usd`, null with `--discovery-from` (evaluation tooling, not pipeline; scores unchanged).

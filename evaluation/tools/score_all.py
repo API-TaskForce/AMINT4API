@@ -14,6 +14,20 @@ from amint4api.config import EVALUATION_DIR
 from amint4api.score import score_files, table
 
 
+def _s1(run_dir, meta: dict, key: str) -> float:
+    """S1 cost or time of a run: its own discovery, or the S1 runs it reused (--reuse-discovery,
+    --discovery-from A,B,C), read from their run.json; 0 when neither is recorded."""
+    own = meta.get("discovery_" + key)
+    if own is not None:
+        return own
+    total = 0.0
+    for name in filter(None, (meta.get("discovery_reused_from") or "").split(",")):
+        rj = run_dir.parent / name / "run.json"
+        if rj.exists():
+            total += json.loads(rj.read_text(encoding="utf-8"))["totals"][key]
+    return total
+
+
 def main(slug: str, version: str) -> None:
     reference = EVALUATION_DIR / "references" / slug / "datasheet.yaml"
     runs = sorted(d for d in (EVALUATION_DIR / "runs" / version / slug).glob("*")
@@ -26,8 +40,8 @@ def main(slug: str, version: str) -> None:
         result.update(generated=str(d.relative_to(EVALUATION_DIR)),
                       reference=str(reference.relative_to(EVALUATION_DIR)),
                       datasheet_valid=val["valid"], validator_errors=val["errors"],
-                      cost_usd=round(meta["totals"]["cost_usd"] + meta.get("discovery_cost_usd", 0), 4),
-                      seconds=round(meta["totals"]["seconds"] + meta.get("discovery_seconds", 0), 1))
+                      cost_usd=round(meta["totals"]["cost_usd"] + _s1(d, meta, "cost_usd"), 4),
+                      seconds=round(meta["totals"]["seconds"] + _s1(d, meta, "seconds"), 1))
         out = EVALUATION_DIR / "scores" / version / slug / f"{d.name}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
