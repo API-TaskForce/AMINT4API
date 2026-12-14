@@ -1,0 +1,210 @@
+# Independent exploration of SearchApi.io (decision D12), done before any pipeline run on this API.
+# SearchApi.io is an evaluation API (web search domain); pipeline frozen at v2.4.0. No S1 run, pool,
+# snapshot or pipeline output exists for this API at the time of writing. Its URLs join the S1 runs in
+# the pool. Tier and essential are a first judgement, to be confirmed in sources.yaml. Facts read as
+# the rendered page shows them, or as text of the HTML served without JavaScript (the site is
+# server-rendered; checked against the rendered page for /pricing).
+api: searchapi
+checked: 2026-12-14
+built_by: Claude (built-in browser of the Claude desktop app), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as AhaSend and Lettermint)
+coverage:
+  pricing_page: >
+    https://www.searchapi.io/pricing rendered (Regular / High Volume switch, the Standard speed /
+    Enhanced speed switch of every card in both views, the tooltip of Enhanced speed held in
+    data-tooltip-content-value, FAQ answers, which are not collapsed in the DOM) and its HTML fetched
+    without JavaScript (they differ, see pricing_page_variants).
+  site: >
+    No sitemap (/sitemap.xml and /sitemap_index.xml answer 404) and no /llms.txt (404); robots.txt only
+    disallows /api/. The site was crawled by links from /, /pricing and /docs (same host, HTML served
+    without JavaScript, credentials omitted): 1,250 URLs - 740 HTML pages (about 200 product landing
+    pages, 411 /docs pages, 206 /docs/parameters value lists, 21 /announcements, /legal/*,
+    /integrations/*, /pricing, /), 407 /openapi/*.yaml and 103 JSON files (copies for agents, not read
+    as sources). Excluded by path before fetching: /blog, /users/*, /api/*, the press kit zip.
+    /announcements (release notes) excluded after fetching. Every HTML page was screened with a
+    cost/limit pattern (credit, charge, rate limit, per hour, throughput, concurrency, quota) after
+    dropping lines repeated on more than four pages and lines of JSON response examples; the matches
+    were read.
+  path_check: >
+    Every operation is GET /api/v1/search with an `engine` parameter (409 /docs pages name an engine;
+    one page per engine, sometimes two engines on a page), plus /api/v1/scrape, /api/v1/me,
+    /api/v1/search_history, /api/v1/search_analytics, /api/v1/locations and /api/v1/searches/<id>. The
+    path and the engine value ("must be set to <engine>") are in the text of the HTML served without
+    JavaScript of every docs page crawled, so they should reach the snapshot [Probable].
+  note: >
+    The device shell has no network to searchapi.io; every page was read through the browser (page
+    context). No sign-in was used.
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One plan ladder per account, bought monthly: Developer, Production, BigData, Scale ("Regular" view)
+    and Octo 500K, Octo 1M, Octo 2M, Octo 5M ("High Volume" view). Every plan is sold at Standard speed
+    or at Enhanced speed (same searches, twice the price; "uses multiple parallel threads, offering
+    nearly 2x the speed"); the terms treat Enhanced as "an enhanced speed tier of the same plan". 100
+    free searches at sign-up (credits outside the monthly allowance). All engines (about 400: Google,
+    Bing, Amazon, YouTube, TikTok, ...) and the Scrape API (beta, access on request) draw on the same
+    balance of searches/credits, so they are operations of one product, not separate products.
+pricing_page_variants: >
+  The HTML served without JavaScript holds all 8 plans (both views) at Standard speed only - Developer
+  $40/month 10,000 searches $4 per 1,000; Production $100 35,000 $3; BigData $250 100,000 $2.5; Scale
+  $500 250,000 $2; Octo 500K $900 500,000 $1.8; Octo 1M $1,500 1,000,000 $1.5; Octo 2M $2,800 2,000,000
+  $1.4; Octo 5M $5,000 5,000,000 $1 - with the FAQ (20 % hourly limit, failed searches free). The
+  Enhanced speed prices only appear after the switch (rendered) and in a JSON attribute
+  (data-plan-speed-plans-value) and a schema.org JSON-LD block, neither of which is page text -
+  Developer $80 ($8 per 1,000), Production $200 ($6), BigData $500 ($5), Scale $1,000 ($4), Octo 500K
+  $1,800 ($3.6), Octo 1M $3,000 ($3), Octo 2M $5,600 ($2.8), Octo 5M $10,000 ($2). Read on
+  2026-12-14. No annual switch; prices in USD per month. Card features beyond searches - Team
+  Management and Legal Protection Guarantee (Production up), "Medium Throughput" (BigData), "High
+  Throughput" (Scale), "Dedicated Throughput" and Priority Support (Octo), Search Analytics (Scale and
+  Octo), 99.9% SLA; the throughput labels carry no figure. Rule (2026-12-13): the reference takes the
+  rendered page; switch-only values are facts a user can see, and a known S2 limitation.
+scope: >
+  SearchApi.io searches (GET /api/v1/search with any engine) and the Scrape API, with the plans,
+  speed tiers, monthly searches, free sign-up searches, the hourly limit (20 % of the plan's searches)
+  and what is or is not charged, plus the free operations (account, search history, search analytics,
+  locations, Google and Brave Resolve) and their limits.
+not_included_on_purpose: >
+  Plan features without a capacity figure (Team Management, Legal Protection Guarantee up to $2M,
+  throughput labels, Search Analytics, Priority Support, SLA credits), per-engine parameter limits
+  (query lengths, pages 1-500, results per page, cropping), the per-engine rules on which error
+  answers are billed (listed in conflicts_seen only where they contradict the FAQ), refund and
+  upgrade/downgrade terms, zero-retention (Enterprise only), the MCP integration (10 integrations per
+  account; tool calls count as API requests, same rate limits), affiliate and ambassador programmes,
+  /announcements, the /openapi YAML and JSON copies for agents, /docs/parameters value lists, the blog.
+
+urls:
+  # ---- Tier A ----
+  - url: https://www.searchapi.io/pricing
+    tier: A
+    essential: true
+    facts: >
+      8 plans x 2 speeds with monthly price, searches per month and price per 1,000 (see
+      pricing_page_variants); "Pay per success, exceptions in the FAQ"; FAQ - only successful searches
+      are charged, two exceptions use one credit (some Google Lens, Google Reverse Image and Google AI
+      Mode searches whose image link fails, and a Google AI Mode follow-up after the conversation
+      ended); rate limit - only up to 20% of the plan's searches each hour; custom plans on request;
+      sign up for 100 free searches, no credit card.
+  - url: https://www.searchapi.io/docs/account-api
+    tier: A
+    essential: true
+    facts: >
+      GET /api/v1/me - monthly_allowance (searches per month), remaining_credits (free searches outside
+      the allowance), remaining_searches (unused allowance plus credits), searches_this_hour and
+      hourly_rate_limit (maximum searches per hour); credits are spent once the allowance is used; at 0
+      searches are rejected until the allowance renews or credits are added; automatic early renewal
+      when enabled; subscription period_start / period_end (monthly period from the subscription date
+      in the example).
+  - url: https://www.searchapi.io/docs/scrape-api
+    tier: A
+    essential: true
+    facts: >
+      GET or POST /api/v1/scrape (beta, access on request); a scrape costs 1 credit from the same
+      balance as searches (HTTP mode), 5 credits in browser mode, auto mode pays for the load that
+      answered; browser mode starts only with at least 5 credits left; Markdown output costs no extra
+      credit (pages up to 5 MB); a site's server error and failed scrapes are free; scrape_metadata.credits
+      reports 1, 5 or 0; 429 for no credits left, the hourly limit, too many scrapes at the same time,
+      or overdue payment; a website with many failed scrapes is limited to 1 scrape per second; time
+      limit 85 seconds.
+  - url: https://www.searchapi.io/web-scraping-api
+    tier: A
+    essential: false
+    facts: Scrape API landing - HTTP mode 1 credit, browser mode 5 credits, failed scrapes free; access on request during the beta; zero retention Enterprise only; shows the same plan cards as /pricing.
+  - url: https://www.searchapi.io/docs/google-resolve-api
+    tier: A
+    essential: true
+    facts: >
+      Google Resolve API - requests use no credits; limited to 500 per minute and 100 at a time, or 10
+      at a time for accounts without a subscription; a request attempts up to 25 distinct links.
+  - url: https://www.searchapi.io/docs/brave-resolve-api
+    tier: A
+    essential: false
+    facts: Brave Resolve API - requests use no credits; limited to 500 per minute and 20 at a time, or 10 at a time for accounts without a subscription.
+  - url: https://www.searchapi.io/google-resolve-api
+    tier: A
+    essential: false
+    facts: Landing page - "Uses no credits".
+  - url: https://www.searchapi.io/brave-resolve-api
+    tier: A
+    essential: false
+    facts: Landing page - "Uses no credits".
+  - url: https://www.searchapi.io/docs/search-history-api
+    tier: A
+    essential: false
+    facts: GET /api/v1/search_history is free of charge; history of the past 90 days only.
+  - url: https://www.searchapi.io/docs/search-analytics-api
+    tier: A
+    essential: false
+    facts: GET /api/v1/search_analytics is free of charge; history of the last year only (plan feature of Scale and Octo on the pricing cards).
+  - url: https://www.searchapi.io/docs/locations-api
+    tier: A
+    essential: false
+    facts: GET /api/v1/locations - "This API is completely free."
+  - url: https://www.searchapi.io/docs/google
+    tier: A
+    essential: true
+    facts: >
+      Representative engine page - GET /api/v1/search with engine=google (one search per call); the
+      other ~400 engine pages under /docs/<engine> have the same form and are tier A for C1 (every
+      operation that consumes the sold metric), one page per engine; list in the pool, not repeated
+      here.
+  - url: https://www.searchapi.io/legal/terms
+    tier: A
+    essential: false
+    facts: >
+      Upgrading (more searches, or Enhanced speed of the same plan) is charged at once and starts a new
+      billing cycle, unused searches of the old plan become extra credits; downgrading (fewer searches,
+      or Regular speed) takes effect at the end of the cycle; no automatic proration of unused
+      searches/credits on cancellation; refund within 10 days if no more than 25% of the searches were
+      used; 99.9% SLA with credit (candidate - a legal page).
+  - url: https://www.searchapi.io/
+    tier: A
+    essential: false
+    facts: Pay only for successful searches; 100 free requests, no credit card.
+  - url: https://www.searchapi.io/integrations/mcp
+    tier: A
+    essential: false
+    facts: MCP - up to 10 integrations per account; each tool call counts as one API request; rate limits same as the API plan.
+
+  # ---- Tier B ----
+  - url: https://www.searchapi.io/docs/google-shopping
+    tier: B
+    facts: When Google Shopping does not apply the price range or a price sort, the search returns an error and is not charged (also /docs/google-shopping-light-api).
+  - url: https://www.searchapi.io/docs/costco-search-api
+    tier: B
+    facts: Costco refuses some query text; the search then returns an error and costs a credit.
+  - url: https://www.searchapi.io/docs/facebook-comments-api
+    tier: B
+    facts: Example of a family of engine pages (Facebook, Instagram, Rumble, Yelp, Seznam, Goodreads, Alibaba supplier) where some answers are HTTP 200 with an error and cost a credit, and operational failures (503, 451) are free.
+  - url: https://www.searchapi.io/docs/instagram-highlight-api
+    tier: B
+    facts: Missing or unavailable albums are billed searches with an error message; operational failures are not charged.
+
+conflicts_seen:   # recorded for the reference; not resolved here
+  - >
+    Billed errors - the pricing FAQ says failed requests are free with two exceptions (image links on
+    Google Lens / Reverse Image / AI Mode, ended AI Mode follow-ups), while many engine pages (Costco,
+    Facebook, Instagram, Rumble, Yelp, Seznam, Goodreads, Alibaba supplier) say that some answers with
+    an error, or with no results, are billed.
+  - >
+    Concurrency (criterion 6) - the free Resolve APIs state requests "at a time" (100 Google, 20 Brave,
+    10 without a subscription) and the Scrape API returns 429 for "too many scrapes at the same time"
+    without a figure; no plan states a concurrency limit, so criterion 6 holds [Probable]. Enhanced
+    speed is sold as "parallel threads" without a figure.
+  - >
+    The throughput labels on the plan cards (Medium, High, Dedicated) carry no figure, while the FAQ
+    gives one rule for every plan (20 % of the plan's searches per hour).
+
+issues_for_daniel:   # decisions not taken here
+  - >
+    C1 with ~400 engines. Every engine is GET /api/v1/search with a different `engine` value and
+    consumes the sold metric (searches), so C1 asks the reference to list about 400 operations. That
+    would make the endpoints block dominate RQ1 for this API (and probably for SerpApi). Options -
+    apply C1 as written; treat engines as values of one parameter of one operation (one endpoint
+    /api/v1/search, engines out of the score); or another rule fixed before the reference is written.
+    The rule must be fixed before writing any test reference, and stated in the paper.
+  - >
+    Speed tiers. Enhanced speed doubles the price of every plan with the same searches. Model as 16
+    plans, as 8 plans with the Enhanced price in extensions (like the volume sizes of Lettermint), or
+    as an add-on - a modelling decision for the reference.
+  - Scrape API (beta, access on request) - in scope as an operation with workload 1 / 5 credits, or out because it is not generally available.
