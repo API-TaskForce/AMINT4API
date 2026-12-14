@@ -59,7 +59,8 @@ extensions:                    # facts the structure above cannot hold
 ## RULES
 
 - Key names: `quota_...` and `rate_...` built from unit, context and plan, in snake_case, and
-  NEVER with numbers in the name.
+  NEVER with numbers in the name. This rule is only for the keys of `capacity` and `max_power`:
+  plan names are written as the pages write them, numbers included.
 - Plans: only commercial options with their own price or a "custom" price. States of an account
   without a price of their own (trial, test, sandbox, not approved) are not plans: put their
   limits in `extensions`.
@@ -120,8 +121,10 @@ extensions:                    # facts the structure above cannot hold
   counts is listed, not only the ones with a fact about consumption. Only the quota goes to `extensions` then, not the endpoint. An endpoint
   whose requests consume nothing (not counted) is not added for that reason.
 - An `operation` fact is an operation of the API: put its path in `endpoints` of every plan
-  that includes the unit its requests count towards (every plan when the facts give no unit), and
-  give it the quota of that unit in the plan. A fact with `plan` limits it to that plan; a context
+  that includes the unit its requests count towards, and give it the quota of that unit in the
+  plan. An operation whose facts give no unit goes in `endpoints` only when a quota of the plan
+  counts the requests or calls to the API in general (any request consumes it); when the quotas
+  count another unit, leave out the operations that no fact ties to a unit. A fact with `plan` limits it to that plan; a context
   `available_from_plan:<plan>` puts it in that plan and in every plan with a higher price.
 - When the unit of a quota is the request itself (a count of requests or calls), one request
   consumes one: unless a fact says otherwise, the workload of an endpoint that counts towards it

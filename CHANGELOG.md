@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.0.dev2] - unreleased
+
+Two corrections of D23 after its runs (D24).
+
+- S6: an operation with no known unit is listed only when a quota counts every request to the API.
+- S6: plan names keep their numbers; the no-number rule is only for quota and rate keys.
+
 ## [2.4.0.dev1] - unreleased
 
 Domain-agnostic package (D23), measured together on the nine development APIs.

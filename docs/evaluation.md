@@ -607,3 +607,21 @@ units in queries or requests instead of the money credits the plans sell.
 
 Package D23 (architecture.md) answers these causes with generic rules, declared before its runs.
 
+Results of 2.4.0.dev1 (commit 2e51792; three runs per API, no failures, no call errors):
+
+| Domain | API | Baseline (dev0) | dev1 |
+|---|---|---|---|
+| email | MailerSend | 0.93 | 0.87 +- 0.11 |
+| email | Postmark | 0.85 | 0.31 +- 0.21 |
+| email | SMTP2GO | 0.77 | 0.38 +- 0.01 |
+| web search | Tavily | 0.73 | 0.69 +- 0.14 |
+| web search | Linkup | 0.28 | 0.48 +- 0.09 |
+| web search | Parallel | 0.26 | 0.52 +- 0.18 |
+| weather | WeatherAPI.com | 0.46 | 0.88 +- 0.07 |
+| weather | Stormglass | 0.08 | 0.26 +- 0.00 |
+| weather | World Weather Online | 0.18 | 0.85 +- 0.13 |
+
+Domain means: email 0.85 -> 0.52, web search 0.42 -> 0.56, weather 0.24 -> 0.66; mean of the domain means
+0.50 -> 0.58. The rule is not met (email falls by more than its standard deviation). Validity 26/27 (Tavily
+3/3, from 0/3). Causes and corrections: D24.
+
