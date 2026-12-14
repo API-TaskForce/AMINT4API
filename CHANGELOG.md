@@ -1,6 +1,11 @@
 # Changelog
 
-## [2.4.0.dev3] - unreleased
+## [2.4.0] - 2026-12-14
+
+Frozen with the code of 2.4.0.dev3 (only the version string changes): the multi-domain, domain-agnostic
+version used on the test APIs (D25).
+
+## [2.4.0.dev3] - 2026-12-14
 
 Last development round of the multi-domain phase (D25).
 
