@@ -1,0 +1,186 @@
+# Independent exploration of Geoapify (decision D12), done before any pipeline run on this API.
+# Geoapify is an evaluation API of the held-out geocoding domain; not looked at (beyond the screening of
+# its pricing page) before v2.4.0 was frozen. No S1 run, pool, snapshot or pipeline output exists for
+# this API at the time of writing. Its URLs join the S1 runs in the pool. Tier and essential are a
+# first judgement, to be confirmed in sources.yaml. Facts read as the rendered page shows them, or as
+# text of the HTML served without JavaScript (checked against the rendered page for /pricing/, where
+# they differ).
+api: geoapify
+checked: 2026-12-14
+built_by: Claude (built-in browser of the Claude desktop app), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as AhaSend and Lettermint)
+coverage:
+  pricing_page: >
+    https://www.geoapify.com/pricing/ rendered (MONTHLY / YEARLY switch and the EUR / USD currency
+    dropdown, all four combinations; the seven plan cards; the FAQ, not collapsed) and its HTML fetched
+    without JavaScript (they differ, see pricing_page_variants). The info icons next to "credits / day"
+    on the cards could not be opened (no tooltip text in the DOM; a click showed nothing) - not read.
+    /pricing-details/ (credit cost per API, with an interactive cost calculator) read in full.
+  site: >
+    https://www.geoapify.com/sitemap-index.xml -> sitemap-0.xml, 312 URLs; /tag (64), /tutorial (30),
+    /category (27), /blog (18), /tutorials and comparison pages ("alternative", "-vs-") excluded by
+    path; the other 156 fetched (HTML without JavaScript, credentials omitted). Many of them are blog
+    articles without a /blog path; they were screened like the rest. The developer docs
+    https://apidocs.geoapify.com (subdomain; its own sitemap.xml, 199 URLs - /docs, /how-to, /samples,
+    /demo, /playground) all fetched. /llms.txt does not exist on either host (the docs host answers its
+    SPA shell). Every page was screened with a credit/limit pattern after dropping lines repeated on
+    more than four pages; matches read.
+  path_check: >
+    Operations are on https://api.geoapify.com - /v1/geocode/search, /v1/geocode/reverse,
+    /v1/geocode/autocomplete, /v1/batch/geocode/search and /reverse, /v1/batch, /v2/places,
+    /v2/place-details, /v1/boundaries/part-of and /consists-of, /v1/postcode/search and /list,
+    /v1/routing, /v1/routematrix, /v1/routeplanner, /v1/mapmatching, /v1/isoline, /v1/geometry,
+    /v1/geometry/operation, /v1/geodata/elevation, /v1/timezone, /v1/timezone/transitions, /v1/ipinfo,
+    /v1/icon and /v2/icon, /v1/mcp, plus map tiles and static maps (maps.geoapify.com). The paths are in
+    the text of the docs pages as served (prerendered Angular), e.g. the elevation curl example
+    [Probable that S2 sees them].
+  note: >
+    The device shell has no network to geoapify.com; every page was read through the browser (page
+    context). apidocs.geoapify.com needed its own site approval. No sign-in was used.
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One plan ladder of daily credits shared by every API - Free (3,000 credits/day), API 10, API 25,
+    API 50, API 100, API 250 (10,000 to 250,000 credits/day) and Custom ("Unmetered", from EUR 700/month,
+    dedicated servers). Batch processing is a way to call the same APIs at a lower credit factor, not a
+    separate product. Downloads (postal codes, cities, time zones) are free open data. Mapifator, an
+    online map builder of the same company, is sold apart with its own pricing on mapifator.com
+    (another domain, out of the seed domain), and on-premise installations are a service on request.
+pricing_page_variants: >
+  Rendered page to this browser (Spain) - EUR, MONTHLY by default: API 10 EUR 49, API 25 EUR 89, API 50
+  EUR 149, API 100 EUR 249, API 250 EUR 499 "billed monthly", Custom "from 700 EUR"; YEARLY: EUR 490,
+  890, 1490, 2490, 4990, Custom from 7000 "billed yearly" (10 x the monthly price). USD (dropdown):
+  monthly $59, $109, $179, $299, $609, Custom from $860; yearly $590, $1090, $1790, $2990, $6090,
+  from $8600. The HTML served without JavaScript holds the USD monthly prices ($59 ... $609, Custom
+  from $860), so the currency of the static page differs from the rendered page shown here [Probable
+  that the rendered currency follows the visitor's location]. Card limits (both variants) - credits per
+  day 3,000 / 10,000 / 25,000 / 50,000 / 100,000 / 250,000 / Unmetered; up to 5 / 12 / 15 / 20 / 25 /
+  30 requests per second, Custom unmetered; isochrones up to 15 / 30 / 30 / 60 / 60 / 60 / 120 min;
+  isodistances up to 10 / 20 / 20 / 60 / 60 / 60 / 200 km; support best effort / email / email /
+  priority ...; Custom - dedicated endpoint and servers. Read on 2026-12-14. Rule (2026-12-13): the
+  reference takes the rendered page in its default state (EUR, monthly); the other combinations are
+  switch-only facts and a known S2 limitation.
+scope: >
+  Geoapify Location Platform APIs with the plans and billing periods, daily credits, requests per
+  second, isoline limits per plan, the credit cost of each API (workload), batch priority factor, the
+  soft daily quota and soft rate limits, and the Custom plan with dedicated servers.
+not_included_on_purpose: >
+  Attribution requirements, SLA discounts, taxes, payment processor and refunds, data licences, free
+  downloads, Mapifator (other domain), on-premise installations and consulting, the server capacity
+  figures of a dedicated installation (500 tiles/s, 50 geocoding/s, ...) [to confirm - they describe
+  Custom], per-request parameter limits (results 1-100, 1,000 points or addresses per request,
+  GeoJSON length), map styles, tutorials and blog articles, the MCP tool list.
+
+urls:
+  # ---- Tier A ----
+  - url: https://www.geoapify.com/pricing/
+    tier: A
+    essential: true
+    facts: >
+      Plans, prices and card limits (see pricing_page_variants). FAQ - Free usable commercially and in
+      production within its quota, rate limits and attribution; one credit is a virtual currency, 1
+      simple request (geocoding, places, routing) = 1 credit; Custom - not billed per API call but per
+      resource usage, 1 dedicated server EUR 700/month + EUR 200 one-time setup; a dedicated server
+      supports up to 500 req/s of map tiles, 50 req/s geocoding, 20 req/s routing, 5-10 req/s isolines;
+      rate limit = guaranteed requests per second per account, no throttling in general, restriction if
+      consistently above; map tile rate limit can be multiplied by 4 (1 tile = 0.25 credit); daily quota
+      is soft - contact and upgrade request, account blocked if emails are ignored; batch requests can
+      decrease costs by up to 50%; prices exclude taxes; one-time fee or metered plans on request.
+  - url: https://www.geoapify.com/pricing-details/
+    tier: A
+    essential: true
+    facts: >
+      Credit cost per API - map tile 0.25 credit (4 tiles = 1 credit); static map = 1 + tiles/4 + marker
+      icons; geocoding, reverse geocoding, autocomplete 1 credit; routing 1 credit per pair of waypoints
+      (waypoints - 1) plus 1 per 500 km above 500 km; map matching 1 credit per 100 waypoints; route
+      matrix max(sources, targets) x min(sources, targets, 10), maximum 1,000 elements; route planner
+      locations x locations below 10 locations, locations x 10 from 10 (max 300 synchronous); isoline 1
+      credit per 5 minutes of isochrone; places 1 credit up to 20 places, +1 per 20 more; place details 1
+      + feature costs (building, population, full geometry, names +1 each; places features +1 per 20
+      results; isochrone features +1 per 5 minutes); postcode like places; boundaries 1 credit per 20
+      results, +1 per non-point geometry; IP geolocation 1; marker icon 1. FAQ - limits exceeded: no
+      immediate block, contact; rate limit judged on the average rate over a period; batch (async) saves
+      up to 50%, route optimisation up to 1,000 locations.
+  - url: https://apidocs.geoapify.com/docs/batch/
+    tier: A
+    essential: true
+    facts: Batch jobs - each input counted like a regular call, then multiplied by priority 0.5 to 1 (default 0.5 = 50% of the credits, slower; 1 = full credits, faster).
+  - url: https://apidocs.geoapify.com/docs/geocoding/forward-geocoding/
+    tier: A
+    essential: true
+    facts: GET /v1/geocode/search; one request = one credit; Free plan up to 3,000 geocoding requests per day; credits of 24 hours accumulate to daily API usage. (Same credit text on reverse geocoding and address autocomplete pages; batch geocoding up to 1,000 addresses, up to 50% cheaper.)
+  - url: https://apidocs.geoapify.com/docs/geometry/
+    tier: A
+    essential: true
+    facts: Geometry API charged like a Places or Geocoding call, one per geometry pair - (number of geometries - 1) credits; union of 3 isolines = 2 credits.
+  - url: https://apidocs.geoapify.com/docs/map-matching/
+    tier: A
+    essential: true
+    facts: max(1, ceil(waypoints / 100)) credits; up to 1,000 points; each geocoded step adds 1 credit when address details are requested.
+  - url: https://apidocs.geoapify.com/docs/boundaries/
+    tier: A
+    essential: true
+    facts: Every 20 boundaries = 1 credit; each polygon / multipolygon geometry returned costs 1 additional credit.
+  - url: https://apidocs.geoapify.com/docs/isolines/
+    tier: A
+    essential: true
+    facts: GET /v1/isoline; isochrone up to 3,600 s (60 min), isodistance up to 60 km, maximum range depends on the plan.
+  - url: https://apidocs.geoapify.com/docs/
+    tier: A
+    essential: true
+    facts: >
+      Docs index; the other /docs/<api> pages (places, place details, postcode, routing, route matrix,
+      route planner, elevation - billing.credits in the response with billing_details=credits -,
+      timezone and IP geolocation 1 credit each, icon 1 credit, maps tiles and static maps, geometry
+      operations, MCP - priced by action, some actions 0 credits) are tier A for C1, one endpoint each;
+      list in the pool.
+  - url: https://www.geoapify.com/terms-and-conditions/
+    tier: A
+    essential: false
+    facts: Each plan has usage limits on the pricing page; when exceeded Geoapify may suspend the services or apply additional overage charges; Free commercial use allowed in development and with some limitations in production; charges non-refundable (candidate - a legal page).
+  - url: https://www.geoapify.com/batch-api/
+    tier: A
+    essential: false
+    facts: Batch API priority multiplies the total credits (priority 0.5 -> x 0.5, slower, up to a few hours; priority 1 -> full credits).
+  - url: https://www.geoapify.com/maps-geocoging-routing-on-premise-installations/
+    tier: A
+    essential: false
+    facts: Custom installations from EUR 700 per month, fixed setup and maintenance costs.
+
+  # ---- Tier B ----
+  - url: https://www.geoapify.com/downloads/
+    tier: B
+    facts: Free downloadable datasets (postal codes, cities, time zones) under open licences - not a sold metric.
+  - url: https://www.geoapify.com/mapifator/
+    tier: B
+    facts: Mapifator map builder, separate product with its own pricing (link to mapifator.com).
+
+conflicts_seen:   # recorded for the reference; not resolved here
+  - >
+    Overage - the pricing FAQ and /pricing-details say the daily quota is soft (contact, upgrade, block
+    only after ignored emails); the terms say Geoapify may suspend the services or apply additional
+    overage charges.
+  - >
+    Number of plans - the map-matching docs speak of "four different Pricing Plans"; the pricing page
+    shows seven cards.
+  - >
+    Isoline range - docs say up to 60 minutes / 60 km and "depends on your plan"; the Custom card says
+    up to 120 min / 200 km.
+  - >
+    Free commercial use - the pricing FAQ allows production use within limits without conditions; the
+    terms say "with some limitations in the production phase. Please contact us".
+  - >
+    Currency - the static HTML is in USD, the rendered page here in EUR.
+  - Concurrency (criterion 6) - none stated; requests per second only. Criterion 6 holds [Probable].
+
+issues_for_daniel:   # decisions not taken here
+  - >
+    Default currency - the rendered page shows EUR to a visitor in Spain and the static HTML USD. The
+    reference takes the rendered default (EUR, monthly) under the rule of 2026-12-13; if S2 downloads the
+    static HTML it gets USD, so every price would differ by currency - decide before writing the
+    reference whether this counts as an S2 limitation like slider values.
+  - >
+    Workload rich (per-API formulas, batch priority factor 0.5-1) - strong test of workload, and many
+    formulas the ACM workload may not express (max x min, piecewise route planner).
+  - Isoline range per plan (15/30/60/120 min, 10/20/60/200 km) - plan limits that are not sold metrics; quota or extension.
