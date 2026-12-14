@@ -1,0 +1,253 @@
+associated_saas: WeatherAPI.com
+type: api_first  # no fact states the type; set from the API-centric pricing, every unit is API calls (F079)
+url: https://www.weatherapi.com/pricing.aspx
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F014, F017, F019
+consumption_units: [calls, location-days]
+
+capacity:
+  quota_calls_free:
+    value: 100000  # F057
+    unit: calls
+    period: {value: 1, unit: MONTH}  # F057
+  quota_calls_starter:
+    value: 3000000  # F061, F062
+    unit: calls
+    period: {value: 1, unit: MONTH}  # F061
+  quota_calls_pro_plus:
+    value: 5000000  # F059, F060
+    unit: calls
+    period: {value: 1, unit: MONTH}  # F059
+  quota_calls_business:
+    value: 10000000  # F052 (chosen), F053; conflict listed below
+    unit: calls
+    period: {value: 1, unit: MONTH}  # F052
+  quota_calls_enterprise:
+    value: custom  # F054, F055
+    unit: calls
+    period: {value: 1, unit: MONTH}  # F054
+  quota_location_days_enterprise:
+    value: 2000000  # F056
+    unit: location-days
+    period: {value: 1, unit: MONTH}  # F056
+
+max_power:
+  rate_calls_free:
+    value: 10  # F066
+    unit: calls
+    period: {value: 1, unit: SECOND}  # F066
+  rate_calls_starter:
+    value: 20  # F069
+    unit: calls
+    period: {value: 1, unit: SECOND}  # F069
+  rate_calls_pro_plus:
+    value: 50  # F068
+    unit: calls
+    period: {value: 1, unit: SECOND}  # F068
+  rate_calls_business:
+    value: 100  # F063
+    unit: calls
+    period: {value: 1, unit: SECOND}  # F063
+  rate_calls_high_volume:
+    value: 200  # F067
+    unit: calls
+    period: {value: 1, unit: SECOND}  # F067
+
+plans:
+  free:
+    price: 0  # F016, F017
+    quota: quota_calls_free  # F057
+    rate: rate_calls_free  # F066
+    endpoints:
+      minutely.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F073)."}  # F073
+      models.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F074)."}  # F074
+      v1/radar.json:
+        workload: {unit: calls, min: 1, max: 1, description: "The radar.json request counts as one API call; map tiles do not (F075, F002)."}  # F075, F002
+      route.json:
+        workload: {unit: calls, min: 1, max: null, description: "Each sampled point counts as one API call, up to 60 points a request (F077). The 2000-point value is in conflicts (F102)."}  # F077, F102
+
+  starter:
+    price: 7  # F049, F050
+    period: {value: 1, unit: MONTH}  # F049
+    quota: quota_calls_starter  # F061, F062
+    rate: rate_calls_starter  # F069
+    endpoints:
+      minutely.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F073)."}  # F073
+      models.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F074)."}  # F074
+      v1/radar.json:
+        workload: {unit: calls, min: 1, max: 1, description: "The radar.json request counts as one API call; map tiles do not (F075, F002)."}  # F075, F002
+      route.json:
+        workload: {unit: calls, min: 1, max: null, description: "Each sampled point counts as one API call, up to 60 points a request (F077). The 2000-point value is in conflicts (F102)."}  # F077, F102
+
+  pro_plus:
+    price: 25  # F047, F048
+    period: {value: 1, unit: MONTH}  # F047
+    quota: quota_calls_pro_plus  # F059, F060
+    rate: rate_calls_pro_plus  # F068
+    endpoints:
+      lightning.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call; map tiles do not (F072)."}  # F072
+      minutely.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F073)."}  # F073
+      models.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F074)."}  # F074
+      v1/radar.json:
+        workload: {unit: calls, min: 1, max: 1, description: "The radar.json request counts as one API call; map tiles do not (F075, F002)."}  # F075, F002
+      route.json:
+        workload: {unit: calls, min: 1, max: null, description: "Each sampled point counts as one API call (F077, F098), up to 60 points a request (F117). The 2000-point value is in conflicts (F102)."}  # F077, F098, F117, F102
+      satellite.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call; map tiles do not (F078)."}  # F078
+      "current.json?q=bulk":
+        workload: {unit: calls, min: 1, max: null, description: "Each location counts as one API call (F096, F100). Up to 50 locations per request (F104, F115, F116, F118). The limit is in locations, not calls, so no total is stated."}  # F096, F100, F104, F115, F116, F118
+
+  business:
+    price: 65  # F013, F014
+    period: {value: 1, unit: MONTH}  # F013
+    quota: quota_calls_business  # F052 (chosen), F053
+    rate: rate_calls_business  # F063
+    endpoints:
+      climate.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F070)."}  # F070
+      degreedays.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F071)."}  # F071
+      lightning.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call; map tiles do not (F072)."}  # F072
+      minutely.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F073)."}  # F073
+      models.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F074)."}  # F074
+      v1/radar.json:
+        workload: {unit: calls, min: 1, max: 1, description: "The radar.json request counts as one API call; map tiles do not (F075, F002)."}  # F075, F002
+      route.json:
+        workload: {unit: calls, min: 1, max: null, description: "Each sampled point counts as one API call (F083), up to 60 points a request (F106). The 2000-point value is in conflicts (F102)."}  # F083, F106, F102
+      satellite.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call; map tiles do not (F078)."}  # F078
+      "current.json?q=bulk":
+        workload: {unit: calls, min: 1, max: null, description: "Each location counts as one API call (F081, F085). Up to 50 locations per request (F105, F107). The limit is in locations, not calls, so no total is stated."}  # F081, F085, F105, F107
+
+  high_volume:
+    price: 95  # F024, F025 (smallest monthly tier; other tiers in extensions)
+    period: {value: 1, unit: MONTH}  # F024
+    rate: rate_calls_high_volume  # F067
+    endpoints:
+      climate.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F070)."}  # F070
+      degreedays.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F071)."}  # F071
+      lightning.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call; map tiles do not (F072)."}  # F072
+      minutely.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F073)."}  # F073
+      models.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F074)."}  # F074
+      v1/radar.json:
+        workload: {unit: calls, min: 1, max: 1, description: "The radar.json request counts as one API call; map tiles do not (F075, F002)."}  # F075, F002
+      route.json:
+        workload: {unit: calls, min: 1, max: null, description: "Each sampled point counts as one API call (F093), up to 60 points a request (F113). The 2000-point value is in conflicts (F102)."}  # F093, F113, F102
+      satellite.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call; map tiles do not (F078)."}  # F078
+      "current.json?q=bulk":
+        workload: {unit: calls, min: 1, max: null, description: "Each location counts as one API call (F095). Up to 50 locations in a single request (F114). The limit is in locations, not calls, so no total is stated."}  # F095, F114
+
+  enterprise:
+    price: custom  # F015
+    quota: quota_calls_enterprise  # F054, F055
+    endpoints:
+      climate.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F070)."}  # F070
+      degreedays.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F071)."}  # F071
+      lightning.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call; map tiles do not (F072)."}  # F072
+      minutely.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F073)."}  # F073
+      models.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call (F074)."}  # F074
+      v1/radar.json:
+        workload: {unit: calls, min: 1, max: 1, description: "The radar.json request counts as one API call; map tiles do not (F075, F002)."}  # F075, F002
+      route.json:
+        workload: {unit: calls, min: 1, max: null, description: "Each sampled point counts as one API call (F088), up to 60 points a request (F110). The 2000-point value is in conflicts (F102)."}  # F088, F110, F102
+      satellite.json:
+        workload: {unit: calls, min: 1, max: 1, description: "Each request counts as one API call; map tiles do not (F078)."}  # F078
+      "current.json?q=bulk":
+        workload: {unit: calls, min: 1, max: null, description: "Each location counts as one API call (F086, F090). Up to 50 locations per request (F108, F111). The limit is in locations, not calls, so no total is stated."}  # F086, F090, F108, F111
+      "bulk history export":
+        quota: quota_location_days_enterprise  # F056
+        workload: {unit: location-days, min: 1, max: null, description: "Each location-day counts as one location-day (F091). Up to 500 locations per export (F112, see extensions). No total is stated in location-days."}  # F091, F112
+
+conflicts:
+  - field: "calls counted for GET radar.json (request vs map tiles)"
+    values:
+      - {value: 0, facts: [F004]}  # metric_as_written "api call"
+      - {value: custom, facts: [F004]}  # metric_as_written "calls"
+  - field: "calls counted per sampled point of route.json"
+    values:
+      - {value: 1, facts: [F005]}  # metric_as_written "api call"
+      - {value: custom, facts: [F005]}  # metric_as_written "calls"
+  - field: "calls counted per periodic check (every 10 minutes)"
+    values:
+      - {value: 0, facts: [F008]}
+      - {value: 1, facts: [F008]}
+      - {value: custom, facts: [F008]}
+  - field: quota_calls_business
+    values:
+      - {value: 10000000, facts: [F052]}  # chosen
+      - {value: 500000000, facts: [F052]}
+  - field: "points per route.json request"
+    values:
+      - {value: 60, facts: [F102]}  # metric_as_written "sampled points"
+      - {value: 2000, facts: [F102]}  # metric_as_written "points in points parameter"
+
+extensions:
+  overage:
+    - {rule: "No overage charges (all plans)", value: 0, facts: [F012]}
+  resets_not_in_window_type:
+    - {plan: free, quota: quota_calls_free, reset: fixed_calendar, facts: [F057]}
+    - {plan: starter, quota: quota_calls_starter, reset: fixed_calendar, facts: [F061]}
+    - {plan: pro_plus, quota: quota_calls_pro_plus, reset: fixed_calendar, facts: [F059]}
+    - {plan: business, quota: quota_calls_business, reset: fixed_calendar, value_chosen: 10000000, facts: [F052]}
+    - {plan: high_volume, reset: fixed_calendar, facts: [F058]}
+  quota_not_in_capacity:
+    - {plan: high_volume, unit: calls, min: 20000000, max: 500000000, period: {value: 1, unit: MONTH}, reset: fixed_calendar, facts: [F058]}
+  prices_by_volume:
+    - {plan: high_volume, monthly_calls: 20000000, price: 95, period: MONTH, currency: USD, facts: [F024, F025, F026]}
+    - {plan: high_volume, monthly_calls: 30000000, price: 115, period: MONTH, currency: USD, facts: [F031, F032]}
+    - {plan: high_volume, monthly_calls: 40000000, price: 145, period: MONTH, currency: USD, facts: [F037, F038]}
+    - {plan: high_volume, monthly_calls: 50000000, price: 175, period: MONTH, currency: USD, facts: [F043, F044]}
+    - {plan: high_volume, monthly_calls: 70000000, price: 200, period: MONTH, currency: USD, facts: [F045, F046]}
+    - {plan: high_volume, monthly_calls: 100000000, price: 275, period: MONTH, currency: USD, facts: [F018, F019]}
+    - {plan: high_volume, monthly_calls: 150000000, price: 400, period: MONTH, currency: USD, facts: [F020, F021]}
+    - {plan: high_volume, monthly_calls: 200000000, price: 525, period: MONTH, currency: USD, facts: [F022, F023]}
+    - {plan: high_volume, monthly_calls: 250000000, price: 650, period: MONTH, currency: USD, facts: [F027, F028]}
+    - {plan: high_volume, monthly_calls: 300000000, price: 775, period: MONTH, currency: USD, facts: [F029, F030]}
+    - {plan: high_volume, monthly_calls: 350000000, price: 900, period: MONTH, currency: USD, facts: [F033, F034]}
+    - {plan: high_volume, monthly_calls: 400000000, price: 1025, period: MONTH, currency: USD, facts: [F035, F036]}
+    - {plan: high_volume, monthly_calls: 450000000, price: 1150, period: MONTH, currency: USD, facts: [F039, F040]}
+    - {plan: high_volume, monthly_calls: 500000000, price: 1275, period: MONTH, currency: USD, facts: [F041, F042]}
+  discounts:
+    - {plan: high_volume, rule: "10% less when paid yearly; from $95 a month", currency: USD, facts: [F026]}
+  rates_not_in_max_power:
+    - {plan: enterprise, unit: calls, value: custom, period: {value: 1, unit: SECOND}, context: contract_agreed, facts: [F064, F065]}
+  consumption_rules:
+    - {rule: "Each location counts as 1 call (bulk GET), value custom", facts: [F001]}
+    - {rule: "The radar.json request counts as one API call; map tiles do not", facts: [F002]}
+    - {rule: "Each location sent in bulk operation counts as 1 call, for all methods except Search API (plan_pro_plus_and_above)", facts: [F003]}
+    - {rule: "Map tiles of GET satellite.json do not count as calls", facts: [F006]}
+    - {rule: "Map tiles are free within fair use", facts: [F007]}
+    - {rule: "Requests that exceed the requests-per-second limit are not counted against monthly calls", facts: [F009]}
+    - {rule: "Each location counts as 1 API call, POST bulk", facts: [F010]}
+    - {rule: "Enterprise location-day: one location for one day", facts: [F011]}
+    - {rule: "An API call is a request made to the API server through HTTP/S to get data", facts: [F079]}
+    - {rule: "Map tiles do not count as API calls", facts: [F080]}
+  map_tiles:
+    - {rule: "Daily tile limit per account; over it, HTTP 429 for further tiles that day (unit map tiles, custom, 1 day)", facts: [F051]}
+  request_limits:
+    - {rule: "Last day up to yesterday and at most 366 days after dt (degreedays.json)", facts: [F101]}
+    - {rule: "Keep bulk requests below 50 locations in a single request (general)", facts: [F103]}
+    - {rule: "Enterprise lightning history: up to 1,000 flashes a day, nearest first (history.json, lightning requested)", facts: [F109]}
+    - {rule: "Enterprise bulk history export: up to 500 locations, gzipped CSV or JSON Lines, downloaded or delivered to S3 (non-HTTP channel)", facts: [F112]}

@@ -1,0 +1,62 @@
+associated_saas: Linkup
+type: api_first   # no fact states the SaaS type; api_first is the placeholder required by the schema, verify against the source
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: null   # no fact states a currency; the only plan price is custom (F001)
+consumption_units: [queries, requests, urls, mb, tasks, results]   # polls and domains appear only in extensions/conflicts
+
+capacity: {}   # no fact gives a quota with a period
+
+max_power:
+  rate_queries_pay_per_request_access_enterprise:   # context x402_access, renamed to avoid digits
+    value: 10          # F002
+    unit: queries
+    period: {value: 1, unit: SECOND}
+  rate_requests_polling_research_task_status_enterprise:
+    value: 1           # F004, F008
+    unit: requests
+    period: {value: 1, unit: SECOND}
+
+plans:
+  Enterprise:
+    price: custom      # F001
+    endpoints:
+      search:
+        workload: {unit: queries, min: 1, max: null, description: "One query per Search request; the limit of 10 results without maxResults is in extensions (F010, F011)."}   # F010, F011
+        pay_per_request_access:   # context x402_access
+          rate: rate_queries_pay_per_request_access_enterprise   # F002
+      v1/fetch:
+        workload: {unit: urls, min: 1, max: 1, description: "Fetch accepts one url per request."}   # F018
+        pay_per_request_access:   # context x402_access
+          rate: rate_queries_pay_per_request_access_enterprise   # F002
+      v1/research/:id:
+        rate: rate_requests_polling_research_task_status_enterprise   # F004, F008
+
+conflicts:
+  - field: exclude domains on search (includeDomains / excludeDomains maximum)
+    values:
+      - {value: 100, facts: [F013]}
+      - {value: unlimited, facts: [F013]}
+
+extensions:
+  rate_limits_without_endpoint:
+    - {metric: queries, value: 1000000, period: "1 SECOND", facts: [F005], note: "Up to 1M QPS; no endpoint or context stated"}
+    - {metric: requests, value: 1, period: "1 SECOND", facts: [F006], note: "Maximum poll rate; no endpoint or context stated"}
+    - {metric: polls, value: 1, period: "1 SECOND", facts: [F003], context: polling_research_task_status, endpoint: "GET v1/research/:id", note: "Same context as the research polling rate in max_power; different metric (polls)"}
+    - {metric: requests, value: 1, period: "1 SECOND", facts: [F007], context: polling_extract_task_status, note: "No endpoint stated"}
+    - {metric: requests, value: 1, period: "1 SECOND", facts: [F009], context: polling_task_status, note: "No endpoint stated"}
+  search_request_limits:
+    - {metric: include domains, value: 100, facts: [F014], note: "includeDomains / excludeDomains: up to 100 domains"}
+    - {metric: results without maxResults, value: 10, facts: [F011], context: "until 2026-12-01 (before the snapshot date)", note: "F011 and F012 state the same limit with different values, split by date"}
+    - {metric: results without maxResults, value: 20, facts: [F012], context: "before 2026-12-01"}
+    - {metric: urls per standard call, value: 1, facts: [F010], context: depth_standard, endpoint: search}
+  fetch_request_limits:
+    - {metric: mb HTML page size, value: 20, facts: [F015, F016], note: "Larger HTML pages return a 400 error"}
+    - {metric: mb PDF document size, value: 100, facts: [F017, F019], note: "Larger PDFs return a 400 error"}
+  research_request_limits:
+    - {metric: include domains, value: 100, facts: [F022], endpoint: "POST v1/research", note: "Restrict the search to up to 100 trusted domains"}
+  task_request_limits:
+    - {metric: tasks per submission, value: 100, facts: [F020, F021, F025], endpoint: "POST /tasks (F020, F021) and POST v1/tasks (F025); paths written as in the facts", note: "Hard limit of 100 tasks per submission; the paths differ across facts"}
+    - {metric: fetch requests per submission, value: 100, facts: [F023], endpoint: "POST v1/tasks"}
+    - {metric: requests per batch, value: 100, facts: [F024], endpoint: "POST v1/tasks", note: "Batch of up to 100 Search, Fetch or Research calls"}

@@ -1,0 +1,84 @@
+associated_saas: World Weather Online
+type: full_saas  # F002, F004, F010 (self-serve monthly prices next to a custom Enterprise contract)
+url: https://www.worldweatheronline.com/weather-api/pricing/
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F002, F008, F011
+consumption_units: [requests]
+
+capacity:
+  quota_requests_free:
+    value: 500  # F017, F018, F019
+    unit: requests
+    period: {value: 1, unit: DAY}  # F017, F018, F019
+  quota_requests_all_endpoints_free:
+    value: 500  # F016, F020
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F016, F020
+  quota_requests_enterprise:
+    value: custom  # F014
+    unit: requests
+    period: {value: 1, unit: DAY}  # F014
+
+max_power: {}
+
+plans:
+  Free:
+    price: 0  # F007, F008, F009
+    period: {value: 1, unit: MONTH}  # F007, F008
+    quota: quota_requests_free  # F017, F018, F019
+    endpoints:
+      /*:
+        quota: quota_requests_all_endpoints_free  # F016, F020
+  Pro:
+    price: 1  # F010, F011
+    period: {value: 1, unit: MONTH}  # F010, F011
+  Enterprise:
+    price: custom  # F004, F005
+    quota: quota_requests_enterprise  # F014
+
+conflicts:
+  - field: cached location query consumption rule
+    values:
+      - {value: custom, facts: [F001]}
+      - {value: "not stated", facts: [F001]}
+  - field: Free plan daily request quota
+    values:
+      - {value: 500, facts: [F019]}
+      - {value: 100, facts: [F019]}
+  - field: Free plan daily request rate
+    values:
+      - {value: 500, facts: [F025]}
+      - {value: 100, facts: [F025]}
+  - field: Pro plan daily request quota (not chosen)
+    values:
+      - {value: custom, facts: [F023]}
+      - {value: 500, facts: [F023]}
+
+extensions:
+  consumption_rules:
+    - cached_location_query: a repeated query for the same location within a 15-minute window returns the cached result without using additional quota  # F001
+  purchasable_quota:
+    - selectable_daily_limit: from 500 to 1000000 requests per day, pick your daily limit  # F012
+    - enterprise_max_purchasable_volume: custom request volume  # F013
+    - pro_max_purchasable_daily_volume: custom, from 500 requests per day  # F022
+  enterprise_terms_without_period:
+    - requests_volume: custom request volume, no period stated  # F015
+    - rate: custom request volume, no period stated  # F024
+  rates_per_day_not_expressible_in_max_power:
+    - free_plan_rate: 100 requests per day (chosen) or 500 requests per day  # F025
+    - pro_plan_rate: 500 requests per day, from 500  # F026
+  prices_other_billing_or_context:
+    - monthly_price_no_plan: 4 USD per month, billed monthly, plan not stated  # F002
+    - yearly_price_no_plan: 43.20 USD per year, plan not stated  # F003
+    - free_non_commercial: free for life for non-commercial use  # F006
+  premium_not_a_priced_plan:
+    - premium_local_weather_api_pws_contributor: 5000 requests per day  # F021
+    - premium_bulk_consumption_marine: premium/v1/marine.ashx, each location in a bulk request counts as 1 request, deducted from the daily allocation  # F027, F028
+    - premium_bulk_consumption_weather: premium/v1/weather.ashx, each location in a bulk request counts as 1 request, deducted from the daily allocation  # F029, F030
+    - premium_bulk_consumption_both: premium/v1/weather.ashx and premium/v1/marine.ashx, each location in a bulk request counts as 1 request  # F031
+    - premium_max_locations_marine: premium/v1/marine.ashx, max 10 locations per request, more are rejected  # F034
+    - premium_max_locations_weather: premium/v1/weather.ashx, max 10 locations per request, more are rejected  # F035
+  request_limits:
+    - ski_forecast_days: premium/v1/ski.ashx, num_of_days max 7  # F032
+    - autocomplete_results: search/autocomplete api, max 200 results  # F033

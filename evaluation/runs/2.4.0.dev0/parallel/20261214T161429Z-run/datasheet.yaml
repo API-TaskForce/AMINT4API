@@ -1,0 +1,196 @@
+associated_saas: Parallel
+type: api_first
+url: https://parallel.ai/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units: [requests, usd_credits, results, urls, checks, successful_runs, successful_requests, task_runs]
+
+capacity:
+  quota_usd_credits_monthly_scale:
+    value: 1000                              # F056, F057
+    unit: usd_credits
+    period: {value: 1, unit: MONTH}          # F056, F057
+    window_type: fixed_billing_cycle         # F056, F057
+
+max_power:
+  rate_requests_api_key_all:
+    value: 600                               # F058, F060, F061
+    unit: requests
+    period: {value: 1, unit: MIN}            # F058, F060, F061
+  rate_requests_decisions_scale:
+    value: 600                               # F073
+    unit: requests
+    period: {value: 1, unit: MIN}            # F073
+  rate_requests_tasks_runs_scale:
+    value: 2000                              # F074
+    unit: requests
+    period: {value: 1, unit: MIN}            # F074
+  rate_requests_extract_scale:
+    value: 3000                              # F075
+    unit: requests
+    period: {value: 1, unit: MIN}            # F075
+  rate_requests_search_scale:
+    value: 3000                              # F076
+    unit: requests
+    period: {value: 1, unit: MIN}            # F076
+  rate_requests_task_api_all:
+    value: 600                               # F059 (chosen; conflicting value listed in conflicts)
+    unit: requests
+    period: {value: 1, unit: MIN}            # F059
+
+plans:
+  launch:
+    price: 0                                 # F032
+  basic:
+    price: 5                                 # F028 (per 1,000 requests, not monthly; see extensions)
+  advanced:
+    price: 5                                 # F027 (per 1,000 requests, not monthly; see extensions)
+  fast:
+    price: 1                                 # F031 (per 1,000 requests, not monthly; see extensions)
+  turbo:
+    price: 1                                 # F042 (per 1,000 requests, not monthly; see extensions)
+  parallel_search_advanced:
+    price: 5                                 # F034 (list price per 1,000 requests; see extensions)
+  parallel_search_fast:
+    price: 1                                 # F037 (list price per 1,000 requests; see extensions)
+  scale:
+    price: 1000                              # F041
+    period: {value: 1, unit: MONTH}          # F041
+    quota: quota_usd_credits_monthly_scale   # F056, F057
+    endpoints:
+      v1/decisions:
+        rate: rate_requests_decisions_scale  # F073
+        workload: {unit: requests, min: 1, max: 1, description: "Batched questions are billed as one request; up to 100 questions per request. F077, F085, F086"}
+        api_key:
+          rate: rate_requests_api_key_all    # F058
+      v1/tasks/runs:
+        rate: rate_requests_tasks_runs_scale # F074
+        workload: {unit: requests, min: 1, max: null, description: "Up to 10 MCP servers per request (F089); at most one tool invoked for lite and core (F090)"}
+      v1/extract:
+        rate: rate_requests_extract_scale    # F075
+        workload: {unit: requests, min: 1, max: null, description: "Up to 20 URLs per request (F098); maximum 5 queries of 200 characters each (F097)"}
+        api_key:
+          rate: rate_requests_api_key_all    # F060
+      v1/search:
+        rate: rate_requests_search_scale     # F076
+        workload: {unit: requests, min: 1, max: null, description: "10 results per request (F078, F079); up to 20 results with max_results (F118)"}
+        api_key:
+          rate: rate_requests_api_key_all    # F061
+  enterprise:
+    price: custom                            # F029, F030
+
+conflicts:
+  - field: "build plan requests per month (not a plan; limit kept in conflicts only)"
+    values:
+      - {value: 5000, facts: [F049]}
+  - field: "task API requests per minute"
+    values:
+      - {value: 2000, facts: [F059]}
+      - {value: 600, facts: [F059]}
+
+extensions:
+  consumption_rules:
+    batched_questions: {text: "Batched questions up to 100 billed as one request", facts: [F002, F077]}
+    free_credit_spent_first: {facts: [F003, F004]}
+    scale_credits_prepaid_overage: {text: "Usage beyond credits draws on prepaid funds", facts: [F005]}
+    scale_credits_standard_rates: {text: "Credits spent at standard API rates; plan price is not a fee on top of usage", facts: [F006, F007]}
+    scale_monthly_credits_no_rollover: {facts: [F008]}
+    scale_search_limit_excludes_turbo: {text: "3,000/min Scale search limit excludes Turbo mode requests", facts: [F076]}
+    task_group_item_creates_run: {text: "Each item in a Task Group request creates a run counted toward the Tasks quota", facts: [F080]}
+    pages_extracted_addon: {price: 0.001, currency: USD, per: "1 page extracted", facts: [F001]}
+    request_with_10_results: {price: 0.001, currency: USD, per: "1 request with 10 results", facts: [F026]}
+
+  per_use_prices:
+    - {endpoint: v1/decisions, metric: requests, price: 1, per: 1000, facts: [F009]}
+    - {endpoint: v1/tasks/runs, metric: successful_runs, price: 5, per: 1000, facts: [F010, F017]}
+    - {metric: requests, price: 1, per: 1000, facts: [F011, F015]}
+    - {metric: urls, price: 1, per: 1000, facts: [F012, F018]}
+    - {metric: results beyond included, price: 1, per: 1000, facts: [F013, F021]}
+    - {metric: checks, price: 3, per: 1000, facts: [F014, F023]}
+    - {metric: successful_requests, price: 10, per: 1000, facts: [F016, F020]}
+    - {endpoint: v1/images/search, metric: requests, price: 1, per: 1000, facts: [F019]}
+    - {endpoint: v1/search, metric: requests, price: 1, per: 1000, facts: [F022]}
+    - {endpoint: web_search basic or advanced mode, metric: requests, price: 5, per: 1000, facts: [F024]}
+    - {endpoint: web_search fast or turbo mode, metric: requests, price: 1, per: 1000, facts: [F025]}
+
+  plan_prices_per_1000_requests:
+    - {plan: advanced, price: 5, facts: [F027]}
+    - {plan: basic, price: 5, facts: [F028]}
+    - {plan: fast, price: 1, facts: [F031]}
+    - {plan: turbo, price: 1, facts: [F042]}
+    - {plan: parallel_search_advanced, price: 5, basis: list_price, facts: [F034]}
+    - {plan: parallel_search_fast, price: 1, basis: list_price, facts: [F037]}
+
+  volume_and_annual_prices:
+    - {plan: parallel_search_advanced, price: 60000, period: "1 YEAR", context: volume_1m_searches_per_month, facts: [F035, F036]}
+    - {plan: parallel_search_fast, price: 12000, period: "1 YEAR", context: volume_1m_searches_per_month, facts: [F038, F039]}
+    - {plan: scale, price: 10000, period: "1 YEAR", context: annual_upfront_payment, credits: 12000, credits_period: "12 MONTH", facts: [F040, F054, F055]}
+
+  free_and_build_allowances:
+    - {context: card_on_file, free_usd_credits: 5, period: "1 MONTH", facts: [F043, F047, F048]}
+    - {plan: build, context: at_signup, usd_credits: 80, facts: [F045, F046]}
+    - {plan: build, context: qualified_startups, usd_credits: 250, facts: [F050, F051]}
+    - {context: free_usage, requests: 5000, period: "1 MONTH", facts: [F044]}
+    - {plan: build, requests_per_month: 5000, facts: [F049]}
+    - {plan: build, note: "Build has no price fact, so it is not a plan; its limits are kept here", facts: [F053]}
+    - {plan: build, endpoint: v1/decisions, rate: "600 per MIN", facts: [F066]}
+    - {plan: build, endpoint: v1/tasks/runs, rate: "2000 per MIN", facts: [F067]}
+    - {plan: build, endpoint: v1/extract, rate: "600 per MIN", facts: [F068]}
+    - {plan: build, endpoint: v1/search, rate: "600 per MIN", facts: [F069]}
+
+  enterprise_and_launch:
+    - {plan: enterprise, included_usage: custom, facts: [F052, F053]}
+    - {plan: enterprise, rate: custom, facts: [F070]}
+    - {plan: enterprise, context: per_contract, price: custom, facts: [F030]}
+    - {plan: launch, endpoint: v1/extract, rate: custom, facts: [F071]}
+    - {plan: launch, endpoint: v1/search, rate: custom, facts: [F072]}
+    - {plan: launch, context: own_ai_tools_no_account, note: "Free web search in own AI tools via Parallel MCP", facts: [F033]}
+
+  rates_without_plan:
+    - {endpoint: findall, rate: "300 requests per HOUR", facts: [F062]}
+    - {endpoint: monitor, rate: "300 requests per MIN", facts: [F063]}
+    - {endpoint: tasks, rate: "2000 requests per MIN", facts: [F064]}
+    - {endpoint: web tools, rate: "600 requests per MIN", facts: [F065]}
+
+  task_group:
+    - {endpoint: "v1/tasks/groups/{taskgroup_id}/runs", max_inputs_per_request: 1000, facts: [F119, F120, F121]}
+
+  request_limits:
+    - {endpoint: v1/decisions, tokens_per_question_including_shared_state: 32000, facts: [F081, F082, F092]}
+    - {endpoint: v1/decisions, tokens_state_plus_largest_question: 32000, facts: [F087]}
+    - {endpoint: v1/decisions, questions_per_request: "1-100", facts: [F085, F086, F093]}
+    - {endpoint: v1/decisions, levels_per_score_question: "2-10", facts: [F083, F094]}
+    - {endpoint: v1/decisions, options_per_choice_question: "2-255", facts: [F084, F095]}
+    - {endpoint: web_decisions, questions: "1-100", facts: [F130]}
+    - {endpoint: v1/shopping/search, search_queries: "1-5, each up to 200 characters", facts: [F088]}
+    - {endpoint: v1/tasks/runs, mcp_servers_per_request: 10, facts: [F089]}
+    - {endpoint: v1/tasks/runs, tool_calls_lite_or_core: 1, facts: [F090]}
+    - {endpoint: "v1beta/findall/runs/{run_id}/extend", matches_total_max: 1000, facts: [F091]}
+    - {endpoint: "v1beta/findall/entity-search", entities: "5-1000", results: "5-1000, default 100", facts: [F122, F123]}
+    - {endpoint: "v1beta/findall/runs", exclusions_max: 10000, facts: [F124]}
+    - {endpoint: "v1beta/findall/runs", match_limit: "5-1000", facts: [F125, F126]}
+    - {endpoint: "api/v1/chat/completions (openrouter engine parallel)", results_per_search_call: "1-25", facts: [F096]}
+    - {endpoint: v1/extract, search_queries_max: 5, query_characters: 200, facts: [F097]}
+    - {endpoint: v1/extract, urls_max: 20, facts: [F098]}
+    - {endpoint: v1/search, results: "1-20 (basic mode up to 20)", facts: [F117, F118]}
+    - {endpoint: v1/search, search_queries_max: 5, facts: [F129]}
+    - {endpoint: search (CLI), excerpt_characters_max: 60000, facts: [F128]}
+    - {endpoint: v1/search, results_default_and_billing: 10, facts: [F078, F079]}
+    - {endpoint: v1/flights/search, adults: "1-9", facts: [F099]}
+    - {endpoint: v1/flights/search, children: "0-8", facts: [F100]}
+    - {endpoint: v1/flights/search, infants: "0-8", facts: [F104]}
+    - {endpoint: v1/flights/search, destinations: "1-7", facts: [F101]}
+    - {endpoint: v1/flights/search, origins: "1-7", facts: [F105]}
+    - {endpoint: v1/flights/search, excluded_airlines_max: 10, facts: [F102]}
+    - {endpoint: v1/flights/search, included_airlines_max: 10, facts: [F103]}
+    - {endpoint: v1/hotels/search, adults: "1-16", facts: [F106]}
+    - {endpoint: v1/hotels/search, children_max: 8, facts: [F107]}
+    - {endpoint: v1/hotels/search, rooms: "1-8", facts: [F108]}
+    - {endpoint: v1/hotels/search, plan: fast, rooms: 1, facts: [F132]}
+    - {endpoint: v1/images/search, results_max: 20, facts: [F109, F127]}
+    - {endpoint: v1/images/search, search_queries_used: 3, query_characters: 200, facts: [F110]}
+    - {endpoint: v1/responses, domain_filters_max: 200, facts: [F111, F112]}
+    - {endpoint: v1/responses, mcp_tools_max: 10, facts: [F113, F115]}
+    - {endpoint: v1/responses, web_search_tools_max: 1, facts: [F114, F116]}
+    - {endpoint: web_fetch, urls_max: 20, facts: [F131]}

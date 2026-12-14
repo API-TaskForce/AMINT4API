@@ -1,0 +1,80 @@
+associated_saas: World Weather Online
+type: api_first  # not stated in the facts; confirm before use
+url: https://www.worldweatheronline.com/weather-api/pricing/
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F012, F015, F016, F018
+consumption_units: [requests]
+
+capacity:
+  quota_requests_free:
+    value: 500  # F024, F002
+    unit: requests
+    period: {value: 1, unit: DAY}  # F024, F002
+  quota_requests_pro:
+    value: 500  # F028
+    unit: requests
+    period: {value: 1, unit: DAY}  # F028
+  quota_requests_enterprise:
+    value: custom  # F022
+    unit: requests
+    period: {value: 1, unit: DAY}  # F022
+  quota_requests_personal_station_owner_premium:
+    value: 5000  # F026
+    unit: requests
+    period: {value: 1, unit: DAY}  # F026
+
+max_power: {}  # no rate in the facts can be expressed in SECOND, MIN or HOUR; see extensions
+
+plans:
+  Free:
+    price: 0  # F011, F012, F014
+    period: {value: 1, unit: MONTH}  # F011, F012
+    quota: quota_requests_free  # F024, F002
+  Pro:
+    price: 1  # F018, F019, F020
+    period: {value: 1, unit: MONTH}  # F018, F019, F020
+    quota: quota_requests_pro  # F028
+  Enterprise:
+    price: custom  # F006, F007, F008, F009
+    quota: quota_requests_enterprise  # F022
+  Premium Local Weather API, Real time + 5 day weather forecast + 5,000 request per day:
+    price: 0  # F017
+    quota: quota_requests_personal_station_owner_premium  # F026
+    endpoints:
+      premium/v1/weather.ashx:
+        quota: quota_requests_personal_station_owner_premium  # F026, F033
+        workload: {unit: requests, min: 1, max: null, description: "One request per location in a bulk request; up to 10 locations per request (F034, F035). Item limit per request is not expressed in requests, so max is null. Facts: F003, F004, F033, F035"}  # F003, F004, F033, F035
+      premium/v1/marine.ashx:
+        quota: quota_requests_personal_station_owner_premium  # F026, F032
+        workload: {unit: requests, min: 1, max: null, description: "One request per location in a bulk request; up to 10 locations per request (F034). Item limit per request is not expressed in requests, so max is null. Facts: F003, F004, F032, F034"}  # F003, F004, F032, F034
+  Local Weather API (7 day):
+    price: 4  # F016
+    period: {value: 1, unit: MONTH}  # F016
+
+conflicts:
+  - field: cached repeat query consumption (requests)
+    values:
+      - {value: custom, facts: [F001]}
+      - {value: null, facts: [F001]}  # second value stated without a number; chosen is null, so not used in blocks
+  - field: Free plan requests per day
+    values:
+      - {value: 500, facts: [F024]}
+      - {value: 100, facts: [F024]}
+  - field: Pro plan requests per day
+    values:
+      - {value: custom, facts: [F028]}
+      - {value: 500, facts: [F028]}
+
+extensions:
+  free_tier_consumption: {fact_ids: [F002], text: "Free plan includes 500 API calls per day covering real-time weather, forecasts and historical data; consumption rule custom"}
+  bulk_request_combined_endpoints: {fact_ids: [F005], text: "POST premium/v1/weather.ashx + POST premium/v1/marine.ashx: bulk request consumption, custom"}
+  free_monthly_quota: {fact_ids: [F025], text: "Free plan: 500 requests per month across all API endpoints (different period from the daily quota in capacity)"}
+  free_rate_per_day: {fact_ids: [F030], text: "Free plan: 100 requests per day (period DAY cannot be expressed in max_power)"}
+  pro_rate_per_day: {fact_ids: [F031], text: "Pro plan: 500+ requests per day, customisable (period DAY cannot be expressed in max_power)"}
+  enterprise_request_volume: {fact_ids: [F023], text: "Enterprise plan: custom request volume (no period stated)"}
+  enterprise_rate: {fact_ids: [F029], text: "Enterprise plan: custom request volume as a rate (no period stated)"}
+  maximum_purchasable_volume: {fact_ids: [F021, F027], text: "Daily API call limit that can be purchased: 500 to 1,000,000 requests per day (F021); Pro: custom, from 500 requests per day (F027)"}
+  local_weather_yearly_price: {fact_ids: [F015], text: "Local Weather API (7 day): 43.20 USD per year, billed yearly"}
+  free_for_life_non_commercial: {fact_ids: [F010, F013], text: "Free for life, non-commercial use only"}
+  premium_request_limits: {fact_ids: [F034, F035], text: "Up to 10 locations per request on premium/v1/marine.ashx and premium/v1/weather.ashx"}

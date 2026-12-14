@@ -1,0 +1,287 @@
+associated_saas: WeatherAPI.com
+type: api_first  # no fact states the type; api_first is the closest of the three allowed values
+url: https://www.weatherapi.com/pricing.aspx
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F015, F017, F018
+consumption_units: [calls, location_days]
+
+capacity:
+  quota_calls_free:
+    value: 100000  # F040
+    unit: calls
+    period: {value: 1, unit: MONTH}  # F040
+  quota_calls_starter:
+    value: 3000000  # F043
+    unit: calls
+    period: {value: 1, unit: MONTH}  # F043
+  quota_calls_pro_plus:
+    value: 5000000  # F033, F042
+    unit: calls
+    period: {value: 1, unit: MONTH}  # F042
+  quota_calls_business:
+    value: 10000000  # F037 (chosen value of a conflict, see conflicts)
+    unit: calls
+    period: {value: 1, unit: MONTH}  # F037
+  quota_calls_enterprise:
+    value: custom  # F038
+    unit: calls
+    period: {value: 1, unit: MONTH}  # F038
+  quota_location_days_enterprise:
+    value: 2000000  # F039
+    unit: location_days
+    period: {value: 1, unit: MONTH}  # F039
+
+max_power:
+  rate_calls_free:
+    value: 10  # F047
+    unit: calls
+    period: {value: 1, unit: SECOND}  # F047
+  rate_calls_starter:
+    value: 20  # F050
+    unit: calls
+    period: {value: 1, unit: SECOND}  # F050
+  rate_calls_pro_plus:
+    value: 50  # F049
+    unit: calls
+    period: {value: 1, unit: SECOND}  # F049
+  rate_calls_business:
+    value: 100  # F044
+    unit: calls
+    period: {value: 1, unit: SECOND}  # F044
+  rate_calls_high_volume:
+    value: 200  # F048
+    unit: calls
+    period: {value: 1, unit: SECOND}  # F048
+  rate_calls_enterprise:
+    value: custom  # F045, F046
+    unit: calls
+    period: {value: 1, unit: SECOND}  # F045, F046
+
+plans:
+  free:
+    price: 0  # F017
+    quota: quota_calls_free  # F040
+    rate: rate_calls_free  # F047
+    endpoints:
+      route.json:
+        quota: quota_calls_free  # F040
+        rate: rate_calls_free  # F047
+        workload: {unit: calls, min: 1, max: null, description: "one call per sampled point; up to 60 points per request (F002, F055, F059, F074; F072 conflict)"}
+      minutely.json:
+        rate: rate_calls_free  # F047
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F051)"}
+      v1/current.json:
+        rate: rate_calls_free  # F047
+        workload: {unit: calls, min: 1, max: null, description: "one call per location (F003, F056, F061); bulk request limits in extensions (F073)"}
+
+  starter:
+    price: 7  # F035, F036
+    period: {value: 1, unit: MONTH}  # F035, F036
+    quota: quota_calls_starter  # F043
+    rate: rate_calls_starter  # F050
+    endpoints:
+      route.json:
+        rate: rate_calls_starter  # F050
+        workload: {unit: calls, min: 1, max: null, description: "one call per sampled point; up to 60 points per request (F002, F055, F059, F074; F072 conflict)"}
+      minutely.json:
+        rate: rate_calls_starter  # F050
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F051)"}
+      v1/current.json:
+        rate: rate_calls_starter  # F050
+        workload: {unit: calls, min: 1, max: null, description: "one call per location (F003, F056, F061); bulk request limits in extensions (F073)"}
+
+  pro_plus:
+    price: 25  # F033, F034
+    period: {value: 1, unit: MONTH}  # F033, F034
+    quota: quota_calls_pro_plus  # F042
+    rate: rate_calls_pro_plus  # F049
+    endpoints:
+      route.json:
+        rate: rate_calls_pro_plus  # F049
+        workload: {unit: calls, min: 1, max: null, description: "one call per sampled point; up to 60 points per request (F010, F055, F074; F072 conflict)"}
+      minutely.json:
+        rate: rate_calls_pro_plus  # F049
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F051)"}
+      v1/current.json:
+        rate: rate_calls_pro_plus  # F049
+        workload: {unit: calls, min: 1, max: null, description: "one call per location (F003, F012, F056, F071); bulk request limits in extensions (F084, F086)"}
+      radar.json:
+        rate: rate_calls_pro_plus  # F049
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request; map tiles not counted (F053, F009; F001 conflict)"}
+      v1/lightning.json:
+        rate: rate_calls_pro_plus  # F049
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request; map tiles not counted (F057)"}
+      v1/satellite.json:
+        rate: rate_calls_pro_plus  # F049
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request; map tiles not counted (F058)"}
+
+  business:
+    price: 65  # F014, F015
+    period: {value: 1, unit: MONTH}  # F014, F015
+    quota: quota_calls_business  # F037 (chosen, conflict listed)
+    rate: rate_calls_business  # F044
+    endpoints:
+      route.json:
+        rate: rate_calls_business  # F044
+        workload: {unit: calls, min: 1, max: null, description: "one call per sampled point; up to 60 points per request (F055, F074; F072 conflict)"}
+      minutely.json:
+        rate: rate_calls_business  # F044
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F051)"}
+      v1/current.json:
+        rate: rate_calls_business  # F044
+        workload: {unit: calls, min: 1, max: null, description: "one call per location (F003, F056, F061, F065); bulk request limits in extensions (F077, F078)"}
+      radar.json:
+        rate: rate_calls_business  # F044
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request; map tiles not counted (F053, F009; F001 conflict)"}
+      v1/lightning.json:
+        rate: rate_calls_business  # F044
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F057)"}
+      v1/satellite.json:
+        rate: rate_calls_business  # F044
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F058)"}
+      models.json:
+        rate: rate_calls_business  # F044
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F052)"}
+      climate.json:
+        rate: rate_calls_business  # F044
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F063)"}
+      degreedays.json:
+        rate: rate_calls_business  # F044
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F064)"}
+
+  high_volume:
+    price: 95  # F021, F022 (entry price; other volumes in extensions)
+    period: {value: 1, unit: MONTH}  # F021
+    rate: rate_calls_high_volume  # F048
+    endpoints:
+      route.json:
+        rate: rate_calls_high_volume  # F048
+        workload: {unit: calls, min: 1, max: null, description: "one call per sampled point; up to 60 points per request (F055, F074; F072 conflict)"}
+      minutely.json:
+        rate: rate_calls_high_volume  # F048
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F051)"}
+      v1/current.json:
+        rate: rate_calls_high_volume  # F048
+        workload: {unit: calls, min: 1, max: null, description: "one call per location (F003, F056, F061); bulk request limits in extensions (F083)"}
+      radar.json:
+        rate: rate_calls_high_volume  # F048
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request; map tiles not counted (F053, F009; F001 conflict)"}
+      v1/lightning.json:
+        rate: rate_calls_high_volume  # F048
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F057)"}
+      v1/satellite.json:
+        rate: rate_calls_high_volume  # F048
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F058)"}
+      models.json:
+        rate: rate_calls_high_volume  # F048
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F052)"}
+      climate.json:
+        rate: rate_calls_high_volume  # F048
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F069)"}
+      degreedays.json:
+        rate: rate_calls_high_volume  # F048
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F070)"}
+
+  enterprise:
+    price: custom  # F016
+    quota: quota_calls_enterprise  # F038
+    rate: rate_calls_enterprise  # F045, F046
+    endpoints:
+      route.json:
+        rate: rate_calls_enterprise  # F046
+        workload: {unit: calls, min: 1, max: null, description: "one call per sampled point; up to 60 points per request (F055, F074; F072 conflict)"}
+      minutely.json:
+        rate: rate_calls_enterprise  # F046
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F051)"}
+      v1/current.json:
+        rate: rate_calls_enterprise  # F046
+        workload: {unit: calls, min: 1, max: null, description: "one call per location (F003, F056, F061, F068); bulk request limits in extensions (F079, F080)"}
+      radar.json:
+        rate: rate_calls_enterprise  # F046
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request; map tiles not counted (F053, F009; F001 conflict)"}
+      v1/lightning.json:
+        rate: rate_calls_enterprise  # F046
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F057)"}
+      v1/satellite.json:
+        rate: rate_calls_enterprise  # F046
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F058)"}
+      models.json:
+        rate: rate_calls_enterprise  # F046
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F052)"}
+      climate.json:
+        rate: rate_calls_enterprise  # F046
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F066)"}
+      degreedays.json:
+        rate: rate_calls_enterprise  # F046
+        workload: {unit: calls, min: 1, max: 1, description: "one call per request (F067)"}
+
+conflicts:
+  - field: radar.json calls per request (metric split; F053 used in workload)
+    values:
+      - {value: "one api call per request (metric as written: api call)", facts: [F001]}
+      - {value: 0, facts: [F001]}  # metric as written: calls; the quote refers to map tiles
+  - field: definition of an API call (metric split, no chosen value)
+    values:
+      - {value: custom, facts: [F004]}
+      - {value: "api calls (value not stated)", facts: [F004]}
+  - field: rate-limit-exceeded requests counted against monthly calls (chosen value used in extensions)
+    values:
+      - {value: custom, facts: [F006]}  # chosen
+      - {value: unlimited, facts: [F006]}
+  - field: Business monthly calls quota (chosen value used in capacity)
+    values:
+      - {value: 10000000, facts: [F037]}  # chosen
+      - {value: 500000000, facts: [F037]}
+  - field: High Volume calls quota (metric split, no chosen value; left out of capacity and plans)
+    values:
+      - {value: 500000000, facts: [F041]}  # metric as written: calls
+      - {value: custom, facts: [F041]}  # metric as written: api calls
+  - field: route.json points per request (metric split, no chosen value)
+    values:
+      - {value: 60, facts: [F072]}  # sampled points
+      - {value: 2000, facts: [F072]}  # points in parameter points
+
+extensions:
+  window_resets:
+    fixed_calendar: [
+      {plan: free, quota: quota_calls_free, facts: [F040]},
+      {plan: starter, quota: quota_calls_starter, facts: [F043]},
+      {plan: pro_plus, quota: quota_calls_pro_plus, facts: [F042]},
+      {plan: business, quota: quota_calls_business, facts: [F037]},
+      {plan: high_volume, quota: calls per month (no chosen value, see conflicts), facts: [F041]},
+      {plan: enterprise, quota: quota_calls_enterprise, facts: [F038]}
+    ]
+  overage:
+    - {plan: all, statement: "No overage charges", facts: [F013]}
+  prices_by_volume:
+    high_volume_monthly_calls:  # F018 to F032; monthly price per volume, USD
+      - {volume: 20M, price: 95, facts: [F021]}
+      - {volume: 30M, price: 115, facts: [F025]}
+      - {volume: 40M, price: 145, facts: [F028]}
+      - {volume: 50M, price: 175, facts: [F031]}
+      - {volume: 70M, price: 200, facts: [F032]}
+      - {volume: 100M, price: 275, facts: [F018]}
+      - {volume: 150M, price: 400, facts: [F019]}
+      - {volume: 200M, price: 525, facts: [F020]}
+      - {volume: 250M, price: 650, facts: [F023]}
+      - {volume: 300M, price: 775, facts: [F024]}
+      - {volume: 350M, price: 900, facts: [F026]}
+      - {volume: 400M, price: 1025, facts: [F027]}
+      - {volume: 450M, price: 1150, facts: [F029]}
+      - {volume: 500M, price: 1275, facts: [F030]}
+  discounts:
+    - {plan: high_volume, statement: "10% less when paid yearly", facts: [F022]}
+  consumption_rules:
+    - {rule: "map tiles do not count as API calls (own map)", facts: [F005, F054, F062]}
+    - {rule: "map tiles do not count as calls (Pro+)", facts: [F009, F011]}
+    - {rule: "webhook checks (every 10 minutes) do not use API calls (non-HTTP channel)", facts: [F008]}
+    - {rule: "location-day: one location for one day", facts: [F007]}
+    - {rule: "rate-limit-exceeded requests are not counted against monthly calls (chosen value custom)", facts: [F006]}
+    - {rule: "Business and above: keys on other plans receive error code 2009 (climate, degreedays, models)", facts: [F063, F064, F066, F067, F069, F070, F052]}
+  request_limits:
+    - {endpoint: "v1/current.json (bulk)", statement: "up to 50 locations in one bulk request, Pass q=bulk with JSON body", facts: [F073]}
+    - {endpoint: "v1/current.json (bulk)", statement: "error text: keep below 50 locations per request (49 stated)", facts: [F075]}
+    - {endpoint: "POST v1/current.json", plans: [pro_plus, business, enterprise, high_volume], statement: "up to 50 locations per request", facts: [F076, F077, F078, F079, F080, F083, F084, F085, F086, F087]}
+    - {endpoint: "route.json", statement: "up to 60 sampled points per request", facts: [F055, F074]}
+    - {endpoint: "bulk history export", plan: enterprise, statement: "up to 500 locations per export", facts: [F081, F082]}

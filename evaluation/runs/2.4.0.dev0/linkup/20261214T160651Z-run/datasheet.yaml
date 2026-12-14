@@ -1,0 +1,74 @@
+associated_saas: Linkup
+type: api_first  # NO FACT STATES THE TYPE; chosen because every fact describes API endpoints and no fact describes a web UI; verify against the source
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14  # snapshot date given in the API section
+currency: null  # NOT STATED by any fact; ISO 4217 code of the prices must come from a source
+consumption_units: [queries, requests]  # F006, F008, F002-F005, F007, F009
+
+capacity: {}  # no fact states a quota with a period
+
+max_power:
+  rate_queries_enterprise:  # applies to every plan; the only plan listed is Enterprise
+    value: 1000000  # F006
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F006
+  rate_queries_org_enterprise:  # per organization, not_x402 context
+    value: 10  # F008
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F008
+  rate_requests_polling_enterprise:  # maximum poll rate for long-running task endpoints
+    value: 1  # F002, F003, F004, F005, F009
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F002, F003, F004, F005, F009
+
+plans:
+  Enterprise:
+    price: custom  # F001
+    rate: rate_queries_enterprise  # F006
+    endpoints:
+      v1/search:
+        not_x402: {rate: rate_queries_org_enterprise}  # F008
+      fetch:
+        not_x402: {rate: rate_queries_org_enterprise}  # F008
+      extract/:id:
+        polling_task_until_completed: {rate: rate_requests_polling_enterprise}  # F002
+      v1/extract/:id:
+        polling_extract_task: {rate: rate_requests_polling_enterprise}  # F003
+      v1/research/:id:
+        rate: rate_requests_polling_enterprise  # F004
+        polling_research_task_until_terminal: {rate: rate_requests_polling_enterprise}  # F005
+      tasks.get:
+        rate: rate_requests_polling_enterprise  # F009
+      tasks.list:
+        rate: rate_requests_polling_enterprise  # F009
+
+conflicts:
+  - field: exclude domains per search request (POST v1/search)
+    values:
+      - {value: 100, facts: [F020]}
+      - {value: unlimited, facts: [F020]}
+
+extensions:
+  polling_rates:
+    - {endpoint: "not stated", rate: "1 request per second, maximum poll rate", facts: [F007]}
+  search_rates:
+    - {endpoint: "v1/search, fetch", context: not_x402, rate: "10 queries per second per organization", facts: [F008]}
+  fetch_size_limits:
+    - {endpoint: fetch, html_max_mb: 20, facts: [F010]}
+    - {endpoint: fetch, pdf_max_mb: 100, facts: [F011]}
+  include_domains_limits:
+    - {endpoint: research, max_domains: 100, facts: [F012]}
+    - {endpoint: POST research, max_domains: 100, facts: [F013]}
+    - {endpoint: POST v1/research, max_domains: 100, facts: [F015]}
+    - {endpoint: POST v1/search, max_domains: 100, facts: [F021]}
+    - {endpoint: POST v1/search, context: include_domains_set, max_domains: 100, facts: [F017]}
+  tasks_limits:
+    - {endpoint: POST tasks, max_tasks_per_request: 100, facts: [F014, F025]}
+    - {endpoint: POST v1/tasks, max_tasks_per_request: 100, required_length: "1-100", facts: [F022]}
+    - {endpoint: tasks, context: batch_workload, max_fetch_requests_per_request: 100, facts: [F023]}
+    - {endpoint: tasks, max_search_fetch_research_requests_per_batch: 100, facts: [F024]}
+  search_limits:
+    - {endpoint: v1/search, context: depth_standard, max_urls_per_call: 1, facts: [F016]}
+    - {endpoint: v1/search, context: max_results_unset_before_2026_12_01, default_results: 20, facts: [F018]}
+    - {endpoint: v1/search, context: max_results_unset_from_2026_12_01, default_results: 10, applies_at_snapshot: true, facts: [F019]}

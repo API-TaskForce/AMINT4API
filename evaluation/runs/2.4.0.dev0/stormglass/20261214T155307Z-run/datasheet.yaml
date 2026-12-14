@@ -1,0 +1,92 @@
+associated_saas: Stormglass
+type: api_first  # no fact states the type; a value is required by the schema, so api_first is used and should be confirmed
+url: https://stormglass.io/pricing/
+syntax_version: 0.3
+date: 2026-12-14
+currency: EUR
+consumption_units: [requests]
+
+capacity:
+  quota_requests_free:
+    value: 10  # F029
+    unit: requests  # F029
+    period: {value: 1, unit: DAY}  # F029
+    window_type: fixed_utc_midnight  # F001
+  quota_requests_small:
+    value: 500  # F032
+    unit: requests  # F032
+    period: {value: 1, unit: DAY}  # F032
+    window_type: fixed_utc_midnight  # F001
+  quota_requests_medium:
+    value: 5000  # F031
+    unit: requests  # F031
+    period: {value: 1, unit: DAY}  # F031
+    window_type: fixed_utc_midnight  # F001
+  quota_requests_large:
+    value: 25000  # F030
+    unit: requests  # F030
+    period: {value: 1, unit: DAY}  # F030
+    window_type: fixed_utc_midnight  # F001
+
+max_power: {}  # no rate facts
+
+plans:
+  free:
+    price: 0  # F015
+    period: {value: 1, unit: MONTH}  # F015
+    quota: quota_requests_free  # F029
+    endpoints:
+      elevation/point:
+        workload: {unit: requests, min: 1, max: 1, description: "One successful request counts as one request in the daily count (F001)."}  # F001
+      tide/stations/area:
+        workload: {unit: requests, min: 1, max: 1, description: "One successful request counts as one request in the daily count (F003)."}  # F003
+  small:
+    price: 19  # F018
+    period: {value: 1, unit: MONTH}  # F018
+    quota: quota_requests_small  # F032
+    endpoints:
+      elevation/point:
+        workload: {unit: requests, min: 1, max: 1, description: "One successful request counts as one request in the daily count (F001)."}  # F001
+      tide/stations/area:
+        workload: {unit: requests, min: 1, max: 1, description: "One successful request counts as one request in the daily count (F003)."}  # F003
+  medium:
+    price: 49  # F017
+    period: {value: 1, unit: MONTH}  # F017
+    quota: quota_requests_medium  # F031
+    endpoints:
+      elevation/point:
+        workload: {unit: requests, min: 1, max: 1, description: "One successful request counts as one request in the daily count (F001)."}  # F001
+      tide/stations/area:
+        workload: {unit: requests, min: 1, max: 1, description: "One successful request counts as one request in the daily count (F003)."}  # F003
+  large:
+    price: 129  # F016
+    period: {value: 1, unit: MONTH}  # F016
+    quota: quota_requests_large  # F030
+    endpoints:
+      elevation/point:
+        workload: {unit: requests, min: 1, max: 1, description: "One successful request counts as one request in the daily count (F001)."}  # F001
+      tide/stations/area:
+        workload: {unit: requests, min: 1, max: 1, description: "One successful request counts as one request in the daily count (F003)."}  # F003
+  custom_enterprise_plans:
+    price: custom  # F014
+
+conflicts: []
+
+extensions:
+  consumption_rules:
+    - {fact: F001, endpoint: elevation/point, metric: requests, period: "1 DAY", window_type: fixed_utc_midnight, value: custom, note: "requestCount counts successful requests since 00:00 UTC"}  # F001
+    - {fact: F002, endpoint: tide/stations/area, metric: credits, value: custom, note: "Number of credits of the daily quota used by this request"}  # F002
+    - {fact: F003, endpoint: tide/stations/area, metric: requests, value: custom, note: "Number of successful requests since 00:00 UTC"}  # F003
+  request_limits:
+    - {fact: F033, endpoint: historical/point, metric: days of data, value: 10, note: "Each response returns up to 10 days of data per request"}  # F033
+  volume_tiers:
+    - {tier: sg_100, monthly_price_eur: 230, daily_requests: 100000, facts: [F004, F019]}  # F004, F019
+    - {tier: sg_200, monthly_price_eur: 400, daily_requests: 200000, facts: [F006, F021]}  # F006, F021
+    - {tier: sg_300, monthly_price_eur: 530, daily_requests: 300000, facts: [F007, F022]}  # F007, F022
+    - {tier: sg_400, monthly_price_eur: 650, daily_requests: 400000, facts: [F008, F023]}  # F008, F023
+    - {tier: sg_500, monthly_price_eur: 780, daily_requests: 500000, facts: [F009, F024]}  # F009, F024
+    - {tier: sg_600, monthly_price_eur: 900, daily_requests: 600000, facts: [F010, F025]}  # F010, F025
+    - {tier: sg_700, monthly_price_eur: 1010, daily_requests: 700000, facts: [F011, F026]}  # F011, F026
+    - {tier: sg_800, monthly_price_eur: 1100, daily_requests: 800000, facts: [F012, F027]}  # F012, F027
+    - {tier: sg_900, monthly_price_eur: 1180, daily_requests: 900000, facts: [F013, F028]}  # F013, F028
+    - {tier: sg_1000, monthly_price_eur: 1250, daily_requests: 1000000, facts: [F005, F020]}  # F005, F020
