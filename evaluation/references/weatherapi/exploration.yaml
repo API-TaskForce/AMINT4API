@@ -1,0 +1,106 @@
+# Independent exploration of WeatherAPI.com (decision D12), done before any pipeline run on this API.
+# WeatherAPI.com is a DEVELOPMENT API of the weather domain (drawn on 2026-12-14; project doc
+# JCIS-2027-cribado-dominios). No S1 run, pool, snapshot or pipeline output exists for this API at the
+# time of writing. Tier and essential are a first judgement, to be confirmed in sources.yaml.
+api: weatherapi
+checked: 2026-12-14
+built_by: Claude (Claude in Chrome), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as the email APIs)
+coverage:
+  pricing_page: >
+    https://www.weatherapi.com/pricing.aspx (redirects to /pricing) rendered in Chrome: five plan
+    cards, the "Compare every feature" table, the High Volume table (20 to 500 million calls) and the
+    15 FAQ answers (in the page). Its HTML without JavaScript holds the same text (High Volume
+    table, requests per second, FAQ).
+  help_center: No separate help centre; the FAQ is on the pricing page and the docs have error codes.
+  developer_docs: >
+    61 URLs from /llms.txt and /sitemap.xml (city weather pages /weather/q/* excluded), fetched and
+    screened with a numeric/limit pattern after removing sentences repeated on more than two pages;
+    /openapi.json screened too. Pages with capacity facts read: /docs/, /docs/error-codes/,
+    /docs/bulk-request/, /docs/route-api/, /docs/radar-api/, /docs/satellite-api/,
+    /docs/getting-started/, /api-changelog.html, /signup.
+  marketing_site: Capacity facts only on /pricing and /signup ("100,000 calls a month").
+  note: Every page was read through Chrome because the device shell has no network to weatherapi.com.
+product_structure:
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One API and one plan ladder: Free (100,000 calls/month), Starter USD 7 (3 million), Pro+ USD 25
+    (5 million), Business USD 65 (10 million), High Volume (Business features, 20 to 500 million
+    calls, USD 95 to 1,275 a month, chosen in the dashboard) and Enterprise (custom). Top-ups of
+    extra calls (manual or automatic) are bought on the same account. Features (forecast days,
+    history, marine, radar, solar, agriculture, models, climate) are unlocked by plan.
+concurrency_check: No concurrency limit. Criterion of 2026-12-14 met.
+sources:
+  - url: https://www.weatherapi.com/pricing
+    tier: A
+    essential: true
+    facts: >
+      Free USD 0 100K calls/month, 10 rps; Starter USD 7 3M, 20 rps; Pro+ USD 25 5M, 50 rps; Business
+      USD 65 10M, 100 rps; High Volume 20M USD 95 ... 500M USD 1,275 a month, 200 rps; Enterprise
+      custom; yearly saves 10%; quota resets at midnight UTC on the 1st of the month, then the API
+      pauses (no overage charges) unless top-ups are bought (manual on Free, manual or automatic on
+      paid plans); rps per account shared by all keys, over the limit HTTP 429 not counted; feature
+      table by plan (forecast days, history range, webhooks 5/20/50, team members 1/3/10/25).
+  - url: https://www.weatherapi.com/docs/error-codes/
+    tier: A
+    essential: true
+    facts: >
+      403 / 2007 "API key has exceeded calls per month quota"; 429 / 2012 too many requests per second
+      (Free 10, Starter 20, Pro+ 50, Business 100, High Volume 200; Enterprise as agreed); 403 / 2009
+      feature not on the plan.
+  - url: https://www.weatherapi.com/docs/
+    tier: A
+    essential: true
+    facts: >
+      Endpoint list with the plan that unlocks each (future, radar, marine tides: Pro+; climate,
+      models, agriculture, solar: Business; bulk history export: Enterprise).
+  - url: https://www.weatherapi.com/docs/bulk-request/
+    tier: A
+    essential: true
+    facts: Each location sent in a bulk request counts as 1 call (Pro+ and above per pricing table).
+  - url: https://www.weatherapi.com/docs/route-api/
+    tier: A
+    essential: true
+    facts: Each sampled point counts as one API call, up to 60 points a request; journey within 10 days.
+  - url: https://www.weatherapi.com/docs/radar-api/
+    tier: A
+    essential: false
+    facts: radar.json counts as one call; map tiles do not count (fair use; possible daily tile limit, 429).
+  - url: https://www.weatherapi.com/docs/satellite-api/
+    tier: A
+    essential: false
+    facts: Each request counts as one API call; map tiles do not.
+  - url: https://www.weatherapi.com/docs/getting-started/
+    tier: A
+    essential: false
+    facts: The Free plan includes 100,000 calls a month.
+  - url: https://www.weatherapi.com/docs/request-parameters/
+    tier: B
+    essential: false
+    facts: history range at most 30 days between dt and end_dt; future dt 14 to 300 days ahead.
+  - url: https://www.weatherapi.com/docs/history-export/
+    tier: B
+    essential: false
+    facts: Bulk history export up to 500 locations per export (Enterprise).
+  - url: https://www.weatherapi.com/api-changelog.html
+    tier: A
+    essential: false
+    facts: Automatic top-up when calls left fall below 5/10/20%; tiles do not count as calls; new endpoints by plan.
+  - url: https://www.weatherapi.com/openapi.json
+    tier: A
+    essential: false
+    facts: Paths under https://api.weatherapi.com/v1 (current.json, forecast.json, history.json, future.json, ...); plan gates per operation.
+  - url: https://www.weatherapi.com/signup
+    tier: B
+    essential: false
+    facts: Free key with 100,000 calls a month, free for commercial use.
+notes:
+  - >
+    Window: the monthly quota resets at midnight UTC on the 1st of the month (calendar month).
+    ACM2YAML 0.3 has no calendar-month value (fixed_utc_midnight is a daily reset), so no
+    window_type, as for Tavily.
+  - >
+    Top-ups are extra calls bought on the same account (price not on the public pages): a metric
+    of the same Datasheet, not a product.
+  - 'Workload with a stated total: route.json up to 60 points per request, 1 call each (C2 applies).'

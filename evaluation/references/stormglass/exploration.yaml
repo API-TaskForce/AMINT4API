@@ -1,0 +1,105 @@
+# Independent exploration of Stormglass (decision D12), done before any pipeline run on this API.
+# Stormglass is a DEVELOPMENT API of the weather domain (added on 2026-12-14 in place of
+# Weatherstack, whose documentation is on docs.apilayer.com; project doc JCIS-2027-cribado-dominios).
+# No S1 run, pool, snapshot or pipeline output exists for this API at the time of writing. Tier and
+# essential are a first judgement, to be confirmed in sources.yaml.
+api: stormglass
+checked: 2026-12-14
+built_by: Claude (Claude in Chrome), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as the email APIs)
+coverage:
+  pricing_page: >
+    https://stormglass.io/pricing/ rendered in Chrome and scrolled to the end; its full text read
+    from the DOM (8 plan cards and the Enterprise block).
+  help_center: >
+    https://stormglass.io/faq/ (24 questions, answers in the page) read in full; it is the support
+    page with limits.
+  developer_docs: >
+    https://docs.stormglass.io: 16 URLs in its sitemap; the 15 Markdown pages listed in
+    /llms.txt fetched and screened (11 endpoint pages, get started, datasets, tide, date-and-time,
+    support); the get-started page rendered in Chrome.
+  marketing_site: >
+    The use-case pages (/historical/, /marine/, /green-energy/, ...) repeat the plan cards of
+    /pricing/; not judged separately here (to be checked in the pool).
+  note: 'Every page was read through Chrome because the device shell has no network to stormglass.io.'
+product_structure:
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One API (weather, marine, tide, solar, bio, elevation, astronomy endpoints under /v2) and one
+    plan ladder by requests per day: Free EUR 0 (10/day, non-commercial), Small EUR 19 (500/day),
+    Medium EUR 49 (5,000/day), Large EUR 129 (25,000/day), SG-200 EUR 400 (200,000/day), SG-400
+    EUR 650, SG-600 EUR 900, SG-800 EUR 1,100, and Custom Enterprise; 10% off with annual billing.
+concurrency_check: No concurrency limit anywhere. Criterion of 2026-12-14 met.
+sources:
+  - url: https://stormglass.io/pricing/
+    tier: A
+    essential: true
+    facts: >
+      Free EUR 0/month 10 requests/day (evaluation, non-commercial); Small EUR 19 500/day; Medium
+      EUR 49 5,000/day; Large EUR 129 25,000/day; SG-200 EUR 400 200,000/day; SG-400 EUR 650
+      400,000/day; SG-600 EUR 900 600,000/day; SG-800 EUR 1,100 800,000/day; 10% off with annual
+      billing; custom Enterprise plans; more plans available in the dashboard.
+  - url: https://stormglass.io/faq/
+    tier: A
+    essential: true
+    facts: >
+      Free 10 requests/day; larger plans when logged in: SG-100 100,000/day EUR 230, SG-200 EUR 400,
+      SG-300 300,000/day EUR 530, SG-400 EUR 650, SG-500 500,000/day EUR 780, SG-600 EUR 900, SG-700
+      700,000/day EUR 1,010, SG-800 EUR 1,100, SG-900 900,000/day EUR 1,180, SG-1000 1,000,000/day
+      EUR 1,250; 10% annual discount on all plans; exceeding the daily limit returns "Too Many
+      Requests" until the next day; commercial use needs a paid plan (Medium, Large or above;
+      the pricing page says Small allows commercial use: conflict).
+  - url: https://docs.stormglass.io/endpoints/weather-point
+    tier: A
+    essential: true
+    facts: 'GET /weather/point (base https://api.stormglass.io/v2); 402 "Payment required (quota exceeded)"; meta.dailyQuota = requests allowed each day.'
+  - url: https://docs.stormglass.io/endpoints/historical-point
+    tier: A
+    essential: true
+    facts: 'GET /historical/point; up to 10 days of data per request; 402 when the quota is exceeded.'
+  - url: https://docs.stormglass.io/endpoints/tide-stations
+    tier: A
+    essential: false
+    facts: 'GET /tide/stations; meta.cost = credits of the daily quota used by the request (no value given).'
+  - url: https://docs.stormglass.io/endpoints/tide-stations-area
+    tier: A
+    essential: false
+    facts: 'GET /tide/stations/area; meta.cost as above.'
+  - url: https://docs.stormglass.io/endpoints/bio-point
+    tier: A
+    essential: false
+    facts: 'GET /bio/point; daily quota, 402 on exceeding.'
+  - url: https://docs.stormglass.io/endpoints/solar-point
+    tier: A
+    essential: false
+    facts: 'GET /solar/point; daily quota.'
+  - url: https://docs.stormglass.io/endpoints/extremes-point
+    tier: A
+    essential: false
+    facts: 'GET /tide/extremes/point; daily quota.'
+  - url: https://docs.stormglass.io/endpoints/sea-level-point
+    tier: A
+    essential: false
+    facts: 'GET /tide/sea-level/point; daily quota.'
+  - url: https://docs.stormglass.io/endpoints/elevation-point
+    tier: A
+    essential: false
+    facts: 'GET /elevation/point; daily quota.'
+  - url: https://docs.stormglass.io/endpoints/astronomy-point
+    tier: A
+    essential: false
+    facts: 'GET /astronomy/point; daily quota.'
+  - url: https://docs.stormglass.io/resources/date-and-time
+    tier: B
+    essential: false
+    facts: 'All dates and times in UTC (the daily window is not stated).'
+notes:
+  - >
+    Plan list differs between pages: /pricing/ shows SG-200, SG-400, SG-600, SG-800; the FAQ lists
+    SG-100 to SG-1000 "available when logged in". Plans only in the FAQ are still published plans
+    with a price; the reference keeps every priced plan and records the difference.
+  - >
+    Status on exceeding: FAQ "Too Many Requests" vs docs 402 "Payment required (quota exceeded)"
+    (not a capacity value; note only).
+  - 'Daily window: "until the next day"; no statement of UTC midnight, so no window_type.'

@@ -1,0 +1,78 @@
+# Independent exploration of World Weather Online (decision D12), done before any pipeline run.
+# World Weather Online is a DEVELOPMENT API of the weather domain (2026-12-14; project doc
+# JCIS-2027-cribado-dominios), chosen for development because its pages contradict each other and
+# its Pro plan is built in a configurator. No S1 run, pool, snapshot or pipeline output exists for
+# this API at the time of writing. Tier and essential are a first judgement, to be confirmed in
+# sources.yaml.
+api: worldweatheronline
+checked: 2026-12-14
+built_by: Claude (Claude in Chrome), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as the email APIs)
+coverage:
+  pricing_page: >
+    https://www.worldweatheronline.com/weather-api/pricing/ rendered in Chrome (plan cards, feature
+    comparison, Enterprise block); the Pro configurator /weather-api/api/pricing-form.aspx fetched
+    (volume options; the price depends on the chosen options and is computed in the page).
+  help_center: /weather-api/faq/ (old URLs /weather-api/api/faq.aspx and /developer/api/faq.aspx redirect to it).
+  developer_docs: >
+    /weather-api/docs/ and the API terms (/weather-api/api-terms/, /weather-api/free-api-terms/)
+    fetched and screened. The per-API docs under /weather-api/api/docs/* are to be checked in the pool.
+  marketing_site: Old pricing URLs (/weather-api/api/pricing.aspx, /developer/api/pricing2.aspx) redirect to /weather-api/pricing/.
+  note: Every page was read through Chrome because the device shell has no network to the site.
+product_structure:
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One API suite (local weather, historical, marine, historical marine, ski, search, time zone,
+    astronomy) with one plan ladder: Free (non-commercial, requests per day), Pro (from USD 1 a month,
+    built in a configurator by requests per day from 500 to 1,000,000, forecast length and the APIs
+    included) and Enterprise (custom). The APIs chosen in the Pro configurator are options of the
+    same plan, not products bought apart. Partner sites linked from the page are not sold here.
+concurrency_check: No concurrency limit. Criterion of 2026-12-14 met.
+sources:
+  - url: https://www.worldweatheronline.com/weather-api/pricing/
+    tier: A
+    essential: true
+    facts: >
+      Free USD 0 "500 requests / day" in the card header and "100 requests per day" in the same card
+      and in the comparison table (internal conflict); Pro from USD 1/month, 500+ requests/day,
+      custom requests per day from 500, monthly or yearly billing; Enterprise custom quota and
+      contract; feature table by plan (forecast length, marine, ski, history).
+  - url: https://www.worldweatheronline.com/weather-api/api/pricing-form.aspx
+    tier: A
+    essential: true
+    facts: >
+      Pro configurator: requests per day 500, 2,000, 5,000, 10,000, 30,000, 50,000, 100,000,
+      250,000, 500,000, 750,000 (up to 1 million per its text); price shown only after choosing
+      volume, forecast length and APIs (example estimate "Monthly $4 per ...").
+  - url: https://www.worldweatheronline.com/weather-api/faq/
+    tier: A
+    essential: true
+    facts: Free API 500 requests per day, every API switched on, non-commercial; caching advice (15-minute window).
+  - url: https://www.worldweatheronline.com/weather-api/free-api-terms/
+    tier: A
+    essential: false
+    facts: Free API keys can make up to 500 requests per day.
+  - url: https://www.worldweatheronline.com/weather-api/docs/
+    tier: A
+    essential: false
+    facts: >
+      "The free plan includes 500 requests/month across all API endpoints" (conflict: per month here,
+      per day elsewhere); MCP tools list.
+  - url: https://www.worldweatheronline.com/weather-api/api-terms/
+    tier: A
+    essential: false
+    facts: >
+      Use is subject to the plan's monthly or per-minute request limits (no values); exceeding may
+      mean suspension or overage charges "where applicable"; current limits are published on the
+      pricing page; 30 days' notice for changes.
+notes:
+  - >
+    Free plan value conflicts: 500/day (card header, overview, FAQ, free terms), 100/day (same card,
+    comparison table), 500/month (docs). The reference records them as conflicts (D10 vote would
+    give 500/day).
+  - >
+    Pro price: only "from USD 1/month"; every other price depends on the configurator. The reference
+    has to decide whether Pro is one plan with price "custom" or a minimum price; the configurator
+    volumes are plan options, not separate plans.
+  - 'Endpoints and their paths to be confirmed in the per-API docs found by the pool.'

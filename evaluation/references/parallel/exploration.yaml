@@ -1,0 +1,93 @@
+# Independent exploration of Parallel (decision D12), done before any pipeline run on this API.
+# Parallel is a DEVELOPMENT API of the web search domain (added on 2026-12-14 in place of Serper,
+# which has no public documentation; project doc JCIS-2027-cribado-dominios). No S1 run, pool,
+# snapshot or pipeline output exists for this API at the time of writing. Tier and essential are a
+# first judgement, to be confirmed in sources.yaml.
+api: parallel
+checked: 2026-12-14
+built_by: Claude (Claude in Chrome), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as the email APIs)
+coverage:
+  pricing_page: >
+    https://parallel.ai/pricing rendered in Chrome, scrolled to the end, collapsed elements opened;
+    its Markdown version (/pricing.md, same content) read in full: four plan cards, comparison
+    table, API price table and 8 FAQ answers.
+  help_center: 'No separate help centre; support through docs, Discord and e-mail (support@parallel.ai).'
+  developer_docs: >
+    175 pages in https://docs.parallel.ai/sitemap.xml (Mintlify), all fetched as Markdown and
+    screened with a numeric/limit pattern after removing lines repeated on more than four pages.
+    Read in full: getting-started/pricing and getting-started/rate-limits; read for limits:
+    resources/warnings-and-errors, service-api balance pages, search modes, changelog entries.
+  marketing_site: >
+    Not screened page by page beyond /pricing; product pages (/products/*) repeat starting prices.
+    To be checked against the pool.
+  note: 'Every page was read through Chrome because the device shell has no network to parallel.ai.'
+product_structure:
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One account, one prepaid balance and one plan ladder for all APIs: Launch (free MCP access, no
+    account), Build (pay as you go; USD 5 free a month with a card, up to USD 80 at signup), Scale
+    (USD 1,000 a month for USD 1,000 of credits, or USD 10,000 a year for USD 12,000) and Enterprise
+    (custom). Search, Extract, Decisions, Images, Places, Shopping, Flights, Hotels, Task, Responses,
+    Monitor, FindAll and Entity Search are priced per request (or run, check, URL, match) and draw on
+    the same balance, so they are metrics of one Datasheet, not products.
+concurrency_check: >
+  No plan states a concurrency limit. "Concurrency" appears only as advice in the 402 troubleshooting
+  (many concurrent tasks reserve credits). Criterion of 2026-12-14 met.
+sources:
+  - url: https://parallel.ai/pricing
+    tier: A
+    essential: true
+    facts: >
+      Launch free (variable limits); Build pay as you go, up to 5,000 free requests a month (USD 5
+      monthly with a card, up to USD 80 at signup), Search and Extract 600/min, Decisions 600/min,
+      Task 2,000/min; Scale USD 1,000/month = USD 1,000 credits/month without rollover (or USD 10,000
+      a year for USD 12,000), Search 3,000/min excluding Turbo, Extract 3,000/min, Decisions 600/min,
+      Task 2,000/min; Enterprise custom. Starting prices per API (Search from USD 1/1k requests with
+      10 results, additional results USD 1/1k; Images from USD 1/1k up to 20 results; Extract USD
+      1/1k URLs; Decisions USD 1/1k up to 100 questions; Task from USD 5/1k runs; Responses from USD
+      10/1k; Monitor from USD 3/1k checks).
+  - url: https://docs.parallel.ai/getting-started/pricing
+    tier: A
+    essential: true
+    facts: >
+      Full price table by API and mode/processor: Search turbo/fast USD 1, basic/advanced USD 5 per
+      1k requests (+USD 1 per 1k results beyond 10); Extract USD 1/1k URLs; Decisions USD 1/1k; Images
+      and Places fast 1, advanced 5; Shopping, Flights, Hotels 5; Task lite 5 ... ultra8x 2,400 per 1k
+      runs; Responses low 10, medium 50, high 250; Monitor lite 3, base 10, core 25; FindAll fixed
+      0.10-10 + per match 0-1.00; Entity Search 5 per 1k (+0.05 per 1k extra results). Results per
+      request: 10 (Search), 20 (Images, Places, Flights), 40 (Shopping, Hotels), 100 (Entity Search,
+      Decisions questions).
+  - url: https://docs.parallel.ai/getting-started/rate-limits
+    tier: A
+    essential: true
+    facts: >
+      Default limits: POST /v1/search 600/min; /v1/extract 600/min; /v1/decisions 600/min;
+      /v1/images/search 600/min; /v1/places/search 300/min; /v1/shopping/search, /v1/flights/search,
+      /v1/hotels/search 120/min; task runs via /v1/tasks/runs or /v1/tasks/groups/{taskgroup_id}/runs
+      2,000/min; /v1beta/findall/runs 300/hour; /v1beta/findall/entity-search 600/min; /v1/monitors
+      300/min. Only POST requests that create resources count.
+  - url: https://docs.parallel.ai/resources/warnings-and-errors
+    tier: A
+    essential: false
+    facts: >
+      402 when credits are insufficient (in-flight reservations); 429 on rate limit; per-minute limits
+      enforced over a rolling one-minute window (window_type rolling).
+  - url: https://docs.parallel.ai/service-api/balance/get-balance
+    tier: B
+    essential: false
+    facts: 'Prepaid credit balance of the organization, in cents.'
+  - url: https://docs.parallel.ai/resources/changelog
+    tier: A
+    essential: false
+    facts: 'Dated changes of prices, modes and limits (to be checked in the pool for superseded values).'
+notes:
+  - >
+    Size: 13 priced APIs with modes or processors make this the largest reference of the domain; it
+    exercises the per-request consumption (workload) more than any other API of the set.
+  - >
+    Conflict to watch: Search on Scale is 3,000/min on the pricing page (raised from 1,500 on
+    2026-12-07), while the rate-limits page gives only the defaults (600/min). Not a conflict for
+    Build; for Scale only the pricing page states it.
+  - 'Unit: prices are USD amounts per request; the balance is in USD (cents in the API).'
