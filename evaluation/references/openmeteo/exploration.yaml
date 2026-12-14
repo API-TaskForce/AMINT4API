@@ -1,0 +1,165 @@
+# Independent exploration of Open-Meteo (decision D12), done before any pipeline run on this API.
+# Open-Meteo is an evaluation API (weather domain); pipeline frozen at v2.4.0. No S1 run, pool,
+# snapshot or pipeline output exists for this API at the time of writing. Its URLs join the S1 runs in
+# the pool. Tier and essential are a first judgement, to be confirmed in sources.yaml. Facts read as
+# the rendered page shows them, or as text of the HTML served without JavaScript (the site is
+# server-rendered, SvelteKit; checked against the rendered page for /en/pricing, where they differ).
+api: openmeteo
+checked: 2026-12-14
+built_by: Claude (built-in browser of the Claude desktop app), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as AhaSend and Lettermint)
+coverage:
+  pricing_page: >
+    https://open-meteo.com/en/pricing rendered. The plan cards are a Stripe pricing table
+    (<stripe-pricing-table>, a cross-origin iframe from js.stripe.com): read on screen (screenshots),
+    with its Monthly / Yearly switch, the Quantity dropdown of "API Professional (10 million calls)"
+    through all its tiers in both billing periods, and its "Pricing preview" (quantity 3 -> EUR 345,
+    i.e. volume pricing). The rest of the page (comparison table, FAQ, the API-call calculator) is page
+    text, also in the HTML served without JavaScript. See pricing_page_variants.
+  site: >
+    No sitemap (/sitemap.xml 404), no /llms.txt (404), robots.txt allows everything. The English site
+    was crawled by links from /, /en/pricing, /en/docs, /en/features, /en/terms, /en/licence,
+    /en/about (same host, HTML without JavaScript, credentials omitted): 41 pages (36 under /en/docs,
+    one per API or weather model, plus /en/docs/model-updates). Other languages and subdomains
+    (status.open-meteo.com, the API hosts) not crawled; the blog is not on the site. Every page was
+    screened with a calls/limit/commercial pattern after dropping lines repeated on more than four
+    pages; matches read.
+  path_check: >
+    Operations are GET endpoints on API subdomains - api.open-meteo.com/v1/forecast and model
+    endpoints (/v1/ecmwf, /v1/gfs, /v1/dwd-icon, /v1/meteofrance, /v1/jma, /v1/metno, /v1/gem, /v1/bom,
+    /v1/cma, ...), archive-api.../v1/archive, historical-forecast-api, previous-runs-api,
+    air-quality-api.../v1/air-quality, marine-api.../v1/marine, flood-api.../v1/flood, climate-api,
+    ensemble-api.../v1/ensemble, seasonal-api, satellite-api, single-runs-api.../v1/forecast,
+    geocoding-api.../v1/search and /v1/get, api.open-meteo.com/v1/elevation; customer endpoints at
+    customer-api.open-meteo.com with &apikey=. The full URLs are in the HTML of each docs page (e.g.
+    archive-api.open-meteo.com/v1/archive in /en/docs/historical-weather-api) but often inside
+    attributes or the JavaScript URL builder, and only some appear as page text without JavaScript
+    (/v1/<name> on one page each) [Probable that S2 sees part of them].
+  note: >
+    The device shell has no network to open-meteo.com; every page was read through the browser (page
+    context). Opening the Stripe pricing preview needed a one-time approval for js.stripe.com. No
+    sign-in was used.
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One plan ladder - Free / Open-Access (non-commercial, rate-limited), API Standard (1M calls/month),
+    API Professional (5M calls/month), API Professional (10 million calls) sold by quantity, and API
+    Enterprise (50M+ calls/month, contact). The ~20 APIs (forecast, historical, air quality, marine,
+    flood, climate, ensemble, seasonal, satellite radiation, single runs, geocoding, elevation) share
+    one monthly call budget; Standard includes only some of them. One product.
+pricing_page_variants: >
+  Prices exist only inside the Stripe iframe (not in the page's HTML, with or without JavaScript), so
+  S2 cannot see any price. Read on screen on 2026-12-14 - Monthly: API Standard EUR 29/month ("1
+  million API calls monthly", commercial use licence, Forecast API, Air Quality, Marine, Flood,
+  Elevation, Geocoding API); API Professional EUR 99/month ("5 million API calls monthly" - its subtitle
+  says "Up to 5 million", adds Historical Weather, Climate, Ensemble, Historical Forecast, Previous Model
+  Runs, Seasonal Forecast, Single Runs APIs); API Professional (10 million calls) "Starting at EUR
+  160/month", "Price per 10 million calls. E.g. quantity 3 = 30 million calls", per 10M calls by
+  quantity - 1: 160, 2: 130, 3: 115, 4: 105, 5-6: 100, 7-9: 95, 10-19: 90, 20+: 85 (the whole quantity
+  at the tier price: quantity 3 shows EUR 345); API Enterprise (50 million API calls) "Customised API
+  services for enterprise requirements. 50 million API calls/month, 3 keys, 3 support hours/month",
+  Contact us (Priority Support, SLA, Procurement Process, Volume Discount, Custom Solutions). Yearly:
+  Standard EUR 319/year, Professional EUR 1,099/year, Professional 10M per 10M calls per year - 1:
+  1,760, 2: 1,430, 3: 1,265, 4: 1,155, 5-6: 1,100, 7-9: 1,045, 10-19: 990, 20+: 935. The comparison
+  table and the FAQ are page text in both variants. Rule (2026-12-13): the reference takes the rendered
+  page; iframe-only values are facts a user can see, and a known S2 limitation (here every price).
+scope: >
+  Open-Meteo APIs (free and customer endpoints) with the plans, billing periods, monthly call
+  budgets, the quantity tiers of Professional 10M, the free tier's per-minute, per-hour, per-day and
+  per-month limits, the fractional counting of API calls, which APIs each plan includes, and how the
+  monthly budget is (not) enforced.
+not_included_on_purpose: >
+  Weather models and variables (resolution, update frequency), data licence CC BY 4.0 and attribution,
+  AGPL server and self-hosting ("unlimited API calls" when self-hosted, not a sold plan), uptime target
+  99.9% and server locations, payment methods, liability cap in the terms, the newsletter, the
+  per-model docs pages beyond their endpoint path.
+
+urls:
+  # ---- Tier A ----
+  - url: https://open-meteo.com/en/pricing
+    tier: A
+    essential: true
+    facts: >
+      Plans and prices in the Stripe table (see pricing_page_variants); comparison table - Free /
+      Open-Access: no commercial use, 600 calls/min, 5.000 calls/hour, 10.000 calls/day, 300.000
+      calls/month; API Standard: commercial use, minutely/hourly/daily unlimited, 1M calls/month; API
+      Professional: unlimited, 5M calls/month; API Enterprise: unlimited, >50M calls/month; Weather
+      Forecast, Air Quality, Elevation, Flood, Geocoding, Marine APIs on every plan; Satellite Radiation,
+      Climate, Seasonal Forecast, Ensemble, Historical Weather, Historical Forecast, Previous Model
+      Runs, Single Runs APIs on Free, Professional and Enterprise but not Standard; reserved servers
+      on paid plans; custom solutions and priority support on Enterprise. Text - plans priced on a
+      monthly call budget (Standard 1M, Professional 5M, Enterprise 50M+); fixed monthly price, no
+      per-call overages; cancellation at the end of the billing period; dedicated endpoint
+      customer-api.open-meteo.com with an API key. FAQ - alerts at 80%, 90% and 100% of the monthly
+      budget; until the usage portal is live, monthly limits are not enforced (no hard cutoffs); free
+      API non-commercial, 10,000 calls/day; historical, climate, ensemble and satellite radiation need
+      Professional or higher; one call = one request, but more than 10 variables or more than 2 weeks
+      for one location count as several calls, fractional (2 weeks x 15 variables = 1.5 calls, 4
+      weeks = 3.0 calls); calculator (10 variables, 14 days, 1 model, 1 location = 1.0 call).
+  - url: https://open-meteo.com/en/terms
+    tier: A
+    essential: true
+    facts: >
+      Non-commercial use of the free API - less than 10,000 API calls per day, 5,000 per hour and 600
+      per minute; rate limits applied by IP address and application (shared hosts may be limited
+      earlier; per Cloudflare user for Cloudflare Workers); commercial users are asked to subscribe;
+      subscription terms (charges, account, licence for the subscription duration).
+  - url: https://open-meteo.com/
+    tier: A
+    essential: false
+    facts: Free API - no API key, no sign-up; non-commercial use up to 10,000 daily calls; subscription plans for commercial use or higher call volumes; self-hosting for unlimited calls.
+  - url: https://open-meteo.com/en/docs
+    tier: A
+    essential: true
+    facts: >
+      Forecast API - GET api.open-meteo.com/v1/forecast; "Usage licence" switch (Non-Commercial,
+      Commercial, Self-Hosted) changes the request URL to customer-api.open-meteo.com with an API key.
+      The other /en/docs/<api> pages (archive, historical forecast, previous runs, air quality,
+      marine, flood, climate, ensemble, seasonal, satellite radiation, single runs, geocoding,
+      elevation, and the model pages) are tier A for C1, one endpoint each; list in the pool.
+  - url: https://open-meteo.com/en/docs/historical-weather-api
+    tier: A
+    essential: true
+    facts: GET archive-api.open-meteo.com/v1/archive (Professional plan or higher for commercial use, per the pricing FAQ).
+  - url: https://open-meteo.com/en/docs/geocoding-api
+    tier: A
+    essential: false
+    facts: GET geocoding-api.open-meteo.com/v1/search and /v1/get (included in every plan).
+  - url: https://open-meteo.com/en/docs/single-runs-api
+    tier: A
+    essential: false
+    facts: GET single-runs-api.open-meteo.com/v1/forecast (not in Standard per the comparison table).
+  - url: https://open-meteo.com/en/features
+    tier: A
+    essential: false
+    facts: No authentication for non-commercial use; subscription plans for commercial use.
+
+  # ---- Tier B ----
+  - url: https://open-meteo.com/en/about
+    tier: B
+    facts: The API is available for non-commercial use at no cost, no API key.
+
+conflicts_seen:   # recorded for the reference; not resolved here
+  - >
+    Overage - the page sells "Fixed monthly price - no per-call overages", says monthly limits are not
+    enforced until a usage portal exists, and the comparison table still marks the monthly budget with
+    a warning sign; the budget is a quota with no stated consequence.
+  - >
+    Professional - the card subtitle says "Up to 5 million API calls monthly", the list says "5 million
+    API calls monthly"; the 10M plan is "Professional" by name but a separate card sold by quantity.
+  - >
+    Enterprise - ">50M calls / month" (table), "50M+" (text), "50 million API calls/month, 3 keys, 3
+    support hours/month" (card).
+  - >
+    Single Runs API - included in Free and Professional, not in Standard (table); the Standard card
+    does not list it either. Free has APIs that Standard lacks (Historical, Climate, Ensemble, ...).
+  - Concurrency (criterion 6) - none stated. Criterion 6 holds [Probable].
+
+issues_for_daniel:   # decisions not taken here
+  - >
+    Prices only in a Stripe iframe - the reference follows the rendered-page rule and will hold prices
+    that S2 can never download. Same situation as slider-only values, but for every price; record as an
+    S2 limitation, not as a pipeline error.
+  - Fractional call counting (more than 10 variables or 2 weeks) is a workload rule - candidate for workload in the reference.
+  - Professional 10M sold by quantity with volume tiers - one plan with the tiers in extensions, or plans per quantity.
