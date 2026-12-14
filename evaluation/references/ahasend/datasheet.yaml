@@ -1,0 +1,285 @@
+# Reference Datasheet of AhaSend (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-14), before any S3-S6 run for AhaSend. AhaSend is an evaluation
+#   API: the pipeline is frozen at v2.3.0 and is not changed after this reference. To be checked by
+#   an independent review (ChatGPT) and by Daniel Ruiz López; after the first `run`, D13 applies
+#   (facts only).
+# Sources: the pages of evaluation/references/ahasend/sources.yaml (pool 2026-12-14). Rule of
+#   2026-12-13 (README): the reference states what a user sees in a browser. Facts the snapshot does
+#   not hold or holds differently are marked `in_snapshot: partial` in sources.yaml: the calculator
+#   of the pricing page [S06] (per-volume totals behind the slider) and four marketing pages that S2
+#   kept in Dutch. Page ids as [Sxx]; table in `metadata`.
+# Blind: no S3-S6 run exists for AhaSend when this is written; only the URL lists of the three S1
+#   runs (the pool) and the pool pages were seen.
+# Scope: AhaSend email sending - REST API v2, legacy API v1 and SMTP relay, transactional and
+#   marketing mail; Campaign Builder sends share the plan's monthly volume [S01][S64], so the
+#   campaign send endpoint consumes the same quota (C1). One locale and currency: English pages,
+#   EUR (default of the pricing page [S06]); USD and GBP prices in extensions.
+# Conventions C1, C2, C3 (D13) and the path rule of the Mailgun reference (operation path as the API
+#   reference writes it, without method or leading slash; the scorer drops the `v2/` segment, D18).
+#   C2: every send endpoint states its recipients per request and a page states that each recipient
+#   counts as one email; the total in emails is derived from two facts, so `max` is null.
+# Revisions:
+#   2026-12-14, before any S3-S6 run: independent check by another model (ChatGPT, 36 findings),
+#     triaged in references/ahasend/review_2026-12-14.md. Pro and Max lost their window_type.
+# Accepted deviations from 0.3, as in the other references: `max: null` means no page states the
+#   total; `window_type` only where a page states the reset.
+
+associated_saas: AhaSend
+type: partial_saas         # not scored (D11)
+url: https://ahasend.com/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: EUR              # [S06] "Prices in EUR" (default); USD in extensions.billing
+consumption_units:
+  - emails
+  - requests
+  - test_emails
+
+capacity:
+  quota_email_free:
+    value: 1000                                         # [S06] "1000 emails per month"; [S01][S19][S49]
+    unit: emails
+    period: {value: 1, unit: MONTH}
+    # no window_type: [S06] says the allowance "resets on the first day of each month", a calendar reset
+    #   that ACM2YAML 0.3 has no value for (rolling, fixed_utc_midnight, fixed_billing_cycle); in extensions
+  quota_email_pro:
+    value: 25000                                        # [S06] "25,000 emails per month"; [S01][S19]
+    unit: emails
+    period: {value: 1, unit: MONTH}
+    # no window_type: [S06] states when usage is billed ("each 30-day period"), not when the allowance resets
+    overage_cost: {price: 0.45, value: 1000}            # [S06] "Extra usage per 1000 emails Max EUR 0.45"; [S19] first tier 0.00045 per email
+  quota_email_max:
+    value: 100000                                       # [S06] "100,000 emails per month"; [S01]
+    unit: emails
+    period: {value: 1, unit: MONTH}
+    # no window_type (as quota_email_pro)
+    overage_cost: {price: 0.45, value: 1000}            # [S06] "Max EUR 0.45"; calculator: 0.45 up to 1M total volume
+  quota_test_emails:
+    value: 50                                           # [S82] "50 test emails per day (UTC)"; [S83][S01][S11]
+    unit: test_emails
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight                     # [S82] "the limit clears when the UTC day changes"
+
+max_power:
+  rate_requests_account:       {value: 100, unit: requests, period: {value: 1, unit: SECOND}}  # [S05] per account, all API keys, burst 200; [S01][S03]
+  rate_statistics:             {value: 1,   unit: requests, period: {value: 1, unit: SECOND}}  # [S05] transactional statistics, burst 1; [S01]
+  rate_events_batch:           {value: 10,  unit: requests, period: {value: 1, unit: SECOND}}  # [S05][S22] events/batch, per account
+
+plans:
+  free:
+    price: 0.0                                          # [S06] "EUR 0"
+    period: {value: 1, unit: MONTH}                     # [S06]
+    rate: rate_requests_account                         # [S05]
+    endpoints:
+      v2/accounts/{account_id}/messages:                # path [S02]
+        quota: quota_email_free                         # [S06]
+        workload: {unit: emails, min: 1, max: null, description: "1 to 100 recipients per request, one message per recipient [S02][S01][S40]; each delivery attempt to one recipient counts as one email [S06]; total in emails not stated (C2)"}
+      v2/accounts/{account_id}/messages/template:       # path [S26][S78]
+        quota: quota_email_free
+        workload: {unit: emails, min: 1, max: null, description: "up to 100 recipients per request, one message per recipient [S26][S78][S01]; total in emails not stated (C2)"}
+      v2/accounts/{account_id}/messages/conversation:   # path [S08]
+        quota: quota_email_free
+        workload: {unit: emails, min: 1, max: null, description: "one message; to, cc and bcc combined at most 50 recipients [S08][S40]; each recipient counts as one email [S06]; total not stated (C2)"}
+      v1/email/send:                                    # path [S15], legacy API v1
+        quota: quota_email_free
+        workload: {unit: emails, min: 1, max: null, description: "up to 100 recipients per request [S15][S04]; total not stated (C2)"}
+      v2/accounts/{account_id}/campaigns/{campaign_id}/send:   # path [S13]; campaign emails count towards the monthly volume [S64][S01]
+        quota: quota_email_free
+        workload: {unit: emails, min: 1, max: null, description: "one email per reached contact [S06][S17]; total not stated (C2)"}
+      v2/accounts/{account_id}/campaigns/{campaign_id}/test:   # path [S82]; test emails do not count towards the monthly volume [S83]
+        quota: quota_test_emails                        # [S82]
+        workload: {unit: test_emails, min: 1, max: null, description: "1 to 5 addresses per test, addresses that differ only in case count once; each address counts as one test email [S82][S83]; total not stated (C2)"}
+      v2/accounts/{account_id}/statistics/transactional/deliverability: {rate: rate_statistics}   # [S05]
+      v2/accounts/{account_id}/statistics/transactional/bounce: {rate: rate_statistics}           # [S05]
+      v2/accounts/{account_id}/statistics/transactional/delivery-time: {rate: rate_statistics}    # [S05]
+      v2/accounts/{account_id}/events/batch: {rate: rate_events_batch}                            # [S05][S22]
+
+  pro:
+    price: 9.00                                         # [S06] "EUR 9 /month"; [S19][S86]
+    period: {value: 1, unit: MONTH}
+    rate: rate_requests_account                         # [S05]
+    endpoints:
+      v2/accounts/{account_id}/messages:
+        quota: quota_email_pro                          # [S06]
+        workload: {unit: emails, min: 1, max: null, description: "1 to 100 recipients per request, one message per recipient [S02][S01][S40]; each delivery attempt to one recipient counts as one email [S06]; total in emails not stated (C2)"}
+      v2/accounts/{account_id}/messages/template:
+        quota: quota_email_pro
+        workload: {unit: emails, min: 1, max: null, description: "up to 100 recipients per request, one message per recipient [S26][S78][S01]; total in emails not stated (C2)"}
+      v2/accounts/{account_id}/messages/conversation:
+        quota: quota_email_pro
+        workload: {unit: emails, min: 1, max: null, description: "one message; to, cc and bcc combined at most 50 recipients [S08][S40]; each recipient counts as one email [S06]; total not stated (C2)"}
+      v1/email/send:
+        quota: quota_email_pro
+        workload: {unit: emails, min: 1, max: null, description: "up to 100 recipients per request [S15][S04]; total not stated (C2)"}
+      v2/accounts/{account_id}/campaigns/{campaign_id}/send:
+        quota: quota_email_pro
+        workload: {unit: emails, min: 1, max: null, description: "one email per reached contact [S06][S17]; total not stated (C2)"}
+      v2/accounts/{account_id}/campaigns/{campaign_id}/test:
+        quota: quota_test_emails
+        workload: {unit: test_emails, min: 1, max: null, description: "1 to 5 addresses per test, addresses that differ only in case count once; each address counts as one test email [S82][S83]; total not stated (C2)"}
+      v2/accounts/{account_id}/statistics/transactional/deliverability: {rate: rate_statistics}
+      v2/accounts/{account_id}/statistics/transactional/bounce: {rate: rate_statistics}
+      v2/accounts/{account_id}/statistics/transactional/delivery-time: {rate: rate_statistics}
+      v2/accounts/{account_id}/events/batch: {rate: rate_events_batch}
+
+  max:
+    price: 72.00                                        # [S06] "EUR 72 /month"; [S86]
+    period: {value: 1, unit: MONTH}
+    rate: rate_requests_account                         # [S05]
+    endpoints:
+      v2/accounts/{account_id}/messages:
+        quota: quota_email_max                          # [S06]
+        workload: {unit: emails, min: 1, max: null, description: "1 to 100 recipients per request, one message per recipient [S02][S01][S40]; each delivery attempt to one recipient counts as one email [S06]; total in emails not stated (C2)"}
+      v2/accounts/{account_id}/messages/template:
+        quota: quota_email_max
+        workload: {unit: emails, min: 1, max: null, description: "up to 100 recipients per request, one message per recipient [S26][S78][S01]; total in emails not stated (C2)"}
+      v2/accounts/{account_id}/messages/conversation:
+        quota: quota_email_max
+        workload: {unit: emails, min: 1, max: null, description: "one message; to, cc and bcc combined at most 50 recipients [S08][S40]; each recipient counts as one email [S06]; total not stated (C2)"}
+      v1/email/send:
+        quota: quota_email_max
+        workload: {unit: emails, min: 1, max: null, description: "up to 100 recipients per request [S15][S04]; total not stated (C2)"}
+      v2/accounts/{account_id}/campaigns/{campaign_id}/send:
+        quota: quota_email_max
+        workload: {unit: emails, min: 1, max: null, description: "one email per reached contact [S06][S17]; total not stated (C2)"}
+      v2/accounts/{account_id}/campaigns/{campaign_id}/test:
+        quota: quota_test_emails
+        workload: {unit: test_emails, min: 1, max: null, description: "1 to 5 addresses per test, addresses that differ only in case count once; each address counts as one test email [S82][S83]; total not stated (C2)"}
+      v2/accounts/{account_id}/statistics/transactional/deliverability: {rate: rate_statistics}
+      v2/accounts/{account_id}/statistics/transactional/bounce: {rate: rate_statistics}
+      v2/accounts/{account_id}/statistics/transactional/delivery-time: {rate: rate_statistics}
+      v2/accounts/{account_id}/events/batch: {rate: rate_events_batch}
+
+conflicts:
+  - field: SMTP message size
+    values:
+      - {value: "20 MiB (20,971,520 bytes) for the complete message", source: [S01, S10, S47, S87]}
+      - {value: "20 MB per message including base64-encoded attachments", source: S18}
+    note: "extensions only; not scored"
+  - field: sub-accounts on the Free plan
+    values:
+      - {value: "sub-accounts on Pro (up to 9) and Max (no limit), not on Free", source: [S01, S38, S50, S14, S86]}
+      - {value: "included on every plan, including Free: ... sub accounts", source: S18}
+    note: "plan feature, not scored; it bounds the sub-account rules in extensions, written for Pro and Max"
+
+extensions:
+  rules:
+    - {rule: "Free plan: the 1,000-email allowance resets on the first day of each month (calendar month)", source: S06}
+    - {rule: "Free plan: no extra usage; above 1,000 emails a month the account must upgrade (calculator shows 'Exceeds limit')", source: [S06]}
+    - {rule: "campaigns pause when the account has no credits or plan emails left, and resume from the dashboard", source: [S83]}
+    - {rule: "hourly sending limit for transactional mail: starts low for new accounts and grows with account age, plan and reputation; support can raise it; no figure published", source: [S01, S05, S10, S40]}
+    - {rule: "daily marketing limit for marketing mail (campaigns, marketing-domain mail through API or SMTP, test emails): rolling 24-hour window, starts low and grows, no figure published; independent of the hourly limit; accounts without a daily limit see 'No limit'", source: [S17, S84, S55, S83]}
+    - {rule: "above the daily marketing limit, a campaign waits and continues over the next days; API, SMTP and test mail waits in the queue and expires (fails) after about a day", source: S17}
+    - {rule: "API rate limits apply per account and are shared by every API key; higher limits on request", source: [S05]}
+    - {rule: "sub-accounts (Pro up to 9, Max no limit): optional monthly sending cap per sub-account (monthly_credit, 0 = no cap, up to 1,000,000,000)", source: [S50, S14, S85, S86, S38]}
+  consumption_rules:
+    - {rule: "each delivery attempt to one recipient counts as one email, bounces included; each inbound email received counts as one email", source: S06}
+    - {rule: "Create Message and Create Template Message create one message per recipient", source: [S02, S26, S40]}
+    - {rule: "included volume shared by transactional email and campaigns", source: [S01, S34, S64, S58, S31]}
+    - {rule: "test emails count against the daily marketing limit, not against the monthly volume; tests use no credits", source: [S83, S82]}
+    - {rule: "the 50 test emails per day (UTC) are shared by campaign and automation tests, dashboard and API together; each distinct address of a test counts as one (addresses that differ only in case count once)", source: [S83, S82]}
+    - {rule: "an address the mail server refused still counts, and so does a test whose answer was lost (result_unknown); a test that sent nothing does not count - a 502, a 503, a 400 from the template check, or a request that follows an unfinished request with the same Idempotency-Key", source: S82}
+    - {rule: "sandbox sends do not count toward the monthly emails or email credits", source: [S31, S30, S41, S56]}
+    - {rule: "volume of all sub-accounts counts on the parent plan (Pro and Max); no charge per sub-account", source: [S50, S14, S38, S86]}
+  account_states:
+    paused: {rule: "a paused account gets HTTP 401 on every v2 API request and SMTP code 521; a send request of a sub-account whose parent is paused gets 403", source: S69}
+    blocked_until_payment: {rule: "an account blocked only until it pays (no credits left) can still send campaign tests, which use no credits; an account blocked until a person acts cannot (400); campaigns pause when no credits or plan emails are left", source: [S82, S83]}
+  rate_limiting:
+    - {rule: "standard v2 endpoints: 100 requests per second, burst 200, per account, shared by every API key; a new second does not reset a fixed request counter", source: [S05, S01, S23, S75]}
+    - {rule: "legacy v1 (v1/email/send) under the plan rate: S05 names v2 endpoints only; S01 states the API request limit without naming a version", source: [S05, S01]}
+    - {rule: "transactional statistics, webhook and route stream, and test-trigger endpoints: 1 request per second, burst 1; S05 lists only the three statistics paths", source: [S05, S01]}
+    - {rule: "429 with a Retry-After header", source: [S05, S11]}
+    - {rule: "Test Campaign refuses the whole test with 429 when its addresses would take the day over 50; backoff does not clear it; a test to fewer addresses can still fit", source: [S82, S11]}
+  billing:
+    period: {rule: "billed at the end of each 30-day period on that period's volume; prices exclude VAT; no refunds", source: S06}
+    overage_by_volume:                                  # EUR per 1,000 emails, by total monthly volume
+      pro:                                              # [S19] PAYG table (per email); [S06] calculator up to 5M
+        - {from: 25001,    to: 1000000,  price: 0.45}
+        - {from: 1000001,  to: 2500000,  price: 0.36}
+        - {from: 2500001,  to: 5000000,  price: 0.32}
+        - {from: 5000001,  to: 7500000,  price: 0.27}
+        - {from: 7500001,  to: 10000000, price: 0.23}
+        - {from: 10000001, to: 15000000, price: 0.18}
+        - {from: 15000001, to: 30000000, price: 0.15}
+        - {from: 30000001, to: null,     price: 0.11}
+      max:                                              # [S06] calculator totals only, up to 5M (derived); above 5M not shown
+        - {from: 100001,   to: 1000000,  price: 0.45}
+        - {from: 1000001,  to: 2000000,  price: 0.36}
+        - {from: 2000001,  to: 3000000,  price: 0.32}
+        - {from: 3000001,  to: 5000000,  price: 0.27}
+    calculator_totals_eur:                              # [S06] rendered, per month, Pro / Max
+      - {emails: 100000,  pro: 43,   max: 72}
+      - {emails: 1000000, pro: 448,  max: 477}
+      - {emails: 2500000, pro: 988,  max: 997}
+      - {emails: 5000000, pro: 1788, max: 1697}
+    other_currencies:
+      usd: {free: 0, pro: 10.00, max: 80.00, overage_per_1000: 0.50, source: [S06, S18]}
+      gbp: {pro: 8.00, max: 65.00, overage_per_1000: 0.40, source: S18}
+  request_limits:
+    - {endpoint: "v2/accounts/{account_id}/messages", what: recipients, value: 100, unit: recipients, source: [S02, S01, S03, S40, S25, S29]}
+    - {endpoint: "v2/accounts/{account_id}/messages/template", what: recipients, value: 100, unit: recipients, source: [S26, S78, S01]}
+    - {endpoint: "v2/accounts/{account_id}/messages/conversation", what: recipients, value: 50, unit: recipients, context: "to, cc and bcc combined", source: [S08, S40]}
+    - {endpoint: "v1/email/send", what: recipients, value: 100, unit: recipients, source: [S15, S04]}
+    - {endpoint: "v2/accounts/{account_id}/campaigns/{campaign_id}/test", what: addresses, value: 5, unit: addresses, context: "3 in the dashboard", source: [S82, S83, S01]}
+    - {endpoint: "v2/accounts/{account_id}/events/batch", what: events, value: 100, unit: events, context: "body at most 500,000 bytes", source: [S22, S81]}
+    - {endpoint: "v2/accounts/{account_id}/events", what: request body, value: 64000, unit: bytes, source: [S33, S81]}
+    - {endpoint: "Save Event Name (path not in the pool)", what: request body, value: 64000, unit: bytes, source: S81}
+    - {endpoint: "v2/accounts/{account_id}/contacts/batch", what: contacts, value: 1000, unit: contacts, source: [S35, S01]}
+    - {endpoint: "v2/accounts/{account_id}/lists/{list_id}/contacts/batch", what: contacts, value: 1000, unit: contacts, source: S44}
+    - {endpoint: "API v2 send endpoints", what: request body, value: 30, unit: MB, context: "resulting message at most 20 MiB", source: [S03, S01, S47]}
+  channels:
+    smtp: {recipients_per_message: 50, messages_per_connection: 10000, message_size: "20 MiB", idle_timeout: "1 minute", note: "same hourly and daily marketing limits as the API", source: [S10, S01, S18]}
+
+metadata:
+  sources_visited:
+    - {id: S01, url: "https://ahasend.com/docs/facts"}
+    - {id: S02, url: "https://ahasend.com/docs/api-reference/messages/create-message"}
+    - {id: S03, url: "https://ahasend.com/docs/send-api/send-email"}
+    - {id: S04, url: "https://ahasend.com/docs/api-reference/v1/v1-vs-v2"}
+    - {id: S05, url: "https://ahasend.com/docs/api-reference/rate-limits"}
+    - {id: S06, url: "https://ahasend.com/pricing"}
+    - {id: S08, url: "https://ahasend.com/docs/api-reference/messages/create-conversation"}
+    - {id: S10, url: "https://ahasend.com/docs/smtp"}
+    - {id: S11, url: "https://ahasend.com/docs/api-reference/errors"}
+    - {id: S13, url: "https://ahasend.com/docs/api-reference/campaigns/send-campaign"}
+    - {id: S14, url: "https://ahasend.com/docs/api-reference/sub-accounts/overview"}
+    - {id: S15, url: "https://ahasend.com/docs/api-reference/v1"}
+    - {id: S17, url: "https://ahasend.com/docs/campaigns/marketing-limit"}
+    - {id: S18, url: "https://ahasend.com/llms.txt"}
+    - {id: S19, url: "https://ahasend.com/payg-usage-based-email-api"}
+    - {id: S22, url: "https://ahasend.com/docs/api-reference/events/send-event-batch"}
+    - {id: S26, url: "https://ahasend.com/docs/api-reference/messages/create-template-message"}
+    - {id: S30, url: "https://ahasend.com/docs/send-api/credentials"}
+    - {id: S31, url: "https://ahasend.com/free-smtp-server-relay"}
+    - {id: S34, url: "https://ahasend.com/docs"}
+    - {id: S35, url: "https://ahasend.com/docs/api-reference/contacts/batch-upsert-contacts"}
+    - {id: S38, url: "https://ahasend.com/docs/api-reference/sub-accounts/get-sub-accounts-usage"}
+    - {id: S40, url: "https://ahasend.com/docs/send-api/multiple-recipients"}
+    - {id: S41, url: "https://ahasend.com/docs/smtp/credentials"}
+    - {id: S44, url: "https://ahasend.com/docs/api-reference/lists/batch-add-list-contacts"}
+    - {id: S47, url: "https://ahasend.com/docs/send-api/attachments"}
+    - {id: S49, url: "https://ahasend.com/docs/quickstart"}
+    - {id: S50, url: "https://ahasend.com/docs/scale/sub-accounts"}
+    - {id: S55, url: "https://ahasend.com/docs/glossary"}
+    - {id: S56, url: "https://ahasend.com/docs/send-api/sandbox"}
+    - {id: S58, url: "https://ahasend.com/campaign-builder"}
+    - {id: S64, url: "https://ahasend.com/docs/campaigns"}
+    - {id: S69, url: "https://ahasend.com/docs/troubleshooting"}
+    - {id: S78, url: "https://ahasend.com/docs/send-api/templates"}
+    - {id: S81, url: "https://ahasend.com/docs/api-reference/events/overview"}
+    - {id: S82, url: "https://ahasend.com/docs/api-reference/campaigns/test-campaign"}
+    - {id: S83, url: "https://ahasend.com/docs/campaigns/test-and-send"}
+    - {id: S84, url: "https://ahasend.com/docs/domains"}
+    - {id: S85, url: "https://ahasend.com/docs/api-reference/sub-accounts/create-sub-account"}
+    - {id: S86, url: "https://ahasend.com/sub-accounts"}
+    - {id: S87, url: "https://ahasend.com/docs/integrations/routing"}
+    - {id: S23, url: "https://ahasend.com/docs/guides/go-sdk"}
+    - {id: S25, url: "https://ahasend.com/free-email-api"}
+    - {id: S29, url: "https://ahasend.com/docs/guides/nodejs-sdk"}
+    - {id: S33, url: "https://ahasend.com/docs/api-reference/events/send-event"}
+    - {id: S75, url: "https://ahasend.com/docs/guides/sveltekit"}
+  path_notes:
+    - "the operation paths of S02, S08, S13, S22, S26, S44, S82 and S35 are in the rendered HTML (endpoint block and SDK sample); the snapshot Markdown keeps the sample code but not the path line"
+    - "v2/accounts/{account_id}/messages/template also appears in S78 (curl sample); statistics and events/batch paths are written out in S05"
+    - "SMTP relay is a channel, not an endpoint; its limits are in extensions.channels"
