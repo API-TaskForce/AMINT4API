@@ -1,0 +1,97 @@
+# Independent exploration of Geocode Earth (decision D12), done before any pipeline run on this API.
+# Geocode Earth is an evaluation API of the held-out geocoding domain; not looked at (beyond the
+# screening of its pricing section) before v2.4.0 was frozen. No S1 run, pool, snapshot or pipeline
+# output exists for this API at the time of writing. Tier and essential are a first judgement, to be
+# confirmed in sources.yaml. Facts read as the rendered page shows them, or as text of the HTML served
+# without JavaScript (checked against the rendered page for the home page).
+api: geocodeearth
+checked: 2026-12-14
+built_by: Claude (built-in browser of the Claude desktop app), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as AhaSend and Lettermint)
+coverage:
+  pricing_page: >
+    The seed https://geocode.earth/ (no pricing page of its own; /pricing is a 404 and the menu links
+    to /#pricing) rendered - a Pricing section with four cards, no switches, no tooltips - and its
+    HTML fetched without JavaScript: same plans, prices and limits in both (see pricing_page_variants).
+  site: >
+    https://geocode.earth/sitemap.xml - 89 URLs; /blog (25), /invite and /alternatives excluded by
+    path; the other 63 fetched (HTML without JavaScript, credentials omitted) - /docs (23), /data (11,
+    free data downloads), /explore (8, the API explorer), /solutions (9), /features, /terms,
+    /guidelines, /privacy, /sources, /opensource, /consultancy, /team. No /llms.txt (404). Every page
+    screened with a request/limit pattern after dropping lines repeated on more than four pages;
+    matches read, plus /docs/intro/rate_limits/ and /terms/ read in full.
+  path_check: >
+    Operations - GET https://api.geocode.earth/v1/search, /v1/search/structured, /v1/autocomplete,
+    /v1/reverse, /v1/place, /v1/geometry. Paths are in the text of the docs pages without JavaScript
+    [Probable that S2 sees them].
+  note: >
+    The device shell has no network to geocode.earth; every page was read through the browser (page
+    context). No sign-in was used.
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One plan ladder, monthly - Lite, Basic, Advanced, Custom - shared by every API (search, structured,
+    autocomplete, reverse, place, geometry). Data downloads (boundaries, Who's On First) are free open
+    data; consultancy is a service on request; neither is a second plan ladder.
+pricing_page_variants: >
+  Same in both variants - Lite (NEW) $100/month, 150,000 requests per month, up to 10 requests per
+  second; Basic $200/month, 400,000 requests per month, up to 10 requests per second; Advanced
+  $500/month, 2 million requests per month, up to 20 requests per second; Custom "50+ million requests
+  per month", optional priority support, contact us. Free trial of two weeks, no credit card.
+  Discounts for non-profit, academic and open-source projects. Read on 2026-12-14. No annual price, no
+  currency switch (USD).
+scope: >
+  Geocode Earth API (api.geocode.earth/v1) with the plans, monthly requests (soft limit with its
+  stepped consequences), requests per second (hard), the trial's daily limit, and the free trial.
+not_included_on_purpose: >
+  Number of API keys (up to 10, sharing the plan limits - not a sold metric), result size (10 by
+  default, up to 40), CORS, data sources and licences, free data downloads, attribution, consultancy,
+  solutions pages, the blog.
+
+urls:
+  # ---- Tier A ----
+  - url: https://geocode.earth/
+    tier: A
+    essential: true
+    facts: Plans, prices, monthly requests and requests per second (see pricing_page_variants); two-week free trial without credit card; simplified monthly billing, no pay-as-you-go.
+  - url: https://geocode.earth/docs/intro/rate_limits/
+    tier: A
+    essential: true
+    facts: >
+      Per-second limits are hard (not averaged; HTTP 429 above them); per-day limits are hard and apply
+      to trial plans only, reset at 00:00 GMT (no figure given); every plan has a soft monthly limit -
+      80% usage: email; 100%: email, may be asked to move to a larger plan; 110%: email and per-second
+      limits reduced by 50%; 120%: email and no more requests (HTTP 403); monthly limits counted per
+      billing cycle, reset on the same day every month; per-second and per-day limits in response
+      headers (X-Ratelimit-Remaining-Second, ...).
+  - url: https://geocode.earth/docs/intro/authentication/
+    tier: A
+    essential: false
+    facts: Up to 10 API keys per account; all keys share the per-second and per-month rate limits; requests with a key count towards the plan limits.
+  - url: https://geocode.earth/docs/forward/search/
+    tier: A
+    essential: true
+    facts: GET /v1/search. The other docs pages of operations (/docs/forward/structured/ - /v1/search/structured, /docs/forward/autocomplete/ - /v1/autocomplete, /docs/reverse/reverse/ - /v1/reverse, /docs/data/place/ - /v1/place with several GIDs per request, /docs/data/geometry/ - /v1/geometry) are tier A for C1; list in the pool.
+  - url: https://geocode.earth/terms/
+    tier: A
+    essential: false
+    facts: Subscriptions renew automatically until cancelled; cancellation effective at the end of the subscription period; free trials without charges, may be limited or discontinued (candidate - a legal page).
+
+  # ---- Tier B ----
+  - url: https://geocode.earth/docs/guides/batch_geocoding/
+    tier: B
+    facts: CLI batch geocoding of CSV files; --concurrency = maximum queries per second (default 5); --discovery applies the maximum allowed by the plan.
+  - url: https://geocode.earth/docs/forward/customization/
+    tier: B
+    facts: Up to 40 results per request (default 10).
+
+conflicts_seen:   # recorded for the reference; not resolved here
+  - Trial daily limit - the docs say trial plans have a hard per-day limit but give no figure anywhere on the site.
+  - The CLI flag --concurrency means queries per second, not simultaneous requests. Criterion 6 holds [Probable].
+
+issues_for_daniel:   # decisions not taken here
+  - >
+    Soft monthly limit with stepped consequences (110% -> rate halved, 120% -> blocked) - quota with
+    a 120% hard stop; how the reference models the 110% step (extension) to be fixed before writing it.
+  - Smallest and simplest API of the set - few sources (pricing on the home page plus one rate-limit page); good contrast with Geoapify.
