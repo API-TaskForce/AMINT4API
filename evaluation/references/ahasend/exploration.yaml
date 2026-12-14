@@ -1,0 +1,304 @@
+# Independent exploration of AhaSend (decision D12), done before any pipeline run on this API.
+# AhaSend is an evaluation API (set revised on 2026-12-13); pipeline frozen at v2.3.0. No S1 run,
+# pool, snapshot or pipeline output exists for this API at the time of writing. Its URLs join the
+# S1 runs in the pool (`python -m amint4api.cli pool ahasend`). Tier and essential are a first
+# judgement, to be confirmed in sources.yaml.
+api: ahasend
+checked: 2026-12-14
+built_by: Claude (Claude in Chrome), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as MailerSend, Mailgun, Postmark and SMTP2GO)
+coverage:
+  pricing_page: >
+    https://ahasend.com/pricing rendered in Chrome (cards, comparison table, the 13 FAQ answers,
+    tooltips of the plan cards, the cost calculator moved through its 25 positions in EUR, and the
+    currency switched to USD) and its HTML fetched without JavaScript (they differ, see
+    pricing_page_variants).
+  help_center: >
+    No separate help centre. Support is by e-mail (support@ahasend.com) and the documentation holds
+    the FAQ and troubleshooting pages (/docs/troubleshooting, /docs/glossary), covered below.
+  developer_docs: >
+    351 pages listed in https://ahasend.com/docs/sitemap.xml (Mintlify), all fetched as Markdown
+    (`<page>.md`, the source of the rendered page) and screened with a numeric/limit pattern after
+    removing the lines repeated on more than four pages (the per-page agent preamble, the footer
+    links and the "Rate Limiting" paragraph of the OpenAPI block that every API reference page
+    embeds); 150 pages matched, about 45 read in full. The 19 entries of /docs/llms.txt and /llms.txt
+    that are not in the sitemaps are index aliases and the OpenAPI files; /docs/openapi.yaml (1 MB)
+    was screened for maxItems, maximum and rate statements. One docs page (/docs/facts) was also
+    rendered in Chrome to check that the Markdown matches what a user sees.
+  marketing_site: >
+    209 URLs in https://ahasend.com/sitemaps/default/sitemap.xml. 105 are Dutch translations
+    (/nl/..., one of them, /nl/email-sending-service, has no English version) and 67 are the blog
+    index and blog posts, excluded by path before fetching. The other 37 English pages were fetched
+    and screened; capacity facts that are not repeated boilerplate ("1,000 emails a month free",
+    "Pro EUR 9 with 25,000 emails") appear only on /pricing and /payg-usage-based-email-api, plus
+    counting rules on /free-smtp-server-relay and /campaign-builder. The 14 comparison pages
+    (*-alternative, including deployteq-alternative) repeat the AhaSend prices next to the
+    competitor's and are left out as comparison pages, as in SMTP2GO.
+  note: >
+    Every page was read through Chrome (page context) because the device shell has no network to
+    ahasend.com. The /pricing calculator animates its totals (number tickers): totals read right
+    after moving the slider are stale; the values below were read after a 2-second wait.
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One product with one plan ladder: Free (1,000 emails/month, EUR 0), Pro (EUR 9 or USD 10 a
+    month, 25,000 emails included) and Max (EUR 72 or USD 80 a month, 100,000 emails included), with
+    usage-based overage per 1,000 emails that falls with volume (Free has no overage). Transactional
+    email (REST API v2, legacy API v1, SMTP relay) and Campaign Builder (campaigns, contacts,
+    automations in beta) draw on the same monthly volume, so campaigns are not a separate product.
+    Inbound email also counts as one email each. Sub-accounts pool their volume on the parent's plan.
+    Dedicated IPs (add-on from 100k emails/month, included from 300k) and bring-your-own-IP (Max
+    add-on) have no published price. The docs mention "email credits" and "prepaid credits" (see
+    notes); the pricing page does not sell credits.
+pricing_page_variants: >
+  The HTML served without JavaScript (what an unrendered S2 downloads) has the default state of the
+  page: prices in EUR, the cards (Free EUR 0 / 1000 emails per month, Pro EUR 9 / 25,000, Max EUR 72
+  / 100,000), the comparison table ("Extra usage per 1000 emails: Max EUR 0.45" for Pro and Max,
+  blank for Free), the calculator at its first position (1K emails/month, every plan "flat rate"),
+  and the 13 FAQ answers (they are in the HTML, collapsed). The volume tiers are not in its visible
+  text; they are in a JSON block of the page (CMS field `field_pricing_tiers`, EUR, USD and GBP
+  unit prices, Pro and Max, up to "30,000,000 and above"), which S2 removes with the scripts.
+  The rendered page in Chrome (2026-12-14) shows the same default state; a user reaches the
+  per-volume prices only by moving the calculator slider (25 positions, 1K to 5M emails/month).
+  Totals read in EUR after each move (Pro / Max, per month): 1K-20K 9 / 72; 30K 11 / 72; 40K 16 / 72;
+  50K 20 / 72; 75K 32 / 72; 100K 43 / 72; 200K 88 / 117; 300K 133 / 162; 400K 178 / 207;
+  500K 223 / 252; 600K 268 / 297; 700K 313 / 342; 800K 358 / 387; 900K 403 / 432; 1M 448 / 477;
+  1.5M 628 / 657; 2M 808 / 837; 2.5M 988 / 997; 3M 1,148 / 1,157; 4M 1,468 / 1,427;
+  5M 1,788 / 1,697. Each card also shows "EUR 9 base + EUR N overage" and "25,000 included +
+  N overage". From these totals (deduction, confirmed by the JSON block) the overage per 1,000
+  emails, by total monthly volume, is - Pro: 0.45 up to 1M, 0.36 from 1M to 2.5M, 0.32 from 2.5M to
+  5M; Max: 0.45 up to 1M, 0.36 from 1M to 2M, 0.32 from 2M to 3M, 0.27 from 3M to 5M. The Pro
+  schedule above 5M is visible as text only on /payg-usage-based-email-api; the Max schedule above
+  5M (JSON block - 0.23 to 10M, 0.18 to 15M, 0.15 to 30M, 0.11 above) is not visible on any page, so
+  it is not a reference fact. In USD the cards show Free $0, Pro $10/month, Max $80/month and
+  "Extra usage per 1000 emails: Max $0.50"; after switching the calculator to USD at 5M the base
+  and overage lines updated (Pro $10 + $1,963, Max $80 + $1,800) but the totals kept the EUR
+  figures with a $ sign ($1,788 and $1,697), a display fault of the page. Decided rule
+  (2026-12-13): the reference takes the rendered page; slider-only values are facts a user can
+  see, and are a known S2 limitation (S2 does not move sliders, as with SMTP2GO Premier).
+scope: >
+  AhaSend email sending (REST API v2, legacy API v1, SMTP relay; transactional and marketing mail,
+  including Campaign Builder sends, which share the plan's monthly volume) with its plans, overage
+  by volume tier and request limits.
+not_included_on_purpose: >
+  Plan features without a price (dedicated IPs - add-on from 100k emails/month, one included from
+  300k; IP pools; BYOIP, price on request; S3 archiving; SSO; support levels), retention ranges,
+  provisioning limits (3 sending domains on Free; sub-accounts up to 9 on Pro; 100 automations,
+  100 contact fields, 100 segments with 50 rules, 500 event names per account; 50 template versions;
+  IP allow list 100 entries), campaign configuration (50 lists and 10 segments per campaign, 1-3
+  dashboard test addresses), content size of templates (200 KB), tags per message (10, 64
+  characters), idempotency key length, CSV import size (100 MB), automation limits (beta - 100
+  entries per contact in 24 hours, run data 256 KB), scheduling windows (first attempt within 7
+  days, expiry within 8 days), pagination (`limit` 1-100), CLI client settings (--max-concurrency
+  1-10, 10 MiB per attached file in the CLI), DNS propagation and credential propagation times,
+  suppression durations, deliverability thresholds (Gmail 5,000/day, spam rate 0.3%), terms of
+  service (complaint and bounce rate thresholds), the blog, the changelog and the roadmap (dated
+  announcements; the changelog says that parent accounts share prepaid credits with sub-accounts
+  and that legacy metered plans use credits), comparison pages, Dutch translations, sign-up and
+  contact forms.
+
+urls:
+  # ---- Tier A ----
+  - url: https://ahasend.com/pricing
+    tier: A
+    essential: true
+    facts: >
+      Plans Free EUR 0 (1000 emails per month), Pro EUR 9/month (25,000 emails), Max EUR 72/month
+      (100,000 emails); USD $0, $10, $80; extra usage per 1000 emails "Max EUR 0.45" ($0.50) on Pro and
+      Max, none on Free; calculator totals by volume (see pricing_page_variants). FAQ - each delivery
+      attempt to one recipient counts as one email, bounces included, and each inbound email counts
+      as one; Free allowance of 1000 emails resets on the first day of each month, no expiry; Pro
+      overage EUR 0.45 per 1000 messages, price decreases with volume; billed at the end of each
+      30-day period on the month's volume; prices exclude VAT; no refunds.
+  - url: https://ahasend.com/payg-usage-based-email-api
+    tier: A
+    essential: true
+    facts: >
+      PAYG rate table (EUR, per email) - first 1 to 25,000 included in Pro plan; 25,001-1,000,000
+      EUR 0.00045; 1,000,001-2,500,000 0.00036; 2,500,001-5,000,000 0.00032; 5,000,001-7,500,000
+      0.00027; 7,500,001-10,000,000 0.00023; 10,000,001-15,000,000 0.00018; 15,000,001-30,000,000
+      0.00015; the rest 0.00011. Free 1000 emails/month; Pro EUR 9/month with 25,000 included; extra
+      EUR 0.45 per 1000, falling with volume. Same text rendered and in the raw HTML.
+  - url: https://ahasend.com/docs/facts
+    tier: A
+    essential: true
+    facts: >
+      Plans Free, Pro, Max with included monthly volume (1,000 / 25,000 / 100,000, transactional and
+      campaigns combined) and usage-based overage; API request limit 100 requests per second with
+      bursts of 200; transactional statistics, stream and trigger endpoints 1 request per second;
+      Create Message and Create Template Message up to 100 recipients per request; campaign test
+      sends 3 (dashboard) or 5 (API) addresses, 50 test emails per account per day (UTC); contact
+      import up to 1,000 contacts per API request; SMTP up to 50 recipients per message, 10,000
+      messages per connection, 20 MiB per message (also inbound); API request body 30 MB; hourly
+      sending limits for transactional mail start low and grow (no number), separate daily marketing
+      limit.
+  - url: https://ahasend.com/docs/api-reference/rate-limits
+    tier: A
+    essential: true
+    facts: >
+      Limits per account, shared by all API keys. Standard v2 endpoints (accounts, api-keys, domains,
+      messages, suppressions, routes, webhooks, smtp-credentials, statistics/emails, ping,
+      sub-accounts) 100 requests per second, burst 200. Transactional statistics endpoints
+      (statistics/transactional/deliverability, /bounce, /delivery-time) 1 request per second, burst 1.
+      POST /events/batch 10 requests per second. 429 with Retry-After. Hourly sending limits separate
+      from request rates and from the Free plan's 1,000 included emails.
+  - url: https://ahasend.com/docs/send-api/multiple-recipients
+    tier: A
+    essential: true
+    facts: >
+      Create Message up to 100 recipients per request, one message per recipient; more than 100 -
+      split into requests within 100 requests per second; Create Conversation Message up to 50
+      addresses in to, cc and bcc combined; hourly sending limit separate.
+  - url: https://ahasend.com/docs/api-reference/messages/create-conversation
+    tier: A
+    essential: true
+    facts: >
+      POST conversation message with to, cc and bcc; the embedded OpenAPI schema gives maxItems 50
+      for each of to, cc and bcc (see conflicts_seen).
+  - url: https://ahasend.com/docs/send-api/send-email
+    tier: A
+    essential: false
+    facts: >
+      API sending limits - 100 recipients per request; request body 30 MB; resulting message 20 MiB;
+      100 API requests per second with bursts of 200; scheduling windows; retention.
+  - url: https://ahasend.com/docs/api-reference/messages/create-message
+    tier: A
+    essential: false
+    facts: One POST request to up to 100 recipients (OpenAPI recipients maxItems 100).
+  - url: https://ahasend.com/docs/api-reference/messages/create-template-message
+    tier: A
+    essential: false
+    facts: Sends a published transactional template to up to 100 recipients per request (OpenAPI maxItems 100).
+  - url: https://ahasend.com/docs/send-api/templates
+    tier: A
+    essential: false
+    facts: Create Template Message - one request can hold up to 100 recipients.
+  - url: https://ahasend.com/docs/api-reference/v1
+    tier: A
+    essential: true
+    facts: Legacy API v1 POST /v1/email/send, up to 100 recipients per request.
+  - url: https://ahasend.com/docs/api-reference/v1/v1-vs-v2
+    tier: A
+    essential: false
+    facts: v1 and v2 both up to 100 recipients per request.
+  - url: https://ahasend.com/docs/smtp
+    tier: A
+    essential: false
+    facts: >
+      SMTP limits - 50 recipients per message (consecutive RCPT TO), 20 MiB per message, 10,000
+      messages per connection (consecutive MAIL FROM), idle timeout 1 minute; hourly sending limits.
+  - url: https://ahasend.com/docs/api-reference/reports/get-bounce-report
+    tier: A
+    essential: false
+    facts: 429 "rate limited to 1 request per second".
+  - url: https://ahasend.com/docs/api-reference/reports/get-deliverability-report
+    tier: A
+    essential: false
+    facts: 429 "rate limited to 1 request per second".
+  - url: https://ahasend.com/docs/api-reference/reports/get-delivery-time-report
+    tier: A
+    essential: false
+    facts: 429 "rate limited to 1 request per second".
+  - url: https://ahasend.com/docs/api-reference/events/send-event-batch
+    tier: A
+    essential: true
+    facts: >
+      1 to 100 events per request; body at most 500,000 bytes; at most 10 batch requests per second
+      per account. Events need automations (beta) switched on by support.
+  - url: https://ahasend.com/docs/api-reference/events/overview
+    tier: A
+    essential: false
+    facts: Up to 100 events per batch; batch requests have their own rate limit; body 64,000 bytes (single event) and 500,000 bytes (batch).
+  - url: https://ahasend.com/docs/api-reference/contacts/batch-upsert-contacts
+    tier: A
+    essential: false
+    facts: Create or update up to 1,000 contacts in one request. Candidate - contacts are not a sold metric; decide whether this CRF belongs in the reference.
+  - url: https://ahasend.com/docs/api-reference/lists/batch-add-list-contacts
+    tier: A
+    essential: true
+    facts: Add up to 1,000 existing contacts to a list in one request. Same caveat as batch-upsert-contacts.
+  - url: https://ahasend.com/docs/api-reference/campaigns/test-campaign
+    tier: A
+    essential: false
+    facts: >
+      Test to 1-5 addresses; 50 test emails per account per day (UTC), API and dashboard together;
+      the whole test is refused with 429 when it would exceed 50; tests use no credits.
+  - url: https://ahasend.com/docs/campaigns/test-and-send
+    tier: A
+    essential: true
+    facts: >
+      50 test emails per day (UTC), counted per address; test emails count against the daily
+      marketing limit but not against the plan's monthly volume; campaigns pause when the account has
+      no credits or plan emails left.
+  - url: https://ahasend.com/docs/campaigns
+    tier: A
+    essential: false
+    facts: Campaign Builder on every plan; campaign emails count towards the monthly volume of the plan, no separate price.
+  - url: https://ahasend.com/docs/quickstart
+    tier: A
+    essential: false
+    facts: Free plan 1,000 emails per month.
+  - url: https://ahasend.com/docs
+    tier: A
+    essential: false
+    facts: Free, Pro and Max plans with included monthly volume and usage-based overage; 1,000 free emails per month shared by transactional and campaigns.
+  - url: https://ahasend.com/campaign-builder
+    tier: A
+    essential: false
+    facts: Campaign emails count toward the plan's monthly volume; 1,000 emails/month on Free.
+  - url: https://ahasend.com/free-smtp-server-relay
+    tier: A
+    essential: false
+    facts: >
+      Free 1,000 emails a month for app email and campaigns together; sandbox sends do not count
+      toward the 1,000 free emails; Pro EUR 9 a month with 25,000 emails, extra EUR 0.45 per 1,000 and
+      less as you send more.
+
+  # ---- Tier B ----
+  - url: https://ahasend.com/docs/campaigns/marketing-limit
+    tier: B
+    facts: >
+      Two sending limits per account - hourly limit for transactional mail, daily marketing limit for
+      marketing mail (campaigns, marketing domains via API/SMTP, tests); rolling 24-hour window; each
+      recipient counts one; starts low and grows, no number published; above the limit mail waits
+      and expires after about a day.
+  - url: https://ahasend.com/docs/domains
+    tier: B
+    facts: The sending type of a domain (transactional or marketing) decides whether its API and SMTP mail uses the hourly limit or the daily marketing limit.
+  - url: https://ahasend.com/docs/scale/sub-accounts
+    tier: B
+    facts: Sub-account volume pooled on the parent's plan, no charge per sub-account; optional monthly sending cap per sub-account (monthly_credit, 0 = no cap).
+  - url: https://ahasend.com/docs/api-reference/sub-accounts/create-sub-account
+    tier: B
+    facts: monthly_credit, optional monthly cap from 0 (no cap) to 1,000,000,000.
+  - url: https://ahasend.com/docs/api-reference/sub-accounts/overview
+    tier: B
+    facts: Volume of all sub-accounts pooled on the parent's plan; monthly_credit cap; usage and allocated cost per billing period.
+  - url: https://ahasend.com/sub-accounts
+    tier: B
+    facts: Every sub-account's emails count on the parent's plan, one invoice, no charge per sub-account, optional monthly sending cap.
+  - url: https://ahasend.com/docs/send-api/credentials
+    tier: B
+    facts: Sandbox mode - does not count toward the account's email credits.
+  - url: https://ahasend.com/docs/smtp/credentials
+    tier: B
+    facts: Sandbox SMTP credentials do not count toward the email credits; check the plan's rate limits.
+  - url: https://ahasend.com/docs/send-api/attachments
+    tier: B
+    facts: Complete message 20 MiB after base64; API request body 30 MB; no per-attachment limit.
+  - url: https://ahasend.com/docs/integrations/routing
+    tier: B
+    facts: Inbound messages accepted up to 20 MiB; routed payload up to about 30 MB with attachments.
+  - url: https://ahasend.com/docs/api-reference/errors
+    tier: B
+    facts: 429 on rate limit with Retry-After; 429 when a campaign test would exceed 50 test emails per day (UTC).
+  - url: https://ahasend.com/docs/troubleshooting
+    tier: B
+    facts: A paused account gets HTTP 401 on every v2 API request and SMTP code 521; sub-accounts of a paused parent cannot send (403).
+
+conflicts_seen:   # recorded for the reference; not resolved here
+  - Conversation message recipients - "up to 50 addresses combined" in to, cc and bcc (send-api/multiple-recipients) versus maxItems 50 for each of to, cc and bcc (OpenAPI schema on create-conversation).
+  - Overage schedule above 1M - the PAYG table gives one schedule (the Pro one, its first row is "Included in Pro Plan"); the calculator shows a different schedule for Max (0.36 to 2M, 0.32 to 3M, 0.27 to 5M). Not contradictory, but the only text table describes Pro alone; Max tiers are visible only through the slider and only up to 5M.
+  - Endpoints at 1 request per second - "transactional statistics, stream and trigger endpoints" (facts, rate-limits heading) versus a list of only the three statistics/transactional endpoints (rate-limits).
+  - USD totals in the calculator - after switching to USD the totals keep the EUR numbers with a $ sign while base and overage lines show USD (page fault; the USD total is not readable).
