@@ -1,0 +1,81 @@
+associated_saas: Linkup
+type: api_first  # F037, F034-F036: API-only product with per-request pricing; no fact states the type
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F034, F035, F036
+consumption_units: [requests, queries]
+
+capacity: {}  # no fact states a quota or allowance
+
+max_power:
+  rate_queries_default:
+    value: 10  # F038
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F038
+  rate_requests_polling_research:
+    value: 1  # F040, F041
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F040, F041
+  rate_requests_polling_extract:
+    value: 1  # F039
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F039
+  rate_requests_polling_tasks:
+    value: 1  # F043, F044
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F043, F044
+
+plans:
+  pay_as_you_go:
+    price: 0  # F034, F035, F036: priced only per use, no fixed fee stated
+    endpoints:
+      v1/search:
+        rate: rate_queries_default  # F038
+        workload: {unit: requests, min: 1, max: 1, description: "One request per call (F021, F036). Result cap of 20 in extensions (F058)."}
+      v1/fetch:
+        rate: rate_queries_default  # F038
+        workload: {unit: requests, min: 1, max: 1, description: "One request per call, one url per request (F014, F051). Size limits in extensions (F048, F049, F050, F052)."}
+      v1/research:
+        workload: {unit: requests, min: 1, max: 1, description: "One request per call (F016, F032). Domain limits in extensions (F053, F054)."}
+      v1/research/:id:
+        rate: rate_requests_polling_research  # F040, F041
+      v1/extract/:id:
+        rate: rate_requests_polling_extract  # F039
+      v1/tasks:
+        rate: rate_requests_polling_tasks  # F044
+        workload: {unit: requests, min: 1, max: null, description: "Batch of up to 100 Search/Fetch/Research calls per submission (F046), 1-100 tasks per submission (F047, F059). No total stated in requests; fetch requests per submission limited to 100 (F045, extensions)."}
+      v1/tasks/:id:
+        rate: rate_requests_polling_tasks  # F043, F044
+  enterprise:
+    price: custom  # F037
+    endpoints: {}  # no fact gives this plan an allowance, price or add-on for a consumed unit
+
+conflicts:
+  - field: excluded domains per search request
+    values:
+      - {value: 100, facts: [F056]}
+      - {value: unlimited, facts: [F056]}
+
+extensions:
+  overage_prices_usd_per_request:
+    - {endpoint: v1/fetch, plan: pay_as_you_go, min: 0.001, max: 0.006, facts: [F034]}
+    - {endpoint: v1/research, plan: pay_as_you_go, min: 0.25, max: 2.50, facts: [F035]}
+    - {endpoint: v1/search, plan: pay_as_you_go, min: 0.005, max: 0.006, facts: [F036]}
+  throughput:
+    - {metric: queries per second, value: 1000000, plan: not stated, facts: [F042]}
+  request_limits:
+    - {endpoint: v1/search, item: results per request, value: 20, facts: [F058]}
+    - {endpoint: v1/search, item: included domains, value: 100, facts: [F057]}
+    - {endpoint: v1/search, item: urls scraped in depth standard, value: 1, facts: [F055]}
+    - {endpoint: v1/fetch, item: html page size MB, value: 20, facts: [F048, F049]}
+    - {endpoint: v1/fetch, item: pdf size MB, value: 100, facts: [F049, F050, F052]}
+    - {endpoint: v1/research, item: included domains, value: 100, facts: [F053, F054]}
+    - {endpoint: v1/tasks, item: fetch requests per submission, value: 100, facts: [F045]}
+    - {endpoint: v1/tasks, item: tasks per call, value: 100, facts: [F059]}
+  operations_without_stated_unit:
+    - {endpoints: [/pause, /play, /rewind], facts: [F001, F002, F003]}
+    - {endpoints: [v1/credits/balance], facts: [F006]}
+    - {endpoints: [v1/tasks (list), v1/tasks/:id], facts: [F005, F023, F024]}
+  closed_beta_operations:
+    - {endpoints: [v1/extract (POST, GET list), v1/extract/:id], facts: [F007, F009, F010, F011, F012, F026, F027, F030]}

@@ -1,0 +1,326 @@
+associated_saas: Tavily
+type: api_first  # F011, F047
+url: https://www.tavily.com/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F058, F061
+consumption_units: [credits, requests]
+
+capacity:
+  quota_credits_researcher:
+    value: 1000  # F085, F088
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F085, F088
+    overage_cost: {price: 0.008, value: 1}  # F058
+  quota_credits_bootstrap:
+    value: 15000  # F081
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F081
+    overage_cost: {price: 0.008, value: 1}  # F058
+  quota_credits_project:
+    value: 4000  # F087
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F087
+    overage_cost: {price: 0.008, value: 1}  # F058
+  quota_credits_startup:
+    value: 38000  # F089
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F089
+    overage_cost: {price: 0.008, value: 1}  # F058
+  quota_credits_growth:
+    value: 100000  # F086
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F086
+    overage_cost: {price: 0.008, value: 1}  # F058
+  quota_credits_enterprise:
+    value: custom  # F082, F083
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F082
+    overage_cost: {price: 0.008, value: 1}  # F058
+
+max_power:
+  rate_requests_crawl:
+    value: 100  # F093, F092, F094
+    unit: requests
+    period: {value: 1, unit: MIN}  # F093
+  rate_requests_map:
+    value: 100  # F095
+    unit: requests
+    period: {value: 1, unit: MIN}  # F095
+  rate_requests_research:
+    value: 20  # F096
+    unit: requests
+    period: {value: 1, unit: MIN}  # F096
+  rate_requests_search:
+    value: 10  # F105
+    unit: requests
+    period: {value: 1, unit: MIN}  # F105
+  rate_requests_extract:
+    value: 10  # F104
+    unit: requests
+    period: {value: 1, unit: MIN}  # F104
+  rate_requests_usage:
+    value: 10  # F097
+    unit: requests
+    period: {value: 10, unit: MIN}  # F097
+  rate_requests_agent_jobs_create:
+    value: 6  # F103
+    unit: requests
+    period: {value: 1, unit: MIN}  # F103
+  rate_requests_agent_jobs_read:
+    value: 1000  # F098
+    unit: requests
+    period: {value: 1, unit: MIN}  # F098
+  rate_requests_researcher:
+    value: 100  # F109
+    unit: requests
+    period: {value: 1, unit: MIN}  # F109
+  rate_requests_bootstrap:
+    value: 1000  # F106
+    unit: requests
+    period: {value: 1, unit: MIN}  # F106
+  rate_requests_project:
+    value: 1000  # F112
+    unit: requests
+    period: {value: 1, unit: MIN}  # F112
+  rate_requests_startup:
+    value: 1000  # F114
+    unit: requests
+    period: {value: 1, unit: MIN}  # F114
+  rate_requests_growth:
+    value: 1500  # F110
+    unit: requests
+    period: {value: 1, unit: MIN}  # F110
+  rate_requests_paygo:
+    value: 1000  # F111 (PAYGO enabled)
+    unit: requests
+    period: {value: 1, unit: MIN}  # F111
+
+plans:
+  researcher:  # Free Plan: Researcher, Researcher (F067, F075, F085, F088, F109)
+    price: 0  # F067, F075
+    period: {value: 1, unit: MONTH}  # F067
+    quota: quota_credits_researcher  # F085, F088
+    rate: rate_requests_researcher  # F109
+    endpoints:
+      search: {quota: quota_credits_researcher, rate: rate_requests_search, workload: {unit: credits, min: 1, max: 2, description: "basic 1 credit (F017, F134), advanced 2 (F015, F132), auto-advanced 2 (F016, F133)"}}
+      extract: {quota: quota_credits_researcher, rate: rate_requests_extract, workload: {unit: credits, min: 0, max: null, description: "1 credit per 5 successful basic extractions (F013, F131), 2 per 5 advanced (F012, F129); failed extraction not charged (F014); up to 20 URLs per request (F159)"}}
+      crawl: {quota: quota_credits_researcher, rate: rate_requests_crawl, workload: {unit: credits, min: null, max: null, description: "crawl cost = mapping + extraction (F002); mapping 1 credit per 10 pages, 2 with instructions (F118, F119); extraction 1 per 5 basic, 2 per 5 advanced (F115, F116)"}}
+      map: {quota: quota_credits_researcher, rate: rate_requests_map, workload: {unit: credits, min: 0, max: null, description: "1 credit per 10 successful pages, 2 with instructions (F004, F005, F121, F122); failed request not charged (F003)"}}
+      research: {quota: quota_credits_researcher, rate: rate_requests_research, workload: {unit: credits, min: 4, max: 250, description: "model_mini 4 to 110 credits (F006, F123); model_pro 15 to 250 credits (F124); pro value conflict in conflicts (F007)"}}
+      "research/{request_id}": {quota: quota_credits_researcher}  # F034
+      "agent/jobs": {rate: rate_requests_agent_jobs_create, GET: {rate: rate_requests_agent_jobs_read}}  # F043, F103, F098
+      "agent/jobs/{job_id}": {rate: rate_requests_agent_jobs_read}  # F025, F036, F098
+      "agent/jobs/{job_id}/result": {rate: rate_requests_agent_jobs_read}  # F039, F040, F098
+      "agent/jobs/{job_id}/result.csv": {}  # F041, F042
+      "agent/jobs/{job_id}/events": {rate: rate_requests_agent_jobs_read}  # F037, F098
+      "agent/jobs/{job_id}/evidence.csv": {}  # F038
+      "agent/jobs/{job_id}/cancel": {rate: rate_requests_agent_jobs_read}  # F044, F045, F098
+      usage: {rate: rate_requests_usage}  # F035, F097
+
+  bootstrap:
+    price: 100  # F061, F062, F063
+    period: {value: 1, unit: MONTH}  # F061, F062, F063
+    quota: quota_credits_bootstrap  # F081
+    rate: rate_requests_bootstrap  # F106
+    endpoints:
+      search: {quota: quota_credits_bootstrap, rate: rate_requests_search, workload: {unit: credits, min: 1, max: 2, description: "basic 1 credit (F017, F134), advanced 2 (F015, F132), auto-advanced 2 (F016, F133)"}}
+      extract: {quota: quota_credits_bootstrap, rate: rate_requests_extract, workload: {unit: credits, min: 0, max: null, description: "1 credit per 5 successful basic extractions (F013, F131), 2 per 5 advanced (F012, F129); failed extraction not charged (F014); up to 20 URLs per request (F159)"}}
+      crawl: {quota: quota_credits_bootstrap, rate: rate_requests_crawl, workload: {unit: credits, min: null, max: null, description: "crawl cost = mapping + extraction (F002); mapping 1 credit per 10 pages, 2 with instructions (F118, F119); extraction 1 per 5 basic, 2 per 5 advanced (F115, F116)"}}
+      map: {quota: quota_credits_bootstrap, rate: rate_requests_map, workload: {unit: credits, min: 0, max: null, description: "1 credit per 10 successful pages, 2 with instructions (F004, F005, F121, F122); failed request not charged (F003)"}}
+      research: {quota: quota_credits_bootstrap, rate: rate_requests_research, workload: {unit: credits, min: 4, max: 250, description: "model_mini 4 to 110 credits (F006, F123); model_pro 15 to 250 credits (F124); pro value conflict in conflicts (F007)"}}
+      "research/{request_id}": {quota: quota_credits_bootstrap}  # F034
+      logs: {}  # F029, F056
+      "agent/jobs": {rate: rate_requests_agent_jobs_create, GET: {rate: rate_requests_agent_jobs_read}}  # F043, F103, F098
+      "agent/jobs/{job_id}": {rate: rate_requests_agent_jobs_read}  # F025, F036, F098
+      "agent/jobs/{job_id}/result": {rate: rate_requests_agent_jobs_read}  # F039, F040, F098
+      "agent/jobs/{job_id}/result.csv": {}  # F041, F042
+      "agent/jobs/{job_id}/events": {rate: rate_requests_agent_jobs_read}  # F037, F098
+      "agent/jobs/{job_id}/evidence.csv": {}  # F038
+      "agent/jobs/{job_id}/cancel": {rate: rate_requests_agent_jobs_read}  # F044, F045, F098
+      usage: {rate: rate_requests_usage}  # F035, F097
+
+  project:
+    price: 30  # F072, F073, F074
+    period: {value: 1, unit: MONTH}  # F072, F073, F074
+    quota: quota_credits_project  # F087
+    rate: rate_requests_project  # F112
+    endpoints:
+      search: {quota: quota_credits_project, rate: rate_requests_search, workload: {unit: credits, min: 1, max: 2, description: "basic 1 credit (F017, F134), advanced 2 (F015, F132), auto-advanced 2 (F016, F133)"}}
+      extract: {quota: quota_credits_project, rate: rate_requests_extract, workload: {unit: credits, min: 0, max: null, description: "1 credit per 5 successful basic extractions (F013, F131), 2 per 5 advanced (F012, F129); failed extraction not charged (F014); up to 20 URLs per request (F159)"}}
+      crawl: {quota: quota_credits_project, rate: rate_requests_crawl, workload: {unit: credits, min: null, max: null, description: "crawl cost = mapping + extraction (F002); mapping 1 credit per 10 pages, 2 with instructions (F118, F119); extraction 1 per 5 basic, 2 per 5 advanced (F115, F116)"}}
+      map: {quota: quota_credits_project, rate: rate_requests_map, workload: {unit: credits, min: 0, max: null, description: "1 credit per 10 successful pages, 2 with instructions (F004, F005, F121, F122); failed request not charged (F003)"}}
+      research: {quota: quota_credits_project, rate: rate_requests_research, workload: {unit: credits, min: 4, max: 250, description: "model_mini 4 to 110 credits (F006, F123); model_pro 15 to 250 credits (F124); pro value conflict in conflicts (F007)"}}
+      "research/{request_id}": {quota: quota_credits_project}  # F034
+      logs: {}  # F029, F056
+      "agent/jobs": {rate: rate_requests_agent_jobs_create, GET: {rate: rate_requests_agent_jobs_read}}  # F043, F103, F098
+      "agent/jobs/{job_id}": {rate: rate_requests_agent_jobs_read}  # F025, F036, F098
+      "agent/jobs/{job_id}/result": {rate: rate_requests_agent_jobs_read}  # F039, F040, F098
+      "agent/jobs/{job_id}/result.csv": {}  # F041, F042
+      "agent/jobs/{job_id}/events": {rate: rate_requests_agent_jobs_read}  # F037, F098
+      "agent/jobs/{job_id}/evidence.csv": {}  # F038
+      "agent/jobs/{job_id}/cancel": {rate: rate_requests_agent_jobs_read}  # F044, F045, F098
+      usage: {rate: rate_requests_usage}  # F035, F097
+
+  startup:
+    price: 220  # F076, F077
+    period: {value: 1, unit: MONTH}  # F076, F077
+    quota: quota_credits_startup  # F089
+    rate: rate_requests_startup  # F114
+    endpoints:
+      search: {quota: quota_credits_startup, rate: rate_requests_search, workload: {unit: credits, min: 1, max: 2, description: "basic 1 credit (F017, F134), advanced 2 (F015, F132), auto-advanced 2 (F016, F133)"}}
+      extract: {quota: quota_credits_startup, rate: rate_requests_extract, workload: {unit: credits, min: 0, max: null, description: "1 credit per 5 successful basic extractions (F013, F131), 2 per 5 advanced (F012, F129); failed extraction not charged (F014); up to 20 URLs per request (F159)"}}
+      crawl: {quota: quota_credits_startup, rate: rate_requests_crawl, workload: {unit: credits, min: null, max: null, description: "crawl cost = mapping + extraction (F002); mapping 1 credit per 10 pages, 2 with instructions (F118, F119); extraction 1 per 5 basic, 2 per 5 advanced (F115, F116)"}}
+      map: {quota: quota_credits_startup, rate: rate_requests_map, workload: {unit: credits, min: 0, max: null, description: "1 credit per 10 successful pages, 2 with instructions (F004, F005, F121, F122); failed request not charged (F003)"}}
+      research: {quota: quota_credits_startup, rate: rate_requests_research, workload: {unit: credits, min: 4, max: 250, description: "model_mini 4 to 110 credits (F006, F123); model_pro 15 to 250 credits (F124); pro value conflict in conflicts (F007)"}}
+      "research/{request_id}": {quota: quota_credits_startup}  # F034
+      logs: {}  # F029, F056
+      "agent/jobs": {rate: rate_requests_agent_jobs_create, GET: {rate: rate_requests_agent_jobs_read}}  # F043, F103, F098
+      "agent/jobs/{job_id}": {rate: rate_requests_agent_jobs_read}  # F025, F036, F098
+      "agent/jobs/{job_id}/result": {rate: rate_requests_agent_jobs_read}  # F039, F040, F098
+      "agent/jobs/{job_id}/result.csv": {}  # F041, F042
+      "agent/jobs/{job_id}/events": {rate: rate_requests_agent_jobs_read}  # F037, F098
+      "agent/jobs/{job_id}/evidence.csv": {}  # F038
+      "agent/jobs/{job_id}/cancel": {rate: rate_requests_agent_jobs_read}  # F044, F045, F098
+      usage: {rate: rate_requests_usage}  # F035, F097
+
+  growth:
+    price: 500  # F068, F069
+    period: {value: 1, unit: MONTH}  # F068, F069
+    quota: quota_credits_growth  # F086
+    rate: rate_requests_growth  # F110
+    endpoints:
+      search: {quota: quota_credits_growth, rate: rate_requests_search, workload: {unit: credits, min: 1, max: 2, description: "basic 1 credit (F017, F134), advanced 2 (F015, F132), auto-advanced 2 (F016, F133)"}}
+      extract: {quota: quota_credits_growth, rate: rate_requests_extract, workload: {unit: credits, min: 0, max: null, description: "1 credit per 5 successful basic extractions (F013, F131), 2 per 5 advanced (F012, F129); failed extraction not charged (F014); up to 20 URLs per request (F159)"}}
+      crawl: {quota: quota_credits_growth, rate: rate_requests_crawl, workload: {unit: credits, min: null, max: null, description: "crawl cost = mapping + extraction (F002); mapping 1 credit per 10 pages, 2 with instructions (F118, F119); extraction 1 per 5 basic, 2 per 5 advanced (F115, F116)"}}
+      map: {quota: quota_credits_growth, rate: rate_requests_map, workload: {unit: credits, min: 0, max: null, description: "1 credit per 10 successful pages, 2 with instructions (F004, F005, F121, F122); failed request not charged (F003)"}}
+      research: {quota: quota_credits_growth, rate: rate_requests_research, workload: {unit: credits, min: 4, max: 250, description: "model_mini 4 to 110 credits (F006, F123); model_pro 15 to 250 credits (F124); pro value conflict in conflicts (F007)"}}
+      "research/{request_id}": {quota: quota_credits_growth}  # F034
+      logs: {}  # F029, F056
+      "agent/jobs": {rate: rate_requests_agent_jobs_create, GET: {rate: rate_requests_agent_jobs_read}}  # F043, F103, F098
+      "agent/jobs/{job_id}": {rate: rate_requests_agent_jobs_read}  # F025, F036, F098
+      "agent/jobs/{job_id}/result": {rate: rate_requests_agent_jobs_read}  # F039, F040, F098
+      "agent/jobs/{job_id}/result.csv": {}  # F041, F042
+      "agent/jobs/{job_id}/events": {rate: rate_requests_agent_jobs_read}  # F037, F098
+      "agent/jobs/{job_id}/evidence.csv": {}  # F038
+      "agent/jobs/{job_id}/cancel": {rate: rate_requests_agent_jobs_read}  # F044, F045, F098
+      usage: {rate: rate_requests_usage}  # F035, F097
+
+  pay_as_you_go:  # Pay as you go (F056, F057, F058, F059, F071, F111)
+    price: 0  # no fixed fee; credits are bought per use (F059, F071)
+    rate: rate_requests_paygo  # F111
+    endpoints:
+      search: {rate: rate_requests_search, workload: {unit: credits, min: 1, max: 2, description: "basic 1 credit (F017, F134), advanced 2 (F015, F132), auto-advanced 2 (F016, F133)"}}
+      extract: {rate: rate_requests_extract, workload: {unit: credits, min: 0, max: null, description: "1 credit per 5 successful basic extractions (F013, F131), 2 per 5 advanced (F012, F129); failed extraction not charged (F014); up to 20 URLs per request (F159)"}}
+      crawl: {rate: rate_requests_crawl, workload: {unit: credits, min: null, max: null, description: "crawl cost = mapping + extraction (F002); mapping 1 credit per 10 pages, 2 with instructions (F118, F119); extraction 1 per 5 basic, 2 per 5 advanced (F115, F116)"}}
+      map: {rate: rate_requests_map, workload: {unit: credits, min: 0, max: null, description: "1 credit per 10 successful pages, 2 with instructions (F004, F005, F121, F122); failed request not charged (F003)"}}
+      research: {rate: rate_requests_research, workload: {unit: credits, min: 4, max: 250, description: "model_mini 4 to 110 credits (F006, F123); model_pro 15 to 250 credits (F124); pro value conflict in conflicts (F007)"}}
+      "research/{request_id}": {}  # F034
+      logs: {}  # F029, F057
+      "agent/jobs": {rate: rate_requests_agent_jobs_create, GET: {rate: rate_requests_agent_jobs_read}}  # F043, F103, F098
+      "agent/jobs/{job_id}": {rate: rate_requests_agent_jobs_read}  # F025, F036, F098
+      "agent/jobs/{job_id}/result": {rate: rate_requests_agent_jobs_read}  # F039, F040, F098
+      "agent/jobs/{job_id}/result.csv": {}  # F041, F042
+      "agent/jobs/{job_id}/events": {rate: rate_requests_agent_jobs_read}  # F037, F098
+      "agent/jobs/{job_id}/evidence.csv": {}  # F038
+      "agent/jobs/{job_id}/cancel": {rate: rate_requests_agent_jobs_read}  # F044, F045, F098
+      usage: {rate: rate_requests_usage}  # F035, F097
+
+  enterprise:
+    price: custom  # F064, F065, F066
+    period: {value: 1, unit: MONTH}  # F064, F065
+    quota: quota_credits_enterprise  # F082, F083
+    endpoints:
+      search: {quota: quota_credits_enterprise, rate: rate_requests_search, workload: {unit: credits, min: 1, max: 2, description: "basic 1 credit (F017, F134), advanced 2 (F015, F132), auto-advanced 2 (F016, F133)"}}
+      extract: {quota: quota_credits_enterprise, rate: rate_requests_extract, workload: {unit: credits, min: 0, max: null, description: "1 credit per 5 successful basic extractions (F013, F131), 2 per 5 advanced (F012, F129); failed extraction not charged (F014); up to 20 URLs per request (F159)"}}
+      crawl: {quota: quota_credits_enterprise, rate: rate_requests_crawl, workload: {unit: credits, min: null, max: null, description: "crawl cost = mapping + extraction (F002); mapping 1 credit per 10 pages, 2 with instructions (F118, F119); extraction 1 per 5 basic, 2 per 5 advanced (F115, F116)"}}
+      map: {quota: quota_credits_enterprise, rate: rate_requests_map, workload: {unit: credits, min: 0, max: null, description: "1 credit per 10 successful pages, 2 with instructions (F004, F005, F121, F122); failed request not charged (F003)"}}
+      research: {quota: quota_credits_enterprise, rate: rate_requests_research, workload: {unit: credits, min: 4, max: 250, description: "model_mini 4 to 110 credits (F006, F123); model_pro 15 to 250 credits (F124); pro value conflict in conflicts (F007)"}}
+      "research/{request_id}": {quota: quota_credits_enterprise}  # F034
+      logs: {}  # F029, F056
+      "agent/jobs": {rate: rate_requests_agent_jobs_create, GET: {rate: rate_requests_agent_jobs_read}}  # F043, F103, F098
+      "agent/jobs/{job_id}": {rate: rate_requests_agent_jobs_read}  # F025, F036, F098
+      "agent/jobs/{job_id}/result": {rate: rate_requests_agent_jobs_read}  # F039, F040, F098
+      "agent/jobs/{job_id}/result.csv": {}  # F041, F042
+      "agent/jobs/{job_id}/events": {rate: rate_requests_agent_jobs_read}  # F037, F098
+      "agent/jobs/{job_id}/evidence.csv": {}  # F038
+      "agent/jobs/{job_id}/cancel": {rate: rate_requests_agent_jobs_read}  # F044, F045, F098
+      usage: {rate: rate_requests_usage}  # F035, F097
+      deactivate-keys: {}  # F052
+      generate-keys: {}  # F053
+      key-info: {}  # F054
+      org-usage: {}  # F055
+
+conflicts:
+  - field: research model_pro per-request value (credits, metric split)
+    values:
+      - {value: custom, facts: [F007]}
+      - {value: 250, facts: [F007]}
+  - field: enterprise generate-keys default workspace credit counting
+    values:
+      - {value: custom, facts: [F018]}
+      - {value: "no value stated", facts: [F018]}
+  - field: startup program participant allocation (6-month period)
+    values:
+      - {value: "custom, up to 100000", facts: [F090]}
+      - {value: 100000, facts: [F090]}
+  - field: search domain list limits (metric split, not a contradiction)
+    values:
+      - {value: 300, facts: [F162]}  # include_domains
+      - {value: 150, facts: [F162]}  # exclude_domains
+
+extensions:
+  account_states:  # states without a plan price (not plans)
+    - {state: free API key, quota: "1000 credits per month", facts: [F078]}
+    - {state: new account, quota: "1000 credits per month", facts: [F079]}
+    - {state: startup program not accepted, quota: "10000 credits", facts: [F080]}
+    - {state: startup program participant, quota: "100000 credits", facts: [F091]}
+  quota_resets_not_in_window_types:  # reset not among rolling, fixed_utc_midnight, fixed_billing_cycle
+    - {quota: quota_credits_researcher, reset: fixed_calendar, facts: [F085, F088]}
+    - {quota: quota_credits_project, reset: fixed_calendar, facts: [F087]}
+  prices_by_usage:
+    - {plan: pay_as_you_go, price: 0.008, currency: USD, per: "1 credit", facts: [F058, F059, F060, F071]}
+    - {plans: monthly plans, price_range: "0.005 to 0.0075 USD per credit", period: "1 MONTH", facts: [F070]}
+    - {plan: startup, consumption: "credits at then-current published rates for Eligible Services", facts: [F022]}
+  enterprise_limits:
+    - {plan: enterprise, rate: "custom requests per minute", facts: [F107, F108]}
+    - {plan: enterprise, quota: "custom requests, no period stated", facts: [F084]}
+    - {endpoint: generate-keys, limit: "credits maximum 100000", facts: [F165]}
+    - {endpoint: generate-keys, limit: "keys per request 1 to 200", facts: [F166]}
+    - {context: key rotation, rule: "generated keys count against the Default workspace credit limit", facts: [F019, F018]}
+    - {context: key moved between workspaces, rule: "spent credits stay with the workspace the key left", facts: [F020]}
+    - {context: workspace deleted, rule: "spent credits stay counted in organization usage", facts: [F021]}
+  other_plan_rates:
+    - {plan: scale, rate: "1500 requests per minute", facts: [F113]}
+  key_type_rates:
+    - {context: development key, rate: "100 requests per minute, /crawl and general", facts: [F092, F099, F100]}
+    - {context: production key, rate: "/crawl 100 per minute, general 1000 per minute", facts: [F094, F101, F102]}
+  agent_jobs:
+    - {rule: "tasks in one session run one at a time, in order", facts: [F001]}
+    - {limit: "CSV or list upload up to 10000 rows and 30 columns", facts: [F136, F137]}
+    - {limit: "list enrichment up to 10000 entities and 30 fields per task", facts: [F138, F139, F155, F156]}
+    - {limit: "list up to about 1000 items", facts: [F140, F157]}
+    - {limit: "request body 10 MB", facts: [F158]}
+  crawl_limits:
+    - {limit: "links per level 1 to 500", facts: [F141]}
+  feedback:
+    - {rule: "submitting feedback is free", facts: [F120]}
+    - {limits: "extra scores 50, url scores 100, used citations 100, used ids 100, used urls 100", facts: [F142, F143, F144, F145, F146]}
+  logs_limits:
+    - {limit: "log entries maximum 10000", facts: [F147]}
+  map_limits:
+    - {limit: "levels maximum 5, links per level maximum 500", facts: [F148, F149]}
+  research_limits:
+    - {limit: "domains maximum 20", facts: [F150]}
+    - {limit: "files up to 5 per request", facts: [F151]}
+    - {limit: "80000 words combined across files, 80000 words per text file", facts: [F152, F153]}
+  extract_limits:
+    - {limit: "chunks per source 1 to 5 when query provided", facts: [F160]}
+  search_limits:
+    - {limit: "chunks 1 to 3", facts: [F161]}
+    - {limit: "results 0 to 20", facts: [F163]}
+    - {limit: "websites up to 20 per call", facts: [F164]}
+    - {limit: "results default 10, maximum 20", facts: [F154]}
+  keyless_access:
+    - {rule: "keyless header with valid Bearer: API key takes precedence and uses account limit", facts: [F010]}
+    - {endpoints: "extract and search reachable without key", facts: [F046, F049]}

@@ -1,0 +1,559 @@
+associated_saas: Postmark
+type: api_first                # no fact states the type; the facts describe only the API reference and its pricing
+url: https://postmarkapp.com/pricing
+syntax_version: 0.3
+date: 2026-12-13
+currency: USD                  # F109, F114
+consumption_units:
+  - emails                     # sent Transactional, Broadcast, Sandboxed and processed Inbound messages, 1 each (F016)
+
+capacity:
+  quota_emails_free:
+    value: 100                 # F150
+    unit: emails
+    period: {value: 1, unit: MONTH}   # F150
+  quota_emails_monthly_starter:
+    value: 10000               # F137, F109
+    unit: emails
+    period: {value: 1, unit: MONTH}   # F137
+    overage_cost: {price: 1.8, value: 1000}   # F093
+  quota_emails_basic:
+    value: 10000               # F146, F139
+    unit: emails
+    period: {value: 1, unit: MONTH}   # F146
+    overage_cost: {price: 1.8, value: 1000}   # F099, F100, F096
+  quota_emails_platform:
+    value: 10000               # F152
+    unit: emails
+    period: {value: 1, unit: MONTH}   # F152
+    overage_cost: {price: 1.2, value: 1000}   # F104
+  quota_emails_pro:
+    value: 10000               # F154
+    unit: emails
+    period: {value: 1, unit: MONTH}   # F154
+    overage_cost: {price: 1.3, value: 1000}   # F108
+
+max_power: {}                  # no rate fact states a limit per unit of time
+
+plans:
+  free:
+    price: 0                   # F122
+    period: {value: 1, unit: MONTH}   # F122
+    quota: quota_emails_free
+    endpoints:
+      email:
+        quota: quota_emails_free               # F089, F090, F150
+        workload: {unit: emails, min: 1, max: null, description: "one sent message counts 1 email (F016, F090); no per-request count limit stated"}
+      email/batch:
+        quota: quota_emails_free               # F091, F092, F150
+        workload: {unit: emails, min: 1, max: 500, description: "up to 500 messages per request (F185); each counts 1 email (F016, F092)"}
+      email/batchWithTemplates:
+        quota: quota_emails_free               # F033, F150
+        workload: {unit: emails, min: 1, max: 500, description: "up to 500 messages per API call (F155); counts toward emails (F016)"}
+      email/withTemplate:
+        quota: quota_emails_free               # F039, F150
+        workload: {unit: emails, min: 1, max: null, description: "one sent message counts 1 email (F016); recipient limits in extensions (F163-F165)"}
+      email/bulk:
+        quota: quota_emails_free               # F034, F035, F036, F010, F150
+        workload: {unit: emails, min: 1, max: null, description: "every message sent counts toward the monthly email limit (F010, F035); payload limit in extensions (F159)"}
+      bounces: {}                              # F020
+      bounces/{bounceid}: {}                   # F021
+      bounces/{bounceid}/activate: {}          # F022
+      bounces/{bounceid}/dump: {}              # F023
+      data-removals: {}                        # F024
+      data-removals/{id}: {}                   # F025
+      deliverystats: {}                        # F026
+      domains: {}                              # F027
+      domains/{domainid}: {}                   # F028
+      domains/{domainid}/rotatedkim: {}        # F029
+      domains/{domainid}/verifyDkim: {}        # F030
+      domains/{domainid}/verifyReturnPath: {}  # F031
+      domains/{domainid}/verifyspf: {}         # F032
+      email/bulk/{id}: {}                      # F037, F038
+      messages/inbound: {}                     # F047
+      messages/inbound/{messageid}/bypass: {}  # F048
+      messages/inbound/{messageid}/details: {} # F049
+      messages/inbound/{messageid}/retry: {}   # F050
+      messages/outbound: {}                    # F087
+      messages/outbound/clicks: {}             # F051
+      messages/outbound/clicks/{messageid}: {} # F052
+      messages/outbound/opens: {}              # F053
+      messages/outbound/opens/{messageid}: {}  # F054
+      messages/outbound/{messageid}/details: {}  # F055
+      messages/outbound/{messageid}/dump: {}   # F056
+      message-streams: {}                      # F040
+      message-streams/{stream_id}: {}          # F041
+      message-streams/{stream_id}/archive: {}  # F042
+      message-streams/{stream_id}/suppressions: {}          # F043
+      message-streams/{stream_id}/suppressions/delete: {}   # F044
+      message-streams/{stream_id}/suppressions/dump: {}     # F045
+      message-streams/{stream_id}/unarchive: {}             # F046
+      senders: {}                              # F057
+      senders/{signatureid}: {}                # F058
+      senders/{signatureid}/requestnewdkim: {} # F059
+      senders/{signatureid}/resend: {}         # F060
+      senders/{signatureid}/verifyspf: {}      # F061
+      server: {}                               # F062
+      servers: {}                              # F063
+      servers/{serverid}: {}                   # F064, F065, F066
+      stats/outbound: {}                       # F067
+      stats/outbound/bounces: {}               # F068
+      stats/outbound/clicks: {}                # F069
+      stats/outbound/clicks/browserfamilies: {}  # F070
+      stats/outbound/clicks/location: {}       # F071
+      stats/outbound/clicks/platforms: {}      # F072
+      stats/outbound/opens: {}                 # F088
+      stats/outbound/opens/emailclients: {}    # F073
+      stats/outbound/opens/platforms: {}       # F074
+      stats/outbound/sends: {}                 # F075
+      stats/outbound/spam: {}                  # F076
+      stats/outbound/tracked: {}               # F077
+      templates: {}                            # F078
+      templates/push: {}                       # F079
+      templates/validate: {}                   # F080
+      templates/{templateID}: {}               # F081
+      templates/{templateIdOrAlias}: {}        # F082
+      triggers/inboundrules: {}                # F083
+      triggers/inboundrules/{triggerid}: {}    # F084
+      webhooks: {}                             # F085
+      webhooks/{ID}/verify: {}                 # F086
+
+  monthly_starter:             # the "10,000 emails/month" plan (F109, F137, F093)
+    price: 15                  # F109
+    period: {value: 1, unit: MONTH}   # F109
+    quota: quota_emails_monthly_starter
+    endpoints:
+      email:
+        quota: quota_emails_monthly_starter    # F089, F090, F137
+        workload: {unit: emails, min: 1, max: null, description: "one sent message counts 1 email (F016, F090); no per-request count limit stated"}
+      email/batch:
+        quota: quota_emails_monthly_starter    # F091, F092, F137
+        workload: {unit: emails, min: 1, max: 500, description: "up to 500 messages per request (F185); each counts 1 email (F016, F092)"}
+      email/batchWithTemplates:
+        quota: quota_emails_monthly_starter    # F033, F137
+        workload: {unit: emails, min: 1, max: 500, description: "up to 500 messages per API call (F155); counts toward emails (F016)"}
+      email/withTemplate:
+        quota: quota_emails_monthly_starter    # F039, F137
+        workload: {unit: emails, min: 1, max: null, description: "one sent message counts 1 email (F016); recipient limits in extensions (F163-F165)"}
+      email/bulk:
+        quota: quota_emails_monthly_starter    # F034, F035, F036, F010, F137
+        workload: {unit: emails, min: 1, max: null, description: "every message sent counts toward the monthly email limit (F010, F035); payload limit in extensions (F159)"}
+      bounces: {}                              # F020
+      bounces/{bounceid}: {}                   # F021
+      bounces/{bounceid}/activate: {}          # F022
+      bounces/{bounceid}/dump: {}              # F023
+      data-removals: {}                        # F024
+      data-removals/{id}: {}                   # F025
+      deliverystats: {}                        # F026
+      domains: {}                              # F027
+      domains/{domainid}: {}                   # F028
+      domains/{domainid}/rotatedkim: {}        # F029
+      domains/{domainid}/verifyDkim: {}        # F030
+      domains/{domainid}/verifyReturnPath: {}  # F031
+      domains/{domainid}/verifyspf: {}         # F032
+      email/bulk/{id}: {}                      # F037, F038
+      messages/inbound: {}                     # F047
+      messages/inbound/{messageid}/bypass: {}  # F048
+      messages/inbound/{messageid}/details: {} # F049
+      messages/inbound/{messageid}/retry: {}   # F050
+      messages/outbound: {}                    # F087
+      messages/outbound/clicks: {}             # F051
+      messages/outbound/clicks/{messageid}: {} # F052
+      messages/outbound/opens: {}              # F053
+      messages/outbound/opens/{messageid}: {}  # F054
+      messages/outbound/{messageid}/details: {}  # F055
+      messages/outbound/{messageid}/dump: {}   # F056
+      message-streams: {}                      # F040
+      message-streams/{stream_id}: {}          # F041
+      message-streams/{stream_id}/archive: {}  # F042
+      message-streams/{stream_id}/suppressions: {}          # F043
+      message-streams/{stream_id}/suppressions/delete: {}   # F044
+      message-streams/{stream_id}/suppressions/dump: {}     # F045
+      message-streams/{stream_id}/unarchive: {}             # F046
+      senders: {}                              # F057
+      senders/{signatureid}: {}                # F058
+      senders/{signatureid}/requestnewdkim: {} # F059
+      senders/{signatureid}/resend: {}         # F060
+      senders/{signatureid}/verifyspf: {}      # F061
+      server: {}                               # F062
+      servers: {}                              # F063
+      servers/{serverid}: {}                   # F064, F065, F066
+      stats/outbound: {}                       # F067
+      stats/outbound/bounces: {}               # F068
+      stats/outbound/clicks: {}                # F069
+      stats/outbound/clicks/browserfamilies: {}  # F070
+      stats/outbound/clicks/location: {}       # F071
+      stats/outbound/clicks/platforms: {}      # F072
+      stats/outbound/opens: {}                 # F088
+      stats/outbound/opens/emailclients: {}    # F073
+      stats/outbound/opens/platforms: {}       # F074
+      stats/outbound/sends: {}                 # F075
+      stats/outbound/spam: {}                  # F076
+      stats/outbound/tracked: {}               # F077
+      templates: {}                            # F078
+      templates/push: {}                       # F079
+      templates/validate: {}                   # F080
+      templates/{templateID}: {}               # F081
+      templates/{templateIdOrAlias}: {}        # F082
+      triggers/inboundrules: {}                # F083
+      triggers/inboundrules/{triggerid}: {}    # F084
+      webhooks: {}                             # F085
+      webhooks/{ID}/verify: {}                 # F086
+
+  basic:
+    price: 15                  # F114
+    period: {value: 1, unit: MONTH}   # F114
+    quota: quota_emails_basic
+    endpoints:
+      email:
+        quota: quota_emails_basic              # F089, F090, F146
+        workload: {unit: emails, min: 1, max: null, description: "one sent message counts 1 email (F016, F090); no per-request count limit stated"}
+      email/batch:
+        quota: quota_emails_basic              # F091, F092, F146
+        workload: {unit: emails, min: 1, max: 500, description: "up to 500 messages per request (F185); each counts 1 email (F016, F092)"}
+      email/batchWithTemplates:
+        quota: quota_emails_basic              # F033, F146
+        workload: {unit: emails, min: 1, max: 500, description: "up to 500 messages per API call (F155); counts toward emails (F016)"}
+      email/withTemplate:
+        quota: quota_emails_basic              # F039, F146
+        workload: {unit: emails, min: 1, max: null, description: "one sent message counts 1 email (F016); recipient limits in extensions (F163-F165)"}
+      email/bulk:
+        quota: quota_emails_basic              # F034, F035, F036, F010, F146
+        workload: {unit: emails, min: 1, max: null, description: "every message sent counts toward the monthly email limit (F010, F035); payload limit in extensions (F159)"}
+      bounces: {}                              # F020
+      bounces/{bounceid}: {}                   # F021
+      bounces/{bounceid}/activate: {}          # F022
+      bounces/{bounceid}/dump: {}              # F023
+      data-removals: {}                        # F024
+      data-removals/{id}: {}                   # F025
+      deliverystats: {}                        # F026
+      domains: {}                              # F027
+      domains/{domainid}: {}                   # F028
+      domains/{domainid}/rotatedkim: {}        # F029
+      domains/{domainid}/verifyDkim: {}        # F030
+      domains/{domainid}/verifyReturnPath: {}  # F031
+      domains/{domainid}/verifyspf: {}         # F032
+      email/bulk/{id}: {}                      # F037, F038
+      messages/inbound: {}                     # F047
+      messages/inbound/{messageid}/bypass: {}  # F048
+      messages/inbound/{messageid}/details: {} # F049
+      messages/inbound/{messageid}/retry: {}   # F050
+      messages/outbound: {}                    # F087
+      messages/outbound/clicks: {}             # F051
+      messages/outbound/clicks/{messageid}: {} # F052
+      messages/outbound/opens: {}              # F053
+      messages/outbound/opens/{messageid}: {}  # F054
+      messages/outbound/{messageid}/details: {}  # F055
+      messages/outbound/{messageid}/dump: {}   # F056
+      message-streams: {}                      # F040
+      message-streams/{stream_id}: {}          # F041
+      message-streams/{stream_id}/archive: {}  # F042
+      message-streams/{stream_id}/suppressions: {}          # F043
+      message-streams/{stream_id}/suppressions/delete: {}   # F044
+      message-streams/{stream_id}/suppressions/dump: {}     # F045
+      message-streams/{stream_id}/unarchive: {}             # F046
+      senders: {}                              # F057
+      senders/{signatureid}: {}                # F058
+      senders/{signatureid}/requestnewdkim: {} # F059
+      senders/{signatureid}/resend: {}         # F060
+      senders/{signatureid}/verifyspf: {}      # F061
+      server: {}                               # F062
+      servers: {}                              # F063
+      servers/{serverid}: {}                   # F064, F065, F066
+      stats/outbound: {}                       # F067
+      stats/outbound/bounces: {}               # F068
+      stats/outbound/clicks: {}                # F069
+      stats/outbound/clicks/browserfamilies: {}  # F070
+      stats/outbound/clicks/location: {}       # F071
+      stats/outbound/clicks/platforms: {}      # F072
+      stats/outbound/opens: {}                 # F088
+      stats/outbound/opens/emailclients: {}    # F073
+      stats/outbound/opens/platforms: {}       # F074
+      stats/outbound/sends: {}                 # F075
+      stats/outbound/spam: {}                  # F076
+      stats/outbound/tracked: {}               # F077
+      templates: {}                            # F078
+      templates/push: {}                       # F079
+      templates/validate: {}                   # F080
+      templates/{templateID}: {}               # F081
+      templates/{templateIdOrAlias}: {}        # F082
+      triggers/inboundrules: {}                # F083
+      triggers/inboundrules/{triggerid}: {}    # F084
+      webhooks: {}                             # F085
+      webhooks/{ID}/verify: {}                 # F086
+
+  platform:
+    price: 18                  # F123
+    period: {value: 1, unit: MONTH}   # F123
+    quota: quota_emails_platform
+    endpoints:
+      email:
+        quota: quota_emails_platform           # F089, F090, F152
+        workload: {unit: emails, min: 1, max: null, description: "one sent message counts 1 email (F016, F090); no per-request count limit stated"}
+      email/batch:
+        quota: quota_emails_platform           # F091, F092, F152
+        workload: {unit: emails, min: 1, max: 500, description: "up to 500 messages per request (F185); each counts 1 email (F016, F092)"}
+      email/batchWithTemplates:
+        quota: quota_emails_platform           # F033, F152
+        workload: {unit: emails, min: 1, max: 500, description: "up to 500 messages per API call (F155); counts toward emails (F016)"}
+      email/withTemplate:
+        quota: quota_emails_platform           # F039, F152
+        workload: {unit: emails, min: 1, max: null, description: "one sent message counts 1 email (F016); recipient limits in extensions (F163-F165)"}
+      email/bulk:
+        quota: quota_emails_platform           # F034, F035, F036, F010, F152
+        workload: {unit: emails, min: 1, max: null, description: "every message sent counts toward the monthly email limit (F010, F035); payload limit in extensions (F159)"}
+      bounces: {}                              # F020
+      bounces/{bounceid}: {}                   # F021
+      bounces/{bounceid}/activate: {}          # F022
+      bounces/{bounceid}/dump: {}              # F023
+      data-removals: {}                        # F024
+      data-removals/{id}: {}                   # F025
+      deliverystats: {}                        # F026
+      domains: {}                              # F027
+      domains/{domainid}: {}                   # F028
+      domains/{domainid}/rotatedkim: {}        # F029
+      domains/{domainid}/verifyDkim: {}        # F030
+      domains/{domainid}/verifyReturnPath: {}  # F031
+      domains/{domainid}/verifyspf: {}         # F032
+      email/bulk/{id}: {}                      # F037, F038
+      messages/inbound: {}                     # F047
+      messages/inbound/{messageid}/bypass: {}  # F048
+      messages/inbound/{messageid}/details: {} # F049
+      messages/inbound/{messageid}/retry: {}   # F050
+      messages/outbound: {}                    # F087
+      messages/outbound/clicks: {}             # F051
+      messages/outbound/clicks/{messageid}: {} # F052
+      messages/outbound/opens: {}              # F053
+      messages/outbound/opens/{messageid}: {}  # F054
+      messages/outbound/{messageid}/details: {}  # F055
+      messages/outbound/{messageid}/dump: {}   # F056
+      message-streams: {}                      # F040
+      message-streams/{stream_id}: {}          # F041
+      message-streams/{stream_id}/archive: {}  # F042
+      message-streams/{stream_id}/suppressions: {}          # F043
+      message-streams/{stream_id}/suppressions/delete: {}   # F044
+      message-streams/{stream_id}/suppressions/dump: {}     # F045
+      message-streams/{stream_id}/unarchive: {}             # F046
+      senders: {}                              # F057
+      senders/{signatureid}: {}                # F058
+      senders/{signatureid}/requestnewdkim: {} # F059
+      senders/{signatureid}/resend: {}         # F060
+      senders/{signatureid}/verifyspf: {}      # F061
+      server: {}                               # F062
+      servers: {}                              # F063
+      servers/{serverid}: {}                   # F064, F065, F066
+      stats/outbound: {}                       # F067
+      stats/outbound/bounces: {}               # F068
+      stats/outbound/clicks: {}                # F069
+      stats/outbound/clicks/browserfamilies: {}  # F070
+      stats/outbound/clicks/location: {}       # F071
+      stats/outbound/clicks/platforms: {}      # F072
+      stats/outbound/opens: {}                 # F088
+      stats/outbound/opens/emailclients: {}    # F073
+      stats/outbound/opens/platforms: {}       # F074
+      stats/outbound/sends: {}                 # F075
+      stats/outbound/spam: {}                  # F076
+      stats/outbound/tracked: {}               # F077
+      templates: {}                            # F078
+      templates/push: {}                       # F079
+      templates/validate: {}                   # F080
+      templates/{templateID}: {}               # F081
+      templates/{templateIdOrAlias}: {}        # F082
+      triggers/inboundrules: {}                # F083
+      triggers/inboundrules/{triggerid}: {}    # F084
+      webhooks: {}                             # F085
+      webhooks/{ID}/verify: {}                 # F086
+
+  pro:
+    price: 16.5                # F130
+    period: {value: 1, unit: MONTH}   # F130
+    quota: quota_emails_pro
+    endpoints:
+      email:
+        quota: quota_emails_pro                # F089, F090, F154
+        workload: {unit: emails, min: 1, max: null, description: "one sent message counts 1 email (F016, F090); no per-request count limit stated"}
+      email/batch:
+        quota: quota_emails_pro                # F091, F092, F154
+        workload: {unit: emails, min: 1, max: 500, description: "up to 500 messages per request (F185); each counts 1 email (F016, F092)"}
+      email/batchWithTemplates:
+        quota: quota_emails_pro                # F033, F154
+        workload: {unit: emails, min: 1, max: 500, description: "up to 500 messages per API call (F155); counts toward emails (F016)"}
+      email/withTemplate:
+        quota: quota_emails_pro                # F039, F154
+        workload: {unit: emails, min: 1, max: null, description: "one sent message counts 1 email (F016); recipient limits in extensions (F163-F165)"}
+      email/bulk:
+        quota: quota_emails_pro                # F034, F035, F036, F010, F154
+        workload: {unit: emails, min: 1, max: null, description: "every message sent counts toward the monthly email limit (F010, F035); payload limit in extensions (F159)"}
+      bounces: {}                              # F020
+      bounces/{bounceid}: {}                   # F021
+      bounces/{bounceid}/activate: {}          # F022
+      bounces/{bounceid}/dump: {}              # F023
+      data-removals: {}                        # F024
+      data-removals/{id}: {}                   # F025
+      deliverystats: {}                        # F026
+      domains: {}                              # F027
+      domains/{domainid}: {}                   # F028
+      domains/{domainid}/rotatedkim: {}        # F029
+      domains/{domainid}/verifyDkim: {}        # F030
+      domains/{domainid}/verifyReturnPath: {}  # F031
+      domains/{domainid}/verifyspf: {}         # F032
+      email/bulk/{id}: {}                      # F037, F038
+      messages/inbound: {}                     # F047
+      messages/inbound/{messageid}/bypass: {}  # F048
+      messages/inbound/{messageid}/details: {} # F049
+      messages/inbound/{messageid}/retry: {}   # F050
+      messages/outbound: {}                    # F087
+      messages/outbound/clicks: {}             # F051
+      messages/outbound/clicks/{messageid}: {} # F052
+      messages/outbound/opens: {}              # F053
+      messages/outbound/opens/{messageid}: {}  # F054
+      messages/outbound/{messageid}/details: {}  # F055
+      messages/outbound/{messageid}/dump: {}   # F056
+      message-streams: {}                      # F040
+      message-streams/{stream_id}: {}          # F041
+      message-streams/{stream_id}/archive: {}  # F042
+      message-streams/{stream_id}/suppressions: {}          # F043
+      message-streams/{stream_id}/suppressions/delete: {}   # F044
+      message-streams/{stream_id}/suppressions/dump: {}     # F045
+      message-streams/{stream_id}/unarchive: {}             # F046
+      senders: {}                              # F057
+      senders/{signatureid}: {}                # F058
+      senders/{signatureid}/requestnewdkim: {} # F059
+      senders/{signatureid}/resend: {}         # F060
+      senders/{signatureid}/verifyspf: {}      # F061
+      server: {}                               # F062
+      servers: {}                              # F063
+      servers/{serverid}: {}                   # F064, F065, F066
+      stats/outbound: {}                       # F067
+      stats/outbound/bounces: {}               # F068
+      stats/outbound/clicks: {}                # F069
+      stats/outbound/clicks/browserfamilies: {}  # F070
+      stats/outbound/clicks/location: {}       # F071
+      stats/outbound/clicks/platforms: {}      # F072
+      stats/outbound/opens: {}                 # F088
+      stats/outbound/opens/emailclients: {}    # F073
+      stats/outbound/opens/platforms: {}       # F074
+      stats/outbound/sends: {}                 # F075
+      stats/outbound/spam: {}                  # F076
+      stats/outbound/tracked: {}               # F077
+      templates: {}                            # F078
+      templates/push: {}                       # F079
+      templates/validate: {}                   # F080
+      templates/{templateID}: {}               # F081
+      templates/{templateIdOrAlias}: {}        # F082
+      triggers/inboundrules: {}                # F083
+      triggers/inboundrules/{triggerid}: {}    # F084
+      webhooks: {}                             # F085
+      webhooks/{ID}/verify: {}                 # F086
+
+conflicts:
+  - field: retention activity add-on price on the 10k plan (volume_tier_10k)
+    values:
+      - {value: 45.0, facts: [F008]}
+      - {value: 0.0, facts: [F008]}
+
+extensions:
+  daily_email_limits:
+    - {plan: free, value: unlimited, period: {value: 1, unit: DAY}, facts: [F149]}
+    - {plan: basic, value: unlimited, period: {value: 1, unit: DAY}, facts: [F145]}
+    - {plan: platform, value: unlimited, period: {value: 1, unit: DAY}, facts: [F151]}
+    - {plan: pro, value: unlimited, period: {value: 1, unit: DAY}, facts: [F153]}
+  addon_prices:
+    - {item: custom_activity_retention, price: 5.0, currency: USD, period: MONTH, note: "starts at", facts: [F001]}
+    - {item: custom_activity_retention_pro_plan, price: 5.0, currency: USD, period: MONTH, note: "starts at", facts: [F002]}
+    - {item: dedicated_ips, price: 50.0, period: MONTH, note: "flat monthly rate for high-volume senders", facts: [F003]}
+    - {item: dedicated_ips_300k, price: 50.0, period: MONTH, per: IP, facts: [F004]}
+    - {item: dedicated_ips_pro_plan, price: 50.0, period: MONTH, per: IP, facts: [F005]}
+    - {item: dedicated_ips_pro_plan_300k, price: 50.0, period: MONTH, per: IP, note: "Pro plans or higher, 300,000+ emails/month", facts: [F006]}
+    - {item: dmarc_monitoring, price: 14.0, currency: USD, period: MONTH, per: domain, facts: [F007]}
+  concurrency:
+    - {endpoint: CHANNEL:smtp, recommended_connections_per_ip: 10, enforced: false, facts: [F009]}
+  consumption_rules:
+    - {rule: bulk API messages count toward the monthly email limit, facts: [F010]}
+    - {rule: fake bounces are not counted toward bounce limits, facts: [F011]}
+    - {rule: messages that create fake bounces count toward monthly email volume, facts: [F012]}
+    - {rule: unused emails do not roll over at the end of a billing period, period: BILLING_CYCLE, facts: [F013, F014]}
+    - {rule: pricing scales with emails sent and received per month, facts: [F015]}
+    - {rule: "a sent Transactional or Broadcast message, a Sandboxed message, and a processed Inbound message each count as 1 email", facts: [F016]}
+    - {rule: Sandbox Server emails count toward monthly sending volume, facts: [F017]}
+    - {rule: "overages from the original 10,000 plan after upgrading were absorbed into the 50,000 plan", facts: [F018]}
+    - {rule: Free plan does not allow overages, facts: [F019]}
+  plan_prices_by_volume:
+    basic:
+      - {monthly_emails: 50000, price: 55.0, currency: USD, facts: [F118]}
+      - {monthly_emails: 125000, price: 115.0, currency: USD, facts: [F115]}
+      - {monthly_emails: 300000, price: 245.0, currency: USD, facts: [F117]}
+      - {monthly_emails: 700000, price: 455.0, currency: USD, facts: [F119]}
+      - {monthly_emails: 1500000, price: 775.0, currency: USD, facts: [F116]}
+      - {monthly_emails: above 1500000, price: custom, facts: [F120]}
+    platform:
+      - {monthly_emails: 50000, price: 66.0, currency: USD, facts: [F127]}
+      - {monthly_emails: 125000, price: 138.0, currency: USD, facts: [F124]}
+      - {monthly_emails: 300000, price: 294.0, currency: USD, facts: [F126]}
+      - {monthly_emails: 700000, price: 546.0, currency: USD, facts: [F128]}
+      - {monthly_emails: 1500000, price: 930.0, currency: USD, facts: [F125]}
+      - {monthly_emails: above 1500000, price: custom, facts: [F129]}
+    pro:
+      - {monthly_emails: 50000, price: 60.5, currency: USD, facts: [F134]}
+      - {monthly_emails: 125000, price: 126.5, currency: USD, facts: [F131]}
+      - {monthly_emails: 300000, price: 269.5, currency: USD, facts: [F133]}
+      - {monthly_emails: 700000, price: 500.5, currency: USD, facts: [F135]}
+      - {monthly_emails: 1500000, price: 852.5, currency: USD, facts: [F132]}
+      - {monthly_emails: above 1500000, price: custom, facts: [F136]}
+  overage_by_volume:
+    basic:
+      - {monthly_emails: 10000-125000, price: 1.8, per: 1000, facts: [F096]}
+      - {monthly_emails: 300000-700000, price: 1.7, per: 1000, facts: [F098]}
+      - {monthly_emails: 1500000, price: 1.7, per: 1000, facts: [F097]}
+    platform:
+      - {monthly_emails: 10000-125000, price: 1.2, per: 1000, facts: [F101]}
+      - {monthly_emails: 300000-700000, price: 1.15, per: 1000, facts: [F103]}
+      - {monthly_emails: 1500000, price: 1.15, per: 1000, facts: [F102]}
+    pro:
+      - {monthly_emails: 10000-125000, price: 1.3, per: 1000, facts: [F105]}
+      - {monthly_emails: 300000-700000, price: 1.25, per: 1000, facts: [F107]}
+      - {monthly_emails: 1500000, price: 1.2, per: 1000, facts: [F106]}
+    volume_tier_50_000_emails: {price: 1.3, per: 1000, facts: [F094]}
+    volume_tier_5_million_plan: {price: 0.25, per: 1000, facts: [F095]}
+  volume_tier_items:
+    - {item: volume_tier_10_000_emails price, price: 15.0, facts: [F110]}
+    - {item: volume_tier_50_000_emails price, price: 55.0, facts: [F111]}
+    - {item: volume_tier_5_million_plan price, price: 1200.0, currency: USD, facts: [F112]}
+    - {item: volume_tier_basic_10k price, price: 15.0, period: MONTH, facts: [F113]}
+    - {item: volume_tier_10_000_emails quota, value: 10000, period: MONTH, facts: [F142]}
+    - {item: volume_tier_50_000_emails quota, value: 50000, period: MONTH, facts: [F143]}
+    - {item: volume_tier_5_million_plan quota, value: 5000000, period: MONTH, facts: [F144]}
+  plan_notes:
+    - {plan: Developer, note: "automatic sign-up state with the same 100 emails per month as the Free plan; trial with no expiration date", facts: [F121, F147, F148]}
+    - {plan: Free, note: "test your integration; no overages", facts: [F019, F122, F150]}
+    - {plan: Basic, note: "monthly plans start at 10,000 emails/month", facts: [F139, F146]}
+  account_states_and_quotas:
+    - {context: before_first_purchase, unit: credits, value: 25000, facts: [F138]}
+    - {context: transactional_only, unit: emails, value: unlimited, note: "no sending limits while sending transactional emails only", facts: [F141]}
+    - {context: published_pricing_ceiling, unit: emails, period: MONTH, value: 3000000, note: "published pricing covers up to 3 million emails per month", facts: [F140]}
+  operation_notes:
+    - {endpoint: "data-removals and data-removals/{id}", context: by_request_only, facts: [F024, F025]}
+    - {endpoint: "servers/{serverid}", context: account_api_token, facts: [F064]}
+    - {endpoint: "servers/{serverid}", context: feature not enabled for all accounts, facts: [F065]}
+  request_limits:
+    - {endpoint: email/batchWithTemplates, recipients_per_field: 50, fields: [to, cc, bcc], facts: [F156, F157, F158]}
+    - {endpoint: email/bulk, payload_mb_including_attachments: 50, facts: [F159]}
+    - {endpoint: email/bulk, recipients_per_field: 50, fields: [to, cc, bcc], facts: [F160, F161, F162]}
+    - {endpoint: email/withTemplate, recipients_per_field: 50, fields: [to, cc, bcc], facts: [F163, F164, F165]}
+    - {endpoint: email/batch, recipients_per_field: 50, fields: [to, cc, bcc], facts: [F188, F189, F190]}
+    - {endpoint: email/batch, payload_mb_including_attachments: 50, facts: [F186, F187]}
+    - {endpoint: email, recipients_combined: 50, facts: [F184]}
+    - {endpoint: email, mb_including_attachments: 10, facts: [F183]}
+    - {endpoint: ALL, mb: 10, note: "size limit of the Email API", facts: [F176]}
+    - {scope: any message, mb_including_attachments: 10, facts: [F180, F182]}
+    - {scope: any message, recipients_combined: 50, facts: [F181]}
+    - {scope: any request, mb_including_attachments: 50, facts: [F179]}
+    - {endpoint: "message-streams/{stream_id}/suppressions", items_per_call: 50, facts: [F166]}
+    - {endpoint: "message-streams/{stream_id}/suppressions/delete", items_per_call: 50, facts: [F167]}
+    - {endpoint: messages/inbound, items_returned_per_request: 500, count_plus_offset_max: 10000, facts: [F168, F169]}
+    - {endpoint: GET messages/outbound, items_returned_per_request: 500, count_plus_offset_max: 10000, facts: [F177, F178]}
+    - {endpoint: messages/outbound/clicks, items_returned_per_request: 500, facts: [F170]}
+    - {endpoint: "messages/outbound/clicks/{messageid}", items_returned_per_request: 500, facts: [F171]}
+    - {endpoint: messages/outbound/opens, items_returned_per_request: 500, count_plus_offset_max: 10000, facts: [F172, F173]}
+    - {endpoint: "messages/outbound/opens/{messageid}", items_returned_per_request: 500, facts: [F174]}
+    - {endpoint: templates/push, templates_per_request: 100, facts: [F175]}

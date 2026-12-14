@@ -1,0 +1,108 @@
+associated_saas: Linkup
+type: api_first  # no fact states the type
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F031, F032, F033 ("$")
+consumption_units: [requests, queries]
+
+capacity: {}  # no fact states a quota or allowance
+
+max_power:
+  rate_requests_polling_status_pay_as_you_go:
+    value: 1  # F035, F036, F037, F039
+    unit: requests
+    period: {value: 1, unit: SECOND}
+  rate_requests_polling_status_enterprise:
+    value: 1  # F035, F036, F037, F039
+    unit: requests
+    period: {value: 1, unit: SECOND}
+  rate_queries_pay_as_you_go:
+    value: 10  # F040
+    unit: queries
+    period: {value: 1, unit: SECOND}
+  rate_queries_enterprise:
+    value: 10  # F040
+    unit: queries
+    period: {value: 1, unit: SECOND}
+
+plans:
+  pay_as_you_go:
+    price: 0  # F031, F032, F033 (usage-only prices, no fixed fee)
+    endpoints:
+      search:
+        rate: rate_queries_pay_as_you_go  # F040
+        workload: {unit: requests, min: 1, max: 1, description: "One request per call. Per-request prices in extensions. F028, F033"}
+      fetch:
+        rate: rate_queries_pay_as_you_go  # F040
+        workload: {unit: requests, min: 1, max: 1, description: "One request per call. Per-request prices in extensions. F011, F031. HTML and PDF size caps in extensions (F043, F045)"}
+      research:
+        workload: {unit: requests, min: 1, max: 1, description: "One request per call. Per-request prices in extensions. F032"}
+      research/:id:
+        rate: rate_requests_polling_status_pay_as_you_go  # F035
+      v1/extract/:id:
+        rate: rate_requests_polling_status_pay_as_you_go  # F036
+      v1/research/:id:
+        rate: rate_requests_polling_status_pay_as_you_go  # F037
+
+  enterprise:
+    price: custom  # F034
+    endpoints:
+      search:
+        rate: rate_queries_enterprise  # F040
+      fetch:
+        rate: rate_queries_enterprise  # F040
+      research/:id:
+        rate: rate_requests_polling_status_enterprise  # F035
+      v1/extract/:id:
+        rate: rate_requests_polling_status_enterprise  # F036
+      v1/research/:id:
+        rate: rate_requests_polling_status_enterprise  # F037
+
+conflicts:
+  - field: excluded domains per search request
+    values:
+      - {value: 100, facts: [F056]}  # domains in excludedomains
+      - {value: unlimited, facts: [F056]}  # items in excludedomains
+
+extensions:
+  operations_without_priced_unit:
+    # Operations stated in the facts with no price, quota or allowance
+    - {path: credits/balance, facts: [F001, F008]}
+    - {path: pause, facts: [F004]}
+    - {path: play, facts: [F005]}
+    - {path: rewind, facts: [F006]}
+    - {path: tasks, facts: [F007, F016, F019, F030]}
+    - {path: tasks/:id, facts: [F017, F020]}
+    - {path: v1/tasks/:id, facts: [F017]}
+    - {path: extract, facts: [F003, F010, F021]}
+    - {path: v1/extract, facts: [F009, F010]}  # closed beta (F002, F009)
+    - {path: research, facts: [F013, F018, F022, F025, F026]}
+    - {path: fetch, facts: [F011, F023]}
+    - {path: search, facts: [F014, F027, F029]}
+    - {path: fetch, context: run_as_task, facts: [F024]}
+    - {path: research, context: run_as_task, facts: [F026]}
+
+  per_request_prices:
+    - {path: fetch, context: pay_as_you_go, price_per_request: {min: 0.001, max: 0.006}, currency: USD, facts: [F031]}
+    - {path: research, context: pay_as_you_go, price_per_request: {min: 0.25, max: 2.50}, currency: USD, facts: [F032]}
+    - {path: search, context: pay_as_you_go, price_per_request: {min: 0.005, max: 0.006}, currency: USD, facts: [F033]}
+    - {path: fetch, context: x402_payment, currency: USDC, facts: [F012]}  # no value stated
+    - {path: search, context: x402_payment, currency: USDC, facts: [F015]}  # no value stated
+
+  request_limits:
+    - {path: tasks, limit: "100 tasks per submission", facts: [F042, F050, F058]}
+    - {path: tasks, limit: "1-100 elements per array", facts: [F050]}
+    - {path: batch, limit: "100 Search/Fetch/Research calls per batch", facts: [F059]}
+    - {path: fetch, limit: "HTML up to 20 MB, returns 400 above", facts: [F043, F044, F051]}
+    - {path: fetch, limit: "PDF up to 100 MB, returns 400 above", facts: [F045, F046, F052]}
+    - {path: research, limit: "100 included domains", facts: [F047, F053]}
+    - {path: search, limit: "100 included domains", facts: [F048, F055, F057]}
+    - {path: search, limit: "results capped at 20 (default 10)", facts: [F049]}
+    - {path: search, context: depth_standard, limit: "1 URL scraped per standard call", facts: [F054]}
+
+  consumption_rules:
+    - {path: research, context: failed_task, rule: "No credit deducted for failed tasks or tasks with no result", facts: [F041]}
+
+  rates_without_endpoint:
+    - {rate: "1000000 queries per second", facts: [F038]}  # no plan or endpoint stated

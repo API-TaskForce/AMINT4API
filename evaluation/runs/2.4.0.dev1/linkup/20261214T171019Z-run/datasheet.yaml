@@ -1,0 +1,95 @@
+associated_saas: Linkup
+type: api_first  # no fact states the type; api_first chosen because the only product described is the API
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: null  # no fact states a currency code
+consumption_units: [queries, requests]
+
+capacity: {}  # no fact states a quota value with a period
+
+max_power:
+  rate_queries_default:
+    value: 10  # F030
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F030
+  rate_requests_polling:
+    value: 1  # F031, F036
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F031, F036
+  rate_requests_extract_poll:
+    value: 1  # F032, F033
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F032, F033
+  rate_requests_research_poll:
+    value: 1  # F034
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F034
+
+plans:
+  Enterprise:
+    price: custom  # F029
+    endpoints:
+      pause: {}  # F001
+      play: {}  # F002
+      rewind: {}  # F003
+      v1/credits/balance: {}  # F004
+      v1/extract:  # F005, F006, F007, F020, F024; closed-beta details in extensions
+        closed_beta: {}  # F005, F006
+      v1/extract/:id:  # F008, F009, F021
+        rate: rate_requests_extract_poll  # F032
+        polling:
+          rate: rate_requests_extract_poll  # F033
+      v1/fetch:  # F010, F011, F025
+        non_x402_requests:
+          rate: rate_queries_default  # F030
+        x402_payment: {}  # F012, separate channel, see extensions
+      v1/research: {}  # F013, F026
+      v1/research/:id:  # F014
+        polling:
+          rate: rate_requests_research_poll  # F034
+      v1/search:  # F015, F016, F027
+        non_x402_requests:
+          rate: rate_queries_default  # F030
+        x402_payment: {}  # F017, separate channel, see extensions
+      v1/tasks:  # F018, F022, F028
+        polling:
+          rate: rate_requests_polling  # F031
+      v1/tasks/:id:  # F019, F023
+        polling:
+          rate: rate_requests_polling  # F031
+
+conflicts:
+  - field: "exclude domains limit (metric split: domains vs items)"
+    values:
+      - {value: 100, facts: [F047]}  # domains in excludeDomains
+      - {value: unlimited, facts: [F047]}  # items in excludeDomains
+
+extensions:
+  request_limits:
+    fetch_html_max_mb: {value: 20, facts: [F038, F039]}  # HTML pages over this return 400
+    fetch_pdf_max_mb: {value: 100, facts: [F040, F041]}  # PDFs over this return 400
+    research_include_domains_max: {value: 100, facts: [F042]}
+    search_include_domains_max: {value: 100, facts: [F048]}
+    search_deep_max_iterations: {value: 10, facts: [F043]}  # depth deep
+    search_standard_max_urls: {value: 1, facts: [F044]}  # depth standard
+    search_max_results_default: {value: 10, facts: [F045]}  # 20 before 2026-12-01
+    search_max_results_default_before_2026_12_01: {value: 20, facts: [F046]}
+    search_max_results_cap: {value: 20, facts: [F049]}
+    tasks_max_calls_per_batch: {value: 100, facts: [F050]}  # Search/Fetch/Research calls
+    tasks_array_length: {value: "1-100", facts: [F051]}
+    tasks_fetch_batch_max: {value: 100, facts: [F052]}
+    tasks_max_per_call: {value: 100, facts: [F028, F053]}
+
+  request_consumption:
+    research_failed_or_no_result_credits: {value: 0, facts: [F037]}  # no credit deducted
+
+  rates_unresolved:
+    queries_per_second_global: {value: 1000000, facts: [F035]}  # no endpoint or plan stated; overlaps F030, not flagged as conflict
+
+  closed_beta:
+    v1/extract: {facts: [F005, F006, F008]}  # asynchronous endpoint in closed beta, metric credits
+
+  x402_payment_channel:  # no numeric limit stated
+    v1/fetch: {facts: [F012]}  # metric requests
+    v1/search: {facts: [F017]}  # metric requests

@@ -1,0 +1,225 @@
+associated_saas: World Weather Online
+type: api_first  # no fact states the type; the pricing page sells the API itself
+url: https://www.worldweatheronline.com/weather-api/pricing/
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F029, F034
+consumption_units: [requests]
+
+capacity:
+  quota_requests_free:
+    value: 500  # F045, F046
+    unit: requests
+    period: {value: 1, unit: DAY}  # F045, F046
+  quota_requests_monthly_free:
+    value: 500  # F044, F047
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F044, F047
+  quota_requests_pro:
+    value: 500  # F049
+    unit: requests
+    period: {value: 1, unit: DAY}  # F049
+  quota_requests_custom_plan:
+    value: 1000000  # F041
+    unit: requests
+    period: {value: 1, unit: DAY}  # F041
+  quota_requests_enterprise:
+    value: custom  # F042
+    unit: requests
+    period: {value: 1, unit: DAY}  # F042
+  quota_requests_personal_weather_station_owner_premium_local_weather_api:
+    value: 5000  # F048
+    unit: requests
+    period: {value: 1, unit: DAY}  # F048
+
+max_power: {}  # every rate fact is per day, which the rate period units cannot hold (see extensions)
+
+plans:
+  free:
+    price: 0  # F033, F034, F035
+    period: {value: 1, unit: MONTH}  # F033
+    quota: quota_requests_free  # F045
+    endpoints:
+      "/*": {quota: quota_requests_monthly_free}  # F044
+      premium/v1/astronomy.ashx:
+        quota: [quota_requests_free, quota_requests_monthly_free]  # F045, F044
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/marine.ashx:
+        quota: [quota_requests_free, quota_requests_monthly_free]  # F045, F044
+        workload: {unit: requests, min: 1, max: null, description: "one request per location (F053); max 10 locations per request (F060), not expressed in requests, so no total"}
+      premium/v1/past-marine.ashx:
+        quota: [quota_requests_free, quota_requests_monthly_free]  # F045, F044
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/past-weather.ashx:
+        quota: [quota_requests_free, quota_requests_monthly_free]  # F045, F044
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/search.ashx:
+        quota: [quota_requests_free, quota_requests_monthly_free]  # F045, F044
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value); free results capped at 3 (F059)"}
+      premium/v1/ski.ashx:
+        quota: [quota_requests_free, quota_requests_monthly_free]  # F045, F044
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/tz.ashx:
+        quota: [quota_requests_free, quota_requests_monthly_free]  # F045, F044
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/weather.ashx:
+        quota: [quota_requests_free, quota_requests_monthly_free]  # F045, F044
+        workload: {unit: requests, min: 1, max: null, description: "one request per location (F054); max 10 locations per request (F062), not expressed in requests, so no total"}
+
+  pro:
+    price: 1  # F037, F038, F039, F040
+    period: {value: 1, unit: MONTH}  # F038
+    quota: quota_requests_pro  # F049
+    endpoints:
+      premium/v1/astronomy.ashx:
+        quota: quota_requests_pro  # F049
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/marine.ashx:
+        quota: quota_requests_pro  # F049
+        workload: {unit: requests, min: 1, max: null, description: "one request per location (F053); max 10 locations per request (F060), not expressed in requests, so no total"}
+      premium/v1/past-marine.ashx:
+        quota: quota_requests_pro  # F049
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/past-weather.ashx:
+        quota: quota_requests_pro  # F049
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/search.ashx:
+        quota: quota_requests_pro  # F049
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/ski.ashx:
+        quota: quota_requests_pro  # F049
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/tz.ashx:
+        quota: quota_requests_pro  # F049
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/weather.ashx:
+        quota: quota_requests_pro  # F049
+        workload: {unit: requests, min: 1, max: null, description: "one request per location (F054); max 10 locations per request (F062), not expressed in requests, so no total"}
+
+  custom_plan:
+    price: 43.2  # F029
+    period: {value: 1, unit: YEAR}  # F029
+    quota: quota_requests_custom_plan  # F041
+    endpoints:
+      premium/v1/astronomy.ashx:
+        quota: quota_requests_custom_plan  # F041
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/marine.ashx:
+        quota: quota_requests_custom_plan  # F041
+        workload: {unit: requests, min: 1, max: null, description: "one request per location (F053); max 10 locations per request (F060), not expressed in requests, so no total"}
+      premium/v1/past-marine.ashx:
+        quota: quota_requests_custom_plan  # F041
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/past-weather.ashx:
+        quota: quota_requests_custom_plan  # F041
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/search.ashx:
+        quota: quota_requests_custom_plan  # F041
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/ski.ashx:
+        quota: quota_requests_custom_plan  # F041
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/tz.ashx:
+        quota: quota_requests_custom_plan  # F041
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/weather.ashx:
+        quota: quota_requests_custom_plan  # F041
+        workload: {unit: requests, min: 1, max: null, description: "one request per location (F054); max 10 locations per request (F062), not expressed in requests, so no total"}
+
+  enterprise:
+    price: custom  # F030, F031
+    quota: quota_requests_enterprise  # F042
+    endpoints:
+      premium/v1/astronomy.ashx:
+        quota: quota_requests_enterprise  # F042
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/marine.ashx:
+        quota: quota_requests_enterprise  # F042
+        workload: {unit: requests, min: 1, max: null, description: "one request per location (F053); max 10 locations per request (F060), not expressed in requests, so no total"}
+      premium/v1/past-marine.ashx:
+        quota: quota_requests_enterprise  # F042
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/past-weather.ashx:
+        quota: quota_requests_enterprise  # F042
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/search.ashx:
+        quota: quota_requests_enterprise  # F042
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/ski.ashx:
+        quota: quota_requests_enterprise  # F042
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/tz.ashx:
+        quota: quota_requests_enterprise  # F042
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/weather.ashx:
+        quota: quota_requests_enterprise  # F042
+        workload: {unit: requests, min: 1, max: null, description: "one request per location (F054); max 10 locations per request (F062), not expressed in requests, so no total"}
+
+  premium_local_weather_api:
+    price: 0  # F036 (price for personal weather station owners)
+    quota: quota_requests_personal_weather_station_owner_premium_local_weather_api  # F048
+    endpoints:
+      premium/v1/astronomy.ashx:
+        quota: quota_requests_personal_weather_station_owner_premium_local_weather_api  # F048
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/marine.ashx:
+        quota: quota_requests_personal_weather_station_owner_premium_local_weather_api  # F048
+        workload: {unit: requests, min: 1, max: null, description: "one request per location (F053); max 10 locations per request (F060), not expressed in requests, so no total"}
+      premium/v1/past-marine.ashx:
+        quota: quota_requests_personal_weather_station_owner_premium_local_weather_api  # F048
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/past-weather.ashx:
+        quota: quota_requests_personal_weather_station_owner_premium_local_weather_api  # F048
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/search.ashx:
+        quota: quota_requests_personal_weather_station_owner_premium_local_weather_api  # F048
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call; results up to 50 (F063)"}
+      premium/v1/ski.ashx:
+        quota: quota_requests_personal_weather_station_owner_premium_local_weather_api  # F048
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/tz.ashx:
+        quota: quota_requests_personal_weather_station_owner_premium_local_weather_api  # F048
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call (no fact gives another value)"}
+      premium/v1/weather.ashx:
+        quota: quota_requests_personal_weather_station_owner_premium_local_weather_api  # F048
+        workload: {unit: requests, min: 1, max: null, description: "one request per location (F055); max 10 locations per request (F064), not expressed in requests, so no total"}
+
+conflicts:
+  - field: cache consumption rule (F001)
+    values:
+      - {value: custom, facts: [F001]}
+      - {value: "no value stated", facts: [F001]}
+  - field: free plan daily request quota
+    values:
+      - {value: 500, facts: [F046]}
+      - {value: 100, facts: [F046]}
+  - field: free plan daily request rate (chosen null, left out of max_power)
+    values:
+      - {value: 100, facts: [F051]}
+      - {value: 500, facts: [F051]}
+  - field: pro plan daily request quota
+    values:
+      - {value: custom, facts: [F049]}
+      - {value: 500, facts: [F049]}
+
+extensions:
+  consumption_rules:
+    cached_result: "repeat query for the same location within 15 minutes returns cached result without using quota (F001)"
+    bulk_requests: "each location in a bulk request counts as one request from the daily allocation (F002, F003, F004)"
+  rates_per_day:  # rate periods in this block are DAY, which max_power cannot hold
+    free_non_commercial: {value: 500, unit: requests, period: {value: 1, unit: DAY}, plan: free, note: "non-commercial use only", facts: [F050]}
+    pro_custom_contract: {value: 500, min: 500, unit: requests, period: {value: 1, unit: DAY}, plan: pro, note: "customisable", facts: [F052]}
+  quota_ranges:
+    custom_plan_daily: {min: 500, max: 1000000, unit: requests, period: {value: 1, unit: DAY}, note: "daily limit chosen by the customer", facts: [F041]}
+  enterprise:
+    custom_request_volume: {value: custom, unit: requests, note: "no period stated", facts: [F043]}
+    custom_contract: "price and quota are custom, contact us (F030, F031)"
+  free:
+    price_lifetime_non_commercial: {value: 0, note: "free for life, non-commercial use", facts: [F032]}
+  request_limits:
+    ski_days: {max: 7, facts: [F056]}
+    weather_days: {min: 1, max: 14, note: "0 returns current weather only", facts: [F057]}
+    search_results:
+      general: {max: 200, facts: [F058]}
+      free: {max: 3, facts: [F059]}
+      premium: {max: 50, facts: [F061, F063]}
