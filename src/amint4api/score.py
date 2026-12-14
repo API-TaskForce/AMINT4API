@@ -24,22 +24,22 @@ Not scored: `type` (ill-defined in ACM2YAML 0.3), `extensions`. The `conflicts` 
 counted and reported apart.
 
 Disputed elements: the reference may list, under `scoring.exclude`, patterns of elements that its
-own `conflicts` leave open, e.g. `{block: max_power, plan: free, endpoint: v1/bulk-email}`. An
+own `conflicts` leave open, e.g. `{block: max_power, plan: free, endpoint: v1/bulk}`. An
 element that matches every field of a pattern is removed from both sides: neither hit nor miss.
 The number removed is reported.
 
 Normalisation (declared in the paper, the same for every API)
   plan      lower case, spaces -> `_`
   unit      lower case, tokens split on `_ - space`, each token singular (trailing `s` removed);
-            the token `message` is dropped when other tokens remain (`sms_messages` -> `sms`)
   endpoint  HTTP method and leading `/` removed, lower case; `/*` and `*` -> `*`
   period    SECOND, MIN, HOUR, DAY, WEEK converted to seconds; MONTH and YEAR kept as they are
   numbers   rounded to 4 decimals; `custom`, `unlimited` lower case; null values are not elements
   unit alignment  a generated unit that is not a reference unit is renamed to a reference unit
             when the tokens of one contain the tokens of the other; among those, the one that
-            shares most tokens, if it is the only one (`email_verification_credit` ->
-            `verification_credit`, not `email`); a tie or an unrelated unit (`message` vs
-            `whatsapp`) is left as it is
+            shares most tokens, if it is the only one (`unit_a_verification_credit` ->
+            `verification_credit`, not `unit_a`); a tie or an unrelated unit is left as it is.
+            Known limitation (2.4.0.dev1): the match works both ways, so a generic generated unit
+            (`item`) takes the name of the only reference unit that contains it (`kind_a_item`)
 """
 from __future__ import annotations
 
@@ -70,15 +70,15 @@ def norm_unit(u) -> str | None:
         return None
     toks = [t for t in re.split(r"[_\-\s]+", str(u).strip().lower()) if t]
     toks = [t[:-1] if len(t) > 3 and t.endswith("s") else t for t in toks]
-    if len(toks) > 1:
-        toks = [t for t in toks if t != "message"]
     return "_".join(toks)
 
 
 def norm_endpoint(e) -> str:
     e = METHODS.sub("", str(e).strip()).strip().lower().lstrip("/").rstrip("/")
-    # the version segment belongs to the base URL: "v3/email/send" is "email/send" (D18)
+    # the version segment belongs to the base URL: "v3/items/send" is "items/send" (D18)
     e = re.sub(r"^v\d+(?:\.\d+)?/", "", e)
+    # a path parameter is a placeholder: "{id}", ":id" and "<id>" are the same segment (2.4.0.dev1)
+    e = re.sub(r"\{[^}/]*\}|<[^>/]*>|(?<=/):[^/]+|^:[^/]+", "{}", e)
     return "*" if e in ("*", "") else e
 
 

@@ -69,15 +69,15 @@ extensions:                    # facts the structure above cannot hold
   slash (for example `v1/things`), and use them consistently.
 - `workload` describes how many units of `unit` one request consumes; `unit` is the metric
   the request consumes (the one its quota counts). `max` is a number of those units: a limit on
-  items, objects or recipients per request is not a `max` unless it is expressed in that unit.
+  items, objects or destinations per request is not a `max` unless it is expressed in that unit.
   When a fact states the total a request can consume in that unit, use it. Otherwise use
   `max: null` and write the item limits in `description`, citing the facts. Do not compute a
   total from several facts.
 - Facts about concurrency, consumption rules, add-on prices, discounts, request size limits and
   non-HTTP channels go to `extensions`.
 - Units: each unit in `consumption_units` must say what is counted without ambiguity. When the
-  API counts messages (or another item) of more than one channel or product, put the channel in
-  the unit (for example `channel_a_messages`), and use the same unit everywhere.
+  API counts items of more than one channel or product, put the channel in the unit (for example
+  `channel_a_items`), and use the same unit everywhere.
 - Scope of a fact: a fact with no `plan` applies to every plan, so write it in every plan, with
   one exception: an endpoint that consumes a unit appears only in the plans that include that
   unit, or that can buy it, according to the facts. This holds for every unit the API sells, not
@@ -105,7 +105,7 @@ extensions:                    # facts the structure above cannot hold
   (`metric_as_written`); they may be different measures (for example a number of containers
   and the number of units they hold), not a contradiction, so it has no `chosen` value. In each
   block use the value whose `metric_as_written` is that block's unit (for a workload, the
-  consumed unit, never a number of containers or recipients), and list the fact in `conflicts`.
+  consumed unit, never a number of containers or destinations), and list the fact in `conflicts`.
 - `window_type`: write it only when the fact gives `rolling`, `fixed_utc_midnight` or
   `fixed_billing_cycle`. Any other reset goes to `extensions`.
 - A quota with context `maximum_purchasable_volume` is not an allowance of the plan: put it in
@@ -116,9 +116,20 @@ extensions:                    # facts the structure above cannot hold
 - An endpoint that consumes a unit the API sells always goes in `endpoints`, in every plan that
   includes that unit, with its `workload`, even when the quota of that unit cannot go in
   `capacity` (for example because no period is stated), and even when its only facts are request
-  limits that go to `extensions` (size, recipients): every endpoint that sends the unit a plan
+  limits that go to `extensions` (size, destinations): every endpoint that sends the unit a plan
   counts is listed, not only the ones with a fact about consumption. Only the quota goes to `extensions` then, not the endpoint. An endpoint
   whose requests consume nothing (not counted) is not added for that reason.
+- An `operation` fact is an operation of the API: put its path in `endpoints` of every plan
+  that includes the unit its requests count towards (every plan when the facts give no unit), and
+  give it the quota of that unit in the plan. A fact with `plan` limits it to that plan; a context
+  `available_from_plan:<plan>` puts it in that plan and in every plan with a higher price.
+- When the unit of a quota is the request itself (a count of requests or calls), one request
+  consumes one: unless a fact says otherwise, the workload of an endpoint that counts towards it
+  is `{unit: <that unit>, min: 1, max: 1}`.
+- An option bought only by use, with prices per unit and no fixed fee (pay as you go), is a plan
+  with price 0. When the allowance of a plan is an amount of money (credits in a currency) that
+  requests spend, that money is the unit (for example `usd_credits`), and the workload of an
+  endpoint is what one request costs in it (`min` and `max` from the prices per request).
 - An allowance bought as an add-on or package (a monthly allowance with its own price) is a
   quota: put it in `capacity` with its `overage_cost`, and reference it from the endpoints that
   consume it, in every plan that can buy it. Its price goes to `extensions`.

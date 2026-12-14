@@ -21,12 +21,13 @@ apply to any API; do not assume which of them this API uses.
 - rate_limits: units allowed per unit of time, bursts, concurrent requests, throttling
   behavior, and conditions that change these limits (plan, account state, credential type,
   access channel or protocol)
-- endpoints: reference pages of operations that consume units, with the limits of a single
-  request (how many items one request can process, maximum sizes)
+- endpoints: reference pages of the operations of the API (a page per operation or a list of
+  operations), with what a single request consumes and its limits (how many items one request
+  can process, maximum sizes)
 - authentication: how a consumer identifies itself, when it changes what is allowed
 - api_docs: general developer documentation that frames the above
 
-Every product or channel the API sells counts: if the API offers several kinds of messages,
+Every product or channel the API sells counts: if the API offers several kinds of
 units or services, select the relevant pages of each of them.
 
 ## WHAT TO LEAVE OUT

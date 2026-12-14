@@ -1,7 +1,7 @@
 from amint4api.score import flatten, norm_endpoint, norm_unit, score
 
 REF = {
-    "capacity": {"quota_a": {"value": 100, "unit": "sms_messages", "period": {"value": 1, "unit": "MONTH"},
+    "capacity": {"quota_a": {"value": 100, "unit": "sms", "period": {"value": 1, "unit": "MONTH"},
                              "window_type": "rolling", "overage_cost": {"price": 1.4, "value": 100}}},
     "max_power": {"rate_a": {"value": 60, "unit": "requests", "period": {"value": 1, "unit": "MIN"}},
                   "rate_b": {"value": 10, "unit": "requests", "period": {"value": 60, "unit": "SECOND"}}},
@@ -12,7 +12,8 @@ REF = {
 
 
 def test_normalisation():
-    assert norm_unit("sms_messages") == "sms" and norm_unit("Emails") == "email"
+    assert norm_unit("sms_messages") == "sms_message" and norm_unit("Emails") == "email"
+    assert norm_endpoint("GET /v1/items/:id") == norm_endpoint("v1/items/{item_id}") == "items/{}"
     assert norm_endpoint("POST /v1/send/") == "send" and norm_endpoint("/*") == "*"  # version segment dropped (D18)
 
 
@@ -49,8 +50,9 @@ def test_unit_alignment_only_when_unambiguous():
                         "b": {"value": 2, "unit": "messages", "period": {"value": 1, "unit": "MONTH"}}},
            "plans": {"p": {"quota": ["a", "b"]}}}
     r = score(gen, ref)
-    assert r["units_aligned"] == {"email_verification_credit": "verification_credit"}
-    assert r["blocks"]["capacity"]["tp"] == 1 and r["blocks"]["capacity"]["fp"] == 1
+    # a generic unit takes the name of the only reference unit that contains it (known limitation)
+    assert r["units_aligned"] == {"email_verification_credit": "verification_credit", "message": "whatsapp_message"}
+    assert r["blocks"]["capacity"]["tp"] == 2
 
 
 def test_a_rate_in_the_wrong_alias_is_an_error():

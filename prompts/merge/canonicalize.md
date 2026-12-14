@@ -19,13 +19,13 @@ canonical name, so that strings that mean the same thing get the same name.
   (such as "send operation") to the path of that operation when another string in the list
   clearly names it; otherwise keep the description in lower case.
 - metrics: a short plural noun in lower case for the unit counted, priced or limited (for
-  example `requests`, `messages`, `credits`, `mb`). Merge singular and plural forms and
+  example `requests`, `items`, `credits`, `mb`). Merge singular and plural forms and
   synonyms ("api calls" and "api requests" are `requests`). Keep a qualifier only when it
-  changes what is counted (for example `cc recipients` and `to recipients` stay apart).
+  changes what is counted (for example `items of type a` and `items of type b` stay apart).
   A container is not the unit it contains: words such as object, item, record, entry, batch,
   list or element change what is counted, so `widget objects` and `widgets` stay apart, and
-  so do `widgets per request` and `widget objects per request`. Likewise, the people or
-  addresses a unit goes to (recipients, contacts) are not the unit itself.
+  so do `widgets per request` and `widget objects per request`. Likewise, the destinations a
+  unit goes to (the addressees or targets named in a request) are not the unit itself.
 - contexts: a short snake_case label for the condition, merging synonyms (for example
   `account_not_approved`, `billed_yearly`, `trial`). Use `none` when the string adds no
   condition: a remark on how a limit is shared or counted ("shared between endpoints",

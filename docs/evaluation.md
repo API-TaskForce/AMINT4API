@@ -572,3 +572,38 @@ invalid runs fail on the placement of the account rate, whose scope S4 copied as
 the three runs come from `evaluation/tools/score_all.py ahasend 2.3.0`; the tool was fixed after the
 runs to add the cost and time of the reused S1 runs (`discovery_reused_from`), which it read as
 `discovery_cost_usd`, null with `--discovery-from` (evaluation tooling, not pipeline; scores unchanged).
+
+
+## Multi-domain phase: baseline v2.4.0.dev0 and package D23 (14 Dec)
+
+Baseline: v2.4.0.dev0 (commit 73fba2c) on the nine development APIs, three runs each, S1 = union of the
+three S1 runs of each pool (email pools 2026-12-13-2 and 2026-12-13-js, the others 2026-12-14b/c/d);
+the three domains ran in parallel, so the times of these runs are not comparable with serial runs (RQ2
+uses their cost only). 27 runs, no call errors, none dirty (commit 7e692a7). F1 mean +- sd with the D23
+scorer (before it, Linkup 0.19; every other API unchanged):
+
+| Domain | API | F1 | P | R | Valid |
+|---|---|---|---|---|---|
+| email | MailerSend | 0.93 +- 0.05 | 0.96 | 0.89 | 3/3 |
+| email | Postmark | 0.85 +- 0.10 | 0.81 | 0.91 | 3/3 |
+| email | SMTP2GO | 0.77 +- 0.02 | 0.83 | 0.72 | 2/3 |
+| web search | Tavily | 0.73 +- 0.13 | 0.71 | 0.75 | 0/3 |
+| web search | Linkup | 0.28 +- 0.07 | 0.49 | 0.21 | 3/3 |
+| web search | Parallel | 0.26 +- 0.07 | 0.42 | 0.20 | 3/3 |
+| weather | WeatherAPI.com | 0.46 +- 0.02 | 0.70 | 0.34 | 3/3 |
+| weather | Stormglass | 0.08 +- 0.05 | 0.87 | 0.04 | 3/3 |
+| weather | World Weather Online | 0.18 +- 0.01 | 0.63 | 0.10 | 3/3 |
+
+Domain means: email 0.85, web search 0.42, weather 0.24; mean of the domain means 0.50.
+
+Diagnosis (before any change): outside email the loss is recall, in endpoints and workload. S4 extracted
+only what a request consumes or limits, never which operations exist, and S3 did not send a reference page
+of an operation without a number to the endpoints extractor (Stormglass: its ten operation pages routed
+to quotas only; World Weather Online: 0 of 24 endpoints). The email references list few paths, all with
+limits, so this did not show on email. Stormglass also lost 10 of its 15 plans to the D16 volume-name rule
+(SG-100 ... SG-1000). Tavily's three runs were invalid: twice a free plan named otherwise (Researcher)
+and once a rate scope written in prose and read as a path. Linkup and Parallel: no pay-as-you-go plan and
+units in queries or requests instead of the money credits the plans sell.
+
+Package D23 (architecture.md) answers these causes with generic rules, declared before its runs.
+

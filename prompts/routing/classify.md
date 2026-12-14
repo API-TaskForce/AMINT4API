@@ -15,13 +15,15 @@ which kinds of capacity or pricing facts the page states.
 - rate_limits: units allowed per unit of time, bursts, concurrent requests or connections,
   throttling behavior, and conditions that change these limits (plan, account state,
   credential type, access channel or protocol)
-- endpoints: operations of the API and how much a single request consumes or can process
-  (number of items per request, maximum sizes), including batch variants
+- endpoints: operations of the API (the path or method of an operation, in a reference page of
+  one operation or in a list of operations) and how much a single request consumes or can
+  process (number of items per request, maximum sizes), including batch variants
 
 ## RULES
 
 - A page belongs to a block only if it states at least one concrete fact for it: a number, a
-  price, or an explicit rule. A page that only mentions the topic, or links to it, does not.
+  price, or an explicit rule. For endpoints, the path of an operation of the API is such a fact.
+  A page that only mentions the topic, or links to it, does not.
 - A page may belong to several blocks, or to none.
 - These are NOT capacity facts, and do not make a page belong to any block:
   - pagination and list parameters (how many results a list or search returns per page);

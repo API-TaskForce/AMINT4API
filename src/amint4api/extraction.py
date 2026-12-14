@@ -23,7 +23,7 @@ EXTRACTORS = {
     "pricing": ["plan_price", "overage_price", "addon_price"],
     "quotas": ["quota", "consumption_rule"],
     "rate_limits": ["rate", "burst", "concurrency"],
-    "endpoints": ["request_consumption", "request_limit"],
+    "endpoints": ["operation", "request_consumption", "request_limit"],
 }
 
 
@@ -32,9 +32,16 @@ NUMBER_WORDS = {"one", "two", "three", "four", "five", "six", "seven", "eight", 
                 "thousand", "million", "billion", "k", "m"}
 
 
+CODE_NAME = re.compile(r"[a-z]+[-_]?\d+[km]?")
+
+
 def is_volume_name(name) -> bool:
-    """A name made of a volume and at most one other word ("10k", "50,000 emails plan",
-    "Basic 10k") names a size of the plans, not a plan (decision D16)."""
+    """A name made of a volume and at most one other word ("10k", "50,000 units plan",
+    "Basic 10k") names a size of the plans, not a plan (decision D16). A code name, letters joined
+    to a number with at most a hyphen ("AB-200", "x100"), is the name of a plan (2.4.0.dev1)."""
+    bare = re.sub(r"\s+plan$", "", str(name or "").strip().lower())
+    if CODE_NAME.fullmatch(bare):
+        return False
     toks = [x for x in re.split(r"[^a-z0-9]+", str(name or "").lower()) if x and x != "plan"]
     nums = [x for x in toks if x in NUMBER_WORDS or re.fullmatch(r"\d+[km]?", x)]
     return bool(nums) and len(toks) - len(nums) <= 1

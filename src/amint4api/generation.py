@@ -15,7 +15,7 @@ from .config import PROMPTS_DIR, Settings
 from .extraction import is_volume_name
 from .llm import LLMClient
 from .runlog import Run
-from .score import norm_endpoint, norm_period, norm_plan, norm_unit, norm_value
+from .score import METHODS, norm_endpoint, norm_period, norm_plan, norm_unit, norm_value
 
 TYPES = {"full_saas", "partial_saas", "api_first"}
 PERIOD_UNITS = {"SECOND", "MIN", "MINUTE", "HOUR", "DAY", "WEEK", "MONTH", "YEAR"}
@@ -220,6 +220,9 @@ def free_plan_errors(ds: dict, registry: dict) -> list[str]:
     """A plan that the facts call free and give an allowance to is a plan of the Datasheet, even when
     no fact states its price (decision D16, iteration 2)."""
     plans = {norm_plan(k) for k in (ds.get("plans") or {})}
+    # a plan of price 0 under another name is the free plan of the Datasheet (2.4.0.dev1)
+    if any(isinstance(v, dict) and norm_value(v.get("price")) == 0 for v in (ds.get("plans") or {}).values()):
+        return []
     named = {}
     for f in registry["facts"]:
         p = norm_plan(f.get("plan") or "")
@@ -230,8 +233,8 @@ def free_plan_errors(ds: dict, registry: dict) -> list[str]:
             if not any(p in q or q in p for q in plans)]
 
 
-CONTAINER_WORDS = {"object", "item", "record", "entry", "batch", "list", "element", "recipient",
-                   "contact", "address", "field"}
+CONTAINER_WORDS = {"object", "item", "record", "entry", "batch", "list", "element", "field",
+                   "destination", "target"}
 
 
 def _tokens(metric) -> set[str]:
@@ -252,7 +255,8 @@ def _fact_paths(f: dict) -> list[str]:
         return []
     if ep == "ALL" or ep.startswith("ALL_EXCEPT"):
         return ["*"]
-    return [norm_endpoint(p) for p in ep.split(" + ") if "/" in p]
+    # a description of a scope in prose ("the list routes under x/y") is not a path (2.4.0.dev1)
+    return [norm_endpoint(p) for p in ep.split(" + ") if "/" in p and not re.search(r"\s", METHODS.sub("", p.strip()))]
 
 
 def placement_errors(ds: dict, registry: dict) -> list[str]:
@@ -315,7 +319,7 @@ def placement_errors(ds: dict, registry: dict) -> list[str]:
                         if _tokens(wl.get("unit")) == toks and norm_value(wl.get("max")) != value:
                             errors.append(f"{f['id']} states that one request to `{path}` can consume {value:g} "
                                           f"{wl.get('unit')}: plan `{p}` must have `max: {value:g}` in that workload")
-    # a workload max taken from a count of containers or recipients, not of the consumed unit
+    # a workload max taken from a count of containers or destinations, not of the consumed unit
     for p, eps in view.items():
         for path, (_, wls) in eps.items():
             for wl in wls:

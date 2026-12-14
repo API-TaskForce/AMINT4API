@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.4.0.dev1] - unreleased
+
+Domain-agnostic package (D23), measured together on the nine development APIs.
+
+- Prompts and code without email words (recipients, messages, contacts, addresses).
+- S3/S4/S6: operations inventory (`operation` facts; every documented path in the plans that include
+  its unit; min 1 max 1 when the unit is the request itself).
+- S6: pay-as-you-go option as a plan of price 0; money credits as a unit.
+- D16: code names ("AB-200") are plans, not volumes.
+- Validator: scopes in prose are not paths; a price-0 plan under another name is the free plan.
+- Scorer: no domain token dropped from units; path parameters compare by position (all runs re-scored).
+
 ## [2.4.0.dev0] - unreleased
 
 Development of the multi-domain version (email, web search, weather; geocoding held out).
