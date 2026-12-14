@@ -1,0 +1,352 @@
+# Reference Datasheet of Stormglass (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-14). Stormglass is a DEVELOPMENT API of the weather domain (replaces
+#   Weatherstack); D13 does not bind it.
+# Sources: evaluation/references/stormglass/sources.yaml (pool 2026-12-14b). Page ids as [Sxx].
+# Scope: Stormglass API v2 endpoints; plans by requests per day. EUR.
+# Plans: every plan with a published price - the 8 of the pricing page [S01] and the 6 more of the FAQ [S04]
+#   ("available when logged in", with prices) - and Enterprise (custom).
+# Validator: the pipeline's rule that a plan named by a volume is a size of another plan (decided on
+#   Postmark) rejects SG-100 ... SG-1000. Here the pages sell them as plans of their own (cards with their
+#   own price [S01], "Plan \"SG-100\": 100 000 requests/day: EUR 230/month" [S04]), so the reference keeps them
+#   as plans and fails only that rule: a development finding for the multi-domain version, not a reason to
+#   change the reference.
+# Keys: ACM2YAML keys cannot hold numbers, so the SG plans' quotas are named in words
+#   (quota_requests_sg_two_hundred_k = plan SG-200).
+# Workload (C1): every endpoint consumes the daily request quota ("dailyQuota - The number of requests you
+#   are allowed to make each day", [S11] and the other endpoint pages), so each has a workload in requests:
+#   min 1 max 1, except tide/stations and tide/stations/area, which report "the number of credits of your daily
+#   quota used for this request" (meta.cost) without values [S18][S19]: max null.
+# Window: the counter is "the number of successful requests you have made since 00:00 UTC" (requestCount,
+#   [S03][S11]-[S19]), so fixed_utc_midnight. Corrected on 2026-12-14 after the ChatGPT review (the draft
+#   said the reset time was not stated).
+
+associated_saas: Stormglass
+type: api_first            # not scored (D11)
+url: https://stormglass.io/pricing/
+syntax_version: 0.3
+date: 2026-12-14
+currency: EUR
+consumption_units:
+  - requests
+
+capacity:
+  quota_requests_free:
+    value: 10                                   # [S01] "€0"; 10 requests per day
+    unit: requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight              # [S03][S11]-[S19] requestCount "since 00:00 UTC"
+  quota_requests_small:
+    value: 500                                   # [S01]
+    unit: requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight              # [S03][S11]-[S19] requestCount "since 00:00 UTC"
+  quota_requests_medium:
+    value: 5000                                   # [S01]
+    unit: requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight              # [S03][S11]-[S19] requestCount "since 00:00 UTC"
+  quota_requests_large:
+    value: 25000                                   # [S01]
+    unit: requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight              # [S03][S11]-[S19] requestCount "since 00:00 UTC"
+  quota_requests_sg_one_hundred_k:
+    value: 100000                                   # [S04] only in the FAQ
+    unit: requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight              # [S03][S11]-[S19] requestCount "since 00:00 UTC"
+  quota_requests_sg_two_hundred_k:
+    value: 200000                                   # [S01][S04]
+    unit: requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight              # [S03][S11]-[S19] requestCount "since 00:00 UTC"
+  quota_requests_sg_three_hundred_k:
+    value: 300000                                   # [S04]
+    unit: requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight              # [S03][S11]-[S19] requestCount "since 00:00 UTC"
+  quota_requests_sg_four_hundred_k:
+    value: 400000                                   # [S01][S04]
+    unit: requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight              # [S03][S11]-[S19] requestCount "since 00:00 UTC"
+  quota_requests_sg_five_hundred_k:
+    value: 500000                                   # [S04]
+    unit: requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight              # [S03][S11]-[S19] requestCount "since 00:00 UTC"
+  quota_requests_sg_six_hundred_k:
+    value: 600000                                   # [S01][S04]
+    unit: requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight              # [S03][S11]-[S19] requestCount "since 00:00 UTC"
+  quota_requests_sg_seven_hundred_k:
+    value: 700000                                   # [S04]
+    unit: requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight              # [S03][S11]-[S19] requestCount "since 00:00 UTC"
+  quota_requests_sg_eight_hundred_k:
+    value: 800000                                   # [S01][S04]
+    unit: requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight              # [S03][S11]-[S19] requestCount "since 00:00 UTC"
+  quota_requests_sg_nine_hundred_k:
+    value: 900000                                   # [S04]
+    unit: requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight              # [S03][S11]-[S19] requestCount "since 00:00 UTC"
+  quota_requests_sg_one_million:
+    value: 1000000                                   # [S04]
+    unit: requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight              # [S03][S11]-[S19] requestCount "since 00:00 UTC"
+  quota_requests_enterprise:
+    value: custom                                   # [S01] "Custom Enterprise plans"; per day as every dailyQuota [S11]
+    unit: requests
+    period: {value: 1, unit: DAY}
+    window_type: fixed_utc_midnight              # [S03][S11]-[S19] requestCount "since 00:00 UTC"
+
+plans:
+  free:
+    price: 0                                   # [S01] "€0"; 10 requests per day
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      weather/point: {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S11]"}}                        # paths [S11][S03][S16][S14][S12][S13][S18][S19][S17][S15]
+      historical/point: {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1, description: "one coordinate, up to 10 days of data per request [S03]"}}
+      bio/point: {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1}}
+      solar/point: {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1}}
+      tide/extremes/point: {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S12]"}}
+      tide/sea-level/point: {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S13]"}}
+      tide/stations: {quota: quota_requests_free, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S18] (C2)"}}
+      tide/stations/area: {quota: quota_requests_free, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S19] (C2)"}}
+      elevation/point: {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1}}
+      astronomy/point: {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1}}
+
+  small:
+    price: 19                                   # [S01]
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      weather/point: {quota: quota_requests_small, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S11]"}}
+      historical/point: {quota: quota_requests_small, workload: {unit: requests, min: 1, max: 1, description: "one coordinate, up to 10 days of data per request [S03]"}}
+      bio/point: {quota: quota_requests_small, workload: {unit: requests, min: 1, max: 1}}
+      solar/point: {quota: quota_requests_small, workload: {unit: requests, min: 1, max: 1}}
+      tide/extremes/point: {quota: quota_requests_small, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S12]"}}
+      tide/sea-level/point: {quota: quota_requests_small, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S13]"}}
+      tide/stations: {quota: quota_requests_small, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S18] (C2)"}}
+      tide/stations/area: {quota: quota_requests_small, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S19] (C2)"}}
+      elevation/point: {quota: quota_requests_small, workload: {unit: requests, min: 1, max: 1}}
+      astronomy/point: {quota: quota_requests_small, workload: {unit: requests, min: 1, max: 1}}
+
+  medium:
+    price: 49                                   # [S01]
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      weather/point: {quota: quota_requests_medium, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S11]"}}
+      historical/point: {quota: quota_requests_medium, workload: {unit: requests, min: 1, max: 1, description: "one coordinate, up to 10 days of data per request [S03]"}}
+      bio/point: {quota: quota_requests_medium, workload: {unit: requests, min: 1, max: 1}}
+      solar/point: {quota: quota_requests_medium, workload: {unit: requests, min: 1, max: 1}}
+      tide/extremes/point: {quota: quota_requests_medium, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S12]"}}
+      tide/sea-level/point: {quota: quota_requests_medium, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S13]"}}
+      tide/stations: {quota: quota_requests_medium, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S18] (C2)"}}
+      tide/stations/area: {quota: quota_requests_medium, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S19] (C2)"}}
+      elevation/point: {quota: quota_requests_medium, workload: {unit: requests, min: 1, max: 1}}
+      astronomy/point: {quota: quota_requests_medium, workload: {unit: requests, min: 1, max: 1}}
+
+  large:
+    price: 129                                   # [S01]
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      weather/point: {quota: quota_requests_large, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S11]"}}
+      historical/point: {quota: quota_requests_large, workload: {unit: requests, min: 1, max: 1, description: "one coordinate, up to 10 days of data per request [S03]"}}
+      bio/point: {quota: quota_requests_large, workload: {unit: requests, min: 1, max: 1}}
+      solar/point: {quota: quota_requests_large, workload: {unit: requests, min: 1, max: 1}}
+      tide/extremes/point: {quota: quota_requests_large, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S12]"}}
+      tide/sea-level/point: {quota: quota_requests_large, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S13]"}}
+      tide/stations: {quota: quota_requests_large, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S18] (C2)"}}
+      tide/stations/area: {quota: quota_requests_large, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S19] (C2)"}}
+      elevation/point: {quota: quota_requests_large, workload: {unit: requests, min: 1, max: 1}}
+      astronomy/point: {quota: quota_requests_large, workload: {unit: requests, min: 1, max: 1}}
+
+  sg_100:
+    price: 230                                   # [S04] only in the FAQ
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      weather/point: {quota: quota_requests_sg_one_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S11]"}}
+      historical/point: {quota: quota_requests_sg_one_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate, up to 10 days of data per request [S03]"}}
+      bio/point: {quota: quota_requests_sg_one_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      solar/point: {quota: quota_requests_sg_one_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      tide/extremes/point: {quota: quota_requests_sg_one_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S12]"}}
+      tide/sea-level/point: {quota: quota_requests_sg_one_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S13]"}}
+      tide/stations: {quota: quota_requests_sg_one_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S18] (C2)"}}
+      tide/stations/area: {quota: quota_requests_sg_one_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S19] (C2)"}}
+      elevation/point: {quota: quota_requests_sg_one_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      astronomy/point: {quota: quota_requests_sg_one_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+
+  sg_200:
+    price: 400                                   # [S01][S04]
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      weather/point: {quota: quota_requests_sg_two_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S11]"}}
+      historical/point: {quota: quota_requests_sg_two_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate, up to 10 days of data per request [S03]"}}
+      bio/point: {quota: quota_requests_sg_two_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      solar/point: {quota: quota_requests_sg_two_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      tide/extremes/point: {quota: quota_requests_sg_two_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S12]"}}
+      tide/sea-level/point: {quota: quota_requests_sg_two_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S13]"}}
+      tide/stations: {quota: quota_requests_sg_two_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S18] (C2)"}}
+      tide/stations/area: {quota: quota_requests_sg_two_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S19] (C2)"}}
+      elevation/point: {quota: quota_requests_sg_two_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      astronomy/point: {quota: quota_requests_sg_two_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+
+  sg_300:
+    price: 530                                   # [S04]
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      weather/point: {quota: quota_requests_sg_three_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S11]"}}
+      historical/point: {quota: quota_requests_sg_three_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate, up to 10 days of data per request [S03]"}}
+      bio/point: {quota: quota_requests_sg_three_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      solar/point: {quota: quota_requests_sg_three_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      tide/extremes/point: {quota: quota_requests_sg_three_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S12]"}}
+      tide/sea-level/point: {quota: quota_requests_sg_three_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S13]"}}
+      tide/stations: {quota: quota_requests_sg_three_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S18] (C2)"}}
+      tide/stations/area: {quota: quota_requests_sg_three_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S19] (C2)"}}
+      elevation/point: {quota: quota_requests_sg_three_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      astronomy/point: {quota: quota_requests_sg_three_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+
+  sg_400:
+    price: 650                                   # [S01][S04]
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      weather/point: {quota: quota_requests_sg_four_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S11]"}}
+      historical/point: {quota: quota_requests_sg_four_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate, up to 10 days of data per request [S03]"}}
+      bio/point: {quota: quota_requests_sg_four_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      solar/point: {quota: quota_requests_sg_four_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      tide/extremes/point: {quota: quota_requests_sg_four_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S12]"}}
+      tide/sea-level/point: {quota: quota_requests_sg_four_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S13]"}}
+      tide/stations: {quota: quota_requests_sg_four_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S18] (C2)"}}
+      tide/stations/area: {quota: quota_requests_sg_four_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S19] (C2)"}}
+      elevation/point: {quota: quota_requests_sg_four_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      astronomy/point: {quota: quota_requests_sg_four_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+
+  sg_500:
+    price: 780                                   # [S04]
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      weather/point: {quota: quota_requests_sg_five_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S11]"}}
+      historical/point: {quota: quota_requests_sg_five_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate, up to 10 days of data per request [S03]"}}
+      bio/point: {quota: quota_requests_sg_five_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      solar/point: {quota: quota_requests_sg_five_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      tide/extremes/point: {quota: quota_requests_sg_five_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S12]"}}
+      tide/sea-level/point: {quota: quota_requests_sg_five_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S13]"}}
+      tide/stations: {quota: quota_requests_sg_five_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S18] (C2)"}}
+      tide/stations/area: {quota: quota_requests_sg_five_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S19] (C2)"}}
+      elevation/point: {quota: quota_requests_sg_five_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      astronomy/point: {quota: quota_requests_sg_five_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+
+  sg_600:
+    price: 900                                   # [S01][S04]
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      weather/point: {quota: quota_requests_sg_six_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S11]"}}
+      historical/point: {quota: quota_requests_sg_six_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate, up to 10 days of data per request [S03]"}}
+      bio/point: {quota: quota_requests_sg_six_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      solar/point: {quota: quota_requests_sg_six_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      tide/extremes/point: {quota: quota_requests_sg_six_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S12]"}}
+      tide/sea-level/point: {quota: quota_requests_sg_six_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S13]"}}
+      tide/stations: {quota: quota_requests_sg_six_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S18] (C2)"}}
+      tide/stations/area: {quota: quota_requests_sg_six_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S19] (C2)"}}
+      elevation/point: {quota: quota_requests_sg_six_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      astronomy/point: {quota: quota_requests_sg_six_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+
+  sg_700:
+    price: 1010                                   # [S04]
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      weather/point: {quota: quota_requests_sg_seven_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S11]"}}
+      historical/point: {quota: quota_requests_sg_seven_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate, up to 10 days of data per request [S03]"}}
+      bio/point: {quota: quota_requests_sg_seven_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      solar/point: {quota: quota_requests_sg_seven_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      tide/extremes/point: {quota: quota_requests_sg_seven_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S12]"}}
+      tide/sea-level/point: {quota: quota_requests_sg_seven_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S13]"}}
+      tide/stations: {quota: quota_requests_sg_seven_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S18] (C2)"}}
+      tide/stations/area: {quota: quota_requests_sg_seven_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S19] (C2)"}}
+      elevation/point: {quota: quota_requests_sg_seven_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      astronomy/point: {quota: quota_requests_sg_seven_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+
+  sg_800:
+    price: 1100                                   # [S01][S04]
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      weather/point: {quota: quota_requests_sg_eight_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S11]"}}
+      historical/point: {quota: quota_requests_sg_eight_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate, up to 10 days of data per request [S03]"}}
+      bio/point: {quota: quota_requests_sg_eight_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      solar/point: {quota: quota_requests_sg_eight_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      tide/extremes/point: {quota: quota_requests_sg_eight_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S12]"}}
+      tide/sea-level/point: {quota: quota_requests_sg_eight_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S13]"}}
+      tide/stations: {quota: quota_requests_sg_eight_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S18] (C2)"}}
+      tide/stations/area: {quota: quota_requests_sg_eight_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S19] (C2)"}}
+      elevation/point: {quota: quota_requests_sg_eight_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      astronomy/point: {quota: quota_requests_sg_eight_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+
+  sg_900:
+    price: 1180                                   # [S04]
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      weather/point: {quota: quota_requests_sg_nine_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S11]"}}
+      historical/point: {quota: quota_requests_sg_nine_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate, up to 10 days of data per request [S03]"}}
+      bio/point: {quota: quota_requests_sg_nine_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      solar/point: {quota: quota_requests_sg_nine_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      tide/extremes/point: {quota: quota_requests_sg_nine_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S12]"}}
+      tide/sea-level/point: {quota: quota_requests_sg_nine_hundred_k, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S13]"}}
+      tide/stations: {quota: quota_requests_sg_nine_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S18] (C2)"}}
+      tide/stations/area: {quota: quota_requests_sg_nine_hundred_k, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S19] (C2)"}}
+      elevation/point: {quota: quota_requests_sg_nine_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+      astronomy/point: {quota: quota_requests_sg_nine_hundred_k, workload: {unit: requests, min: 1, max: 1}}
+
+  sg_1000:
+    price: 1250                                   # [S04]
+    period: {value: 1, unit: MONTH}
+    endpoints:
+      weather/point: {quota: quota_requests_sg_one_million, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S11]"}}
+      historical/point: {quota: quota_requests_sg_one_million, workload: {unit: requests, min: 1, max: 1, description: "one coordinate, up to 10 days of data per request [S03]"}}
+      bio/point: {quota: quota_requests_sg_one_million, workload: {unit: requests, min: 1, max: 1}}
+      solar/point: {quota: quota_requests_sg_one_million, workload: {unit: requests, min: 1, max: 1}}
+      tide/extremes/point: {quota: quota_requests_sg_one_million, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S12]"}}
+      tide/sea-level/point: {quota: quota_requests_sg_one_million, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S13]"}}
+      tide/stations: {quota: quota_requests_sg_one_million, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S18] (C2)"}}
+      tide/stations/area: {quota: quota_requests_sg_one_million, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S19] (C2)"}}
+      elevation/point: {quota: quota_requests_sg_one_million, workload: {unit: requests, min: 1, max: 1}}
+      astronomy/point: {quota: quota_requests_sg_one_million, workload: {unit: requests, min: 1, max: 1}}
+
+  enterprise:
+    price: custom                                   # [S01] "Custom Enterprise plans"
+    endpoints:
+      weather/point: {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S11]"}}
+      historical/point: {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1, description: "one coordinate, up to 10 days of data per request [S03]"}}
+      bio/point: {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}
+      solar/point: {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}
+      tide/extremes/point: {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S12]"}}
+      tide/sea-level/point: {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1, description: "one coordinate per request [S13]"}}
+      tide/stations: {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S18] (C2)"}}
+      tide/stations/area: {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: null, description: "meta.cost reports the credits of the daily quota used by the request, no values stated [S19] (C2)"}}
+      elevation/point: {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}
+      astronomy/point: {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}
+
+conflicts:
+  - field: commercial use on the Small plan
+    values:
+      - {value: "allowed (\"Commercial use\" on the Small card)", source: S01}
+      - {value: "needs Medium, Large or a plan above (Small not listed)", source: S04}
+
+extensions:
+  billing:
+    annual: "10% discount with annual billing on all plans [S01][S04]"
+    over_limit: "\"Too Many Requests\" until the next day (FAQ) [S04]; 402 Payment required (quota exceeded) in the docs [S11]"
+  plan_features:
+    commercial_use: "Small allows commercial use on the pricing page [S01]; the FAQ says Medium or above [S04]"
+  rules:
+    - {rule: "requestCount counts the successful requests made since 00:00 UTC", source: [S03, S11, S12, S13, S14, S15, S16, S17, S18, S19]}
+  limits_per_request:
+    single_coordinate: "weather/point, tide/extremes/point and tide/sea-level/point take a single coordinate per request [S11][S12][S13]"
+    historical: "up to 10 days of data per request [S03]"
+    tide_stations_cost: "meta.cost = credits of the daily quota used by the request, no values [S18][S19]"

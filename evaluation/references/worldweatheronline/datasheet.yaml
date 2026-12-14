@@ -1,0 +1,149 @@
+# Reference Datasheet of World Weather Online (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-14). World Weather Online is a DEVELOPMENT API of the weather domain (set of
+#   2026-12-14): it is used to tune the multi-domain version, so D13 does not bind it; errors found later are
+#   corrected with a dated note.
+# Sources: the pages of evaluation/references/worldweatheronline/sources.yaml (pool 2026-12-14d). Rule of
+#   2026-12-13 (README): the reference states what a user sees in a browser. Page ids as [Sxx]; where the site
+#   serves the same text under several URLs, the canonical page is cited.
+# Scope: Premium Weather API v1; paths as the docs write them after the host (premium/v1/weather.ashx) [S01][S28].
+#   Every API is on every plan [S05][S25]; monthly climate averages are a parameter of the Local Weather API on
+#   Pro and Enterprise [S05], not an endpoint. USD.
+# Plans: Free, Pro and Enterprise [S05]. Pro is one plan built in a configurator [S41]: its price is the
+#   advertised minimum "from $1" with "500+ req / day" [S05]; the volumes and the default estimate go to
+#   extensions (chosen volumes go to extensions). The PDF price list [S16] names no plan and contradicts the
+#   configurator: only in conflicts.
+# Free quota: 500 requests per day is kept (S05 header, S21, S25, S61 and the product pages); 100 per day (S05
+#   list and table) and 500 per month (S01) are in conflicts.
+# Unit: requests per day. No page states when the daily count resets, so no window_type. No overage cost and no
+#   requests-per-second or per-minute value on any page (the legal terms mention per-minute limits without a
+#   value), so no max_power.
+# Bulk: Premium users, Local and Marine Weather APIs only, up to 10 locations, each location counts as one
+#   request [S08]: an alias of weather.ashx and marine.ashx on Pro and Enterprise; max null (C2: the page gives
+#   the item limit and the cost per item, not the total).
+
+associated_saas: World Weather Online
+type: api_first            # not scored (D11)
+url: https://www.worldweatheronline.com/weather-api/pricing/
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units:
+  - requests
+
+capacity:
+  quota_requests_free:
+    value: 500                                    # [S05] "500 requests / day"; [S21][S25]; conflicts (100/day, 500/month)
+    unit: requests
+    period: {value: 1, unit: DAY}
+  quota_requests_pro:
+    value: 500                                    # [S05] "500+ req / day", "Custom requests / day (from 500)"; [S41] smallest volume
+    unit: requests
+    period: {value: 1, unit: DAY}
+  quota_requests_enterprise:
+    value: custom                                 # [S05] "Custom requests per day"
+    unit: requests
+    period: {value: 1, unit: DAY}
+
+plans:
+  free:
+    price: 0.0                                     # [S05] "$0"; "Always free"
+    period: {value: 1, unit: MONTH}
+    quota: quota_requests_free
+    endpoints:
+      premium/v1/weather.ashx:       {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1}}   # [S28]
+      premium/v1/past-weather.ashx:  {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1}}   # [S30]
+      premium/v1/marine.ashx:        {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1}}   # [S35]
+      premium/v1/past-marine.ashx:   {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1}}   # [S43]
+      premium/v1/ski.ashx:           {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1}}   # [S44]
+      premium/v1/search.ashx:        {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1}}   # [S15]
+      premium/v1/astronomy.ashx:     {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1}}   # [S18]
+      premium/v1/tz.ashx:            {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1}}   # [S54]
+
+  pro:
+    price: 1.0                                     # [S05] "Starting from $1 / month" (configurator prices in extensions)
+    period: {value: 1, unit: MONTH}
+    quota: quota_requests_pro
+    endpoints:
+      premium/v1/weather.ashx:       # [S28]
+        quota: quota_requests_pro
+        workload: {unit: requests, min: 1, max: 1}
+        bulk:                         # POST with several locations in q [S08]
+          quota: quota_requests_pro
+          workload: {unit: requests, min: 1, max: null, description: "each location counts as one request deducted from the daily allocation, up to 10 locations per request [S08]; total per request not stated (C2)"}
+      premium/v1/past-weather.ashx:  {quota: quota_requests_pro, workload: {unit: requests, min: 1, max: 1}}   # [S30]
+      premium/v1/marine.ashx:        # [S35]
+        quota: quota_requests_pro
+        workload: {unit: requests, min: 1, max: 1}
+        bulk:                         # POST with several locations in q [S08]
+          quota: quota_requests_pro
+          workload: {unit: requests, min: 1, max: null, description: "each location counts as one request deducted from the daily allocation, up to 10 locations per request [S08]; total per request not stated (C2)"}
+      premium/v1/past-marine.ashx:   {quota: quota_requests_pro, workload: {unit: requests, min: 1, max: 1}}   # [S43]
+      premium/v1/ski.ashx:           {quota: quota_requests_pro, workload: {unit: requests, min: 1, max: 1}}   # [S44]
+      premium/v1/search.ashx:        {quota: quota_requests_pro, workload: {unit: requests, min: 1, max: 1}}   # [S15]
+      premium/v1/astronomy.ashx:     {quota: quota_requests_pro, workload: {unit: requests, min: 1, max: 1}}   # [S18]
+      premium/v1/tz.ashx:            {quota: quota_requests_pro, workload: {unit: requests, min: 1, max: 1}}   # [S54]
+
+  enterprise:
+    price: custom                                  # [S05] "Contact Us"; "Custom quota · Custom contract"
+    period: {value: 1, unit: MONTH}
+    quota: quota_requests_enterprise
+    endpoints:
+      premium/v1/weather.ashx:       # [S28]
+        quota: quota_requests_enterprise
+        workload: {unit: requests, min: 1, max: 1}
+        bulk:                         # POST with several locations in q [S08]
+          quota: quota_requests_enterprise
+          workload: {unit: requests, min: 1, max: null, description: "each location counts as one request deducted from the daily allocation, up to 10 locations per request [S08]; total per request not stated (C2)"}
+      premium/v1/past-weather.ashx:  {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}   # [S30]
+      premium/v1/marine.ashx:        # [S35]
+        quota: quota_requests_enterprise
+        workload: {unit: requests, min: 1, max: 1}
+        bulk:                         # POST with several locations in q [S08]
+          quota: quota_requests_enterprise
+          workload: {unit: requests, min: 1, max: null, description: "each location counts as one request deducted from the daily allocation, up to 10 locations per request [S08]; total per request not stated (C2)"}
+      premium/v1/past-marine.ashx:   {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}   # [S43]
+      premium/v1/ski.ashx:           {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}   # [S44]
+      premium/v1/search.ashx:        {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}   # [S15]
+      premium/v1/astronomy.ashx:     {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}   # [S18]
+      premium/v1/tz.ashx:            {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}   # [S54]
+
+conflicts:
+  - field: free plan requests
+    values:
+      - {value: "500 requests per day", source: [S05, S21, S25, S02, S04, S33, S34, S37]}
+      - {value: "100 requests per day", source: [S05, S23]}
+      - {value: "500 requests per month", source: S01}
+  - field: Pro prices
+    values:
+      - {value: "from $1 a month, 500+ requests per day; configurator from 500 requests per day, default estimate $4 a month", source: [S05, S41]}
+      - {value: "PDF \"Premium API Pricing\" (no plan named; equivalence with Pro not stated): from 15,000 requests per day (Local Weather current only USD 20 a month) to 10 million", source: S16}
+  - field: largest Pro volume
+    values:
+      - {value: "1 million requests per day", source: S41}
+      - {value: "10 million requests per day; more on request", source: S16}
+
+extensions:
+  rules:
+    - {rule: "bulk requests are POST only, for Premium users, on the Local Weather and Marine Weather APIs only; up to 10 locations; each location counts as one request", source: S08}
+    - {rule: "caching the same location within a 15-minute window avoids using quota (advice)", source: S25}
+  request_limits:
+    history_range: {rule: "enddate in the same month and year as date (past-weather.ashx and past-marine.ashx)", source: [S30, S43]}
+  free_plan:
+    rule: "non-commercial use only (personal, education, research); credit attribution required; key never expires; every API switched on; historical weather for the last 60 days"
+    source: [S05, S21, S25]
+  plan_content_not_modelled: "the pages also disagree on forecast days, marine and ski days, history range, monthly averages and tides on Free (S25 versus S05, S02, S04, S33, S34) and on the start of marine history (S41 2008, S43 2015); plan content, excluded by the inclusion criterion, not recorded as conflicts"
+  pro_configurator:                                   # [S41]
+    requests_per_day: [500, 2000, 5000, 10000, 30000, 50000, 100000, 250000, 500000, 750000, 1000000]
+    options: "Local Weather forecast 3, 5, 7, 10 or 14 days; monthly climate averages (3 months minimum); local history; marine forecast 3, 5 or 7 days; marine history; ski forecast 3, 5 or 7 days"
+    default_estimate: {selection: "Local Weather API (7 day)", monthly: 4.00, yearly_per_month: 3.60, yearly_total: 43.20}
+    rule: "price shown only for the chosen options; currencies USD, GBP and EUR, not changeable after activation"
+  billing:
+    yearly: {discount: "10%", source: [S41, S25]}
+    vat: {rule: "20% VAT for UK customers and for EU customers without a VAT number; prices exclude VAT", source: S41}
+  enterprise: {rule: "custom requests per day and contract; multiple API keys; 15-minute interval data; pollen, evapotranspiration and solar data", source: S05}
+  plan_features:
+    monthly_climate_averages: {free: false, pro: true, enterprise: true, source: S05}
+    multiple_api_keys: {free: false, pro: false, enterprise: true, source: S05}
+    commercial_use: {free: false, pro: true, enterprise: true, source: S05}
+    tide_data: {rule: "Premium users only", source: [S35, S43]}

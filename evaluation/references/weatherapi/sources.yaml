@@ -1,0 +1,95 @@
+api: weatherapi
+checked: 2026-12-14
+pool: evaluation/snapshots/weatherapi/2026-12-14c (64 URLs - 3 S1 runs of v2.3.0 and the exploration, none only from
+  the exploration; 62 downloaded, 2 failed with HTTP 404; built after D21 (www retry) and D22 (form kept))
+built_by: Claude, judged from the snapshot Markdown on 2026-12-14; review by Daniel Ruiz López
+procedure: evaluation/references/README.md (rendered page wins); D12; rules of the AhaSend judgement
+exploration: references/weatherapi/exploration.yaml (commit 3fa1d97, before the S1 runs)
+split: development (weather domain, set of 2026-12-14; drawn with seed 20261214)
+judgement: 'Every page of the pool was screened for prices, monthly calls, requests per second, plan gates of
+  each API method and per-request counting rules; blog posts, legal terms, llms.txt, the OpenAPI file, login
+  pages and pages without capacity facts were dropped; the rest were read.
+
+  '
+scope: WeatherAPI.com Weather API v1 (base URL api.weatherapi.com/v1) with its plan ladder by calls per month.
+  USD. Map tiles (radar, satellite, lightning and the free weather maps) do not count as calls and are not
+  endpoints (C1).
+s2_losses: 'None: every downloaded page has its text. The pool 2026-12-14b (before D22) had empty Markdown and is
+  superseded.
+
+  '
+sources:
+  # ---- Tier A ----
+  - {id: S02, url: 'https://weatherapi.com/pricing', tier: A, essential: true, in_snapshot: true, categories: [pricing, quotas, rates], facts: 'Free USD 0 100,000 calls a month; Starter USD 7 3 million; Pro+ USD 25 5 million; Business USD 65 10 million; Enterprise custom; High Volume (everything in Business) 20 million USD 95 ... 500 million USD 1,275 a month, yearly saves 10%; requests per second per account shared by all keys - Free 10, Starter 20, Pro+ 50, Business 100, High Volume 200, Enterprise as agreed; over the limit HTTP 429 code 2012, not counted; over the monthly calls the API stops until the quota resets at midnight UTC on the 1st of the month, top-ups (manual on Free, manual or automatic on paid plans), no overage charges; 1 API call = 1 request; feature table by plan (bulk request Pro+, webhooks 5/20/50, team members 1/3/10/25); 7-day Business trial then Free.'}
+  - {id: S01, url: 'https://weatherapi.com/docs', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: 'Lowest plan of each API method - realtime, forecast, history, alerts, marine, astronomy, search, IP lookup, time zone, sports on all plans; minutely rain Starter+; future, radar, satellite and lightning, route, tides, bulk request Pro+; models, solar PV, agriculture, climate and degree days Business+; bulk history export Enterprise; weather maps all plans with no key; bulk up to 50 locations in one call.'}
+  - {id: S05, url: 'https://weatherapi.com/docs/bulk-request', tier: A, essential: true, in_snapshot: true, categories: [endpoints, workload], facts: 'Bulk POST on Pro+, Business and Enterprise; up to 50 locations; each location sent counts as 1 call; works for all the API methods except Search API.'}
+  - {id: S08, url: 'https://weatherapi.com/docs/error-codes', tier: A, essential: true, in_snapshot: true, categories: [quotas, rates], facts: '403/2007 monthly quota exceeded; 403/2009 method not on the plan; 403/2011 monthly call cap set for a key on the dashboard; 429/2012 requests per second per plan (Free 10, Starter 20, Pro+ 50, Business 100, High Volume 200, Enterprise as agreed), Retry-After 1 second, not counted; 9001 bulk body must keep below 50 locations.'}
+  - {id: S11, url: 'https://weatherapi.com/docs/route-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints, workload], facts: 'route.json on Pro+ and above; each sampled point counts as one API call, up to 60 points a request; route input up to 2,000 points.'}
+  - {id: S07, url: 'https://weatherapi.com/docs/radar-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints, workload], facts: 'radar.json on Pro+ and above (error 2009 on Free and Starter); the request counts as one call, the map tiles do not; tiles free within fair use, a daily tile limit per account may be set (HTTP 429).'}
+  - {id: S16, url: 'https://weatherapi.com/docs/satellite-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints, workload], facts: 'satellite.json and lightning.json on Pro+ and above; each request counts as one call, map tiles do not.'}
+  - {id: S28, url: 'https://weatherapi.com/docs/climate-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints, workload], facts: 'climate.json and degreedays.json on Business and above; each request counts as one call.'}
+  - {id: S10, url: 'https://weatherapi.com/docs/models-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints, workload], facts: 'models.json on Business and above; each request counts as one call; days 1 to 10.'}
+  - {id: S57, url: 'https://weatherapi.com/docs/minutely-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints, workload], facts: 'minutely.json on Starter and above (paid plans and trials); error 2009 on Free; each request counts as one call.'}
+  - {id: S09, url: 'https://weatherapi.com/docs/agriculture-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'agriculture.json on Business plan and above; error 2009 on other plans.'}
+  - {id: S12, url: 'https://weatherapi.com/docs/solar-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'solar.json on Business plan and above; error 2009 on other plans.'}
+  - {id: S06, url: 'https://weatherapi.com/docs/request', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'Base URL http://api.weatherapi.com/v1; methods /current.json, /forecast.json, /search.json, /history.json, /alerts.json, /marine.json, /future.json, /solar.json, /agriculture.json, /timezone.json, /sports.json, /astronomy.json, /ip.json.'}
+  - {id: S13, url: 'https://weatherapi.com/pricing.aspx', tier: A, essential: false, in_snapshot: true, categories: [pricing, quotas, rates], facts: 'Same page as S02 (redirect); same text.'}
+  - {id: S31, url: 'https://weatherapi.com/api', tier: A, essential: false, in_snapshot: true, categories: [pricing, endpoints], facts: 'Lowest plan per feature (as S01); Free 100,000 calls a month; bulk up to 50 locations in one POST request for current, forecast and history (/v1/current.json?q=bulk).'}
+  - {id: S38, url: 'https://weatherapi.com/api.aspx', tier: A, essential: false, in_snapshot: true, categories: [pricing, endpoints], facts: 'Same page as S31; same text.'}
+  - {id: S30, url: 'https://weatherapi.com/', tier: A, essential: false, in_snapshot: true, categories: [pricing, endpoints], facts: 'Free key 100,000 calls a month, commercial use allowed; weather for up to 50 locations in one POST request, for current, forecast and history; any endpoint also as .xml; webhooks Pro+ 5, Business 20, High Volume and Enterprise 50.'}
+  - {id: S33, url: 'https://weatherapi.com/docs/getting-started', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: 'The Free plan includes 100,000 calls a month.'}
+  - {id: S23, url: 'https://weatherapi.com/docs/realtime-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'current.json (all plans per S01).'}
+  - {id: S20, url: 'https://weatherapi.com/docs/forecast-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'forecast.json, up to 14 days depending on the plan.'}
+  - {id: S21, url: 'https://weatherapi.com/docs/history-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'history.json, dates since 1 January 2010 depending on the plan; Enterprise extras (pollen, air quality, solar, radar and lightning history).'}
+  - {id: S29, url: 'https://weatherapi.com/docs/future-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'future.json, a date 14 to 300 days ahead.'}
+  - {id: S35, url: 'https://weatherapi.com/docs/marine-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'marine.json, up to 7 days depending on the plan; tides and water temperature Pro+.'}
+  - {id: S26, url: 'https://weatherapi.com/docs/alerts-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'alerts.json.'}
+  - {id: S27, url: 'https://weatherapi.com/docs/astronomy-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'astronomy.json.'}
+  - {id: S36, url: 'https://weatherapi.com/docs/search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'search.json.'}
+  - {id: S34, url: 'https://weatherapi.com/docs/ip-lookup-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'ip.json.'}
+  - {id: S18, url: 'https://weatherapi.com/docs/time-zone-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'timezone.json.'}
+  - {id: S17, url: 'https://weatherapi.com/docs/sports-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'sports.json.'}
+  # ---- Tier B ----
+  - {id: S14, url: 'https://weatherapi.com/docs/history-export', tier: B, essential: false, in_snapshot: true, categories: [quotas], facts: 'Tier B although it states a monthly allowance: the export is a dashboard operation, not an API method. Bulk history export, Enterprise on request; up to 500 locations per export; up to 2,000,000 location-days a month per account.'}
+  - {id: S15, url: 'https://weatherapi.com/docs/request-parameters', tier: B, essential: false, in_snapshot: true, categories: [request_limits], facts: 'end_dt at most 30 days after dt (Pro+ and above); tp=15 (15-minute data) Enterprise only; et0 Business and Enterprise.'}
+  - {id: S43, url: 'https://weatherapi.com/docs/weather-maps', tier: B, essential: false, in_snapshot: true, categories: [endpoints], facts: 'Weather map tiles free with no API key (S31: map tiles do not count as API calls).'}
+  - {id: S39, url: 'https://weatherapi.com/discounts', tier: B, essential: false, in_snapshot: true, categories: [pricing], facts: 'Discounts for startups, education and non-profits on Starter, Pro+ and Business (not High Volume or Enterprise); USD 25 referral credit, up to 12 referrals a year.'}
+excluded:
+  - {id: S03, reason: 'llms.txt (copy for agents)'}
+  - {id: S04, reason: 'no capacity fact'}
+  - {id: S19, reason: 'blog post'}
+  - {id: S22, reason: 'legal terms (its rate-limit clause mentions "overage charges (for applicable plans)", see notes)'}
+  - {id: S24, reason: 'app login page'}
+  - {id: S25, reason: 'spec file for agents (openapi.json)'}
+  - {id: S32, reason: 'response fields by plan, no capacity fact'}
+  - {id: S37, reason: 'blog post'}
+  - {id: S40, reason: 'no capacity fact'}
+  - {id: S41, reason: 'response fields by plan, no capacity fact'}
+  - {id: S42, reason: 'no capacity fact'}
+  - {id: S44, reason: 'app login page'}
+  - {id: S45, reason: 'blog post'}
+  - {id: S46, reason: 'blog post'}
+  - {id: S47, reason: 'HTTP 404 (not downloaded)'}
+  - {id: S48, reason: 'interactive API Explorer; its plan notes repeat S09 and S12'}
+  - {id: S49, reason: 'blog post'}
+  - {id: S50, reason: 'blog post'}
+  - {id: S51, reason: 'blog post'}
+  - {id: S52, reason: 'blog post'}
+  - {id: S53, reason: 'interactive API Explorer (same page as S48)'}
+  - {id: S54, reason: 'no capacity fact'}
+  - {id: S55, reason: 'blog post'}
+  - {id: S56, reason: 'no capacity fact'}
+  - {id: S58, reason: 'sign-up form (the trial is also on S02)'}
+  - {id: S59, reason: 'blog post'}
+  - {id: S60, reason: 'no capacity fact'}
+  - {id: S61, reason: 'no capacity fact'}
+  - {id: S62, reason: 'no capacity fact'}
+  - {id: S63, reason: 'HTTP 404 (not downloaded)'}
+  - {id: S64, reason: 'blog post'}
+conflicts:
+  - 'Methods that accept bulk - all methods except Search API (S05) versus current, forecast and history (S30, S31). The bulk alias is written only on current.json, forecast.json and history.json, where both agree.'
+  - 'Bulk maximum - up to 50 locations (S01, S05, S30, S31) versus below 50 (S08, error 9001).'
+notes:
+  - 'ChatGPT review of 2026-12-14 applied: price period left out on Free and Enterprise; et0 history conflict; request limits, marine days, discounts, webhooks of High Volume and Retry-After in extensions; S10 and S57 essential; S58 excluded. XML paths, the bulk and route minimum of 1, per-value comments and the conflicts key were kept (reasons in the triage).'
+  - 'Overage - the pricing page says "No overage charges" (S02); the legal terms (S22, excluded) say exceeding the allocation may result in "overage charges (for applicable plans)". The pricing page is kept.'
+  - 'Recall of each S1 run (RQ1a, development) against the essential pages (10) - 9, 10, 10; tier A (29) - 28, 29, 28 (after the review: S10 and S57 essential).'

@@ -1,0 +1,349 @@
+# Reference Datasheet of WeatherAPI.com (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-14). WeatherAPI.com is a DEVELOPMENT API of the weather domain (set of
+#   2026-12-14): it is used to tune the multi-domain version, so D13 does not bind it; errors found later
+#   are corrected with a dated note.
+# Sources: the pages of evaluation/references/weatherapi/sources.yaml (pool 2026-12-14c). Rule of 2026-12-13
+#   (README): the reference states what a user sees in a browser. Page ids as [Sxx].
+# Scope: Weather API v1 (base URL http://api.weatherapi.com/v1 [S06]); paths as the docs write the API
+#   method, without the leading slash (current.json). Map tiles of radar, satellite, lightning and the free
+#   weather maps are not counted as calls [S07][S16][S43], so they are not endpoints (C1). The bulk history
+#   export is ordered from the dashboard, not through an API method [S14]: extensions. USD.
+# Plans: Free, Starter, Pro+, Business, High Volume and Enterprise [S02]. High Volume is a plan of its own
+#   (own section, own requests-per-second limit [S02][S08]) sold in 14 sizes; the smallest size (20 million
+#   calls, USD 95) is the plan, the other sizes go to extensions (rule: chosen volumes go to extensions).
+# Unit: calls ("1 API Call/Request is a request made to our API server" [S02]); every request is 1 call
+#   except bulk requests and route.json, which count 1 call per location or sampled point [S05][S11].
+# C2: no page states the total calls of one bulk or route request (only the item limits, 50 locations and
+#   60 points, and the cost per item), so both have max null; every other method has min 1 max 1.
+# Bulk: Pro+ and above [S01][S02][S05]; written as an alias of current.json, forecast.json and
+#   history.json only, the methods on which S05 and S30/S31 agree (conflicts).
+# No overage: over the monthly calls the API stops until the reset; top-ups are bought, price not stated
+#   [S02] (extensions). Window: reset at midnight UTC on the 1st of the month [S02]; ACM2YAML 0.3 has no
+#   calendar-month value, so no window_type (as Tavily).
+# Formats: every method is also served as .xml with the same counting ("/current.json or /current.xml" [S06];
+#   "Swap .json for .xml on any endpoint" [S30]); the .xml variant is the same method in another response
+#   format, so the endpoints list the .json path only and the rule goes to extensions.
+# Price period: left out for Free ("$0forever") and Enterprise ("Custom"), which state none [S02].
+# Rates: requests per second per account, shared by all its keys [S02][S08]; Enterprise "as agreed", so no
+#   rate for it (extensions).
+
+associated_saas: WeatherAPI.com
+type: api_first            # not scored (D11)
+url: https://www.weatherapi.com/pricing.aspx
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units:
+  - calls
+  - requests
+
+capacity:
+  quota_calls_free:
+    value: 100000                                # [S02] "100,000 calls a month"; [S33][S30]
+    unit: calls
+    period: {value: 1, unit: MONTH}                 # [S02] "calls a month"
+  quota_calls_starter:
+    value: 3000000                               # [S02] "3 million calls a month"
+    unit: calls
+    period: {value: 1, unit: MONTH}                 # [S02] "calls a month"
+  quota_calls_pro_plus:
+    value: 5000000                               # [S02] "5 million calls a month"
+    unit: calls
+    period: {value: 1, unit: MONTH}                 # [S02] "calls a month"
+  quota_calls_business:
+    value: 10000000                              # [S02] "10 million calls a month"
+    unit: calls
+    period: {value: 1, unit: MONTH}                 # [S02] "calls a month"
+  quota_calls_high_volume:
+    value: 20000000                              # [S02] High Volume table, "20 million"
+    unit: calls
+    period: {value: 1, unit: MONTH}                 # [S02] "calls a month"
+  quota_calls_enterprise:
+    value: custom                                # [S02] "Volume to suit you"; "Custom"
+    unit: calls
+    period: {value: 1, unit: MONTH}                 # [S02] "calls a month"
+
+max_power:
+  rate_requests_free:        {value: 10,  unit: requests, period: {value: 1, unit: SECOND}}   # [S02][S08] per account
+  rate_requests_starter:     {value: 20,  unit: requests, period: {value: 1, unit: SECOND}}   # [S02][S08] per account
+  rate_requests_pro_plus:    {value: 50,  unit: requests, period: {value: 1, unit: SECOND}}   # [S02][S08] per account
+  rate_requests_business:    {value: 100, unit: requests, period: {value: 1, unit: SECOND}}   # [S02][S08] per account
+  rate_requests_high_volume: {value: 200, unit: requests, period: {value: 1, unit: SECOND}}   # [S02][S08] per account
+
+plans:
+  free:
+    price: 0.0                                     # [S02] "$0forever"
+    quota: quota_calls_free
+    rate: rate_requests_free
+    endpoints:
+      current.json:        {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S23, S01]
+      forecast.json:       {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S20, S01]
+      history.json:        {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S21, S01]
+      alerts.json:         {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S26, S01]
+      marine.json:         {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S35, S01]
+      astronomy.json:      {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S27, S01]
+      search.json:         {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S36, S01]
+      ip.json:             {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S34, S01]
+      timezone.json:       {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S18, S01]
+      sports.json:         {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S17, S01]
+
+  starter:
+    price: 7.0                                     # [S02] "$7/month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_calls_starter
+    rate: rate_requests_starter
+    endpoints:
+      current.json:        {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S23, S01]
+      forecast.json:       {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S20, S01]
+      history.json:        {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S21, S01]
+      alerts.json:         {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S26, S01]
+      marine.json:         {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S35, S01]
+      astronomy.json:      {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S27, S01]
+      search.json:         {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S36, S01]
+      ip.json:             {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S34, S01]
+      timezone.json:       {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S18, S01]
+      sports.json:         {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S17, S01]
+      minutely.json:       {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S57, S01]
+
+  pro_plus:
+    price: 25.0                                    # [S02] "$25/month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_calls_pro_plus
+    rate: rate_requests_pro_plus
+    endpoints:
+      current.json:        # [S23, S01]
+        quota: quota_calls_pro_plus
+        workload: {unit: calls, min: 1, max: 1}
+        bulk:                         # POST with q=bulk [S05][S31]
+          quota: quota_calls_pro_plus
+          workload: {unit: calls, min: 1, max: null, description: "each location sent counts as 1 call [S05]; up to 50 locations [S01][S05], below 50 [S08]; total per request not stated (C2)"}
+      forecast.json:       # [S20, S01]
+        quota: quota_calls_pro_plus
+        workload: {unit: calls, min: 1, max: 1}
+        bulk:                         # POST with q=bulk [S05][S31]
+          quota: quota_calls_pro_plus
+          workload: {unit: calls, min: 1, max: null, description: "each location sent counts as 1 call [S05]; up to 50 locations [S01][S05], below 50 [S08]; total per request not stated (C2)"}
+      history.json:        # [S21, S01]
+        quota: quota_calls_pro_plus
+        workload: {unit: calls, min: 1, max: 1}
+        bulk:                         # POST with q=bulk [S05][S31]
+          quota: quota_calls_pro_plus
+          workload: {unit: calls, min: 1, max: null, description: "each location sent counts as 1 call [S05]; up to 50 locations [S01][S05], below 50 [S08]; total per request not stated (C2)"}
+      alerts.json:         {quota: quota_calls_pro_plus, workload: {unit: calls, min: 1, max: 1}}   # [S26, S01]
+      marine.json:         {quota: quota_calls_pro_plus, workload: {unit: calls, min: 1, max: 1}}   # [S35, S01]
+      astronomy.json:      {quota: quota_calls_pro_plus, workload: {unit: calls, min: 1, max: 1}}   # [S27, S01]
+      search.json:         {quota: quota_calls_pro_plus, workload: {unit: calls, min: 1, max: 1}}   # [S36, S01]
+      ip.json:             {quota: quota_calls_pro_plus, workload: {unit: calls, min: 1, max: 1}}   # [S34, S01]
+      timezone.json:       {quota: quota_calls_pro_plus, workload: {unit: calls, min: 1, max: 1}}   # [S18, S01]
+      sports.json:         {quota: quota_calls_pro_plus, workload: {unit: calls, min: 1, max: 1}}   # [S17, S01]
+      minutely.json:       {quota: quota_calls_pro_plus, workload: {unit: calls, min: 1, max: 1}}   # [S57, S01]
+      future.json:         {quota: quota_calls_pro_plus, workload: {unit: calls, min: 1, max: 1}}   # [S29, S01]
+      radar.json:          {quota: quota_calls_pro_plus, workload: {unit: calls, min: 1, max: 1}}   # [S07, S01]
+      satellite.json:      {quota: quota_calls_pro_plus, workload: {unit: calls, min: 1, max: 1}}   # [S16, S01]
+      lightning.json:      {quota: quota_calls_pro_plus, workload: {unit: calls, min: 1, max: 1}}   # [S16, S01]
+      route.json:          # [S11, S01]
+        quota: quota_calls_pro_plus
+        workload: {unit: calls, min: 1, max: null, description: "each sampled point counts as one call, up to 60 points a request [S11]; total per request not stated (C2)"}
+
+  business:
+    price: 65.0                                    # [S02] "$65/month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_calls_business
+    rate: rate_requests_business
+    endpoints:
+      current.json:        # [S23, S01]
+        quota: quota_calls_business
+        workload: {unit: calls, min: 1, max: 1}
+        bulk:                         # POST with q=bulk [S05][S31]
+          quota: quota_calls_business
+          workload: {unit: calls, min: 1, max: null, description: "each location sent counts as 1 call [S05]; up to 50 locations [S01][S05], below 50 [S08]; total per request not stated (C2)"}
+      forecast.json:       # [S20, S01]
+        quota: quota_calls_business
+        workload: {unit: calls, min: 1, max: 1}
+        bulk:                         # POST with q=bulk [S05][S31]
+          quota: quota_calls_business
+          workload: {unit: calls, min: 1, max: null, description: "each location sent counts as 1 call [S05]; up to 50 locations [S01][S05], below 50 [S08]; total per request not stated (C2)"}
+      history.json:        # [S21, S01]
+        quota: quota_calls_business
+        workload: {unit: calls, min: 1, max: 1}
+        bulk:                         # POST with q=bulk [S05][S31]
+          quota: quota_calls_business
+          workload: {unit: calls, min: 1, max: null, description: "each location sent counts as 1 call [S05]; up to 50 locations [S01][S05], below 50 [S08]; total per request not stated (C2)"}
+      alerts.json:         {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S26, S01]
+      marine.json:         {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S35, S01]
+      astronomy.json:      {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S27, S01]
+      search.json:         {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S36, S01]
+      ip.json:             {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S34, S01]
+      timezone.json:       {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S18, S01]
+      sports.json:         {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S17, S01]
+      minutely.json:       {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S57, S01]
+      future.json:         {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S29, S01]
+      radar.json:          {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S07, S01]
+      satellite.json:      {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S16, S01]
+      lightning.json:      {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S16, S01]
+      route.json:          # [S11, S01]
+        quota: quota_calls_business
+        workload: {unit: calls, min: 1, max: null, description: "each sampled point counts as one call, up to 60 points a request [S11]; total per request not stated (C2)"}
+      models.json:         {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S10, S01]
+      solar.json:          {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S12, S01]
+      agriculture.json:    {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S09, S01]
+      climate.json:        {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S28, S01]
+      degreedays.json:     {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S28, S01]
+
+  high_volume:
+    price: 95.0                                    # [S02] "20 million | $95 per month" (smallest size; the rest in extensions)
+    period: {value: 1, unit: MONTH}
+    quota: quota_calls_high_volume
+    rate: rate_requests_high_volume
+    endpoints:
+      current.json:        # [S23, S01]
+        quota: quota_calls_high_volume
+        workload: {unit: calls, min: 1, max: 1}
+        bulk:                         # POST with q=bulk [S05][S31]
+          quota: quota_calls_high_volume
+          workload: {unit: calls, min: 1, max: null, description: "each location sent counts as 1 call [S05]; up to 50 locations [S01][S05], below 50 [S08]; total per request not stated (C2)"}
+      forecast.json:       # [S20, S01]
+        quota: quota_calls_high_volume
+        workload: {unit: calls, min: 1, max: 1}
+        bulk:                         # POST with q=bulk [S05][S31]
+          quota: quota_calls_high_volume
+          workload: {unit: calls, min: 1, max: null, description: "each location sent counts as 1 call [S05]; up to 50 locations [S01][S05], below 50 [S08]; total per request not stated (C2)"}
+      history.json:        # [S21, S01]
+        quota: quota_calls_high_volume
+        workload: {unit: calls, min: 1, max: 1}
+        bulk:                         # POST with q=bulk [S05][S31]
+          quota: quota_calls_high_volume
+          workload: {unit: calls, min: 1, max: null, description: "each location sent counts as 1 call [S05]; up to 50 locations [S01][S05], below 50 [S08]; total per request not stated (C2)"}
+      alerts.json:         {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S26, S01]
+      marine.json:         {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S35, S01]
+      astronomy.json:      {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S27, S01]
+      search.json:         {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S36, S01]
+      ip.json:             {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S34, S01]
+      timezone.json:       {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S18, S01]
+      sports.json:         {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S17, S01]
+      minutely.json:       {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S57, S01]
+      future.json:         {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S29, S01]
+      radar.json:          {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S07, S01]
+      satellite.json:      {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S16, S01]
+      lightning.json:      {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S16, S01]
+      route.json:          # [S11, S01]
+        quota: quota_calls_high_volume
+        workload: {unit: calls, min: 1, max: null, description: "each sampled point counts as one call, up to 60 points a request [S11]; total per request not stated (C2)"}
+      models.json:         {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S10, S01]
+      solar.json:          {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S12, S01]
+      agriculture.json:    {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S09, S01]
+      climate.json:        {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S28, S01]
+      degreedays.json:     {quota: quota_calls_high_volume, workload: {unit: calls, min: 1, max: 1}}   # [S28, S01]
+
+  enterprise:
+    price: custom                                  # [S02] "Custom"
+    quota: quota_calls_enterprise
+    endpoints:
+      current.json:        # [S23, S01]
+        quota: quota_calls_enterprise
+        workload: {unit: calls, min: 1, max: 1}
+        bulk:                         # POST with q=bulk [S05][S31]
+          quota: quota_calls_enterprise
+          workload: {unit: calls, min: 1, max: null, description: "each location sent counts as 1 call [S05]; up to 50 locations [S01][S05], below 50 [S08]; total per request not stated (C2)"}
+      forecast.json:       # [S20, S01]
+        quota: quota_calls_enterprise
+        workload: {unit: calls, min: 1, max: 1}
+        bulk:                         # POST with q=bulk [S05][S31]
+          quota: quota_calls_enterprise
+          workload: {unit: calls, min: 1, max: null, description: "each location sent counts as 1 call [S05]; up to 50 locations [S01][S05], below 50 [S08]; total per request not stated (C2)"}
+      history.json:        # [S21, S01]
+        quota: quota_calls_enterprise
+        workload: {unit: calls, min: 1, max: 1}
+        bulk:                         # POST with q=bulk [S05][S31]
+          quota: quota_calls_enterprise
+          workload: {unit: calls, min: 1, max: null, description: "each location sent counts as 1 call [S05]; up to 50 locations [S01][S05], below 50 [S08]; total per request not stated (C2)"}
+      alerts.json:         {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S26, S01]
+      marine.json:         {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S35, S01]
+      astronomy.json:      {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S27, S01]
+      search.json:         {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S36, S01]
+      ip.json:             {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S34, S01]
+      timezone.json:       {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S18, S01]
+      sports.json:         {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S17, S01]
+      minutely.json:       {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S57, S01]
+      future.json:         {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S29, S01]
+      radar.json:          {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S07, S01]
+      satellite.json:      {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S16, S01]
+      lightning.json:      {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S16, S01]
+      route.json:          # [S11, S01]
+        quota: quota_calls_enterprise
+        workload: {unit: calls, min: 1, max: null, description: "each sampled point counts as one call, up to 60 points a request [S11]; total per request not stated (C2)"}
+      models.json:         {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S10, S01]
+      solar.json:          {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S12, S01]
+      agriculture.json:    {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S09, S01]
+      climate.json:        {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S28, S01]
+      degreedays.json:     {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S28, S01]
+
+conflicts:
+  - field: API methods that accept a bulk request
+    values:
+      - {value: "all the API methods except Search API", source: S05}
+      - {value: "current, forecast and history", source: [S30, S31]}
+  - field: largest bulk request
+    values:
+      - {value: "up to 50 locations", source: [S01, S05, S30, S31]}
+      - {value: "below 50 locations", source: S08}
+  - field: plans with evapotranspiration in history.json
+    values:
+      - {value: "Business and Enterprise (et0 parameter, Forecast and History API)", source: S15}
+      - {value: "Enterprise (history et0 field; evapotranspiration history Enterprise only)", source: [S21, S02]}
+
+extensions:
+  rules:
+    - {rule: "1 API call is one request to the API server", source: S02}
+    - {rule: "over the monthly calls the API stops returning data until the quota resets at midnight UTC on the 1st of the month; no overage charges", source: S02}
+    - {rule: "a request over the requests-per-second limit gets HTTP 429 (code 2012, Retry-After of 1 second) and is not counted against the monthly calls", source: [S02, S08]}
+    - {rule: "the requests-per-second limit is per account and shared by all its API keys; X-RateLimit-Limit and X-RateLimit-Remaining headers on every response", source: S02}
+    - {rule: "a method not included in the plan returns error 2009", source: [S08, S01]}
+    - {rule: "radar, satellite and lightning map tiles do not count as calls; free within fair use, a daily tile limit per account may be set (HTTP 429)", source: [S07, S16]}
+    - {rule: "weather map tiles need no API key and are free", source: [S43, S01]}
+    - {rule: "route.json: the points parameter (the rest of the route after q) takes up to 2,000 points; up to 60 sampled points a request", source: S11}
+    - {rule: "every method is also served as .xml (same method, other response format)", source: [S06, S30]}
+  request_limits:
+    history_range: {rule: "end_dt (and unixend_dt) at most 30 days after dt; Pro+ and above", source: S15}
+    forecast_days: {rule: "forecast.json up to 14 days, depending on the plan", source: S20}
+    degreedays_range: {rule: "end_dt at most 366 days after dt, up to yesterday", source: [S28, S08]}
+    models_days: {rule: "days 1 to 10", source: S10}
+    solar_days: {rule: "days 1 to 14", source: S12}
+    agriculture_days: {rule: "days 1 to 14", source: S09}
+    future_range: {rule: "a date 14 to 300 days ahead; 365 on Enterprise", source: [S29, S02, S31]}
+  rate_limits:
+    enterprise: {rule: "requests per second as agreed in the contract", source: [S02, S08]}
+  key_limits:
+    monthly_call_cap_per_key: {rule: "a monthly call cap can be set for each key on the dashboard (error 2011)", source: S08}
+  billing:
+    reset: {rule: "midnight UTC on the 1st of the month", source: S02}
+    yearly: {discount: "about 10%", rule: "yearly billing on paid plans (not Free); Business and High Volume can pay yearly by invoice", source: S02}
+    top_ups: {rule: "extra calls bought from the dashboard: manual on Free; manual or automatic on Starter, Pro+ and Business (table), custom on Enterprise; automatic on paid plans (FAQ: automatic buys a pack on the saved card when calls run low, up to the packs a month chosen); price not stated", source: S02}
+    high_volume_sizes:                                 # calls per month and monthly price [S02]
+      - {calls: 20000000,  price: 95.00}
+      - {calls: 30000000,  price: 115.00}
+      - {calls: 40000000,  price: 145.00}
+      - {calls: 50000000,  price: 175.00}
+      - {calls: 70000000,  price: 200.00}
+      - {calls: 100000000, price: 275.00}
+      - {calls: 150000000, price: 400.00}
+      - {calls: 200000000, price: 525.00}
+      - {calls: 250000000, price: 650.00}
+      - {calls: 300000000, price: 775.00}
+      - {calls: 350000000, price: 900.00}
+      - {calls: 400000000, price: 1025.00}
+      - {calls: 450000000, price: 1150.00}
+      - {calls: 500000000, price: 1275.00}
+    above_high_volume: {rule: "more than 500 million calls, an SLA or Enterprise features: contact us", source: S02}
+    discounts: {startups: "30% off for 12 months", education: "50% off for 3 months", non_profits: "50% off for 3 months", rule: "one discount per account; Starter, Pro+ and Business paid by card or invoice, not High Volume or Enterprise; not combinable; USD 25 referral credit per paying referral, up to 12 a year", source: [S39, S02]}
+  trial: {rule: "every new account gets 7 days of the Business plan, then moves to Free unless a plan is chosen; no card", source: [S02, S58]}
+  bulk_history_export: {plan: enterprise, rule: "added on request (contact us); ordered from the dashboard; up to 500 locations per export; up to 2,000,000 location-days a month per account", source: S14}
+  plan_features:
+    webhooks: {pro_plus: 5, business: 20, high_volume: 50, enterprise: 50, source: [S02, S30]}
+    marine_forecast_days: {free: 1, starter: 3, pro_plus: 5, business: 7, enterprise: 7, source: S02}
+    team_members: {free: 1, starter: 3, pro_plus: 10, business: 25, enterprise: custom, source: S02}
+    forecast_days: {free: 3, starter: 7, pro_plus: "300 days ahead", business: "300 days ahead", enterprise: "365 days ahead", source: S02}
+    history: {free: "past day", starter: "past 7 days", pro_plus: "past 365 days", business: "since 1 Jan 2010", enterprise: "since 1 Jan 2010", source: S02}
+    commercial_use: {rule: "allowed on every plan, Free included", source: [S02, S30]}
+
