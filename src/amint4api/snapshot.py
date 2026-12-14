@@ -19,6 +19,7 @@ from markdownify import markdownify
 
 from .config import EVALUATION_DIR
 from .crawl import fetch
+from .urls import with_www
 
 REMOVE_TAGS = ["script", "style", "noscript", "svg", "iframe", "form", "button", "nav", "footer",
                "header", "aside"]
@@ -62,9 +63,16 @@ def clean_html(html: str) -> str:
 
 
 def _page(src: dict, out_dir: Path) -> dict:
-    status, html = fetch(src["url"])
+    url = src["url"]
+    status, html = fetch(url)
+    if (status != 200 or not html) and (alt := with_www(url)):     # D21: bare host refused
+        alt_status, alt_html = fetch(alt)
+        if alt_status == 200 and alt_html:
+            url, status, html = alt, alt_status, alt_html
     entry = {"id": src["id"], "url": src["url"], "status": status,
              "fetched_utc": datetime.now(timezone.utc).isoformat()}
+    if url != src["url"]:
+        entry["fetched_url"] = url
     if status != 200 or not html:
         entry["error"] = f"HTTP {status}"
         return entry
@@ -148,8 +156,9 @@ def render_pages(pages: list[dict], out_dir: Path) -> None:
         page = ctx.new_page()
         for entry in pages:
             status = None
+            target = entry.get("fetched_url") or ("error" in entry and with_www(entry["url"])) or entry["url"]  # D21
             try:
-                resp = page.goto(entry["url"], wait_until="load", timeout=RENDER_TIMEOUT_MS)
+                resp = page.goto(target, wait_until="load", timeout=RENDER_TIMEOUT_MS)
                 status = resp.status if resp else None
             except PlaywrightTimeout:
                 pass                           # keep what has loaded so far

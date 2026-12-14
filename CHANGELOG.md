@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.0.dev0] - unreleased
+
+Development of the multi-domain version (email, web search, weather; geocoding held out).
+
+- S2: a page whose bare host (example.com) fails is fetched and rendered again on www.example.com;
+  the page records `fetched_url` (D21).
+
 ## [2.1.0] - 2026-12-10
 
 Orchestration only: S1 to S6 extract and write exactly as in 2.0.1. Used for the evaluation APIs.

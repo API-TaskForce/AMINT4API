@@ -47,7 +47,14 @@ def test_apis_yaml_domains_follow_the_rule():
     from amint4api.config import EVALUATION_DIR
     apis = yaml.safe_load((EVALUATION_DIR / "apis.yaml").read_text(encoding="utf-8"))["apis"]
     assert {a["split"] for a in apis} <= {"development", "evaluation", "excluded"}
-    assert sum(a["split"] == "development" for a in apis) == 3      # set of 2026-12-13
+    assert sum(a["split"] == "development" for a in apis) == 9      # set of 2026-12-14: 3 email + 3 web search + 3 weather
     for a in apis:
         host = urlsplit(a["seed_url"]).hostname.removeprefix("www.")
         assert a["domains"] == [host], a["slug"]
+
+
+def test_with_www_only_for_bare_two_label_hosts():
+    from amint4api.urls import with_www
+    assert with_www("https://example.com/a?b=1") == "https://www.example.com/a?b=1"
+    assert with_www("https://www.example.com/a") is None
+    assert with_www("https://docs.example.com/a") is None

@@ -99,3 +99,15 @@ def test_a_header_inside_the_content_is_kept():
     md = clean_html(html)
     assert "Add a key" in md and "5 requests per minute" in md
     assert "Site menu" not in md and "Site footer" not in md
+
+
+def test_a_bare_host_that_fails_is_fetched_again_with_www(tmp_path, monkeypatch):
+    def fake(url, timeout=20.0):
+        return (200, HTML) if url.startswith("https://www.x.com/") else (404, "")
+    monkeypatch.setattr(snap, "fetch", fake)
+    sm = {"sources": [{"id": "S01", "url": "https://x.com/ok"}, {"id": "S02", "url": "https://docs.x.com/ok"}]}
+    out, index = snap.snapshot(sm, "x", date="2026-12-14", base=tmp_path, render=False)
+    first, second = index["pages"]
+    assert first["status"] == 200 and first["url"] == "https://x.com/ok"
+    assert first["fetched_url"] == "https://www.x.com/ok"
+    assert "error" in second and "fetched_url" not in second      # subdomains are not changed

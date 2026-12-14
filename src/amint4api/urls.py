@@ -33,6 +33,18 @@ def normalize_url(url: str) -> str:
     return urlunsplit(("https", host, path, urlencode(sorted(query)), ""))
 
 
+def with_www(url: str) -> str | None:
+    """The same URL on www.<host> when the host is a bare two-label name (example.com), else None.
+
+    normalize_url drops "www." to compare URLs, so S1 hands S2 the bare host; some sites serve
+    their pages only under www (D21)."""
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    if host.startswith("www.") or host.count(".") != 1:
+        return None
+    return urlunsplit(parts._replace(netloc="www." + parts.netloc))
+
+
 def on_domains(url: str, domains: list[str]) -> bool:
     """True if the URL's host is one of the domains or a subdomain of one."""
     host = urlsplit(normalize_url(url)).hostname or ""
