@@ -1,0 +1,225 @@
+# Independent exploration of Lettermint (decision D12), done before any pipeline run on this API.
+# Lettermint is an evaluation API; pipeline frozen at v2.3.0. No S1 run, pool, snapshot or pipeline
+# output exists for this API at the time of writing. Its URLs join the S1 runs in the pool
+# (`python -m amint4api.cli pool lettermint`). Tier and essential are a first judgement, to be
+# confirmed in sources.yaml. Lesson from AhaSend applied: facts were read as the rendered page shows
+# them (or as text of the HTML served without JavaScript, checked against the rendered page), not
+# from Markdown copies for agents, which are listed as pages of their own.
+api: lettermint
+checked: 2026-12-14
+built_by: Claude (Claude in Chrome), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as AhaSend, including the clarification of 2026-12-13)
+coverage:
+  pricing_page: >
+    https://lettermint.co/pricing rendered in Chrome (volume slider moved through its 8 positions,
+    plan cards, comparison table with its icons, the tooltips of the table rows, add-on, FAQ) and its
+    HTML fetched without JavaScript (they differ, see pricing_page_variants). The Markdown copy
+    https://lettermint.co/pricing.md (linked from /llms.txt) was also read.
+  help_center: >
+    40 knowledge-base articles (lettermint.co/knowledge-base/...), all fetched and screened with a
+    numeric/limit pattern; the account, product and test-address articles were read.
+  developer_docs: >
+    114 pages listed in https://lettermint.co/docs/sitemap.xml, all fetched (HTML without JavaScript,
+    main content) and screened with a numeric/limit pattern after removing lines repeated on more than
+    four pages; 54 matched, about 25 read in full, the key ones also rendered in Chrome.
+  marketing_site: >
+    197 English URLs in https://lettermint.co/sitemap/en.xml; the blog (11), changelog (56), roadmap
+    (39) and comparison pages (15) were excluded by path before fetching; the other 76 were fetched and
+    screened. 636 translated URLs (nl, de, fr, es sitemaps) excluded. Capacity facts beyond repeated
+    boilerplate ("300 emails per month free", "from EUR 10 for 10,000 emails") are on /pricing,
+    /pricing.md, the /features and /for pages listed below, and /terms-of-service section 12.
+  path_check: >
+    S2 limitation seen on AhaSend (paths only in the rendered HTML) checked here: the Sending API
+    reference (/docs/api-reference/sending/send) shows /v1/send and /v1/send/batch both rendered and in
+    the text of the HTML served without JavaScript, so the paths should reach the snapshot [Probable].
+  note: >
+    Every page was read through Chrome (page context), because the device shell has no network to
+    lettermint.co. Plan prices on the cards are drawn by an animated number component; the values
+    below were read from the page's live summary ("10.000 emails per month. Starter: EUR 10 ...") and
+    checked on screen.
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One product with one plan ladder: Free (300 emails/month, hard monthly limit, no overage), Starter,
+    Growth and Pro (each sold in 8 volume sizes from 10,000 to 1,500,000 emails/month, with overage per
+    1,000 that depends on plan and size), custom above 1.5M. Transactional, broadcast and inbound email
+    share one monthly volume ("Transactional, Broadcast and Inbound emails combined"), so broadcast and
+    inbound are not separate products. Add-on - dedicated IP EUR 50/month, Pro only, from 300,000
+    emails/month; BYOIP for enterprise. Spend limits (overage cap) on paid plans.
+pricing_page_variants: >
+  The HTML served without JavaScript (what an unrendered S2 downloads, and probably what the rendered
+  S2 keeps, since the slider is not moved) holds the default state - volume 10,000; Starter EUR 10,
+  Growth EUR 13, Pro EUR 15 per month; extra emails EUR 1.50, 1.15 and 1.10 per 1,000; Free 300
+  emails/month; the comparison table, tooltips and FAQ. The other volume sizes are not in the HTML (not
+  even in its scripts) and only appear when the slider is moved. Read on 2026-12-14 (per month, Starter
+  / Growth / Pro, and extra per 1,000) - 10K 10 / 13 / 15, extra 1.50 / 1.15 / 1.10; 50K 40 / 45 / 55,
+  1.50 / 1.15 / 1.10; 125K 85 / 100 / 110, 1.30 / 1.05 / 0.95; 300K 175 / 200 / 215, 1.20 / 0.95 /
+  0.90; 500K 270 / 320 / 340, 1.15 / 0.90 / 0.85; 750K 420 / 520 / 540, 1.10 / 0.85 / 0.70; 1M 500 /
+  600 / 620, 1.10 / 0.85 / 0.65; 1.5M 700 / 720 / 740, 1.10 / 0.85 / 0.60. Above 1.5M "Contact us for a
+  custom plan". The comparison-table header prices follow the slider. /pricing.md states the same 25
+  rows as a text table. No monthly/annual switch on the page; /terms-of-service 12.6 mentions annual
+  subscriptions. Rule (2026-12-13): the reference takes the rendered page; slider-only values are facts
+  a user can see, and a known S2 limitation.
+scope: >
+  Lettermint email sending and receiving (Sending API, SMTP relay; transactional, broadcast and
+  inbound mail sharing one monthly volume) with its plans, volume sizes, overage and add-ons, and the
+  rate limits of the Sending API (none), the Team API and Sandbox mode.
+not_included_on_purpose: >
+  Plan features without a capacity figure (domains 1/5/30/unlimited, users, projects, tracking,
+  analytics, SSO, support levels, roles), retention (28 days, 0-365 on Pro), provisioning limits
+  (inbound rules 50 per route and 1,000 senders, tags 20 per email, header sizes, project and domain
+  counts), Team API query windows and page sizes (90 days, 200 rows), suppressions added per Team API
+  request (1,000; not a sold metric), scheduling window (30 seconds to 30 days) except as plan feature
+  note, idempotency key length and duration, DNS propagation, deliverability thresholds in the
+  acceptable-use policy, SDK guides (they repeat the batch limit of 500), referral programme,
+  Discord credit, the blog, changelog, roadmap, comparison pages and translations.
+
+urls:
+  # ---- Tier A ----
+  - url: https://lettermint.co/pricing
+    tier: A
+    essential: true
+    facts: >
+      Free EUR 0, 300 emails/month, monthly limit 300, daily limit none, no overage; Starter, Growth,
+      Pro with a volume slider of 8 sizes (10K to 1.5M) and their prices and extra-email rates (see
+      pricing_page_variants); paid plans - monthly limit "No limit", daily limit none, spend limits;
+      tooltip "Monthly emails included - Transactional, Broadcast and Inbound emails combined"; tooltip
+      "Spend limits - Set a monthly cap on your account; sending pauses when the cap is reached instead
+      of billing overage"; add-on dedicated IP EUR 50/mo, Pro only, from 300,000 emails per month
+      (tooltip); BYOIP Enterprise; FAQ - extra emails for a small fee above the monthly limit; sending
+      has no rate limits; batch endpoint up to 500 emails per API request; custom plans above 1.5
+      million; billing in euros; Free usable in production while within 300 emails.
+  - url: https://lettermint.co/docs/platform/teams/spend-limits
+    tier: A
+    essential: true
+    facts: >
+      Overage at a per-1,000 rate that varies by plan; Free fixed limit of 300 emails per month with no
+      overage option; spend limit options (unlimited, disable overages = EUR 0, custom cap in EUR); at
+      the limit new emails beyond the included amount are rejected; overage spending resets at the
+      start of each billing period; each unique outbound recipient accepted uses one unit, suppressed
+      and testing recipients none, a later bounce does not remove it; each inbound email accepted for a
+      valid route uses one unit; scheduled emails reserve capacity.
+  - url: https://lettermint.co/docs/platform/emails/limitations
+    tier: A
+    essential: true
+    facts: >
+      Maximum 50 recipients combined across to, cc and bcc per email (REST API, each email of a batch,
+      SMTP); batch endpoint up to 500 emails per request, each with up to 50 recipients; maximum email
+      size 50 MB; API request body at most 50 MB (single and batch), larger requests rejected with 413.
+  - url: https://lettermint.co/docs/api-reference/sending/send
+    tier: A
+    essential: true
+    facts: >
+      POST /v1/send (single email) and POST /v1/send/batch (up to 500 emails per request, same
+      parameters as single send); request body at most 50 MB; 429 among the documented responses. Paths
+      visible rendered and in the HTML text.
+  - url: https://lettermint.co/docs/platform/teams/team-api/reference
+    tier: A
+    essential: true
+    facts: >
+      Team API rate limits - read operations (GET) 300 requests per minute, write operations (POST,
+      PUT, DELETE) 60 requests per minute; special endpoints lower limits per minute - 3 for webhook
+      secret regeneration, 5 for project token rotation, DKIM changes and webhook tests, 10 for DNS
+      verification and webhook delivery retries, 20 for team invites; 429 with retry_after.
+  - url: https://lettermint.co/docs/platform/projects-and-routes/sandbox-mode
+    tier: A
+    essential: true
+    facts: >
+      Sandbox mode on Starter, Growth and Pro, not on Free; Sandbox messages do not use the email
+      quota; Sandbox accepts up to 100 recipients per team per minute (all projects of the team), 429
+      above it; up to 50 recipients per message; 50 MB.
+  - url: https://lettermint.co/terms-of-service
+    tier: A
+    essential: true
+    facts: >
+      12.3 - usage above the plan volume in a billing period is charged as overage at the published
+      rates; 12.4 - overages can be disabled or capped ("Budget Cap"); with overages disabled, sending
+      may be suspended for the rest of the billing period; 12.5 - payments in euros; 12.6 - monthly or
+      annual billing cycle chosen at subscription, monthly subscriptions billed in advance. The annual
+      cycle is stated only here (candidate - a legal page).
+  - url: https://lettermint.co/pricing.md
+    tier: A
+    essential: false
+    facts: >
+      Markdown copy of the pricing page for agents (linked from /llms.txt): table of the 25 plan sizes
+      with emails/month, price and overage per 1,000 (same values as the slider), Free 300 emails, custom
+      above 1.5M.
+  - url: https://lettermint.co/docs/guides/send-email-with-smtp
+    tier: A
+    essential: false
+    facts: >
+      SMTP sends use the same pipeline as the Sending API; send endpoints are not throttled by a fixed
+      per-minute rate limit, but plan quota, spend limits, verification and abuse controls apply.
+  - url: https://lettermint.co/docs/guides/send-email-with-smtp/response-codes
+    tier: A
+    essential: false
+    facts: >
+      550 when an email has more than 50 recipients; permanent 550 5.7.0 when the team reached its
+      monthly email limit or its overage spending limit; 451 when Sandbox exceeds 100 recipients per team
+      per minute; 552 above 50 MB.
+  - url: https://lettermint.co/features/inbound-emails
+    tier: A
+    essential: false
+    facts: Inbound emails count towards the monthly email volume, like transactional and broadcast; e.g. Starter 10,000 emails per month split between outbound and inbound.
+  - url: https://lettermint.co/features/broadcast-emails
+    tier: A
+    essential: false
+    facts: Newsletters and transactional emails run from one account and one monthly volume.
+  - url: https://lettermint.co/features/transactional-emails
+    tier: A
+    essential: false
+    facts: Dedicated IP available as an add-on on the Pro plan above 300,000 emails per month.
+  - url: https://lettermint.co/
+    tier: A
+    essential: false
+    facts: Paid plans share one monthly volume across transactional, broadcast and inbound email; Free 300 emails per month; Starter EUR 10, Growth EUR 13, Pro EUR 15 at 10,000 emails; extra EUR 1.50, 1.15, 1.10 per 1,000.
+  - url: https://lettermint.co/for/ecommerce
+    tier: A
+    essential: false
+    facts: No sending rate limits; batch endpoint up to 500 emails per API request; attachments up to 50 MB; dedicated IPs on Pro from 300,000 emails a month; above 1.5 million a custom plan can add BYOIP.
+  - url: https://lettermint.co/for/saas
+    tier: A
+    essential: false
+    facts: Sending endpoints have no rate limits; plan quota and spend limits still apply; one monthly volume for transactional, broadcast and inbound.
+  - url: https://lettermint.co/for/developers
+    tier: A
+    essential: false
+    facts: Free plan 300 emails per month; no rate limits (100 or 100,000 emails per hour).
+  - url: https://lettermint.co/llms.txt
+    tier: A
+    essential: false
+    facts: Free 300 emails/month; Starter EUR 10/mo, Growth EUR 13/mo, Pro EUR 15/mo; all paid plans include 10,000 emails per month (default size).
+
+  # ---- Tier B ----
+  - url: https://lettermint.co/docs/platform/emails/scheduling
+    tier: B
+    facts: Scheduled delivery on Growth and Pro only; scheduled emails reserve quota at acceptance, so a hard cap or spend limit is checked then; scheduled time 30 seconds to 30 days ahead.
+  - url: https://lettermint.co/docs/platform/emails/sending-test-emails
+    tier: B
+    facts: Emails to Lettermint test addresses do not count toward the monthly email quota.
+  - url: https://lettermint.co/knowledge-base/deliverability/test-emails-with-our-test-email-addresses-and-prevent-problems
+    tier: B
+    facts: Emails to the @testing.lettermint.co test addresses do not count toward the monthly usage (article updated 2025-09-01).
+  - url: https://lettermint.co/docs/platform/emails/resending
+    tier: B
+    facts: A resent email counts towards usage like any other send.
+  - url: https://lettermint.co/docs/platform/inbound-mail/attachments-and-raw-email
+    tier: B
+    facts: Inbound messages accepted up to 25 MB in total.
+  - url: https://lettermint.co/docs/platform/inbound-mail/introduction
+    tier: B
+    facts: A message larger than 25 MB is refused (inbound.rejected).
+  - url: https://lettermint.co/knowledge-base/account/verified-account-required-to-send-emails-this-is-why
+    tier: B
+    facts: Until the account is verified, emails can be sent only to the account owner's own address (team members); others are rejected.
+  - url: https://lettermint.co/promo-codes-and-discounts/startups
+    tier: B
+    facts: Startups (up to EUR 100,000 ARR) get six months of Starter, Growth or Pro with 10,000 emails a month free.
+  - url: https://lettermint.co/promo-codes-and-discounts/students
+    tier: B
+    facts: Students get six months of Starter, Growth or Pro with 10,000 emails a month free.
+
+conflicts_seen:   # recorded for the reference; not resolved here
+  - Billing cycle - the pricing page shows monthly prices only, while the terms (12.6) allow monthly or annual subscriptions.
+  - Recipients allowed before the account is verified - the knowledge-base article says only the owner's own address; the SMTP response codes say team members and Lettermint test addresses.
