@@ -1,0 +1,161 @@
+# Independent exploration of Emailit (decision D12), done before any pipeline run on this API.
+# Emailit is an evaluation API (email domain) since 2026-12-13; pipeline frozen at v2.4.0. No S1 run,
+# pool, snapshot or pipeline output exists for this API at the time of writing. Tier and essential are
+# a first judgement, to be confirmed in sources.yaml. Facts read as the rendered page shows them, or as
+# text of the HTML served without JavaScript (checked against the rendered page for /pricing/).
+api: emailit
+checked: 2026-12-14
+built_by: Claude (built-in browser of the Claude desktop app), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as AhaSend and Lettermint)
+coverage:
+  pricing_page: >
+    https://emailit.com/pricing/ rendered (Monthly / Yearly switch, both positions - Yearly is the
+    default state; plan cards; the cost estimator with its sliders at their default values; the
+    comparison table with its icons and SOON / PLANNED labels; add-ons; the FAQ, collapsed in <details>,
+    read from the DOM) and its HTML fetched without JavaScript (same content: both monthly and yearly
+    prices are page text). The Markdown copy (/pricing.md, per robots.txt) and /llms.txt exist (pages of
+    their own, not read as sources).
+  site: >
+    https://emailit.com/sitemap.xml is an index of sitemap-site (518), sitemap-pages (21),
+    sitemap-docs (4,907) and sitemap-posts (189, the blog - excluded). Translations (/de, /fr, /es,
+    /it, /pt, /cs: 778 URLs each), /vs, /alternatives and /compare excluded by path; 740 English pages
+    fetched (HTML without JavaScript, credentials omitted) - 701 under /docs (including
+    /docs/changelog, release notes: matches there not used as sources), /products (18), /answers (11),
+    /pricing, /terms-of-service, /acceptable-use-policy and others. Every page screened with a
+    credit/limit pattern after dropping lines repeated on more than four pages; matches read, plus
+    /docs/api-reference/rate-limits/, /docs/limits/, /docs/billing/plans/ and /docs/billing/credits/.
+  path_check: >
+    Operations - https://api.emailit.com/v2/emails (send; forward and retry under /v2/emails/{id}),
+    /v2/email-verifications and /v2/email-verification-lists, /v2/campaigns, /v2/automations,
+    /v2/events and /v2/events/batch, /v2/inbox, plus management endpoints (domains, audiences, contacts,
+    suppressions, webhooks, api-keys, ...); SMTP relay. Paths are in the text of the docs pages
+    without JavaScript [Probable that S2 sees them].
+  note: >
+    The device shell has no network to emailit.com; every page was read through the browser (page
+    context). No sign-in was used.
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One plan ladder per workspace - Pay as you go (Free before the first purchase), Pro, Business,
+    Contract/Custom - with one credit pool for every action (API/SMTP email, inbound, campaign email,
+    automation run, email verification). Marketing features (campaigns, automations, forms, commerce)
+    are part of the same plans and credits, not a separate ladder. Add-ons - dedicated IP, data
+    retention, deliverability session. AppSumo lifetime licences add monthly credits to a workspace
+    (bought on another site; tiers stack with the plan) - recorded, not a second ladder on the seed
+    domain.
+pricing_page_variants: >
+  Default state Yearly - Pro $20/month billed yearly, Business $200/month billed yearly; Monthly - Pro
+  $25/month, Business $250/month (the comparison-table header always shows $25 and $250). Pay as you go
+  $2 per 10,000 credits, 3,000 free credits/month, credits bought from $20 and never expire; Pro 100,000
+  credits/month included, extra $1 per 10,000; Business 2,500,000 credits/month, extra $1 per 10,000;
+  Contract custom. Free (before the first purchase) - 3,000 credits every month, 100 emails per day, 3
+  sending domains. Credit costs - API or SMTP email 1, inbound email received 1, campaign email 2,
+  automation run 3, email verification 5. Estimator defaults (100,000 transactional + 10,000 campaign
+  emails = 120,000 credits; Pro $22, Pay as you go $23.40, Business $200) - an example, not a fact.
+  Table - daily sending limit from 5,000 (100 on Free); bulk and batch sending from Pro; uptime SLA
+  99.9% Business, 99.99% Contract; dedicated IP add-on $30/month per IP (min. 1k emails/day); email
+  verification $1 per 1k (PAYG), $0.50 per 1k (Pro, Business); subscribers per audience 10k / 50k /
+  250k / unlimited; webhook endpoints 3 / 10 / 100; forms 10 / 100 / 1,000; custom events - / 100 /
+  1,000; rate limit increases manual once per 7 days (PAYG), automatic (Pro, Business); data retention
+  add-on $50/month; deliverability optimization $299 one-time; 50% off credit purchases for
+  non-profits and students. Both billing periods are page text without JavaScript. Read on 2026-12-14.
+scope: >
+  Emailit sending and receiving (REST API, SMTP relay, inbound) and the other credit-consuming actions
+  (campaign emails, automation runs, email verification), with plans, billing periods, credits
+  (included, purchased, extra rates, reset), daily and per-second sending limits and how they count,
+  endpoint-specific limits, and add-ons.
+not_included_on_purpose: >
+  Plan features without a capacity figure, marketing and commerce feature limits that are not sold
+  metrics [to confirm in the reference - subscribers per audience, segments, forms, webhook endpoints,
+  event types], retention periods (except the add-on), SLA, payment methods, refunds, referral and
+  partner programmes, AppSumo tiers, deliverability rates, the estimator, /docs/changelog, the blog,
+  translations, comparison pages.
+
+urls:
+  # ---- Tier A ----
+  - url: https://emailit.com/pricing/
+    tier: A
+    essential: true
+    facts: >
+      Plans, prices, credits, credit costs, table and add-ons (see pricing_page_variants). FAQ - every
+      workspace starts on Free (3,000 credits a month, up to 100 emails a day); any credit purchase, or
+      Pro or Business, raises the limit to 5,000 a day; on Pro and Business it grows automatically, on
+      Pay as you go on request; included plan credits refresh every month, purchased credits never
+      expire; usage over the plan is covered by purchased credits ($2 per 10,000 PAYG, $1 per 10,000
+      Pro and Business), auto-refill available.
+  - url: https://emailit.com/docs/billing/plans/
+    tier: A
+    essential: true
+    facts: Four plans - Pay as you go $0, Pro $25/mo or $20/mo billed yearly, Business $250/mo or $200/mo billed yearly, Custom; included credits 3,000 free / 100,000 / 2,500,000 / flexible; extra credits $2 / $1 / $1 per 10,000 / volume pricing; sending domains 3 before the first purchase; plan limits table (webhooks, subscribers, segments, forms, event types, retention).
+  - url: https://emailit.com/docs/billing/credits/
+    tier: A
+    essential: true
+    facts: >
+      API and SMTP email 1 credit per recipient (to, cc, bcc - 3 addresses = 3 credits); inbound 1 per
+      message received; campaign 2 per recipient; automation run 3 (emails it sends charged on top);
+      verification 5 per address (lists charged up front per unique address); retrying or forwarding
+      costs credits again; included credits spent first, do not roll over; reset - monthly Pro or
+      Business on the paid renewal (billing cycle), everyone else (PAYG, yearly subscriptions, AppSumo) at
+      00:00 UTC on the 1st; purchased credits never reset; purchases $20 to $500, rate fixed at purchase.
+  - url: https://emailit.com/docs/limits/
+    tier: A
+    essential: true
+    facts: >
+      Sending limits per workspace (API, SMTP and every key share them) - PAYG before any purchase 100
+      per day, 2 per second; PAYG after a purchase or with AppSumo 5,000 per day, 2 per second; Pro and
+      Business 5,000 per day and 2 per second to start, raised automatically; Custom by agreement; daily
+      limit resets at 00:00 UTC; counted by recipients (SMTP once per RCPT TO); automation, form and
+      double opt-in emails count; campaign emails count only on free PAYG; a downgrade does not lower
+      limits already raised.
+  - url: https://emailit.com/docs/api-reference/rate-limits/
+    tier: A
+    essential: true
+    facts: >
+      Per second 2 emails (sliding one-second window), per day 100 / 5,000 (calendar day UTC); only send
+      and forward count; a send is accepted only if all its recipients fit; 429 "Rate limit exceeded" or
+      "Daily limit exceeded" with retry-after, nothing sent and no credits used; ratelimit-* headers;
+      endpoints with their own limits - 3 per hour, 5 per minute, 30 per minute, 60 per minute, events
+      600 requests per minute up to 50 events each, forwards an hourly forward limit (endpoint names to
+      read in the reference); reads and management endpoints have no fixed limit.
+  - url: https://emailit.com/docs/api-reference/errors/
+    tier: A
+    essential: false
+    facts: Insufficient credits (each recipient costs one credit); email over 40 MB, attachment over 25 MB or not fetched in 30 s; 429 for the per-second or daily sending limit or the hourly forward limit; maximum request body 50 MB (api-reference).
+  - url: https://emailit.com/docs/automations/
+    tier: A
+    essential: false
+    facts: A run charges 3 credits when it starts; without 3 credits the run fails (insufficient_credits); skipped runs and emails skipped for unsubscribed contacts use no credits.
+  - url: https://emailit.com/docs/billing/add-ons/
+    tier: A
+    essential: false
+    facts: Data retention add-on $50 per month per workspace; 50% off credit purchases for qualifying non-profits and students.
+  - url: https://emailit.com/docs/api-reference/
+    tier: A
+    essential: true
+    facts: JSON API; maximum request body 50 MB. The endpoint pages of the API reference (send email, forward, verification, campaigns, automations, events, inbox) are tier A for C1; list in the pool.
+  - url: https://emailit.com/docs/account/
+    tier: A
+    essential: false
+    facts: PAYG new workspace - 3,000 free credits a month, up to 100 emails a day until the first purchase; sandbox mode at the start (only to the account's own emails).
+
+  # ---- Tier B ----
+  - url: https://emailit.com/docs/billing/appsumo/
+    tier: B
+    facts: AppSumo licences add monthly included credits and domain/member limits to one workspace; credits stack with the plan; tier 6 adds 2,000,000 bonus credits.
+  - url: https://emailit.com/docs/api-reference/idempotency/
+    tier: B
+    facts: A replayed idempotent request sends nothing and uses no credits, but is checked against the sending limits.
+
+conflicts_seen:   # recorded for the reference; not resolved here
+  - Pricing card "From 5,000 emails per day" for Pay as you go vs "100 emails per day" on Free (until the first purchase) - consistent once read together; recorded for the reference.
+  - Yearly default on the cards ($20 / $200) vs the comparison-table header always at $25 / $250.
+  - Concurrency (criterion 6) - only advice ("a small pool of concurrent requests") and automation max_concurrent_runs as a setting; no plan concurrency limit. Criterion 6 holds [Probable].
+
+issues_for_daniel:   # decisions not taken here
+  - Default billing period - the page opens on Yearly ($20 / $200 per month billed yearly); same decision as Weatherbit.
+  - >
+    Scope of the email domain - Emailit is also a marketing platform (campaigns 2 credits, automations 3,
+    verification 5). C1 asks for every operation consuming the sold metric; these are operations of the
+    same credit pool and give workload, unlike the transactional-only development APIs.
+  - Daily limits that start at 100 / 5,000 and rise automatically ("from 5,000") - quota with a start value; how the reference states "raised automatically".
