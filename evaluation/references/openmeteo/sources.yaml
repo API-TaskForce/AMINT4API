@@ -1,0 +1,75 @@
+api: openmeteo
+checked: 2026-12-15
+pool: evaluation/snapshots/openmeteo/2026-12-15 (30 URLs - 3 S1 runs of v2.4.0 and the exploration, none only
+  from the exploration; 30 downloaded and rendered, none failed)
+built_by: Claude, judged from the snapshot Markdown and its rendered HTML, and from the pricing page rendered in
+  the built-in browser on 2026-12-14 (Stripe pricing table read on screen, exploration); review by Daniel Ruiz López
+procedure: evaluation/references/README.md (rendered page wins); decisions D12, D15 and D26
+exploration: references/openmeteo/exploration.yaml (commit b701882, before the S1 runs)
+split: evaluation (pipeline frozen at v2.4.0)
+judgement: 'Every page was screened for prices, calls, limits, commercial use and endpoint paths; the per-model
+  docs pages were read for their endpoint sentence ("The API endpoint /v1/... accepts"); the request URL built by
+  each docs page was read from its rendered HTML where the Markdown has no path.
+
+  '
+scope: Open-Meteo APIs (free endpoints and customer-api endpoints, same paths) with the plans, monthly call
+  budgets, the free limits per minute, hour, day and month, the fractional counting of calls and which APIs each
+  plan includes. One locale and currency - English pages, EUR (the Stripe table as rendered here).
+rules_added_in_this_judgement: 'Paths without the host (the convention of the S4 and S6 prompts): the
+  Weather Forecast, Single Runs, Historical Forecast and Previous Runs APIs all use the path /v1/forecast on
+  different hosts, so they are one endpoint `v1/forecast`, and the pages that only add one of those hosts are tier A
+  but not essential. The per-model endpoints the docs name as "The API endpoint /v1/ecmwf" (gfs, dwd-icon, gem,
+  jma, meteofrance, metno, bom) are endpoints of their own (D26, another path). Professional 10M, quantity 1 is the
+  plan (D26). Terms and conditions left out as in the other references (S04 repeats the free limits of S01).
+
+  '
+s2_losses: 'S01 (pricing): every price, both billing periods and the Professional 10M tiers are inside a
+  cross-origin Stripe iframe (<stripe-pricing-table>); neither the HTML without JavaScript nor the rendered HTML
+  kept by S2 holds them. S2 keeps the comparison table, the call budgets and the FAQ. S21, S26, S27, S28: the path
+  is only in the request URL that the page builds (rendered HTML), not in the snapshot Markdown.
+
+  '
+reviewed: '2026-12-15: independent check by ChatGPT (20 findings), triaged in references/openmeteo/review_2026-12-15.md;
+  original answer in review_2026-12-15_chatgpt_original.md; changes applied before any S3-S6 run'
+
+sources:
+  # ---- Tier A ----
+  - {id: S01, url: 'https://open-meteo.com/en/pricing', tier: A, essential: true, in_snapshot: partial, categories: [pricing, quotas, rates, overage, endpoints, crf], facts: 'Stripe table (rendered 2026-12-14, EUR, Monthly default) - API Standard EUR 29/month ("1 million API calls monthly", commercial use, Forecast, Air Quality, Marine, Flood, Elevation, Geocoding API); API Professional EUR 99/month ("5 million API calls monthly", adds Historical Weather, Climate, Ensemble, Historical Forecast, Previous Model Runs, Seasonal Forecast, Single Runs APIs); API Professional (10 million calls) from EUR 160/month, price per 10 million calls by quantity, volume tiers 1: 160, 2: 130, 3: 115, 4: 105, 5-6: 100, 7-9: 95, 10-19: 90, 20+: 85; API Enterprise (50 million API calls) contact us. Yearly - Standard EUR 319, Professional EUR 1,099, 10M tiers 1,760 to 935 per 10M per year. Page text - comparison table (Free: no commercial use, 600 calls/min, 5.000 calls/hour, 10.000 calls/day, 300.000 calls/month; Standard 1M, Professional 5M calls/month, Enterprise >50M, minutely/hourly/daily unlimited on paid plans; APIs by plan); fixed monthly price, no per-call overages; alerts at 80, 90 and 100% of the monthly budget, monthly limits not enforced until a usage portal exists; one call is one request, more than 10 variables or more than 2 weeks for one location count as several calls, fractional (2 weeks x 15 variables = 1.5, 4 weeks = 3.0); historical, climate, ensemble and satellite radiation need Professional or higher.'}
+  - {id: S07, url: 'https://open-meteo.com/en/docs', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'Weather Forecast API - "The API endpoint /v1/forecast"; request URL https://api.open-meteo.com/v1/forecast; the usage-licence switch moves it to customer-api with an API key.'}
+  - {id: S03, url: 'https://open-meteo.com/en/docs/ecmwf-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: '"The API endpoint /v1/ecmwf".'}
+  - {id: S14, url: 'https://open-meteo.com/en/docs/gfs-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: '"The API endpoint /v1/gfs".'}
+  - {id: S15, url: 'https://open-meteo.com/en/docs/dwd-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: '"The API endpoint /v1/dwd-icon".'}
+  - {id: S16, url: 'https://open-meteo.com/en/docs/gem-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: '"The API endpoint /v1/gem".'}
+  - {id: S17, url: 'https://open-meteo.com/en/docs/jma-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: '"The API endpoint /v1/jma".'}
+  - {id: S18, url: 'https://open-meteo.com/en/docs/meteofrance-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: '"The API endpoint /v1/meteofrance".'}
+  - {id: S22, url: 'https://open-meteo.com/en/docs/metno-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: '"The API endpoint /v1/metno".'}
+  - {id: S30, url: 'https://open-meteo.com/en/docs/bom-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: '"The API endpoint /v1/bom".'}
+  - {id: S08, url: 'https://open-meteo.com/en/docs/historical-weather-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: 'Historical Weather API - /v1/archive (archive-api.open-meteo.com); "Minutely API request limit exceeded. Please try again in one minute."'}
+  - {id: S09, url: 'https://open-meteo.com/en/docs/air-quality-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: '/v1/air-quality (air-quality-api.open-meteo.com).'}
+  - {id: S10, url: 'https://open-meteo.com/en/docs/elevation-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: '"The API endpoint /v1/elevation accepts one or multiple geographical coordinate"; up to 100 coordinates per request; apikey only for commercial use (customer- prefix).'}
+  - {id: S11, url: 'https://open-meteo.com/en/docs/flood-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: '/v1/flood (flood-api.open-meteo.com).'}
+  - {id: S12, url: 'https://open-meteo.com/en/docs/geocoding-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: 'geocoding-api.open-meteo.com/v1/search and /v1/get; up to 100 results per search.'}
+  - {id: S13, url: 'https://open-meteo.com/en/docs/marine-weather-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: '/v1/marine (marine-api.open-meteo.com).'}
+  - {id: S02, url: 'https://open-meteo.com/en/docs/ensemble-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: '/v1/ensemble (ensemble-api.open-meteo.com); example request equivalent to 4.0 calls (long time intervals, number of locations, variables or models); up to 35 forecast days.'}
+  - {id: S05, url: 'https://open-meteo.com/en/docs/climate-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: '/v1/climate (climate-api.open-meteo.com); example request equivalent to 1844.5 calls.'}
+  - {id: S28, url: 'https://open-meteo.com/en/docs/seasonal-forecast-api', tier: A, essential: true, in_snapshot: partial, categories: [endpoints, crf], facts: 'Seasonal Forecast API - request URL https://seasonal-api.open-meteo.com/v1/seasonal (rendered HTML only); example request equivalent to 1.3 calls.'}
+  - {id: S23, url: 'https://open-meteo.com/en/docs/model-updates', tier: A, essential: true, in_snapshot: true, categories: [crf], facts: 'Calls to the metadata API are not counted toward daily or monthly request limits; free use only non-commercial and below 10,000 daily calls.'}
+  - {id: S20, url: 'https://open-meteo.com/en/docs/single-runs-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'Single Runs API - "The API endpoint https://single-runs-api.open-meteo.com/v1/forecast" (same path as S07 without the host); free use non-commercial and below 10,000 daily calls; "Minutely API request limit exceeded" message.'}
+  - {id: S26, url: 'https://open-meteo.com/en/docs/historical-forecast-api', tier: A, essential: false, in_snapshot: partial, categories: [endpoints], facts: 'Historical Forecast API - request URL https://historical-forecast-api.open-meteo.com/v1/forecast (rendered HTML only; same path as S07); "Minutely API request limit exceeded" message; the host is the only difference from the forecast API.'}
+  - {id: S27, url: 'https://open-meteo.com/en/docs/previous-runs-api', tier: A, essential: false, in_snapshot: partial, categories: [endpoints], facts: 'Previous Runs API - request URL https://previous-runs-api.open-meteo.com/v1/forecast (rendered HTML only; same path as S07); free use below 10,000 daily calls.'}
+  - {id: S21, url: 'https://open-meteo.com/en/docs/ensemble-mean-api', tier: A, essential: false, in_snapshot: partial, categories: [endpoints], facts: 'Ensemble mean - request URL https://ensemble-api.open-meteo.com/v1/ensemble (rendered HTML only; same path as S02); free use below 10,000 daily calls.'}
+  - {id: S06, url: 'https://open-meteo.com/', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: 'No API key, no sign-up; non-commercial use up to 10,000 daily API calls; subscription plans for commercial use or higher volumes; self-hosting for unlimited calls.'}
+
+excluded_after_reading:
+  - {id: S04, reason: 'terms and conditions - legal page, left out as in the other references; its free limits (10,000 per day, 5,000 per hour, 600 per minute) are in S01; rate limits applied by IP address and application'}
+  - {id: S19, reason: 'features overview, no capacity figure (no authentication for non-commercial use)'}
+  - {id: S24, reason: 'data licence (CC BY 4.0), no capacity fact'}
+  - {id: S25, reason: 'dashboard login form, excluded by the README'}
+  - {id: S29, reason: 'about page, no capacity figure (free for non-commercial use)'}
+
+conflicts:
+  - 'Enterprise volume - ">50M calls / month" (table), "Enterprise: 50M+ calls/month" (text) and "50 million API calls/month, 3 keys, 3 support hours/month" (Stripe card), all S01.'
+notes:
+  - 'Satellite Radiation API - named on S01 for Free, Professional and Enterprise, but its docs page is not in the pool (no S1 run found it and the exploration did not list it), so no path is known from the pool; not in the endpoints.'
+  - 'Recall of each S1 run (RQ1a), after the review - essential pages (19; S07 not essential, its path and host are also in S06 and S20) 18, 19 and 19 (run 1 misses S28 seasonal); tier A (25) 22, 25 and 23 (S26 and S27 only in run 2, S28 in runs 2 and 3).'
+  - 'in_snapshot partial of S21, S26, S27 and S28 checked on the rendered HTML kept by S2 (S2x.rendered.html.gz): the request URL with the host and path is there, not in the Markdown.'
