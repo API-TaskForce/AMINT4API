@@ -154,7 +154,7 @@ def merge(facts: list[dict], mapping: dict, plans: list[str]) -> dict:
         if ctx == "informational":
             continue
         pk = plan_key(f.get("plan"))
-        if is_volume_name(f.get("plan")):              # a size of the plans, not a plan (D16)
+        if is_volume_name(f.get("plan"), plans):      # a size of the plans, not a plan (D16, D30)
             ctx = "volume_tier_" + re.sub(r"[^a-z0-9]+", "_", str(f["plan"]).lower()).strip("_")
             pk = None
         key = (
@@ -307,8 +307,8 @@ def run_merge(extract_dir: Path, settings: Settings, run: Run) -> dict:
     units_renamed = prefer_written_units(facts, mapping)
     reg = merge(facts, mapping, summary["plans"])
     reg["stats"].update(input_facts=len(facts), dropped=dropped, units_renamed=units_renamed)
-    reg["plans"] = [p for p in summary["plans"] if not is_volume_name(p)]
-    reg["stats"]["volume_named_plans"] = [p for p in summary["plans"] if is_volume_name(p)]
+    reg["plans"] = [p for p in summary["plans"] if not is_volume_name(p, summary["plans"])]
+    reg["stats"]["volume_named_plans"] = [p for p in summary["plans"] if is_volume_name(p, summary["plans"])]
     run.write_json("canonical_names.json", mapping)
     run.write_json("registry.json", reg)
     run.stage("S5_merge", time.time() - t0, **{k: v for k, v in reg["stats"].items() if k != "by_kind"})

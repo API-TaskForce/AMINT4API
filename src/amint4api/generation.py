@@ -176,8 +176,9 @@ def volume_plan_errors(ds: dict) -> list[str]:
     """A plan named only by a volume ("the 50,000 plan") is a size of the plans, not a plan
     (decision D16, iteration 3)."""
     errors = []
-    for name in ds.get("plans") or {}:
-        if is_volume_name(name):
+    names = list(ds.get("plans") or {})
+    for name in names:
+        if is_volume_name(name, names):
             errors.append(f"plan `{name}` is named by a volume: a volume is a size of the plans, not a plan. "
                           "Keep only the plans the facts name; give each its price and quota at its smallest "
                           "size, and put the prices of the other volumes in `extensions`")

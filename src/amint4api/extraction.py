@@ -35,16 +35,26 @@ NUMBER_WORDS = {"one", "two", "three", "four", "five", "six", "seven", "eight", 
 CODE_NAME = re.compile(r"[a-z]+[-_]?\d+[km]?")
 
 
-def is_volume_name(name) -> bool:
-    """A name made of a volume and at most one other word ("10k", "50,000 units plan",
-    "Basic 10k") names a size of the plans, not a plan (decision D16). A code name, letters joined
-    to a number with at most a hyphen ("AB-200", "x100"), is the name of a plan (2.4.0.dev1)."""
+def is_volume_name(name, plans=None) -> bool:
+    """A name made only of a volume ("10k", "5 million plan"), a volume followed by one word
+    ("50,000 units plan") or another plan's name followed by a volume ("Basic 10k" when "Basic" is
+    a plan) names a size of the plans, not a plan (decision D16). A code name, letters joined to a
+    number with at most a hyphen ("AB-200", "x100"), is a plan (2.4.0.dev1); so is a word that is
+    not a plan followed by a volume ("AB 10", "Name 500k"): the page names that plan so (D30).
+    `plans` are the plan names of the same API (the name itself is ignored)."""
     bare = re.sub(r"\s+plan$", "", str(name or "").strip().lower())
     if CODE_NAME.fullmatch(bare):
         return False
     toks = [x for x in re.split(r"[^a-z0-9]+", str(name or "").lower()) if x and x != "plan"]
-    nums = [x for x in toks if x in NUMBER_WORDS or re.fullmatch(r"\d+[km]?", x)]
-    return bool(nums) and len(toks) - len(nums) <= 1
+    isnum = [x in NUMBER_WORDS or bool(re.fullmatch(r"\d+[km]?", x)) for x in toks]
+    words = [x for x, n in zip(toks, isnum) if not n]
+    if not any(isnum) or len(words) > 1:
+        return False
+    if not words or isnum[0]:                  # only a volume, or a volume first
+        return True
+    own = plan_key(name)
+    others = {plan_key(p) for p in (plans or []) if plan_key(p) and plan_key(p) != own}
+    return words[0] in others
 
 
 def plan_key(name: str | None) -> str | None:

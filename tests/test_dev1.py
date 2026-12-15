@@ -6,7 +6,9 @@ from amint4api.score import norm_endpoint, norm_unit
 
 def test_code_names_are_plans_not_volumes():
     assert not any(is_volume_name(n) for n in ("AB-200", "AB-1000 plan", "x100"))
-    assert all(is_volume_name(n) for n in ("10k", "Basic 10k", "5 million plan", "50,000 units plan"))
+    assert all(is_volume_name(n, ["Basic"]) for n in ("10k", "Basic 10k", "5 million plan", "50,000 units plan"))
+    # D30: a word that is not a plan, followed by a volume, names a plan
+    assert not any(is_volume_name(n, ["Free", "Custom"]) for n in ("AB 10", "Name 500k", "Cloud 1M"))
 
 
 def test_operations_are_extracted_by_the_endpoint_extractor():
