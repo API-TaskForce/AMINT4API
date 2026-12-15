@@ -1,0 +1,192 @@
+api: geoapify
+checked: 2026-12-15
+pool: evaluation/snapshots/geoapify/2026-12-15 (108 URLs - 3 S1 runs of v2.4.0 and the exploration; all downloaded)
+built_by: Claude, judged from the snapshot Markdown, checked against the pages rendered in the built-in browser on
+  2026-12-14 (exploration); review by Daniel Ruiz Lopez
+procedure: evaluation/references/README.md (rendered page wins); decisions D12, D15 and D26
+exploration: references/geoapify/exploration.yaml (commit 35a1cbc, before the S1 runs)
+split: evaluation (pipeline frozen at v2.4.0)
+judgement: 'Every page was screened for credits, rates, quotas, limits and endpoint paths; tutorials, provider
+  comparisons, MCP tool pages (each priced as the underlying API, S20), help pages without figures, the terms,
+  other products and channels were dropped. Product landing pages that repeat the credit rules of the docs are
+  tier A, not essential.
+
+  '
+scope: Geoapify Location Platform APIs (api.geoapify.com and maps.geoapify.com) - plans, daily credits, requests per
+  second, isoline ranges by plan and the credit cost of each API. EUR as rendered from Spain (D26); the HTML served
+  without JavaScript is in USD.
+s2_losses: 'S01 (pricing): S2 rendered EUR Monthly, the same as the reference; yearly and USD prices appear only
+  with the switch and the currency menu (extensions).
+
+  '
+reviewed: 2026-12-15 by ChatGPT (independent), triaged in review_2026-12-15.md
+
+sources:
+  - {id: S01, url: 'https://geoapify.com/pricing', tier: A, essential: true, in_snapshot: partial, categories: [pricing, quotas, rates], facts: 'Rendered (EUR, Monthly default; static HTML in USD) - Free 3,000 credits/day, up to 5 requests/second, isochrones up to 15 min, isodistances up to 10 km; API 10 EUR 49/month 10,000 credits/day, 12 req/s, 30 min, 20 km; API 25 EUR 89 25,000, 15 req/s, 30 min, 20 km; API 50 EUR 149 50,000, 20 req/s, 60 min, 60 km; API 100 EUR 249 100,000, 25 req/s; API 250 EUR 499 250,000, 30 req/s; Custom from EUR 700, unmetered, isochrones 120 min, isodistances 200 km, dedicated servers. Yearly EUR 490/890/1490/2490/4990, Custom from 7000; USD monthly $59/109/179/299/609, from $860; USD yearly $590/1090/1790/2990/6090, from $8600. FAQ - soft daily quota (contact, upgrade, block if emails ignored); rate limit guaranteed; map tiles rate x4; Custom 1 dedicated server EUR 700/month + EUR 200 setup; batch up to 50% cheaper.'}
+  - {id: S25, url: 'https://geoapify.com/pricing-details', tier: A, essential: true, in_snapshot: true, categories: [crf, quotas], facts: 'Batch - 1 credit for job creation and 1 per result request (1000 addresses = 502 credits); route optimisation up to 1,000 locations in batch. Credit cost per API - map tile 0.25 credit; static map 1 + tiles/4 + marker icons; geocoding, reverse, autocomplete 1; routing 1 per waypoint pair + 1 per 500 km above 500 km; map matching 1 per 100 waypoints; route matrix max(sources, targets) x min(sources, targets, 10), max 1,000 elements; route planner n x min(n, 10) (max 300 synchronous); isoline 1 per 5 minutes of isochrone; places 1 up to 20 places, +1 per 20 more; place details 1 + feature costs; postcode like places; boundaries 1 per 20 results, +1 per non-point geometry; IP geolocation 1; marker icon 1. FAQ - limits soft, contact before blocking; batch saves up to 50%.'}
+  - {id: S42, url: 'https://apidocs.geoapify.com/docs/elevation', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /v1/geodata/elevation; maximum 1,000 locations per request; credits per request max(1, ceil(number_of_locations / 100)); billing_details=credits.'}
+  - {id: S35, url: 'https://apidocs.geoapify.com/docs/batch', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'Batch service /v1/batch - 1 to 1,000 inputs; each input counted like a regular call of the selected API, multiplied by priority 0.5 (default) to 1.'}
+  - {id: S09, url: 'https://apidocs.geoapify.com/docs/geocoding/batch', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'Batch geocoding /v1/batch/geocode/search and /v1/batch/geocode/reverse; up to 1,000 addresses per batch.'}
+  - {id: S20, url: 'https://apidocs.geoapify.com/docs/mcp', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'MCP /v1/mcp - initialize, tools/list and notifications 0 credits; tools/call priced as the action; geocoding and places max(1, ceil(returned_features / 20)); reachability tools add isoline and places; routing formula with stop optimisation; input limits.'}
+  - {id: S02, url: 'https://apidocs.geoapify.com/docs/places', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'GET and POST /v2/places (same endpoint); at most 500 places per request; POST geometry at most 10,000 positions, 100 polygon rings and 102,400 bytes.'}
+  - {id: S03, url: 'https://apidocs.geoapify.com/docs/route-matrix', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /v1/routematrix; up to 1,000 values; avoid toggles, excluded countries and polygons +1, avoid locations +ceil(count/20), +floor(distance/500000) per returned distance; batch allows longer distances.'}
+  - {id: S04, url: 'https://apidocs.geoapify.com/docs/maps/static', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: 'GET and POST maps.geoapify.com/v1/staticmap; GET URL 2,048 characters, GeoJSON 1,024; 800x600 with six markers 9 credits.'}
+  - {id: S05, url: 'https://apidocs.geoapify.com/docs/geometry-operations', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: POST /v1/geometry/operation - each request 1 credit whatever the operation.}
+  - {id: S07, url: 'https://apidocs.geoapify.com/docs/ip-geolocation', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: GET /v1/ipinfo - 1 credit per call.}
+  - {id: S11, url: 'https://apidocs.geoapify.com/docs/place-details', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: GET /v2/place-details - 1 credit plus the requested features.}
+  - {id: S12, url: 'https://apidocs.geoapify.com/docs/geocoding/reverse-geocoding', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: GET /v1/geocode/reverse - 1 credit.}
+  - {id: S13, url: 'https://apidocs.geoapify.com/docs/isolines', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'GET /v1/isoline - 1 credit per 5 minutes or per 5 km, only the largest range counted, isoline by id 1 credit; up to 60 min / 60 km depending on the plan.'}
+  - {id: S14, url: 'https://apidocs.geoapify.com/docs/maps/map-tiles', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'Map tiles maps.geoapify.com/v1/tile/{style}/{z}/{x}/{y}.png.'}
+  - {id: S15, url: 'https://apidocs.geoapify.com/docs/routing', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'GET /v1/routing - 1 credit per waypoint pair, route_details and elevation +1 per pair, floor(meters/500000), each avoid option, polygon or batch of avoid locations +1, optimize_stops adds the matrix cost of intermediate stops.'}
+  - {id: S17, url: 'https://apidocs.geoapify.com/docs/map-matching', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /v1/mapmatching; up to 1,000 points; max(1, ceil(waypoints / 100)) credits; +1 per geocoded step with geocode_step_address=true.'}
+  - {id: S19, url: 'https://apidocs.geoapify.com/docs/geometry', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: '/v1/geometry - charged like a Places or Geocoding call, one per geometry pair.'}
+  - {id: S27, url: 'https://apidocs.geoapify.com/docs/geocoding/forward-geocoding', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: GET /v1/geocode/search - 1 credit; credits of a day accumulate to daily usage.}
+  - {id: S32, url: 'https://apidocs.geoapify.com/docs/route-planner', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /v1/routeplanner - n x min(n, 10) by unique locations; avoid toggles, polygons and countries +1, floor(distance/500000) per route; batch multiplier 0.5.'}
+  - {id: S34, url: 'https://apidocs.geoapify.com/docs/geocoding/address-autocomplete', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: GET /v1/geocode/autocomplete - 1 credit.}
+  - {id: S41, url: 'https://apidocs.geoapify.com/docs/boundaries', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'GET /v1/boundaries/part-of and /v1/boundaries/consists-of - every 20 boundaries 1 credit, each polygon/multipolygon +1.'}
+  - {id: S43, url: 'https://apidocs.geoapify.com/docs/postcode', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: GET /v1/postcode/search and /v1/postcode/list - every 20 postcodes 1 credit.}
+  - {id: S44, url: 'https://apidocs.geoapify.com/docs/timezone', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: GET /v1/timezone and /v1/timezone/transitions - 1 credit each.}
+  - {id: S64, url: 'https://apidocs.geoapify.com/docs/icon', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: GET /v1/icon and /v2/icon - each marker request 1 credit; a HEAD request is a full request.}
+  - {id: S06, url: 'https://geoapify.com/places-api', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Places landing - every 20 places returned cost 1 credit (examples).}
+  - {id: S18, url: 'https://geoapify.com/geocoding-api', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'Geocoding landing - 1 credit per call; batch up to 1,000 addresses, 1 address 0.5 credits.'}
+  - {id: S26, url: 'https://apidocs.geoapify.com/docs/geocoding', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'Geocoding docs overview, same facts as S27.'}
+  - {id: S38, url: 'https://geoapify.com/isoline-api', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'Isoline landing - Free 15 min / 10 km, ranges by plan.'}
+  - {id: S39, url: 'https://geoapify.com/routing-api', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'Routing landing - 1 credit per leg, +1 per 500 km.'}
+  - {id: S50, url: 'https://geoapify.com/map-tiles', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'Map tiles landing - 1,000 tiles 250 credits.'}
+  - {id: S52, url: 'https://geoapify.com/route-matrix-api', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Route matrix landing - formula example.}
+  - {id: S63, url: 'https://geoapify.com/address-autocomplete', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Autocomplete landing - 1 request = 1 credit.}
+  - {id: S67, url: 'https://geoapify.com/ip-geolocation-api', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: IP geolocation landing - 1 credit.}
+  - {id: S68, url: 'https://geoapify.com/map-matching-api', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Map matching landing - 100 waypoints = 1 credit.}
+  - {id: S72, url: 'https://geoapify.com/reverse-geocoding-api', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Reverse geocoding landing - 1 credit = 1 request; soft limits.}
+  - {id: S76, url: 'https://geoapify.com/boundaries-api', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'Boundaries landing - 20 boundaries 1 credit, polygon +1.'}
+  - {id: S78, url: 'https://geoapify.com/geometry-operations-api', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Geometry operations landing - every operation 1 credit.}
+  - {id: S79, url: 'https://geoapify.com/mcp', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: MCP landing - tool calls priced as the API (examples).}
+  - {id: S81, url: 'https://geoapify.com/timezone-api', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Timezone landing - 1 credit for both endpoints.}
+  - {id: S90, url: 'https://geoapify.com/map-marker-icon-api', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Marker icon landing - 1 icon request = 1 credit.}
+  - {id: S69, url: 'https://geoapify.com/maps-geocoging-routing-on-premise-installations', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'On-premise installations from EUR 700 per month (Custom, as S01).'}
+  - {id: S21, url: 'https://geoapify.com/batch-api', tier: A, essential: true, in_snapshot: true, categories: [crf], facts: 'Batch - 1 credit to create a job, 1 credit per status/result GET, wrapped credits x priority; profile-dependent routing distances and matrix/planner limits sync vs async; isolines sync 60 min / 100 km, batch 120 min / 200 km.'}
+  - {id: S77, url: 'https://geoapify.com/elevation-api', tier: A, essential: true, in_snapshot: true, categories: [crf], facts: 'Elevation - 1,000 locations, regular request, 10 credits.'}
+  - {id: S80, url: 'https://geoapify.com/postcode-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: /v1/postcode/search and /list - 1 credit per 20 postcodes; a full page of 500 (maximum limit) 25 credits.}
+  - {id: S70, url: 'https://geoapify.com/place-details-api', tier: A, essential: true, in_snapshot: true, categories: [crf], facts: Place details - cost is the sum of the features; each place feature returns up to 100 places.}
+  - {id: S54, url: 'https://geoapify.com/static-maps-api', tier: A, essential: true, in_snapshot: true, categories: [crf], facts: Static maps - up to 4096x4096 px; a perspective view (pitch) needs more tiles and costs more.}
+  - {id: S29, url: 'https://geoapify.com/get-started-with-maps-api', tier: A, essential: true, in_snapshot: true, categories: [quotas, scope], facts: 'Each project has its own plan; all free projects of an account share the Free quota of 3,000 credits per day.'}
+  - {id: S31, url: 'https://myprojects.geoapify.com/help/billing', tier: A, essential: false, in_snapshot: true, categories: [pricing], facts: Billing per project; monthly or yearly billing and currency chosen at checkout (2Checkout).}
+  - {id: S33, url: 'https://apidocs.geoapify.com/how-to/addresses/geocode-address-list', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'Batch how-to - default priority 0.5, settable 0.5 to 1; up to 1,000 addresses per job.'}
+  - {id: S51, url: 'https://geoapify.com/products-and-services', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: 'Products index - IP geolocation 3,000 free requests per day.'}
+  - {id: S53, url: 'https://geoapify.com/route-planner-api', tier: A, essential: false, in_snapshot: true, categories: [crf, quotas], facts: 'Route planner landing - 3,000 free credits per day; n x min(n, 10) formula; Custom from 700.'}
+  - {id: S55, url: 'https://geoapify.com/tools/geocoding-online', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: 'Geocoding API - up to 5 requests/sec on Free, up to 30 on paid plans (the 500-row limit is of the online tool).'}
+  - {id: S56, url: 'https://geoapify.com/tools/reverse-geocoding-online', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: 'Reverse geocoding API - 3,000 addresses per day free; 5 / 30 requests per second (the 500-row limit is of the online tool).'}
+  - {id: S99, url: 'https://geoapify.com/solutions/route-optimization', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'Route optimisation - n x min(n, 10) by unique locations (81 credits for 9).'}
+  - {id: S30, url: 'https://myprojects.geoapify.com/help/api-keys', tier: B, in_snapshot: true, categories: [scope], facts: All API keys of a project share its plan and quota.}
+  - {id: S59, url: 'https://myprojects.geoapify.com/help/projects', tier: B, in_snapshot: true, categories: [scope], facts: 'Each project has a plan, subscription and quota settings.'}
+
+excluded_after_reading:
+- id: S08
+  reason: article comparing map providers
+- id: S10
+  reason: docs index
+- id: S16
+  reason: docs home index
+- id: S22
+  reason: MCP tool page - priced as the underlying API (S20)
+- id: S23
+  reason: tutorial
+- id: S24
+  reason: same as S22
+- id: S28
+  reason: image credits, no capacity fact
+- id: S36
+  reason: tutorial on rate limiting
+- id: S37
+  reason: AWS Marketplace AMI billed by AWS per hour - another channel, not the Geoapify plans
+- id: S40
+  reason: troubleshooting, no figure
+- id: S45
+  reason: maps product page, no figure
+- id: S46
+  reason: docs shell (same as S16)
+- id: S47
+  reason: same as S22
+- id: S48
+  reason: MCP index
+- id: S49
+  reason: OpenAPI index
+- id: S57
+  reason: tutorial
+- id: S58
+  reason: tutorial
+- id: S60
+  reason: same as S22
+- id: S61
+  reason: same as S22
+- id: S62
+  reason: same as S22
+- id: S65
+  reason: same as S22
+- id: S66
+  reason: same as S22
+- id: S71
+  reason: pricing update of January 2021 - dated announcement
+- id: S73
+  reason: help index
+- id: S74
+  reason: invoices
+- id: S75
+  reason: same as S22
+- id: S82
+  reason: same as S22
+- id: S83
+  reason: same as S22
+- id: S84
+  reason: same as S22
+- id: S85
+  reason: same as S22
+- id: S86
+  reason: same as S22
+- id: S87
+  reason: same as S22
+- id: S88
+  reason: article
+- id: S89
+  reason: playgrounds index
+- id: S91
+  reason: tutorial (batch, derived figures)
+- id: S92
+  reason: article on Google pricing
+- id: S93
+  reason: project sharing
+- id: S94
+  reason: article comparing providers
+- id: S95
+  reason: tutorial
+- id: S96
+  reason: how-to
+- id: S97
+  reason: blog post of 2019
+- id: S98
+  reason: account security
+- id: S100
+  reason: truck routing page, repeats S15
+- id: S101
+  reason: use-case article dated 28 October 2026 (dated announcement); its routing credits are in S15 and S21
+- id: S102
+  reason: article on Google limits
+- id: S103
+  reason: login page
+- id: S104
+  reason: consulting service
+- id: S105
+  reason: article comparing providers
+- id: S106
+  reason: terms and conditions - legal page, left out as in the other references
+- id: S107
+  reason: downloads (free data and SDKs)
+- id: S108
+  reason: Mapifator, another product
+conflicts:
+- Number of plans - S17 speaks of "four different Pricing Plans"; S01 shows seven.
+- Isoline range - S13 up to 60 min / 60 km depending on the plan; S01 Custom up to 120 min / 200 km.
+notes:
+- 'Recall of each S1 run (RQ1a) - run 1 (20261214T235015Z): essential 21/21 (missing none), tier A 54/55; run 2
+  (20261214T235053Z): essential 21/21 (missing none), tier A 53/55; run 3 (20261214T235130Z): essential 20/21 (missing
+  S29), tier A 51/55.'

@@ -1,0 +1,553 @@
+# Reference Datasheet of Geoapify (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-15), before any S3-S6 run on this API. Geoapify is an EVALUATION API of the
+#   geocoding domain; pipeline frozen at v2.4.0. D13 binds it once a run exists.
+# Sources: the pages of evaluation/references/geoapify/sources.yaml (pool 2026-12-15). Rendered-page rule; D26.
+# Prices: monthly prices on the plans, EUR as rendered from Spain (D26) [S01]; the HTML without JavaScript is in
+#   USD; yearly and USD prices to extensions. Custom "from 700€" - 700 (lowest price stated).
+# Plans: Free, API 10, API 25, API 50, API 100, API 250, Custom [S01]. One credit ladder shared by every API.
+# Quotas: credits per day [S01]; "credits used per 24 hours accumulated to Daily API usage" [S27]; no reset time
+#   is stated, so no window_type. Soft quota (extensions).
+# Rates: requests per second per plan [S01]; map tiles x4 (extensions).
+# Endpoints: every API on every plan (the pricing page restricts none); method + path without host (D26), map
+#   tiles and static maps on maps.geoapify.com. Workload in credits by the formulas of S25 and the docs; max only
+#   when a page states it (C2) - formulas with derived totals have max null.
+# Free: no period (no fact bills it per month; the card says nothing of a period).
+# Custom: "Unmetered credits / day" - an unlimited allowance of credits; the validator keeps "no limit" out of
+#   capacity, so the plan has no quota and no rate and carries the endpoints (it has the unit, scope rule).
+# Revisions:
+#   2026-12-15, before any S3-S6 run: independent check by ChatGPT (87 findings), triaged in
+#     references/geoapify/review_2026-12-15.md (original answer kept next to it). Scored changes: batch
+#     workloads min 1 (create/result requests), elevation max 10 [S77], postcode/list max 25 [S80], Free without
+#     period; S101 (dated article) excluded, routing surcharges now cited to S15.
+
+associated_saas: Geoapify
+type: api_first            # not scored (D11)
+url: https://www.geoapify.com/pricing/
+syntax_version: 0.3
+date: 2026-12-15
+currency: EUR
+consumption_units:
+  - credits
+  - requests
+
+capacity:
+  quota_credits_free: {value: 3000, unit: credits, period: {value: 1, unit: DAY}}   # [S01] "3,000 credits / day"
+  quota_credits_api_ten: {value: 10000, unit: credits, period: {value: 1, unit: DAY}}   # [S01] "10,000 credits / day"
+  quota_credits_api_twentyfive: {value: 25000, unit: credits, period: {value: 1, unit: DAY}}   # [S01] "25,000 credits / day"
+  quota_credits_api_fifty: {value: 50000, unit: credits, period: {value: 1, unit: DAY}}   # [S01] "50,000 credits / day"
+  quota_credits_api_hundred: {value: 100000, unit: credits, period: {value: 1, unit: DAY}}   # [S01] "100,000 credits / day"
+  quota_credits_api_twohundredfifty: {value: 250000, unit: credits, period: {value: 1, unit: DAY}}   # [S01] "250,000 credits / day"
+
+max_power:
+  rate_requests_free: {value: 5, unit: requests, period: {value: 1, unit: SECOND}}   # [S01] "Up to 5 requests/second"
+  rate_requests_api_ten: {value: 12, unit: requests, period: {value: 1, unit: SECOND}}   # [S01] "Up to 12 requests/second"
+  rate_requests_api_twentyfive: {value: 15, unit: requests, period: {value: 1, unit: SECOND}}   # [S01] "Up to 15 requests/second"
+  rate_requests_api_fifty: {value: 20, unit: requests, period: {value: 1, unit: SECOND}}   # [S01] "Up to 20 requests/second"
+  rate_requests_api_hundred: {value: 25, unit: requests, period: {value: 1, unit: SECOND}}   # [S01] "Up to 25 requests/second"
+  rate_requests_api_twohundredfifty: {value: 30, unit: requests, period: {value: 1, unit: SECOND}}   # [S01] "Up to 30 requests/second"
+
+plans:
+  free:
+    price: 0.0                           # [S01] "3,000 credits / day"
+    quota: quota_credits_free
+    rate: rate_requests_free
+    endpoints:
+      v1/geocode/search:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: 1}}   # [S27]
+      v1/geocode/reverse:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: 1}}   # [S12]
+      v1/geocode/autocomplete:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: 1}}   # [S34]
+      v1/batch/geocode/search:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: null, description: "POST creates the job (1 credit + 0.5 credits per address); GET of the result 1 credit per request [S25][S18]; up to 1,000 addresses per job [S09]; total not stated (C2)"}}   # [S09]
+      v1/batch/geocode/reverse:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: null, description: "POST creates the job (1 credit + 0.5 credits per input); GET of the result 1 credit per request [S25]; up to 1,000 inputs per job [S09]; total not stated (C2)"}}   # [S09]
+      v1/batch:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: null, description: "POST 1 credit to create the job + wrapped API credits x priority (0.5 default to 1); each GET status/result 1 credit [S21][S35]; 1 to 1,000 inputs [S35]; total not stated (C2)"}}   # [S35]
+      v2/places:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: null, description: "1 credit up to 20 places, +1 per 20 more [S25]; up to 500 places per request [S02]; total not stated (C2)"}}   # [S02]
+      v2/place-details:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: null, description: "1 credit plus the requested features (building, population, full geometry, names +1 each; places features +1 per 20; isochrone features +1 per 5 minutes) [S25]; total not stated (C2)"}}   # [S11]
+      v1/boundaries/part-of:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 results, +1 per non-point geometry [S25][S41]; total not stated (C2)"}}   # [S41]
+      v1/boundaries/consists-of:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 results, +1 per non-point geometry [S25][S41]; total not stated (C2)"}}   # [S41]
+      v1/postcode/search:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 postcodes [S80][S25]; total not stated (C2)"}}   # [S80]
+      v1/postcode/list:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: 25, description: "1 credit per 20 postcodes; a full page of 500 postcodes (the maximum limit) 25 credits [S80]"}}   # [S80]
+      v1/routing:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: null, description: "1 credit per waypoint pair; +1 per pair for route_details and for elevation; +floor(route_distance_meters / 500000); each avoid option, polygon or batch of avoid locations +1; optimize_stops with more than three waypoints adds the matrix cost of the intermediate stops [S15]; total not stated (C2)"}}   # [S15]
+      v1/routematrix:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: null, description: "max(sources, targets) x min(sources, targets, 10), at most 1,000 elements [S25]; each avoid toggle, excluded country and avoid polygon +1, avoid locations +ceil(count / 20), +floor(distance / 500000) per returned distance [S03]; total not stated (C2)"}}   # [S03]
+      v1/routeplanner:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: null, description: "n x min(n, 10), n = unique locations, up to 300 synchronous [S32][S25]; avoid toggles, polygons and excluded countries +1 each, +floor(distance / 500000) per returned route [S32]; total not stated (C2)"}}   # [S32]
+      v1/mapmatching:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: null, description: "max(1, ceil(waypoints / 100)), up to 1,000 points; +1 per geocoded step with geocode_step_address=true [S17]; total not stated (C2)"}}   # [S17]
+      v1/isoline:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: null, description: "1 credit per 5 minutes of isochrone or per 5 km of isodistance, only the largest range counted; isoline by id 1 credit [S13]; range limited by plan [S01]; total not stated (C2)"}}   # [S13]
+      v1/geometry:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: null, description: "(number of geometries - 1) credits, charged like a Places or Geocoding call [S19]; total not stated (C2)"}}   # [S19]
+      v1/geometry/operation:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: 1}}   # [S05]
+      v1/geodata/elevation:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: 10, description: "max(1, ceil(locations / 100)); 1,000 locations, regular request, 10 credits [S77][S42]"}}   # [S42]
+      v1/timezone:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: 1}}   # [S44]
+      v1/timezone/transitions:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: 1}}   # [S44]
+      v1/ipinfo:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: 1}}   # [S07]
+      v1/icon:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: 1}}   # [S64]
+      v2/icon:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: 1}}   # [S64]
+      v1/mcp:
+        {quota: quota_credits_free, workload: {unit: credits, min: 0, max: null, description: "initialize, tools/list, notifications and list_place_categories 0 credits; tools/call priced as the action - geocoding and places max(1, ceil(returned_features / 20)), reachability tools add isoline and places, routing tools follow the routing and matrix rules [S20][S79]; total not stated (C2)"}}   # [S20]
+      v1/tile/{style}/{z}/{x}/{y}.png:
+        {quota: quota_credits_free, workload: {unit: credits, min: 0.25, max: 0.25}}   # [S14]
+      v1/staticmap:
+        {quota: quota_credits_free, workload: {unit: credits, min: 1, max: null, description: "1 + map tiles / 4 + marker icons [S25]; total not stated (C2)"}}   # [S04]
+
+  api_10:
+    price: 49.0                          # [S01] "49€ billed monthly"
+    period: {value: 1, unit: MONTH}
+    quota: quota_credits_api_ten
+    rate: rate_requests_api_ten
+    endpoints:
+      v1/geocode/search:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: 1}}   # [S27]
+      v1/geocode/reverse:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: 1}}   # [S12]
+      v1/geocode/autocomplete:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: 1}}   # [S34]
+      v1/batch/geocode/search:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: null, description: "POST creates the job (1 credit + 0.5 credits per address); GET of the result 1 credit per request [S25][S18]; up to 1,000 addresses per job [S09]; total not stated (C2)"}}   # [S09]
+      v1/batch/geocode/reverse:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: null, description: "POST creates the job (1 credit + 0.5 credits per input); GET of the result 1 credit per request [S25]; up to 1,000 inputs per job [S09]; total not stated (C2)"}}   # [S09]
+      v1/batch:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: null, description: "POST 1 credit to create the job + wrapped API credits x priority (0.5 default to 1); each GET status/result 1 credit [S21][S35]; 1 to 1,000 inputs [S35]; total not stated (C2)"}}   # [S35]
+      v2/places:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: null, description: "1 credit up to 20 places, +1 per 20 more [S25]; up to 500 places per request [S02]; total not stated (C2)"}}   # [S02]
+      v2/place-details:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: null, description: "1 credit plus the requested features (building, population, full geometry, names +1 each; places features +1 per 20; isochrone features +1 per 5 minutes) [S25]; total not stated (C2)"}}   # [S11]
+      v1/boundaries/part-of:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 results, +1 per non-point geometry [S25][S41]; total not stated (C2)"}}   # [S41]
+      v1/boundaries/consists-of:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 results, +1 per non-point geometry [S25][S41]; total not stated (C2)"}}   # [S41]
+      v1/postcode/search:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 postcodes [S80][S25]; total not stated (C2)"}}   # [S80]
+      v1/postcode/list:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: 25, description: "1 credit per 20 postcodes; a full page of 500 postcodes (the maximum limit) 25 credits [S80]"}}   # [S80]
+      v1/routing:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: null, description: "1 credit per waypoint pair; +1 per pair for route_details and for elevation; +floor(route_distance_meters / 500000); each avoid option, polygon or batch of avoid locations +1; optimize_stops with more than three waypoints adds the matrix cost of the intermediate stops [S15]; total not stated (C2)"}}   # [S15]
+      v1/routematrix:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: null, description: "max(sources, targets) x min(sources, targets, 10), at most 1,000 elements [S25]; each avoid toggle, excluded country and avoid polygon +1, avoid locations +ceil(count / 20), +floor(distance / 500000) per returned distance [S03]; total not stated (C2)"}}   # [S03]
+      v1/routeplanner:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: null, description: "n x min(n, 10), n = unique locations, up to 300 synchronous [S32][S25]; avoid toggles, polygons and excluded countries +1 each, +floor(distance / 500000) per returned route [S32]; total not stated (C2)"}}   # [S32]
+      v1/mapmatching:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: null, description: "max(1, ceil(waypoints / 100)), up to 1,000 points; +1 per geocoded step with geocode_step_address=true [S17]; total not stated (C2)"}}   # [S17]
+      v1/isoline:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: null, description: "1 credit per 5 minutes of isochrone or per 5 km of isodistance, only the largest range counted; isoline by id 1 credit [S13]; range limited by plan [S01]; total not stated (C2)"}}   # [S13]
+      v1/geometry:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: null, description: "(number of geometries - 1) credits, charged like a Places or Geocoding call [S19]; total not stated (C2)"}}   # [S19]
+      v1/geometry/operation:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: 1}}   # [S05]
+      v1/geodata/elevation:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: 10, description: "max(1, ceil(locations / 100)); 1,000 locations, regular request, 10 credits [S77][S42]"}}   # [S42]
+      v1/timezone:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: 1}}   # [S44]
+      v1/timezone/transitions:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: 1}}   # [S44]
+      v1/ipinfo:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: 1}}   # [S07]
+      v1/icon:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: 1}}   # [S64]
+      v2/icon:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: 1}}   # [S64]
+      v1/mcp:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 0, max: null, description: "initialize, tools/list, notifications and list_place_categories 0 credits; tools/call priced as the action - geocoding and places max(1, ceil(returned_features / 20)), reachability tools add isoline and places, routing tools follow the routing and matrix rules [S20][S79]; total not stated (C2)"}}   # [S20]
+      v1/tile/{style}/{z}/{x}/{y}.png:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 0.25, max: 0.25}}   # [S14]
+      v1/staticmap:
+        {quota: quota_credits_api_ten, workload: {unit: credits, min: 1, max: null, description: "1 + map tiles / 4 + marker icons [S25]; total not stated (C2)"}}   # [S04]
+
+  api_25:
+    price: 89.0                          # [S01] "89€"
+    period: {value: 1, unit: MONTH}
+    quota: quota_credits_api_twentyfive
+    rate: rate_requests_api_twentyfive
+    endpoints:
+      v1/geocode/search:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: 1}}   # [S27]
+      v1/geocode/reverse:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: 1}}   # [S12]
+      v1/geocode/autocomplete:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: 1}}   # [S34]
+      v1/batch/geocode/search:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: null, description: "POST creates the job (1 credit + 0.5 credits per address); GET of the result 1 credit per request [S25][S18]; up to 1,000 addresses per job [S09]; total not stated (C2)"}}   # [S09]
+      v1/batch/geocode/reverse:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: null, description: "POST creates the job (1 credit + 0.5 credits per input); GET of the result 1 credit per request [S25]; up to 1,000 inputs per job [S09]; total not stated (C2)"}}   # [S09]
+      v1/batch:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: null, description: "POST 1 credit to create the job + wrapped API credits x priority (0.5 default to 1); each GET status/result 1 credit [S21][S35]; 1 to 1,000 inputs [S35]; total not stated (C2)"}}   # [S35]
+      v2/places:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: null, description: "1 credit up to 20 places, +1 per 20 more [S25]; up to 500 places per request [S02]; total not stated (C2)"}}   # [S02]
+      v2/place-details:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: null, description: "1 credit plus the requested features (building, population, full geometry, names +1 each; places features +1 per 20; isochrone features +1 per 5 minutes) [S25]; total not stated (C2)"}}   # [S11]
+      v1/boundaries/part-of:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 results, +1 per non-point geometry [S25][S41]; total not stated (C2)"}}   # [S41]
+      v1/boundaries/consists-of:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 results, +1 per non-point geometry [S25][S41]; total not stated (C2)"}}   # [S41]
+      v1/postcode/search:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 postcodes [S80][S25]; total not stated (C2)"}}   # [S80]
+      v1/postcode/list:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: 25, description: "1 credit per 20 postcodes; a full page of 500 postcodes (the maximum limit) 25 credits [S80]"}}   # [S80]
+      v1/routing:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: null, description: "1 credit per waypoint pair; +1 per pair for route_details and for elevation; +floor(route_distance_meters / 500000); each avoid option, polygon or batch of avoid locations +1; optimize_stops with more than three waypoints adds the matrix cost of the intermediate stops [S15]; total not stated (C2)"}}   # [S15]
+      v1/routematrix:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: null, description: "max(sources, targets) x min(sources, targets, 10), at most 1,000 elements [S25]; each avoid toggle, excluded country and avoid polygon +1, avoid locations +ceil(count / 20), +floor(distance / 500000) per returned distance [S03]; total not stated (C2)"}}   # [S03]
+      v1/routeplanner:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: null, description: "n x min(n, 10), n = unique locations, up to 300 synchronous [S32][S25]; avoid toggles, polygons and excluded countries +1 each, +floor(distance / 500000) per returned route [S32]; total not stated (C2)"}}   # [S32]
+      v1/mapmatching:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: null, description: "max(1, ceil(waypoints / 100)), up to 1,000 points; +1 per geocoded step with geocode_step_address=true [S17]; total not stated (C2)"}}   # [S17]
+      v1/isoline:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: null, description: "1 credit per 5 minutes of isochrone or per 5 km of isodistance, only the largest range counted; isoline by id 1 credit [S13]; range limited by plan [S01]; total not stated (C2)"}}   # [S13]
+      v1/geometry:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: null, description: "(number of geometries - 1) credits, charged like a Places or Geocoding call [S19]; total not stated (C2)"}}   # [S19]
+      v1/geometry/operation:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: 1}}   # [S05]
+      v1/geodata/elevation:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: 10, description: "max(1, ceil(locations / 100)); 1,000 locations, regular request, 10 credits [S77][S42]"}}   # [S42]
+      v1/timezone:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: 1}}   # [S44]
+      v1/timezone/transitions:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: 1}}   # [S44]
+      v1/ipinfo:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: 1}}   # [S07]
+      v1/icon:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: 1}}   # [S64]
+      v2/icon:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: 1}}   # [S64]
+      v1/mcp:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 0, max: null, description: "initialize, tools/list, notifications and list_place_categories 0 credits; tools/call priced as the action - geocoding and places max(1, ceil(returned_features / 20)), reachability tools add isoline and places, routing tools follow the routing and matrix rules [S20][S79]; total not stated (C2)"}}   # [S20]
+      v1/tile/{style}/{z}/{x}/{y}.png:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 0.25, max: 0.25}}   # [S14]
+      v1/staticmap:
+        {quota: quota_credits_api_twentyfive, workload: {unit: credits, min: 1, max: null, description: "1 + map tiles / 4 + marker icons [S25]; total not stated (C2)"}}   # [S04]
+
+  api_50:
+    price: 149.0                         # [S01] "149€"
+    period: {value: 1, unit: MONTH}
+    quota: quota_credits_api_fifty
+    rate: rate_requests_api_fifty
+    endpoints:
+      v1/geocode/search:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: 1}}   # [S27]
+      v1/geocode/reverse:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: 1}}   # [S12]
+      v1/geocode/autocomplete:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: 1}}   # [S34]
+      v1/batch/geocode/search:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: null, description: "POST creates the job (1 credit + 0.5 credits per address); GET of the result 1 credit per request [S25][S18]; up to 1,000 addresses per job [S09]; total not stated (C2)"}}   # [S09]
+      v1/batch/geocode/reverse:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: null, description: "POST creates the job (1 credit + 0.5 credits per input); GET of the result 1 credit per request [S25]; up to 1,000 inputs per job [S09]; total not stated (C2)"}}   # [S09]
+      v1/batch:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: null, description: "POST 1 credit to create the job + wrapped API credits x priority (0.5 default to 1); each GET status/result 1 credit [S21][S35]; 1 to 1,000 inputs [S35]; total not stated (C2)"}}   # [S35]
+      v2/places:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: null, description: "1 credit up to 20 places, +1 per 20 more [S25]; up to 500 places per request [S02]; total not stated (C2)"}}   # [S02]
+      v2/place-details:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: null, description: "1 credit plus the requested features (building, population, full geometry, names +1 each; places features +1 per 20; isochrone features +1 per 5 minutes) [S25]; total not stated (C2)"}}   # [S11]
+      v1/boundaries/part-of:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 results, +1 per non-point geometry [S25][S41]; total not stated (C2)"}}   # [S41]
+      v1/boundaries/consists-of:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 results, +1 per non-point geometry [S25][S41]; total not stated (C2)"}}   # [S41]
+      v1/postcode/search:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 postcodes [S80][S25]; total not stated (C2)"}}   # [S80]
+      v1/postcode/list:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: 25, description: "1 credit per 20 postcodes; a full page of 500 postcodes (the maximum limit) 25 credits [S80]"}}   # [S80]
+      v1/routing:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: null, description: "1 credit per waypoint pair; +1 per pair for route_details and for elevation; +floor(route_distance_meters / 500000); each avoid option, polygon or batch of avoid locations +1; optimize_stops with more than three waypoints adds the matrix cost of the intermediate stops [S15]; total not stated (C2)"}}   # [S15]
+      v1/routematrix:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: null, description: "max(sources, targets) x min(sources, targets, 10), at most 1,000 elements [S25]; each avoid toggle, excluded country and avoid polygon +1, avoid locations +ceil(count / 20), +floor(distance / 500000) per returned distance [S03]; total not stated (C2)"}}   # [S03]
+      v1/routeplanner:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: null, description: "n x min(n, 10), n = unique locations, up to 300 synchronous [S32][S25]; avoid toggles, polygons and excluded countries +1 each, +floor(distance / 500000) per returned route [S32]; total not stated (C2)"}}   # [S32]
+      v1/mapmatching:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: null, description: "max(1, ceil(waypoints / 100)), up to 1,000 points; +1 per geocoded step with geocode_step_address=true [S17]; total not stated (C2)"}}   # [S17]
+      v1/isoline:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: null, description: "1 credit per 5 minutes of isochrone or per 5 km of isodistance, only the largest range counted; isoline by id 1 credit [S13]; range limited by plan [S01]; total not stated (C2)"}}   # [S13]
+      v1/geometry:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: null, description: "(number of geometries - 1) credits, charged like a Places or Geocoding call [S19]; total not stated (C2)"}}   # [S19]
+      v1/geometry/operation:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: 1}}   # [S05]
+      v1/geodata/elevation:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: 10, description: "max(1, ceil(locations / 100)); 1,000 locations, regular request, 10 credits [S77][S42]"}}   # [S42]
+      v1/timezone:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: 1}}   # [S44]
+      v1/timezone/transitions:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: 1}}   # [S44]
+      v1/ipinfo:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: 1}}   # [S07]
+      v1/icon:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: 1}}   # [S64]
+      v2/icon:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: 1}}   # [S64]
+      v1/mcp:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 0, max: null, description: "initialize, tools/list, notifications and list_place_categories 0 credits; tools/call priced as the action - geocoding and places max(1, ceil(returned_features / 20)), reachability tools add isoline and places, routing tools follow the routing and matrix rules [S20][S79]; total not stated (C2)"}}   # [S20]
+      v1/tile/{style}/{z}/{x}/{y}.png:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 0.25, max: 0.25}}   # [S14]
+      v1/staticmap:
+        {quota: quota_credits_api_fifty, workload: {unit: credits, min: 1, max: null, description: "1 + map tiles / 4 + marker icons [S25]; total not stated (C2)"}}   # [S04]
+
+  api_100:
+    price: 249.0                         # [S01] "249€"
+    period: {value: 1, unit: MONTH}
+    quota: quota_credits_api_hundred
+    rate: rate_requests_api_hundred
+    endpoints:
+      v1/geocode/search:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: 1}}   # [S27]
+      v1/geocode/reverse:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: 1}}   # [S12]
+      v1/geocode/autocomplete:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: 1}}   # [S34]
+      v1/batch/geocode/search:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: null, description: "POST creates the job (1 credit + 0.5 credits per address); GET of the result 1 credit per request [S25][S18]; up to 1,000 addresses per job [S09]; total not stated (C2)"}}   # [S09]
+      v1/batch/geocode/reverse:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: null, description: "POST creates the job (1 credit + 0.5 credits per input); GET of the result 1 credit per request [S25]; up to 1,000 inputs per job [S09]; total not stated (C2)"}}   # [S09]
+      v1/batch:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: null, description: "POST 1 credit to create the job + wrapped API credits x priority (0.5 default to 1); each GET status/result 1 credit [S21][S35]; 1 to 1,000 inputs [S35]; total not stated (C2)"}}   # [S35]
+      v2/places:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: null, description: "1 credit up to 20 places, +1 per 20 more [S25]; up to 500 places per request [S02]; total not stated (C2)"}}   # [S02]
+      v2/place-details:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: null, description: "1 credit plus the requested features (building, population, full geometry, names +1 each; places features +1 per 20; isochrone features +1 per 5 minutes) [S25]; total not stated (C2)"}}   # [S11]
+      v1/boundaries/part-of:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 results, +1 per non-point geometry [S25][S41]; total not stated (C2)"}}   # [S41]
+      v1/boundaries/consists-of:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 results, +1 per non-point geometry [S25][S41]; total not stated (C2)"}}   # [S41]
+      v1/postcode/search:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 postcodes [S80][S25]; total not stated (C2)"}}   # [S80]
+      v1/postcode/list:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: 25, description: "1 credit per 20 postcodes; a full page of 500 postcodes (the maximum limit) 25 credits [S80]"}}   # [S80]
+      v1/routing:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: null, description: "1 credit per waypoint pair; +1 per pair for route_details and for elevation; +floor(route_distance_meters / 500000); each avoid option, polygon or batch of avoid locations +1; optimize_stops with more than three waypoints adds the matrix cost of the intermediate stops [S15]; total not stated (C2)"}}   # [S15]
+      v1/routematrix:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: null, description: "max(sources, targets) x min(sources, targets, 10), at most 1,000 elements [S25]; each avoid toggle, excluded country and avoid polygon +1, avoid locations +ceil(count / 20), +floor(distance / 500000) per returned distance [S03]; total not stated (C2)"}}   # [S03]
+      v1/routeplanner:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: null, description: "n x min(n, 10), n = unique locations, up to 300 synchronous [S32][S25]; avoid toggles, polygons and excluded countries +1 each, +floor(distance / 500000) per returned route [S32]; total not stated (C2)"}}   # [S32]
+      v1/mapmatching:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: null, description: "max(1, ceil(waypoints / 100)), up to 1,000 points; +1 per geocoded step with geocode_step_address=true [S17]; total not stated (C2)"}}   # [S17]
+      v1/isoline:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: null, description: "1 credit per 5 minutes of isochrone or per 5 km of isodistance, only the largest range counted; isoline by id 1 credit [S13]; range limited by plan [S01]; total not stated (C2)"}}   # [S13]
+      v1/geometry:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: null, description: "(number of geometries - 1) credits, charged like a Places or Geocoding call [S19]; total not stated (C2)"}}   # [S19]
+      v1/geometry/operation:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: 1}}   # [S05]
+      v1/geodata/elevation:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: 10, description: "max(1, ceil(locations / 100)); 1,000 locations, regular request, 10 credits [S77][S42]"}}   # [S42]
+      v1/timezone:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: 1}}   # [S44]
+      v1/timezone/transitions:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: 1}}   # [S44]
+      v1/ipinfo:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: 1}}   # [S07]
+      v1/icon:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: 1}}   # [S64]
+      v2/icon:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: 1}}   # [S64]
+      v1/mcp:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 0, max: null, description: "initialize, tools/list, notifications and list_place_categories 0 credits; tools/call priced as the action - geocoding and places max(1, ceil(returned_features / 20)), reachability tools add isoline and places, routing tools follow the routing and matrix rules [S20][S79]; total not stated (C2)"}}   # [S20]
+      v1/tile/{style}/{z}/{x}/{y}.png:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 0.25, max: 0.25}}   # [S14]
+      v1/staticmap:
+        {quota: quota_credits_api_hundred, workload: {unit: credits, min: 1, max: null, description: "1 + map tiles / 4 + marker icons [S25]; total not stated (C2)"}}   # [S04]
+
+  api_250:
+    price: 499.0                         # [S01] "499€"
+    period: {value: 1, unit: MONTH}
+    quota: quota_credits_api_twohundredfifty
+    rate: rate_requests_api_twohundredfifty
+    endpoints:
+      v1/geocode/search:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: 1}}   # [S27]
+      v1/geocode/reverse:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: 1}}   # [S12]
+      v1/geocode/autocomplete:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: 1}}   # [S34]
+      v1/batch/geocode/search:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: null, description: "POST creates the job (1 credit + 0.5 credits per address); GET of the result 1 credit per request [S25][S18]; up to 1,000 addresses per job [S09]; total not stated (C2)"}}   # [S09]
+      v1/batch/geocode/reverse:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: null, description: "POST creates the job (1 credit + 0.5 credits per input); GET of the result 1 credit per request [S25]; up to 1,000 inputs per job [S09]; total not stated (C2)"}}   # [S09]
+      v1/batch:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: null, description: "POST 1 credit to create the job + wrapped API credits x priority (0.5 default to 1); each GET status/result 1 credit [S21][S35]; 1 to 1,000 inputs [S35]; total not stated (C2)"}}   # [S35]
+      v2/places:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: null, description: "1 credit up to 20 places, +1 per 20 more [S25]; up to 500 places per request [S02]; total not stated (C2)"}}   # [S02]
+      v2/place-details:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: null, description: "1 credit plus the requested features (building, population, full geometry, names +1 each; places features +1 per 20; isochrone features +1 per 5 minutes) [S25]; total not stated (C2)"}}   # [S11]
+      v1/boundaries/part-of:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 results, +1 per non-point geometry [S25][S41]; total not stated (C2)"}}   # [S41]
+      v1/boundaries/consists-of:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 results, +1 per non-point geometry [S25][S41]; total not stated (C2)"}}   # [S41]
+      v1/postcode/search:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 postcodes [S80][S25]; total not stated (C2)"}}   # [S80]
+      v1/postcode/list:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: 25, description: "1 credit per 20 postcodes; a full page of 500 postcodes (the maximum limit) 25 credits [S80]"}}   # [S80]
+      v1/routing:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: null, description: "1 credit per waypoint pair; +1 per pair for route_details and for elevation; +floor(route_distance_meters / 500000); each avoid option, polygon or batch of avoid locations +1; optimize_stops with more than three waypoints adds the matrix cost of the intermediate stops [S15]; total not stated (C2)"}}   # [S15]
+      v1/routematrix:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: null, description: "max(sources, targets) x min(sources, targets, 10), at most 1,000 elements [S25]; each avoid toggle, excluded country and avoid polygon +1, avoid locations +ceil(count / 20), +floor(distance / 500000) per returned distance [S03]; total not stated (C2)"}}   # [S03]
+      v1/routeplanner:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: null, description: "n x min(n, 10), n = unique locations, up to 300 synchronous [S32][S25]; avoid toggles, polygons and excluded countries +1 each, +floor(distance / 500000) per returned route [S32]; total not stated (C2)"}}   # [S32]
+      v1/mapmatching:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: null, description: "max(1, ceil(waypoints / 100)), up to 1,000 points; +1 per geocoded step with geocode_step_address=true [S17]; total not stated (C2)"}}   # [S17]
+      v1/isoline:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: null, description: "1 credit per 5 minutes of isochrone or per 5 km of isodistance, only the largest range counted; isoline by id 1 credit [S13]; range limited by plan [S01]; total not stated (C2)"}}   # [S13]
+      v1/geometry:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: null, description: "(number of geometries - 1) credits, charged like a Places or Geocoding call [S19]; total not stated (C2)"}}   # [S19]
+      v1/geometry/operation:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: 1}}   # [S05]
+      v1/geodata/elevation:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: 10, description: "max(1, ceil(locations / 100)); 1,000 locations, regular request, 10 credits [S77][S42]"}}   # [S42]
+      v1/timezone:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: 1}}   # [S44]
+      v1/timezone/transitions:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: 1}}   # [S44]
+      v1/ipinfo:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: 1}}   # [S07]
+      v1/icon:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: 1}}   # [S64]
+      v2/icon:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: 1}}   # [S64]
+      v1/mcp:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 0, max: null, description: "initialize, tools/list, notifications and list_place_categories 0 credits; tools/call priced as the action - geocoding and places max(1, ceil(returned_features / 20)), reachability tools add isoline and places, routing tools follow the routing and matrix rules [S20][S79]; total not stated (C2)"}}   # [S20]
+      v1/tile/{style}/{z}/{x}/{y}.png:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 0.25, max: 0.25}}   # [S14]
+      v1/staticmap:
+        {quota: quota_credits_api_twohundredfifty, workload: {unit: credits, min: 1, max: null, description: "1 + map tiles / 4 + marker icons [S25]; total not stated (C2)"}}   # [S04]
+
+  custom:
+    price: 700.0                         # [S01] "from700€ billed monthly" (lowest price stated)
+    period: {value: 1, unit: MONTH}
+    endpoints:                           # "Unmetered credits / day", "Unmetered API requests" [S01] - no quota, no rate (extensions)
+      v1/geocode/search:
+        {workload: {unit: credits, min: 1, max: 1}}   # [S27]
+      v1/geocode/reverse:
+        {workload: {unit: credits, min: 1, max: 1}}   # [S12]
+      v1/geocode/autocomplete:
+        {workload: {unit: credits, min: 1, max: 1}}   # [S34]
+      v1/batch/geocode/search:
+        {workload: {unit: credits, min: 1, max: null, description: "POST creates the job (1 credit + 0.5 credits per address); GET of the result 1 credit per request [S25][S18]; up to 1,000 addresses per job [S09]; total not stated (C2)"}}   # [S09]
+      v1/batch/geocode/reverse:
+        {workload: {unit: credits, min: 1, max: null, description: "POST creates the job (1 credit + 0.5 credits per input); GET of the result 1 credit per request [S25]; up to 1,000 inputs per job [S09]; total not stated (C2)"}}   # [S09]
+      v1/batch:
+        {workload: {unit: credits, min: 1, max: null, description: "POST 1 credit to create the job + wrapped API credits x priority (0.5 default to 1); each GET status/result 1 credit [S21][S35]; 1 to 1,000 inputs [S35]; total not stated (C2)"}}   # [S35]
+      v2/places:
+        {workload: {unit: credits, min: 1, max: null, description: "1 credit up to 20 places, +1 per 20 more [S25]; up to 500 places per request [S02]; total not stated (C2)"}}   # [S02]
+      v2/place-details:
+        {workload: {unit: credits, min: 1, max: null, description: "1 credit plus the requested features (building, population, full geometry, names +1 each; places features +1 per 20; isochrone features +1 per 5 minutes) [S25]; total not stated (C2)"}}   # [S11]
+      v1/boundaries/part-of:
+        {workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 results, +1 per non-point geometry [S25][S41]; total not stated (C2)"}}   # [S41]
+      v1/boundaries/consists-of:
+        {workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 results, +1 per non-point geometry [S25][S41]; total not stated (C2)"}}   # [S41]
+      v1/postcode/search:
+        {workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 postcodes [S80][S25]; total not stated (C2)"}}   # [S80]
+      v1/postcode/list:
+        {workload: {unit: credits, min: 1, max: 25, description: "1 credit per 20 postcodes; a full page of 500 postcodes (the maximum limit) 25 credits [S80]"}}   # [S80]
+      v1/routing:
+        {workload: {unit: credits, min: 1, max: null, description: "1 credit per waypoint pair; +1 per pair for route_details and for elevation; +floor(route_distance_meters / 500000); each avoid option, polygon or batch of avoid locations +1; optimize_stops with more than three waypoints adds the matrix cost of the intermediate stops [S15]; total not stated (C2)"}}   # [S15]
+      v1/routematrix:
+        {workload: {unit: credits, min: 1, max: null, description: "max(sources, targets) x min(sources, targets, 10), at most 1,000 elements [S25]; each avoid toggle, excluded country and avoid polygon +1, avoid locations +ceil(count / 20), +floor(distance / 500000) per returned distance [S03]; total not stated (C2)"}}   # [S03]
+      v1/routeplanner:
+        {workload: {unit: credits, min: 1, max: null, description: "n x min(n, 10), n = unique locations, up to 300 synchronous [S32][S25]; avoid toggles, polygons and excluded countries +1 each, +floor(distance / 500000) per returned route [S32]; total not stated (C2)"}}   # [S32]
+      v1/mapmatching:
+        {workload: {unit: credits, min: 1, max: null, description: "max(1, ceil(waypoints / 100)), up to 1,000 points; +1 per geocoded step with geocode_step_address=true [S17]; total not stated (C2)"}}   # [S17]
+      v1/isoline:
+        {workload: {unit: credits, min: 1, max: null, description: "1 credit per 5 minutes of isochrone or per 5 km of isodistance, only the largest range counted; isoline by id 1 credit [S13]; range limited by plan [S01]; total not stated (C2)"}}   # [S13]
+      v1/geometry:
+        {workload: {unit: credits, min: 1, max: null, description: "(number of geometries - 1) credits, charged like a Places or Geocoding call [S19]; total not stated (C2)"}}   # [S19]
+      v1/geometry/operation:
+        {workload: {unit: credits, min: 1, max: 1}}   # [S05]
+      v1/geodata/elevation:
+        {workload: {unit: credits, min: 1, max: 10, description: "max(1, ceil(locations / 100)); 1,000 locations, regular request, 10 credits [S77][S42]"}}   # [S42]
+      v1/timezone:
+        {workload: {unit: credits, min: 1, max: 1}}   # [S44]
+      v1/timezone/transitions:
+        {workload: {unit: credits, min: 1, max: 1}}   # [S44]
+      v1/ipinfo:
+        {workload: {unit: credits, min: 1, max: 1}}   # [S07]
+      v1/icon:
+        {workload: {unit: credits, min: 1, max: 1}}   # [S64]
+      v2/icon:
+        {workload: {unit: credits, min: 1, max: 1}}   # [S64]
+      v1/mcp:
+        {workload: {unit: credits, min: 0, max: null, description: "initialize, tools/list, notifications and list_place_categories 0 credits; tools/call priced as the action - geocoding and places max(1, ceil(returned_features / 20)), reachability tools add isoline and places, routing tools follow the routing and matrix rules [S20][S79]; total not stated (C2)"}}   # [S20]
+      v1/tile/{style}/{z}/{x}/{y}.png:
+        {workload: {unit: credits, min: 0.25, max: 0.25}}   # [S14]
+      v1/staticmap:
+        {workload: {unit: credits, min: 1, max: null, description: "1 + map tiles / 4 + marker icons [S25]; total not stated (C2)"}}   # [S04]
+
+extensions:
+  rules:
+    - {rule: "daily quota is soft - no immediate block; Geoapify contacts the customer and asks to upgrade; the account can be blocked if the emails are ignored", source: [S01, S25, S72]}
+    - {rule: "rate limit = requests per second guaranteed per account; in general no throttling above it, restriction if consistently higher; judged on the average rate over a period", source: [S01, S25]}
+    - {rule: "map tiles cost 0.25 credit, so the rate limit for map tiles can be multiplied by 4", source: S01}
+    - {rule: "all free projects of an account share one Free quota of 3,000 credits per day; every key of a project shares the project plan and quota", source: [S29, S30]}
+    - {rule: "billing_details=credits returns the credits of a request in the response", source: S42}
+    - {rule: "a HEAD request to the icon API is a full request", source: S64}
+  billing:
+    yearly_prices: {api_10: 490.0, api_25: 890.0, api_50: 1490.0, api_100: 2490.0, api_250: 4990.0, custom: 7000.0, rule: "EUR billed yearly (Yearly switch)", source: S01}
+    usd_prices: {monthly: {api_10: 59, api_25: 109, api_50: 179, api_100: 299, api_250: 609, custom: 860}, yearly: {api_10: 590, api_25: 1090, api_50: 1790, api_100: 2990, api_250: 6090, custom: 8600}, rule: "USD in the currency menu; the HTML without JavaScript shows USD monthly", source: S01}
+    unmetered: {rule: "Custom - Unmetered credits / day, Unmetered API requests (no quota, no rate)", source: S01}
+    custom: {rule: "price depends on volumes, rate limits and SLA; 1 dedicated server EUR 700/month + EUR 200 one-time setup; one server supports up to 500 req/s of map tiles, 50 req/s geocoding, 20 req/s routing, 5-10 req/s isolines", source: S01}
+    batch: {rule: "batch requests can decrease costs by up to 50% (priority 0.5 to 1)", source: [S01, S35]}
+    checkout: {rule: "subscriptions per project, monthly or yearly, currency chosen at checkout (2Checkout)", source: S31}
+  request_limits:
+    route_matrix: {rule: "regular calls 1,000 pairs and 300,000 km aggregated distance; batch 2,000 pairs and 1,000,000 km", source: [S03, S21]}
+    route_planner: {rule: "300 locations synchronous, up to 1,000 in batch; 300,000 km regular, 1,000,000 km batch", source: [S25, S21]}
+    routing: {rule: "profile-dependent distance per segment - walk/hike 100 km sync / 200 km async, bikes 300-1000 km by type, vehicles 10,000 km", source: S21}
+    places_geometry: {rule: "POST geometry at most 10,000 positions, 100 polygon rings and 102,400 UTF-8 bytes", source: S02}
+    place_details: {rule: "each place feature returns up to 100 places", source: S70}
+    static_maps: {rule: "up to 4096x4096 px; GET URL 2,048 characters, URL-encoded GeoJSON 1,024 characters (POST for larger); a perspective view (pitch) needs more tiles and costs more", source: [S54, S04]}
+    timezone_transitions: {rule: "interval of up to 366 days", source: [S44, S81]}
+    mcp_tools: {rule: "geometry tools 2-100 geometries; reachability filters up to 1,000 locations; isoline tools one to ten ranges; route matrix sources x targets <= 1,000", source: [S20, S79]}
+  plan_features:
+    isochrone_max_minutes: {free: 15, api_10: 30, api_25: 30, api_50: 60, api_100: 60, api_250: 60, custom: 120, source: S01}
+    isodistance_max_km: {free: 10, api_10: 20, api_25: 20, api_50: 60, api_100: 60, api_250: 60, custom: 200, source: S01}
+    support: {free: "best effort", api_10: "email", api_25: "email", api_50: "priority", api_100: "priority", api_250: "priority", custom: "priority, dedicated endpoint and servers", source: S01}
+
+conflicts:
+  - field: number of plans
+    values:
+      - {value: "four different pricing plans", source: S17}
+      - {value: "Free, API 10, API 25, API 50, API 100, API 250, Custom", source: S01}
+    chosen: S01
+  - field: isoline range
+    values:
+      - {value: "isochrone up to 60 min, isodistance up to 60 km, depending on the plan", source: S13}
+      - {value: "Custom up to 120 min and 200 km", source: S01}
+    chosen: S01 (plan features in extensions)
+  - field: isoline range by mode
+    values:
+      - {value: "synchronous up to 3,600 s (60 min) or 100 km; batch up to 7,200 s (120 min) or 200 km", source: S21}
+      - {value: "isodistance up to 60 km", source: [S13, S38]}
+    chosen: S01 per plan, S21 per mode - extensions only
+  - field: batch priority
+    values:
+      - {value: "priority 0.5 (default) to 1 multiplies the cost", source: [S35, S33]}
+      - {value: "batch applies the platform-wide 0.5 multiplier automatically", source: [S17, S32]}
+    chosen: S35 (the Batch API reference); 0.5 is the default
+  - field: blocking when the daily quota is exceeded
+    values:
+      - {value: "soft limits - we won't block or ban you", source: S72}
+      - {value: "account can be blocked if the emails are ignored", source: S01}
+    chosen: S01 (extensions)
+  - field: route matrix example
+    values:
+      - {value: "300 sources x 500 targets costs 5,000 credits", source: S52}
+      - {value: "at most 1,000 elements per call (2,000 in batch)", source: [S25, S03, S21]}
+    chosen: S25 (the example is not used as a maximum)
+  - field: static map tile estimate
+    values:
+      - {value: "tiles estimated from width and height rounded separately", source: S25}
+      - {value: "tiles estimated from the area, (800 x 600) / (256 x 256)", source: [S04, S54]}
+    chosen: no value scored (min 1, max null)
