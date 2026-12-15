@@ -1,0 +1,261 @@
+associated_saas: Lettermint
+type: api_first                  # no fact states the type; facts describe API operations only
+url: https://lettermint.co/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: EUR                    # F140, F109
+consumption_units: [emails, queries, recipients, requests]
+
+capacity:
+  quota_emails_free:
+    value: 300                   # F178
+    unit: emails
+    period: {value: 1, unit: MONTH}   # F178
+  quota_emails_starter:
+    value: 10000                 # F174, F175, F176, F191
+    unit: emails
+    period: {value: 1, unit: MONTH}   # F174, F175, F191
+    overage_cost: {price: 1.50, value: 1000}   # F127, F135
+  quota_emails_growth:
+    value: 10000                 # F181, F140
+    unit: emails
+    period: {value: 1, unit: MONTH}   # F181
+    overage_cost: {price: 1.15, value: 1000}   # F109, F117
+  quota_emails_pro:
+    value: 10000                 # F186, F151
+    unit: emails
+    period: {value: 1, unit: MONTH}   # F186
+    overage_cost: {price: 1.10, value: 1000}   # F118, F126
+
+max_power:
+  rate_queries_team:
+    value: 60                    # F200
+    unit: queries
+    period: {value: 1, unit: MIN}     # F200
+  rate_queries_pro:
+    value: 60                    # F210
+    unit: queries
+    period: {value: 1, unit: MIN}     # F210
+  rate_recipients_sandbox:
+    value: 100                   # F203
+    unit: recipients
+    period: {value: 1, unit: MIN}     # F203
+  rate_requests_rotate_token:
+    value: 5                     # F194
+    unit: requests
+    period: {value: 1, unit: MIN}     # F194
+  rate_requests_webhook_retry:
+    value: 10                    # F195
+    unit: requests
+    period: {value: 1, unit: MIN}     # F195
+  rate_requests_regenerate_secret:
+    value: 3                     # F196
+    unit: requests
+    period: {value: 1, unit: MIN}     # F196
+  rate_requests_webhook_test:
+    value: 5                     # F197
+    unit: requests
+    period: {value: 1, unit: MIN}     # F197
+
+plans:
+  Free:
+    price: 0                     # F138, F139
+    period: {value: 1, unit: MONTH}   # F138
+    quota: quota_emails_free     # F178
+    rate: rate_queries_team      # F200
+    endpoints:
+      send:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per outbound recipient accepted for sending (F009); suppressed and testing recipients use no units (F011); up to 50 recipients per email (F242, F243), conflicting with F244, see conflicts; body up to 50 MB (F213)."}  # F009, F011, F242, F243, F244, F213
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203, F211
+      send/batch:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per accepted recipient; up to 500 emails per request (F215, F251), each with up to 50 recipients (F253); body up to 50 MB (F216)."}  # F009, F215, F251, F253, F216
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203
+      v1/send:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per outbound recipient accepted for sending (F009); suppressed and testing recipients use no units (F011); up to 50 recipients per email (F242, F243), conflicting with F244, see conflicts; body up to 50 MB (F254)."}  # F009, F011, F242, F243, F244, F254
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203
+      v1/send/batch:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per accepted recipient; up to 500 emails per request (F251, F252), each with up to 50 recipients (F253); body up to 50 MB (F254)."}  # F009, F251, F252, F253, F254
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203
+      messages/{messageId}/resend:
+        workload: {unit: emails, min: 0, max: null, description: "Request recipients: minItems 1, maxItems 150, unique (F212). These count recipients, not emails, and no total in emails is stated."}  # F212
+      v1/projects/{projectId}/rotate-token: {rate: rate_requests_rotate_token}   # F194
+      webhooks/{webhookId}/deliveries/{deliveryId}/retry: {rate: rate_requests_webhook_retry}   # F195
+      webhooks/{webhookId}/regenerate-secret: {rate: rate_requests_regenerate_secret}   # F196
+      webhooks/{webhookId}/test: {rate: rate_requests_webhook_test}   # F197
+
+  Starter:
+    price: 10                    # F170, F162
+    period: {value: 1, unit: MONTH}   # F170
+    quota: quota_emails_starter  # F191
+    rate: rate_queries_team      # F200
+    endpoints:
+      send:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per outbound recipient accepted for sending (F009); suppressed and testing recipients use no units (F011); up to 50 recipients per email (F242, F243), conflicting with F244, see conflicts; body up to 50 MB (F213)."}  # F009, F011, F242, F243, F244, F213
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203
+      send/batch:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per accepted recipient; up to 500 emails per request (F215, F251), each with up to 50 recipients (F253); body up to 50 MB (F216)."}  # F009, F215, F251, F253, F216
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203
+      v1/send:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per outbound recipient accepted for sending (F009); suppressed and testing recipients use no units (F011); up to 50 recipients per email (F242, F243), conflicting with F244, see conflicts; body up to 50 MB (F254)."}  # F009, F011, F242, F243, F244, F254
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203
+      v1/send/batch:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per accepted recipient; up to 500 emails per request (F251, F252), each with up to 50 recipients (F253); body up to 50 MB (F254)."}  # F009, F251, F252, F253, F254
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203
+      messages/{messageId}/resend:
+        workload: {unit: emails, min: 0, max: null, description: "Request recipients: minItems 1, maxItems 150, unique (F212). These count recipients, not emails, and no total in emails is stated."}  # F212
+      v1/projects/{projectId}/rotate-token: {rate: rate_requests_rotate_token}   # F194
+      webhooks/{webhookId}/deliveries/{deliveryId}/retry: {rate: rate_requests_webhook_retry}   # F195
+      webhooks/{webhookId}/regenerate-secret: {rate: rate_requests_regenerate_secret}   # F196
+      webhooks/{webhookId}/test: {rate: rate_requests_webhook_test}   # F197
+
+  Growth:
+    price: 13                    # F148, F140
+    period: {value: 1, unit: MONTH}   # F148
+    quota: quota_emails_growth   # F181
+    rate: rate_queries_team      # F200
+    endpoints:
+      send:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per outbound recipient accepted for sending (F009); suppressed and testing recipients use no units (F011); up to 50 recipients per email (F242, F243), conflicting with F244, see conflicts; body up to 50 MB (F213)."}  # F009, F011, F242, F243, F244, F213
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203
+      send/batch:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per accepted recipient; up to 500 emails per request (F215, F251), each with up to 50 recipients (F253); body up to 50 MB (F216)."}  # F009, F215, F251, F253, F216
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203
+      v1/send:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per outbound recipient accepted for sending (F009); suppressed and testing recipients use no units (F011); up to 50 recipients per email (F242, F243), conflicting with F244, see conflicts; body up to 50 MB (F254)."}  # F009, F011, F242, F243, F244, F254
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203
+      v1/send/batch:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per accepted recipient; up to 500 emails per request (F251, F252), each with up to 50 recipients (F253); body up to 50 MB (F254)."}  # F009, F251, F252, F253, F254
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203
+      messages/{messageId}/resend:
+        workload: {unit: emails, min: 0, max: null, description: "Request recipients: minItems 1, maxItems 150, unique (F212). These count recipients, not emails, and no total in emails is stated."}  # F212
+      v1/projects/{projectId}/rotate-token: {rate: rate_requests_rotate_token}   # F194
+      webhooks/{webhookId}/deliveries/{deliveryId}/retry: {rate: rate_requests_webhook_retry}   # F195
+      webhooks/{webhookId}/regenerate-secret: {rate: rate_requests_regenerate_secret}   # F196
+      webhooks/{webhookId}/test: {rate: rate_requests_webhook_test}   # F197
+
+  Pro:
+    price: 15                    # F159, F151
+    period: {value: 1, unit: MONTH}   # F159
+    quota: quota_emails_pro      # F186
+    rate: rate_queries_team      # F200
+    endpoints:
+      send:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per outbound recipient accepted for sending (F009); suppressed and testing recipients use no units (F011); up to 50 recipients per email (F242, F243), conflicting with F244, see conflicts; body up to 50 MB (F213)."}  # F009, F011, F242, F243, F244, F213
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203
+      send/batch:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per accepted recipient; up to 500 emails per request (F215, F251), each with up to 50 recipients (F253); body up to 50 MB (F216)."}  # F009, F215, F251, F253, F216
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203
+      v1/send:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per outbound recipient accepted for sending (F009); suppressed and testing recipients use no units (F011); up to 50 recipients per email (F242, F243), conflicting with F244, see conflicts; body up to 50 MB (F254)."}  # F009, F011, F242, F243, F244, F254
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203
+      v1/send/batch:
+        workload: {unit: emails, min: 0, max: null, description: "One unit per accepted recipient; up to 500 emails per request (F251, F252), each with up to 50 recipients (F253); body up to 50 MB (F254)."}  # F009, F251, F252, F253, F254
+        sandbox_mode: {rate: rate_recipients_sandbox}   # F203
+      messages/{messageId}/resend:
+        workload: {unit: emails, min: 0, max: null, description: "Request recipients: minItems 1, maxItems 150, unique (F212). These count recipients, not emails, and no total in emails is stated."}  # F212
+      v1/analytics:
+        rate: rate_queries_pro   # F210, F004; requires Pro plan (F103)
+      v1/projects/{projectId}/rotate-token: {rate: rate_requests_rotate_token}   # F194
+      webhooks/{webhookId}/deliveries/{deliveryId}/retry: {rate: rate_requests_webhook_retry}   # F195
+      webhooks/{webhookId}/regenerate-secret: {rate: rate_requests_regenerate_secret}   # F196
+      webhooks/{webhookId}/test: {rate: rate_requests_webhook_test}   # F197
+
+  Custom:
+    price: custom                # F136
+    period: {value: 1, unit: MONTH}   # F136
+
+  Enterprise:
+    price: custom                # F137
+
+conflicts:
+  - field: Starter monthly emails quota
+    values:
+      - {value: 10000, facts: [F191]}
+      - {value: unlimited, facts: [F191]}
+  - field: Growth monthly emails quota
+    values:
+      - {value: 10000, facts: [F181]}
+      - {value: unlimited, facts: [F181]}
+  - field: Pro monthly emails quota
+    values:
+      - {value: 10000, facts: [F186]}
+      - {value: unlimited, facts: [F186]}
+  - field: recipients per email (limit of a single send)
+    values:
+      - {value: 50, facts: [F242, F243, F247, F253]}
+      - {value: 10, facts: [F244]}
+
+extensions:
+  prices_by_volume:            # plan sizes and their prices (monthly included emails)
+    Starter:
+      monthly_price: "10000: 10 [F162]; 50000: 40 [F167]; 125000: 85 [F164]; 300000: 175 [F166]; 500000: 270 [F168]; 750000: 420 [F169]; 1000000: 500 [F163]; 1500000: 700 [F165]"
+      overage_per_1000: "10000: 1.50 [F127]; 50000: 1.50 [F132]; 125000: 1.30 [F129]; 300000: 1.20 [F131]; 500000: 1.15 [F133]; 750000: 1.10 [F134]; 1000000: 1.10 [F128]; 1500000: 1.10 [F130]; general 1.50 [F135]"
+    Growth:
+      monthly_price: "10000: 13 [F140, F148]; 50000: 45 [F145]; 125000: 100 [F142]; 300000: 200 [F144]; 500000: 320 [F146]; 750000: 520 [F147]; 1000000: 600 [F141]; 1500000: 720 [F143]"
+      overage_per_1000: "10000: 1.15 [F109]; 50000: 1.15 [F114]; 125000: 1.05 [F111]; 300000: 0.95 [F113]; 500000: 0.90 [F115]; 750000: 0.85 [F116]; 1000000: 0.85 [F110]; 1500000: 0.85 [F112]; general 1.15 [F117]"
+    Pro:
+      monthly_price: "10000: 15 [F151, F159]; 50000: 55 [F156]; 125000: 110 [F153]; 300000: 215 [F155]; 500000: 340 [F157]; 750000: 540 [F158]; 1000000: 620 [F152]; 1500000: 740 [F154]"
+      overage_per_1000: "10000: 1.10 [F118]; 50000: 1.10 [F123]; 125000: 0.95 [F120]; 300000: 0.90 [F122]; 500000: 0.85 [F124]; 750000: 0.70 [F125]; 1000000: 0.65 [F119]; 1500000: 0.60 [F121]; general 1.10 [F126]"
+  maximum_purchasable_volume:  # not an allowance of the plan
+    Starter: {value: 1500000, min: 10000, max: 1500000, facts: [F189]}
+    Growth: {value: 1500000, min: 10000, max: 1500000, facts: [F179]}
+    Pro: {value: 1500000, min: 10000, max: 1500000, facts: [F184]}
+  daily_limit:
+    description: "No daily limit on emails for any plan"
+    facts: [F173, F177, F180, F185, F190]
+  discounts_without_price:
+    startup_discount_after_approval: {description: "Free for six months, Starter, Growth or Pro with 10,000 emails a month", facts: [F149, F160, F171, F182, F187, F192]}
+    student_discount: {description: "Free for six months, Starter, Growth or Pro with 10,000 emails a month", facts: [F150, F161, F172, F183, F188, F193]}
+  addons:
+    dedicated_ip:
+      price: 50
+      currency: EUR
+      period: {value: 1, unit: MONTH}
+      scope: "Pro, 300,000+ emails per month"
+      facts: [F001, F002]
+  consumption_rules:
+    - "Transactional, broadcast and inbound emails combined in one monthly volume (F006, F007, F012, F013, F014)"
+    - "Each inbound email accepted for a valid route uses one unit (F005)"
+    - "Processing and webhook retries do not add units (F010)"
+    - "Each unique outbound recipient uses one unit when accepted for sending (F009)"
+    - "Pending outbound recipients, including scheduled emails, reserve capacity (F008)"
+    - "Suppressed and testing recipients use no units (F011)"
+    - "Sandbox messages do not use the email quota (F211)"
+  concurrency:
+    - "Queries shared by the MCP server and the API per team: 2 at the same time (F003)"
+    - "Pro, analytics endpoint: 2 queries at the same time (F004)"
+  scheduled_send:
+    description: "Scheduled email delivery available to Growth and Pro teams, under v1/send"
+    facts: [F102, F108]
+  rate_limits_not_placed:
+    - "GET endpoints: 300 requests per minute (F206)"
+    - "POST, PUT, DELETE endpoints: 60 requests per minute (F207)"
+    - "DKIM changes: 5 per minute (F204)"
+    - "DNS verification: 10 per minute (F205)"
+    - "Team invites: 20 per minute (F209)"
+    - "Sending endpoints have no rate limits (F199, F208); no cap on requests or emails per second, no daily limit (F201, F202); unlimited (F198)"
+  sandbox_mode:
+    - "Sandbox messages: up to 100 recipients per team per minute (F203, see max_power)"
+    - "Sandbox message: maximum 50 MB including attachments (F246)"
+    - "Sandbox message: up to 50 recipients across To, Cc and Bcc (F247)"
+  request_limits:
+    - "/send: body up to 50 MB including base64 attachments (F213, F254)"
+    - "/send: up to 20 tags (F214, F248, F250)"
+    - "/send/batch: up to 500 emails per request (F215, F239, F251, F252, F253); body up to 50 MB (F216); up to 20 tags (F217)"
+    - "Batch item: up to 20 tags per email (F238)"
+    - "Single request tag: at most 19 new pairs when using singular tag (F249)"
+    - "Message size up to 50 MB including attachments (F240, F241); PDF attachments up to 50 MB (F245)"
+    - "Recipients: up to 50 per email across to, cc, bcc (F242, F243); up to 10 unique recipients per message (F244), see conflicts"
+    - "/messages/{messageId}/resend: up to 150 recipients (F212)"
+    - "/suppressions: one domain or up to 1,000 domains (F218); one address or up to 1,000 addresses (F219)"
+    - "/team/roles and /team/roles/{roleId}: up to 100 permissions (F220, F221)"
+    - "/v1/analytics: 31 days, 744 hourly buckets (F222); rows times buckets below 10,000 with trend (F223); 90 days at most (F224); group_by up to 3 (F225); up to 20 filters with 100 values each (F226, F230); up to 1,000 groups (F227); up to 100 metrics (F228); limit 1 to 200 rows (F229)"
+    - "/v1/messages: up to 20 structured filter pairs (F231)"
+    - "/v1/routes/{routeId}/inbound-rules and /{ruleId}: up to 1,000 senders (F232, F233)"
+    - "/webhooks and /webhooks/{webhookId}: up to 1,000 project ids and 1,000 route ids (F234, F235, F236, F237)"
+  scim_paid_plan_operations:
+    description: "SCIM operations available on paid plans (context paid_plan)"
+    facts: [F085, F086, F087, F088, F089, F090, F091, F092, F093, F094, F095, F096, F097, F100, F101]
+  operations_not_in_endpoints:
+    description: "Operations not tied to the emails unit (quotas count emails only), so not listed under plan endpoints"
+    facts: [F015, F016, F017, F018, F019, F020, F021, F022, F023, F024, F025, F026, F027, F028, F029, F030, F031, F032, F033, F036, F037, F038, F039, F040, F041, F042, F043, F044, F045, F046, F047, F048, F049, F050, F052, F053, F054, F055, F056, F057, F058, F059, F060, F061, F062, F063, F064, F065, F066, F067, F068, F069, F070, F071, F072, F073, F074, F075, F076, F077, F078, F079, F080, F081, F082, F083, F084]

@@ -1,0 +1,86 @@
+associated_saas: SerpApi
+type: api_first  # no fact states the type; api_first is the closest of the allowed values (needs review)
+url: https://serpapi.com/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: null  # no fact states the currency of the prices
+consumption_units: [searches]
+
+capacity:
+  quota_searches_free_plan:
+    value: 250  # F073, F074, F072
+    unit: searches
+    period: {value: 1, unit: MONTH}  # F073, F074
+    # window_type: not stated by any fact
+    # overage_cost: not stated by any fact
+
+max_power: {}  # no rate fact
+
+plans:
+  "Free Plan":
+    price: 0.0  # F072
+    quota: quota_searches_free_plan  # F074 (plan-wide), F073 (autozone)
+    endpoints:
+      search?engine=baidu: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F010
+      search?engine=duckduckgo: {workload: {unit: searches, min: 1, max: null, description: "searches per month metric; total per request not stated"}}  # F011
+      search.json?engine=bing: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F013
+      search?engine=amazon_autocomplete: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F016
+      search?engine=bbb: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F020
+      search?engine=bing_copilot: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F021
+      search?engine=bing_maps: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F022, F081
+      search?engine=google_ads: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F029
+      search?engine=google_ads_transparency_center: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F030
+      search?engine=google_ai_mode: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F031
+      search?engine=google_ai_overview: {workload: {unit: searches, min: 1, max: null, description: "searches per month metric; total per request not stated"}}  # F032
+      search?engine=google_autocomplete: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F033
+      search?engine=google_books: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F034
+      search?engine=google_finance_markets: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F037
+      search?engine=google_gemini: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F038
+      search?engine=google_light: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F045
+      search?engine=google_local: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F046
+      search?engine=google_maps: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F047
+      search?engine=google_scholar: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F052, F102
+      search?engine=google_videos: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F056, F091
+      search?engine=indeed_jobs: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F058, F103
+      search?engine=tripadvisor: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F060, F092
+      search?engine=youtube: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F062, F093
+      search?engine=youtube_video: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F063, F094
+      search?engine=brave: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F067
+      search.json?engine=autozone: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F068, F073, F078
+      search?engine=google_local_services: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F069, F090
+      search?engine=google_translate: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F070
+      search?engine=yelp_place: {workload: {unit: searches, min: 1, max: null, description: "searches metric; total per request not stated"}}  # F071
+
+conflicts:
+  - field: consumption of cached searches (served_from_cache), period of one month
+    values:
+      - {value: unlimited, facts: [F004]}
+      - {value: custom, facts: [F004]}
+  - field: cached searches consumption rule (values by pages)
+    values:
+      - {value: custom, facts: [F005]}
+      - {value: null, facts: [F005]}
+      - {value: 0.0, facts: [F005]}
+      - {value: unlimited, facts: [F005]}
+
+extensions:
+  account_api:
+    - {rule: "Account API is free and not counted toward the monthly quota", facts: [F001]}
+    - {operation: "account.json (GET)", facts: [F006]}
+  cached_searches_not_counted:
+    # consumption rules and request consumption for cached searches (0 searches)
+    - {rule: "cached searches are free and not counted towards searches per month", facts: [F002, F003, F005, F075, F076, F077, F078, F079, F080, F081, F082, F083, F084, F085, F086, F087, F088, F089, F090, F091, F092, F093, F094]}
+  request_limits:
+    - {endpoint: "image (multipart/form-data POST)", limit: "maximum file size 500 KB", facts: [F095, F007]}
+    - {endpoint: "search", context: "device_desktop_or_tablet", limit: "maximum results to return 50", facts: [F096]}
+    - {endpoint: "search", context: "next_page_token", limit: "up to 10 results per page", facts: [F097]}
+    - {endpoint: "search", limit: "results per page: minimum 10, maximum 100", facts: [F098]}
+    - {endpoint: "search", limit: "results per request: 1 to 60, default 10", facts: [F099]}
+    - {endpoint: "search", limit: "at most 5 reviews per search with query, no pagination", facts: [F100]}
+    - {endpoint: "search?engine=bing_maps", limit: "maximum 25 results per page", facts: [F101]}
+    - {endpoint: "search?engine=google_scholar", limit: "1 to 20 results, default 10", facts: [F102]}
+    - {endpoint: "search?engine=indeed_jobs", limit: "up to 15 organic job postings", facts: [F103]}
+  operations_without_search_metric:
+    # operations with no fact tying them to the searches unit, left out of endpoints
+    - {operations: ["locations.json (GET)", "searches/{search_id} (GET)", "image (POST)"], facts: [F008, F066, F007]}
+    - {operations: ["search?engine=google_local_services (no metric)", "search?engine=airbnb", "search?engine=amazon", "search?engine=amazon_product", "search?engine=apple_app_store", "search?engine=apple_maps", "search?engine=booking", "search?engine=ebay", "search?engine=expedia_flights", "search?engine=expedia_hotels", "search?engine=extract", "search?engine=google", "search?engine=google_events", "search?engine=google_finance", "search?engine=google_hotels", "search?engine=google_images", "search?engine=google_images_light", "search?engine=google_jobs", "search?engine=google_lens", "search?engine=google_news", "search?engine=google_play", "search?engine=google_product", "search?engine=google_reverse_image", "search?engine=google_shopping", "search?engine=google_shopping_light", "search?engine=home_depot", "search?engine=naver", "search?engine=walmart", "search?engine=youtube_video_transcript", "search?engine=zillow", "search.json", "search"], facts: [F009, F012, F014, F015, F017, F018, F019, F023, F024, F025, F026, F027, F028, F035, F036, F039, F040, F041, F042, F043, F048, F049, F050, F051, F053, F054, F057, F059, F061, F064, F065]}

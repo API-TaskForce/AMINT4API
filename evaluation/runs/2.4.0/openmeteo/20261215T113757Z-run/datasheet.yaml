@@ -1,0 +1,93 @@
+associated_saas: Open-Meteo
+type: api_first  # F003, F004, F021: the product is described only as API endpoints and API pricing tiers
+url: https://open-meteo.com/en/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency:  # no fact states the currency of the prices
+consumption_units: [api_calls]  # API calls, one per HTTP request (F002, F048)
+
+capacity:
+  quota_api_calls_non_commercial_free_open_access_monthly:
+    value: 300000  # F030, F031
+    unit: api_calls
+    period: {value: 1, unit: MONTH}
+  quota_api_calls_non_commercial_free_open_access_daily:
+    value: 10000  # F028, F043, F018
+    unit: api_calls
+    period: {value: 1, unit: DAY}
+  quota_api_calls_non_commercial_free_open_access_hourly:
+    value: 5000  # F029, F044
+    unit: api_calls
+    period: {value: 1, unit: HOUR}
+  quota_api_calls_api_standard_monthly:
+    value: 1000000  # F027
+    unit: api_calls
+    period: {value: 1, unit: MONTH}
+  quota_api_calls_api_professional_monthly:
+    value: 5000000  # F024
+    unit: api_calls
+    period: {value: 1, unit: MONTH}
+  quota_api_calls_api_enterprise_monthly:
+    value: custom  # F021 (50M+ calls per month, minimum in extensions)
+    unit: api_calls
+    period: {value: 1, unit: MONTH}
+
+max_power:
+  rate_api_calls_non_commercial_free_open_access_minute:
+    value: 600  # F042, F045
+    unit: api_calls
+    period: {value: 1, unit: MIN}
+  rate_api_calls_non_commercial_free_open_access_hourly:
+    value: 5000  # F041, F044
+    unit: api_calls
+    period: {value: 1, unit: HOUR}
+
+plans:
+  free open access:
+    price: 0  # F018
+    quota: quota_api_calls_non_commercial_free_open_access_monthly  # F030, F031
+    rate: rate_api_calls_non_commercial_free_open_access_minute  # F042, F045
+    endpoints:
+      "/*": {rate: rate_api_calls_non_commercial_free_open_access_hourly}  # F041, F044
+      v1/air-quality: {workload: {unit: api_calls, min: 1, max: 1, description: "one HTTP request (F002, F048)"}}  # F003, F002
+      v1/archive: {workload: {unit: api_calls, min: 1, max: 1, description: "one HTTP request (F002, F048)"}}  # F004, F002
+      v1/bom: {workload: {unit: api_calls, min: 1, max: 1, description: "one HTTP request (F002, F048)"}}  # F005, F002
+      v1/dwd-icon: {workload: {unit: api_calls, min: 1, max: 1, description: "one HTTP request (F002, F048)"}}  # F006, F002
+      v1/ecmwf: {workload: {unit: api_calls, min: 1, max: 1, description: "one HTTP request (F002, F048)"}}  # F007, F002
+      v1/elevation: {workload: {unit: api_calls, min: 1, max: 1, description: "one HTTP request; up to 100 coordinates per request (F002, F049)"}}  # F008, F049
+      v1/ensemble: {workload: {unit: api_calls, min: 4, max: 4, description: "equivalent to 4.0 calls (F046)"}}  # F009, F046
+      v1/flood: {workload: {unit: api_calls, min: 1, max: 1, description: "one HTTP request (F002, F048)"}}  # F010, F002
+      v1/forecast: {quota: quota_api_calls_non_commercial_free_open_access_daily, workload: {unit: api_calls, min: 1, max: 1, description: "one HTTP request (F002, F048)"}}  # F011, F017
+      v1/gem: {workload: {unit: api_calls, min: 1, max: 1, description: "one HTTP request (F002, F048)"}}  # F012, F002
+      v1/get: {workload: {unit: api_calls, min: 1, max: 1, description: "one HTTP request (F002, F048)"}}  # F013, F002
+      v1/jma: {workload: {unit: api_calls, min: 1, max: 1, description: "one HTTP request (F002, F048)"}}  # F014, F002
+      v1/meteofrance: {workload: {unit: api_calls, min: 1, max: 1, description: "one HTTP request; up to 4 forecast days (F002, F050)"}}  # F015, F050
+      v1/search: {workload: {unit: api_calls, min: 1, max: 1, description: "one HTTP request; up to 100 results (F002, F051)"}}  # F016, F051
+
+conflicts:
+  - field: calls counted for a large request (2 weeks of data with 15 variables)
+    values:
+      - {value: 1.5, facts: [F047]}
+      - {value: 3.0, facts: [F047]}
+
+extensions:
+  large_requests:
+    - rule: a request for more than 10 weather variables, or more than 2 weeks for a single location, counts as multiple API calls  # F001
+    - ensemble and large-request consumption: see workload of v1/ensemble and conflicts  # F046, F047
+  request_limits:
+    - v1/elevation: up to 100 coordinates per request  # F049
+    - v1/meteofrance: up to 4 days of forecast  # F050
+    - v1/search: up to 100 results  # F051
+  non_commercial_terms:
+    - v1/forecast: non-commercial use only, less than 10,000 daily API calls  # F017
+    - free open access: non-commercial use up to 10,000 daily API calls is free  # F018
+  paid_tiers_without_price:  # no fact states a price for these tiers, so they are not plans
+    - api standard: 1,000,000 calls per month quota; all paths consume api_calls (one HTTP request each)  # F027, F002
+    - api professional: 5,000,000 calls per month quota; all paths consume api_calls (one HTTP request each)  # F024, F002
+    - api enterprise: 50,000,000 calls or more per month (minimum), all paths consume api_calls (one HTTP request each)  # F021, F002
+  enterprise_minimum:
+    - api enterprise: 50,000,000 calls or more per month (minimum)  # F021
+  unlimited_allowances:
+    - api standard: unlimited daily calls, unlimited hourly calls, unlimited daily rate, unlimited hourly rate, unlimited per-minute rate  # F025, F026, F038, F039, F040
+    - api professional: unlimited daily calls, unlimited hourly calls, unlimited daily rate, unlimited hourly rate, unlimited per-minute rate  # F022, F023, F035, F036, F037
+    - api enterprise: unlimited daily calls, unlimited hourly calls, unlimited daily rate, unlimited hourly rate, unlimited per-minute rate  # F019, F020, F032, F033, F034

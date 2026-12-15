@@ -1,0 +1,155 @@
+associated_saas: SearchApi.io
+type: api_first  # F070, F053: API-only service; no fact states the type explicitly
+url: https://www.searchapi.io/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F055, F057, F061, F063, F065, F067, F069, F072, F076, F080, F084, F088, F092, F096, F100, F104, F108, F112, F116
+consumption_units: [searches, requests, credits, percent_of_plan_searches]
+
+capacity:
+  quota_searches_bigdata_plan:
+    value: 100000  # F128, F129
+    unit: searches
+    period: {value: 1, unit: MONTH}  # F128
+    overage_cost: {price: 2.5, value: 1000}  # F062, F063, F089, F090
+  quota_searches_developer_plan:
+    value: 10000  # F130, F131
+    unit: searches
+    period: {value: 1, unit: MONTH}  # F130
+    overage_cost: {price: 4.0, value: 1000}  # F064, F065, F097, F098
+  quota_searches_production_plan:
+    value: 35000  # F132, F133
+    unit: searches
+    period: {value: 1, unit: MONTH}  # F132
+    overage_cost: {price: 3.0, value: 1000}  # F066, F067, F105, F106
+  quota_searches_scale_plan:
+    value: 250000  # F134, F135
+    unit: searches
+    period: {value: 1, unit: MONTH}  # F134
+    overage_cost: {price: 2.0, value: 1000}  # F068, F069, F113, F114
+
+max_power:
+  rate_requests:
+    value: 500  # F137
+    unit: requests
+    period: {value: 1, unit: MIN}  # F137
+  rate_percent_of_plan_searches:
+    value: 20  # F136
+    unit: percent_of_plan_searches
+    period: {value: 1, unit: HOUR}  # F136
+
+plans:
+  BigData Plan:
+    price: 250  # F087, F088
+    period: {value: 1, unit: MONTH}  # F087, F088
+    quota: quota_searches_bigdata_plan  # F128, F129
+    rate: rate_percent_of_plan_searches  # F136
+    endpoints:
+      "/*": {rate: rate_requests}  # F137
+      v1/search: {workload: {unit: searches, min: 0, max: 1, description: "One search per successful request; failed requests are free (F144, F007)"}}
+      mcp: {workload: {unit: requests, min: 1, max: 1, description: "Each tool call counts as one API request (F146, F053)"}}
+  Developer Plan:
+    price: 40  # F095, F096
+    period: {value: 1, unit: MONTH}  # F095, F096
+    quota: quota_searches_developer_plan  # F130, F131
+    rate: rate_percent_of_plan_searches  # F136
+    endpoints:
+      "/*": {rate: rate_requests}  # F137
+      v1/search: {workload: {unit: searches, min: 0, max: 1, description: "One search per successful request; failed requests are free (F144, F007)"}}
+      mcp: {workload: {unit: requests, min: 1, max: 1, description: "Each tool call counts as one API request (F146, F053)"}}
+  Production Plan:
+    price: 100  # F103, F104
+    period: {value: 1, unit: MONTH}  # F103, F104
+    quota: quota_searches_production_plan  # F132, F133
+    rate: rate_percent_of_plan_searches  # F136
+    endpoints:
+      "/*": {rate: rate_requests}  # F137
+      v1/search: {workload: {unit: searches, min: 0, max: 1, description: "One search per successful request; failed requests are free (F144, F007)"}}
+      mcp: {workload: {unit: requests, min: 1, max: 1, description: "Each tool call counts as one API request (F146, F053)"}}
+  Scale Plan:
+    price: 500  # F111, F112
+    period: {value: 1, unit: MONTH}  # F111, F112
+    quota: quota_searches_scale_plan  # F134, F135
+    rate: rate_percent_of_plan_searches  # F136
+    endpoints:
+      "/*": {rate: rate_requests}  # F137
+      v1/search: {workload: {unit: searches, min: 0, max: 1, description: "One search per successful request; failed requests are free (F144, F007)"}}
+      mcp: {workload: {unit: requests, min: 1, max: 1, description: "Each tool call counts as one API request (F146, F053)"}}
+
+conflicts:
+  - field: pay-per-success search charge (F007 gives two values for the same consumption rule)
+    values:
+      - {value: custom, facts: [F007]}
+      - {value: "not stated", facts: [F007]}
+
+extensions:
+  concurrency:
+    - {limit: 10 requests at a time for accounts without a subscription, facts: [F001]}
+    - {limit: 100 requests at a time, facts: [F002]}
+  consumption_rules:
+    - "Failed scrapes and a site's own server errors are free (credits): F005, F140"
+    - "Pay per success for searches: F006, F008, F144; two exceptions, each one credit: F009"
+    - "Requests to /api/v1/search with engine=google_resolve or brave_resolve use no credits: F003, F004, F143, F145"
+    - "Search engine amazon_deals costs 1 search per successful search: F142"
+  pay_per_success_prices:  # price per 1,000 searches under pay per success
+    - {plan: BigData Plan, price: 2.5, facts: [F091, F092]}
+    - {plan: Developer Plan, price: 4.0, facts: [F099, F100]}
+    - {plan: Production Plan, price: 3.0, facts: [F107, F108]}
+    - {plan: Scale Plan, price: 2.0, facts: [F115, F116]}
+  plan_sizes:  # plan contexts stating the size and price of the same plan
+    - {plan: BigData Plan, size: 100000 searches per month, price: 250, facts: [F093, F094]}
+    - {plan: Developer Plan, size: 10000 searches per month, price: 40, facts: [F101, F102]}
+    - {plan: Production Plan, size: 35000 searches per month, price: 100, facts: [F109, F110]}
+    - {plan: Scale Plan, size: 250000 searches per month, price: 500, facts: [F117, F118]}
+  volume_tiers:
+    octo_500k:
+      price_per_month: 900  # F079, F080
+      quota: {value: 500000, unit: searches, period: MONTH, facts: [F124, F125, F127]}
+      overage_per_1000_searches: 1.8  # F058, F059, F081, F082
+    octo_1m:
+      price_per_month: 1500  # F071, F072
+      quota: {value: 1000000, unit: searches, period: MONTH, facts: [F120, F121]}
+      overage_per_1000_searches: 1.5  # F054, F055, F073, F074
+    octo_2m:
+      price_per_month: 2800  # F075, F076
+      quota: {value: 2000000, unit: searches, period: MONTH, facts: [F122, F123]}
+      overage_per_1000_searches: 1.4  # F056, F057, F077, F078
+    octo_5m:
+      price_per_month: 5000  # F083, F084
+      quota: {value: 5000000, unit: searches, period: MONTH, facts: [F126, F127]}
+      overage_per_1000_searches: 1.0  # F060, F061, F085, F086
+  free_trial:
+    - {quota: 100 requests, context: free_trial, facts: [F119]}
+  scrape_credits:  # /api/v1/scrape consumes credits; no plan states a credit allowance, so it is not listed in plans
+    operation_facts: [F012, F013]
+    auto_mode: {min: 1, max: 5, unit: credits, facts: [F138]}
+    browser_mode: {value: 5, unit: credits, facts: [F139]}
+    http_mode: {value: 1, unit: credits, facts: [F141]}
+    failed_scrape: {value: 0, unit: credits, facts: [F140]}
+    headers_limit: {value: 100, facts: [F148]}
+  operations_not_in_plans:
+    - {path: v1/locations, note: "not tied to a unit; results limit 100", facts: [F010, F147]}
+    - {path: v1/me, note: "not tied to a unit", facts: [F011]}
+    - {path: v1/search_history, note: "API free of charge; not tied to a unit", facts: [F052, F070]}
+    - {path: v1/search_analytics, note: "requires Scale plan or higher; no unit stated", facts: [F051]}
+  search_engines:  # engine variants of v1/search, operations of the same path
+    facts: [F014, F015, F016, F017, F018, F019, F020, F021, F022, F023, F024, F025, F026, F027, F028, F029, F030, F031, F032, F033, F034, F035, F036, F037, F038, F039, F040, F041, F042, F043, F044, F045, F046, F047, F048, F049, F050]
+  search_request_limits:
+    - "Results per page 1 to 200: F163; first 200 results reachable: F164"
+    - "Google rank tracking: 100 organic results per request, results in num 1 to 100: F151, F167"
+    - "Google resolve: at most 25 items and 1 MB as JSON: F168, F169"
+    - "Timeseries: 5 search queries in field q: F149"
+    - "Economy cabin: up to 8 adults: F150"
+    - "Ryanair flights: up to 7 dates per leg, 25 passengers: F152, F153"
+    - "Xiaohongshu comments: up to 5 top-level comments, 3 replies each: F154, F155"
+    - "Creative Center: up to 20 ads, 3 hashtags, 4 videos per filter combination: F156, F158, F166"
+    - "Businesses: up to 80 per request: F157"
+    - "Job postings: up to 10 per request: F159"
+    - "LinkedIn members: up to 50 per name: F160"
+    - "Providers: up to 20 per search: F161; up to 10 providers in filter: F162"
+    - "Top products: more than 200 with one request: F165"
+    - "Reviews: up to 200 with pagination: F170"
+  request_limits_other:
+    - {context: economy_cabin, metric: adults, value: 8, facts: [F150]}
+    - {context: scrape, metric: headers, value: 100, facts: [F148]}
+    - {metric: locations results in limit, value: 100, facts: [F147]}

@@ -1,0 +1,227 @@
+associated_saas: SearchApi.io
+type: api_first  # no fact states the type; placeholder chosen from the three allowed values
+url: https://www.searchapi.io/pricing
+syntax_version: 0.3
+date: 2026-12-14  # snapshot date given in the request
+currency: USD  # F069, F071, F073, F075, F077, F080, F083, F086, F089, F093, F097, F101
+consumption_units: [searches, requests]
+
+capacity:
+  quota_searches_all_developer_plan:
+    value: 10000  # F149, F150
+    unit: searches
+    period: {value: 1, unit: MONTH}  # F149
+    overage_cost: {price: 4, value: 1000}  # F079, F080, F115, F116
+  quota_searches_all_production_plan:
+    value: 35000  # F151, F152
+    unit: searches
+    period: {value: 1, unit: MONTH}  # F151
+    overage_cost: {price: 3, value: 1000}  # F082, F083, F123, F124
+  quota_searches_all_scale_plan:
+    value: 250000  # F153, F154
+    unit: searches
+    period: {value: 1, unit: MONTH}  # F153
+    overage_cost: {price: 2, value: 1000}  # F085, F086, F131, F132
+  quota_searches_all_bigdata_plan:
+    value: 100000  # F147, F148
+    unit: searches
+    period: {value: 1, unit: MONTH}  # F147
+    overage_cost: {price: 2.5, value: 1000}  # F076, F077, F107, F108
+
+max_power:
+  rate_requests_all_developer_plan:
+    value: 500  # F157
+    unit: requests
+    period: {value: 1, unit: MIN}  # F157
+  rate_requests_all_production_plan:
+    value: 500  # F157
+    unit: requests
+    period: {value: 1, unit: MIN}  # F157
+  rate_requests_all_scale_plan:
+    value: 500  # F157
+    unit: requests
+    period: {value: 1, unit: MIN}  # F157
+  rate_requests_all_bigdata_plan:
+    value: 500  # F157
+    unit: requests
+    period: {value: 1, unit: MIN}  # F157
+
+plans:
+  Developer Plan:
+    price: 40  # F112, F113, F114
+    period: {value: 1, unit: MONTH}  # F112, F113, F114
+    quota: quota_searches_all_developer_plan
+    rate: rate_requests_all_developer_plan
+    endpoints:
+      v1/search: {workload: {unit: searches, min: 0, max: 1, description: "One successful search per request; failed requests are free (F163, F164, F007)."}}
+  Production Plan:
+    price: 100  # F120, F121, F122
+    period: {value: 1, unit: MONTH}  # F120, F121, F122
+    quota: quota_searches_all_production_plan
+    rate: rate_requests_all_production_plan
+    endpoints:
+      v1/search: {workload: {unit: searches, min: 0, max: 1, description: "One successful search per request; failed requests are free (F163, F164, F007)."}}
+  Scale Plan:
+    price: 500  # F128, F129, F130
+    period: {value: 1, unit: MONTH}  # F128, F129, F130
+    quota: quota_searches_all_scale_plan
+    rate: rate_requests_all_scale_plan
+    endpoints:
+      v1/search: {workload: {unit: searches, min: 0, max: 1, description: "One successful search per request; failed requests are free (F163, F164, F007)."}}
+  BigData Plan:
+    price: 250  # F104, F105, F106
+    period: {value: 1, unit: MONTH}  # F104, F105, F106
+    quota: quota_searches_all_bigdata_plan
+    rate: rate_requests_all_bigdata_plan
+    endpoints:
+      v1/search: {workload: {unit: searches, min: 0, max: 1, description: "One successful search per request; failed requests are free (F163, F164, F007)."}}
+
+conflicts:
+  - field: searches charged per successful search under the pay-per-success consumption rule
+    values:
+      - {value: custom, facts: [F010]}
+      - {value: "not stated", facts: [F010]}
+
+extensions:
+  concurrency:
+    - {limit: "10 at a time, accounts without a subscription", value: 10, facts: [F001]}
+    - {limit: "100 at a time", value: 100, facts: [F002]}
+
+  rates_not_in_blocks:
+    - {endpoint: v1/scrape, context: target_throttled, limit: "1 scrape per SECOND", facts: [F155]}
+    - {metric: "percent of plan searches", limit: "20% per HOUR", facts: [F156]}
+
+  allowances_without_period_or_plan:
+    - {context: trial, metric: requests, value: 100, facts: [F137]}
+    - {context: none, metric: requests, value: 100, note: "Get 100 Free Requests", facts: [F136]}
+    - {context: trial, metric: searches, value: 100, facts: [F138]}
+
+  volume_tiers:
+    - tier: volume_tier_octo_500k
+      monthly_price: {value: 900, currency: USD, facts: [F096, F097]}
+      monthly_quota_searches: {value: 500000, facts: [F143, F144]}
+      overage_per_1000_searches: {value: 1.8, facts: [F072, F073, F098, F099]}
+    - tier: volume_tier_octo_1m
+      monthly_price: {value: 1500, currency: USD, facts: [F088, F089]}
+      monthly_quota_searches: {value: 1000000, facts: [F139, F140]}
+      overage_per_1000_searches: {value: 1.5, facts: [F068, F069, F090, F091]}
+    - tier: volume_tier_octo_2m
+      monthly_price: {value: 2800, currency: USD, facts: [F092, F093]}
+      monthly_quota_searches: {value: 2000000, facts: [F141, F142]}
+      overage_per_1000_searches: {value: 1.4, facts: [F070, F071, F094, F095]}
+    - tier: volume_tier_octo_5m
+      monthly_price: {value: 5000, currency: USD, facts: [F100, F101]}
+      monthly_quota_searches: {value: 5000000, facts: [F145, F146]}
+      overage_per_1000_searches: {value: 1.0, facts: [F074, F075, F102, F103]}
+
+  pay_per_success_prices_per_1000_searches:
+    - {plan: Developer Plan, price: 4, facts: [F081, F117, F118]}
+    - {plan: Production Plan, price: 3, facts: [F084, F125, F126]}
+    - {plan: Scale Plan, price: 2, facts: [F087, F133, F134]}
+    - {plan: BigData Plan, price: 2.5, facts: [F078, F109, F110]}
+
+  plan_rate_prices_per_1000_searches:
+    - {plan: Developer Plan, price: 4, facts: [F119]}
+    - {plan: Production Plan, price: 3, facts: [F127]}
+    - {plan: Scale Plan, price: 2, facts: [F135]}
+    - {plan: BigData Plan, price: 2.5, facts: [F111]}
+
+  availability:
+    - {endpoint: v1/search_analytics, requires: Scale Plan or higher, facts: [F065]}
+
+  consumption_rules:
+    - {endpoint: v1/scrape, context: http_mode, credits: 1, facts: [F003, F004, F159]}
+    - {endpoint: v1/scrape, context: browser_mode, credits: 5, facts: [F003, F158]}
+    - {endpoint: v1/scrape, context: site_error_failed_scrape, credits: 0, facts: [F005, F160]}
+    - {endpoint: "v1/search?engine=google_resolve", credits: 0, facts: [F006, F162, F165]}
+    - {endpoint: "engine=brave_resolve", credits: 0, facts: [F011, F161]}
+    - {context: failed_image_searches_one_credit, value: custom, facts: [F007]}
+    - {context: pay_per_success, metric: "chatgpt answers", value: custom, facts: [F009]}
+    - {endpoint: v1/scrape, metric: credits, facts: [F014, F015]}
+
+  mcp_channel:
+    - {endpoint: mcp, context: each_tool_call, requests_per_call: 1, facts: [F067, F166]}
+
+  operations_not_in_plan_blocks:
+    - {path: v1/locations, facts: [F012]}
+    - {path: v1/me, facts: [F013]}
+    - {path: v1/search_history, facts: [F066]}
+    - {path: v1/search_analytics, facts: [F065]}
+    - {path: v1/scrape, note: "beta access on request, credits", facts: [F014, F015]}
+    - {path: "v1/search?engine=bing", facts: [F054]}
+    - {path: "v1/search?engine=gemini", facts: [F055]}
+    - {path: "v1/search?engine=google", facts: [F056]}
+    - {path: "v1/search?engine=google_ai_overview", facts: [F057]}
+    - {path: "v1/search?engine=google_autocomplete", facts: [F058]}
+    - {path: "v1/search?engine=google_light", facts: [F059]}
+    - {path: "v1/search?engine=google_local", facts: [F060]}
+    - {path: "v1/search?engine=google_rank_tracking", facts: [F061]}
+    - {path: "v1/search?engine=google_resolve", facts: [F062]}
+    - {path: "v1/search?engine=google_shopping", facts: [F063]}
+    - {path: "v1/search?engine=youtube", facts: [F064]}
+    - {path: "v1/search?engine=google_trends", facts: [F052]}
+    - {path: "v1/search engine=workday_jobs and workday job", facts: [F048, F049]}
+
+  search_engine_contexts_under_v1/search:
+    - {engine: alibaba_product, facts: [F016]}
+    - {engine: apple_maps, facts: [F017]}
+    - {engine: bdjobs_jobs, facts: [F018]}
+    - {engine: bing_images, facts: [F019]}
+    - {engine: bing_videos, facts: [F020]}
+    - {engine: brave_resolve, facts: [F021]}
+    - {engine: ebay_search, facts: [F022]}
+    - {engine: github_search, facts: [F023]}
+    - {engine: glassdoor_reviews, facts: [F024]}
+    - {engine: google_about_this_domain, facts: [F025]}
+    - {engine: google_ai_overview, facts: [F026]}
+    - {engine: google_images, facts: [F027]}
+    - {engine: google_local, facts: [F028]}
+    - {engine: google_local_services, facts: [F029]}
+    - {engine: google_reverse_image, facts: [F030]}
+    - {engine: hacker_news_search, facts: [F031]}
+    - {engine: instagram_profile, facts: [F032]}
+    - {engine: kick_channel, facts: [F033]}
+    - {engine: reddit_search, facts: [F034]}
+    - {engine: reviews_io_reviews, facts: [F035]}
+    - {engine: rumble_video, facts: [F036]}
+    - {engine: ryanair_flight, facts: [F037]}
+    - {engine: ryanair_flights, facts: [F038]}
+    - {engine: semrush_domain, facts: [F039]}
+    - {engine: shopify_products, facts: [F040]}
+    - {engine: snapchat_profile, facts: [F041]}
+    - {engine: telegram_channel, facts: [F042]}
+    - {engine: telegram_post, facts: [F043]}
+    - {engine: tiktok_profile, facts: [F044]}
+    - {engine: upwork_job, facts: [F045]}
+    - {engine: upwork_jobs, facts: [F046]}
+    - {engine: wayback_captures, facts: [F047]}
+    - {engine: workday_job, facts: [F048]}
+    - {engine: workday_jobs, facts: [F049]}
+    - {engine: x_profile, facts: [F050]}
+    - {engine: xiaohongshu_note, facts: [F051]}
+    - {engine: google, facts: [F053]}
+
+  request_limits:
+    - {endpoint: v1/scrape, metric: headers, value: 100, facts: [F167]}
+    - {endpoint: v1/search, context: data_type_timeseries, metric: search queries, value: 5, facts: [F168]}
+    - {endpoint: v1/search, context: data_type_top_ads, metric: ads, value: 20, facts: [F169]}
+    - {endpoint: v1/search, context: data_type_trending_hashtags, metric: hashtags, value: 3, facts: [F170]}
+    - {endpoint: v1/search, context: data_type_trending_videos, metric: videos, value: 4, facts: [F171]}
+    - {endpoint: v1/search, context: engine_ryanair_flights, metric: passengers per party, value: 25, facts: [F172]}
+    - {endpoint: v1/search, context: engine_ryanair_flights_round_trip, metric: dates per leg, value: 7, facts: [F173]}
+    - {endpoint: v1/search, metric: adults, value: 8, facts: [F174]}
+    - {endpoint: v1/search, metric: businesses, value: 80, facts: [F175]}
+    - {endpoint: v1/search, metric: businesses per page, value: 30, note: "up to 100 pages", facts: [F176]}
+    - {endpoint: v1/search, metric: job postings, value: 10, facts: [F177]}
+    - {endpoint: v1/search, metric: organic results, value: 100, facts: [F178]}
+    - {endpoint: v1/search, metric: posts, value: 22, facts: [F179]}
+    - {endpoint: v1/search, metric: providers, value: 20, facts: [F180]}
+    - {endpoint: v1/search, metric: providers in provider filter, value: 10, facts: [F181]}
+    - {endpoint: v1/search, metric: replies per top-level comment, value: 3, facts: [F182]}
+    - {endpoint: v1/search, metric: results, value: 2000, facts: [F183]}
+    - {endpoint: v1/search, metric: top-level comments, value: 5, facts: [F184]}
+    - {endpoint: "v1/search?engine=google_rank_tracking", metric: results, value: 100, facts: [F185]}
+    - {endpoint: "v1/search?engine=google_resolve", context: links_pending_resolution, metric: links, value: 25, facts: [F186]}
+    - {endpoint: "v1/search?engine=google_resolve", metric: items, value: 25, facts: [F187]}
+    - {endpoint: "v1/search?engine=google_resolve", metric: MB, value: 1, facts: [F188]}
+    - {metric: products, value: 200, facts: [F189]}
