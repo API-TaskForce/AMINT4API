@@ -1,0 +1,193 @@
+# Reference Datasheet of SerpApi (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-15), before any S3-S6 run on this API. SerpApi is an EVALUATION API of the
+#   web search domain; pipeline frozen at v2.4.0. D13 binds it once a run exists.
+# Sources: evaluation/references/serpapi/sources.yaml (pool 2026-12-15). Rendered-page rule; D26.
+# S2 loss: the Markdown of the pricing page, home, FAQ, Enterprise and speed pages is a menu stub (first of seven
+#   <main> elements); the facts come from the rendered HTML of the snapshot (sources.yaml s2_losses).
+# Prices: USD, Best Effort (base speed tier, D26); Ludicrous Speed x2 and Max x4 to extensions.
+# Plans: Free, Starter, Developer, Production, Big Data [cards]; Searcher, Volume, Infrastructure and Cloud [All plans
+#   table]; Enterprise [S28]. Cloud 1M..54M are sizes of one plan (name + size): Cloud 1M on the plan, the other
+#   sizes to extensions (D26, plan sizes - smallest size).
+# Quotas: searches per month, restarting on the first day of the billing cycle [S04] (fixed_billing_cycle).
+# Rates: throughput per hour, "the guaranteed number of successful searches per hour" [S01][S186]; the home rule
+#   (20% of the volume, or 100,000 + 1% from 1 million) agrees with every figure [S06]. Enterprise: custom, no rate.
+# Endpoints: one - GET /search; engine (about 230 engines, Extract included) is a parameter of one path (D26).
+#   Account, Locations and Search Archive are free and consume no searches (not required by C1).
+# Enterprise: $3,750 with 100,000 complimentary searches; on-demand searches $7.50 per 1,000 as overage [S28];
+#   reserved searches ($2.75 per 1,000 with commitment) to extensions.
+# Revisions:
+#   2026-12-15, before any S3-S6 run: independent check by ChatGPT (26 findings), triaged in
+#     references/serpapi/review_2026-12-15.md (original answer kept next to it). No scored value changed;
+#     extensions and conflicts completed.
+
+associated_saas: SerpApi
+type: api_first            # not scored (D11)
+url: https://serpapi.com/pricing
+syntax_version: 0.3
+date: 2026-12-15
+currency: USD
+consumption_units:
+  - searches
+
+capacity:
+  quota_searches_free: {value: 250, unit: searches, period: {value: 1, unit: MONTH}, window_type: fixed_billing_cycle}   # [S01] 250 searches per month; [S04]
+  quota_searches_starter: {value: 1000, unit: searches, period: {value: 1, unit: MONTH}, window_type: fixed_billing_cycle}   # [S01] 1,000 searches per month; [S04]
+  quota_searches_developer: {value: 5000, unit: searches, period: {value: 1, unit: MONTH}, window_type: fixed_billing_cycle}   # [S01] 5,000 searches per month; [S04]
+  quota_searches_production: {value: 15000, unit: searches, period: {value: 1, unit: MONTH}, window_type: fixed_billing_cycle}   # [S01] 15,000 searches per month; [S04]
+  quota_searches_big_data: {value: 30000, unit: searches, period: {value: 1, unit: MONTH}, window_type: fixed_billing_cycle}   # [S01] 30,000 searches per month; [S04]
+  quota_searches_searcher: {value: 100000, unit: searches, period: {value: 1, unit: MONTH}, window_type: fixed_billing_cycle}   # [S01] 100,000 searches per month; [S04]
+  quota_searches_volume: {value: 250000, unit: searches, period: {value: 1, unit: MONTH}, window_type: fixed_billing_cycle}   # [S01] 250,000 searches per month; [S04]
+  quota_searches_infrastructure: {value: 500000, unit: searches, period: {value: 1, unit: MONTH}, window_type: fixed_billing_cycle}   # [S01] 500,000 searches per month; [S04]
+  quota_searches_cloud: {value: 1000000, unit: searches, period: {value: 1, unit: MONTH}, window_type: fixed_billing_cycle}   # [S01] 1,000,000 searches per month; [S04]
+  quota_searches_enterprise: {value: 100000, unit: searches, period: {value: 1, unit: MONTH}, window_type: fixed_billing_cycle, overage_cost: {price: 7.5, value: 1000}}   # [S28] 100,000 complimentary; on-demand $7.50 per 1,000
+
+max_power:
+  rate_searches_free: {value: 50, unit: searches, period: {value: 1, unit: HOUR}}   # [S01] 50 throughput per hour
+  rate_searches_starter: {value: 200, unit: searches, period: {value: 1, unit: HOUR}}   # [S01] 200 throughput per hour
+  rate_searches_developer: {value: 1000, unit: searches, period: {value: 1, unit: HOUR}}   # [S01] 1,000 throughput per hour
+  rate_searches_production: {value: 3000, unit: searches, period: {value: 1, unit: HOUR}}   # [S01] 3,000 throughput per hour
+  rate_searches_big_data: {value: 6000, unit: searches, period: {value: 1, unit: HOUR}}   # [S01] 6,000 throughput per hour
+  rate_searches_searcher: {value: 20000, unit: searches, period: {value: 1, unit: HOUR}}   # [S01] 20,000 throughput per hour
+  rate_searches_volume: {value: 50000, unit: searches, period: {value: 1, unit: HOUR}}   # [S01] 50,000 throughput per hour
+  rate_searches_infrastructure: {value: 100000, unit: searches, period: {value: 1, unit: HOUR}}   # [S01] 100,000 throughput per hour
+  rate_searches_cloud: {value: 110000, unit: searches, period: {value: 1, unit: HOUR}}   # [S01] 110,000 throughput per hour
+
+plans:
+  free:
+    price: 0.0                           # [S01] "$0 / month", 250 searches, 50 throughput per hour
+    period: {value: 1, unit: MONTH}
+    quota: quota_searches_free
+    rate: rate_searches_free
+    endpoints:
+      search:
+        {quota: quota_searches_free, workload: {unit: searches, min: 1, max: null, description: "1 search credit per successful search whatever the number of results [S01][S06]; Extract crawl one credit per extracted page, max_pages up to 100 (default 10, up to 10 credits) [S07]; Markdown output 1 credit [S88]; total not stated (C2)"}}   # [S05][S07]
+
+  starter:
+    price: 25.0                          # [S01] "$25 / month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_searches_starter
+    rate: rate_searches_starter
+    endpoints:
+      search:
+        {quota: quota_searches_starter, workload: {unit: searches, min: 1, max: null, description: "1 search credit per successful search whatever the number of results [S01][S06]; Extract crawl one credit per extracted page, max_pages up to 100 (default 10, up to 10 credits) [S07]; Markdown output 1 credit [S88]; total not stated (C2)"}}   # [S05][S07]
+
+  developer:
+    price: 75.0                          # [S01] "$75 / month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_searches_developer
+    rate: rate_searches_developer
+    endpoints:
+      search:
+        {quota: quota_searches_developer, workload: {unit: searches, min: 1, max: null, description: "1 search credit per successful search whatever the number of results [S01][S06]; Extract crawl one credit per extracted page, max_pages up to 100 (default 10, up to 10 credits) [S07]; Markdown output 1 credit [S88]; total not stated (C2)"}}   # [S05][S07]
+
+  production:
+    price: 150.0                         # [S01] "$150 / month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_searches_production
+    rate: rate_searches_production
+    endpoints:
+      search:
+        {quota: quota_searches_production, workload: {unit: searches, min: 1, max: null, description: "1 search credit per successful search whatever the number of results [S01][S06]; Extract crawl one credit per extracted page, max_pages up to 100 (default 10, up to 10 credits) [S07]; Markdown output 1 credit [S88]; total not stated (C2)"}}   # [S05][S07]
+
+  big_data:
+    price: 275.0                         # [S01] "$275 / month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_searches_big_data
+    rate: rate_searches_big_data
+    endpoints:
+      search:
+        {quota: quota_searches_big_data, workload: {unit: searches, min: 1, max: null, description: "1 search credit per successful search whatever the number of results [S01][S06]; Extract crawl one credit per extracted page, max_pages up to 100 (default 10, up to 10 credits) [S07]; Markdown output 1 credit [S88]; total not stated (C2)"}}   # [S05][S07]
+
+  searcher:
+    price: 725.0                         # [S01] All plans table "$725 / month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_searches_searcher
+    rate: rate_searches_searcher
+    endpoints:
+      search:
+        {quota: quota_searches_searcher, workload: {unit: searches, min: 1, max: null, description: "1 search credit per successful search whatever the number of results [S01][S06]; Extract crawl one credit per extracted page, max_pages up to 100 (default 10, up to 10 credits) [S07]; Markdown output 1 credit [S88]; total not stated (C2)"}}   # [S05][S07]
+
+  volume:
+    price: 1475.0                        # [S01] table "$1,475 / month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_searches_volume
+    rate: rate_searches_volume
+    endpoints:
+      search:
+        {quota: quota_searches_volume, workload: {unit: searches, min: 1, max: null, description: "1 search credit per successful search whatever the number of results [S01][S06]; Extract crawl one credit per extracted page, max_pages up to 100 (default 10, up to 10 credits) [S07]; Markdown output 1 credit [S88]; total not stated (C2)"}}   # [S05][S07]
+
+  infrastructure:
+    price: 2750.0                        # [S01] table "$2,750 / month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_searches_infrastructure
+    rate: rate_searches_infrastructure
+    endpoints:
+      search:
+        {quota: quota_searches_infrastructure, workload: {unit: searches, min: 1, max: null, description: "1 search credit per successful search whatever the number of results [S01][S06]; Extract crawl one credit per extracted page, max_pages up to 100 (default 10, up to 10 credits) [S07]; Markdown output 1 credit [S88]; total not stated (C2)"}}   # [S05][S07]
+
+  cloud:
+    price: 3750.0                        # [S01] table "Cloud 1M $3,750 / month" (smallest Cloud size, D26)
+    period: {value: 1, unit: MONTH}
+    quota: quota_searches_cloud
+    rate: rate_searches_cloud
+    endpoints:
+      search:
+        {quota: quota_searches_cloud, workload: {unit: searches, min: 1, max: null, description: "1 search credit per successful search whatever the number of results [S01][S06]; Extract crawl one credit per extracted page, max_pages up to 100 (default 10, up to 10 credits) [S07]; Markdown output 1 credit [S88]; total not stated (C2)"}}   # [S05][S07]
+
+  enterprise:
+    price: 3750.0                        # [S28] "priced at $3,750 per month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_searches_enterprise
+    endpoints:
+      search:
+        {quota: quota_searches_enterprise, workload: {unit: searches, min: 1, max: null, description: "1 search credit per successful search whatever the number of results [S01][S06]; Extract crawl one credit per extracted page, max_pages up to 100 (default 10, up to 10 credits) [S07]; Markdown output 1 credit [S88]; total not stated (C2)"}}   # [S05][S07][S28]
+
+extensions:
+  rules:
+    - {rule: "only successful searches count; cached (1 hour), errored and failed searches do not; empty result sets count as 1 search", source: [S01, S06, S05]}
+    - {rule: "Enterprise - only fully successful searches counted; blocked, errored or CAPTCHA searches not; legitimately empty queries counted; pagination queries are separate searches", source: S28}
+    - {rule: "HTTP 429 when the hourly throughput limit is exceeded or the account is out of searches", source: S03}
+    - {rule: "no limit on concurrent calls below the hourly and monthly limits", source: S32}
+    - {rule: "throughput limit - 20% of the monthly volume under 1 million searches; 100,000 + 1% of the volume from 1 million", source: S06}
+    - {rule: "Account, Locations and Search Archive APIs are free and not counted; an image upload is free but needs searches left this month and this hour and has its own hourly limit (no figure); images up to 500 KB", source: [S02, S51, S41, S64]}
+    - {rule: "errored searches count toward the hourly limit, not the monthly searches", source: S41}
+    - {rule: "cache served only for identical parameters, at most 1 hour old; no_cache=true forces a new, counted search; each --all-pages page is one search; a timed-out search may still finish and count", source: [S05, S41]}
+    - {rule: "plan_renewal_date is null for accounts without an active monthly plan (enterprise credit-pool accounts, cancelled subscriptions)", source: S02}
+    - {rule: "upgrade - pay the difference, renewal date kept; downgrade - remaining searches go to Extra Credits; cancel - searches usable until the renewal date; Automatic Early Renewal or manual renewal replenishes the searches and moves the renewal date", source: S01}
+  billing:
+    speed_modes: {ludicrous_speed: "2x the Best Effort price", ludicrous_speed_max: "4x the Best Effort price", rule: "self-service plans keep their searches and throughput; on all paid plans including Enterprise, where the complimentary searches and per-1,000 prices change (enterprise_speed); no page states the Enterprise base price under a speed mode", source: [S01, S26, S27, S186, S28]}
+    cloud_sizes: {sizes: {cloud_2m: {price: 5675, searches: 2000000, throughput_per_hour: 120000}, cloud_3m: {price: 7600, searches: 3000000, throughput_per_hour: 130000}, cloud_4m: {price: 9550, searches: 4000000, throughput_per_hour: 140000}, cloud_5m: {price: 11475, searches: 5000000, throughput_per_hour: 150000}, cloud_6m: {price: 13400, searches: 6000000, throughput_per_hour: 160000}, cloud_7m: {price: 15325, searches: 7000000, throughput_per_hour: 170000}, cloud_8m: {price: 17250, searches: 8000000, throughput_per_hour: 180000}, cloud_9m: {price: 19200, searches: 9000000, throughput_per_hour: 190000}, cloud_10m: {price: 21125, searches: 10000000, throughput_per_hour: 200000}, cloud_11m: {price: 23050, searches: 11000000, throughput_per_hour: 210000}, cloud_12m: {price: 24975, searches: 12000000, throughput_per_hour: 220000}, cloud_13m: {price: 26900, searches: 13000000, throughput_per_hour: 230000}, cloud_14m: {price: 28850, searches: 14000000, throughput_per_hour: 240000}, cloud_15m: {price: 30775, searches: 15000000, throughput_per_hour: 250000}, cloud_16m: {price: 32700, searches: 16000000, throughput_per_hour: 260000}, cloud_17m: {price: 34625, searches: 17000000, throughput_per_hour: 270000}, cloud_18m: {price: 36550, searches: 18000000, throughput_per_hour: 280000}, cloud_19m: {price: 38500, searches: 19000000, throughput_per_hour: 290000}, cloud_20m: {price: 40425, searches: 20000000, throughput_per_hour: 300000}, cloud_21m: {price: 42350, searches: 21000000, throughput_per_hour: 310000}, cloud_22m: {price: 44275, searches: 22000000, throughput_per_hour: 320000}, cloud_23m: {price: 46200, searches: 23000000, throughput_per_hour: 330000}, cloud_24m: {price: 48150, searches: 24000000, throughput_per_hour: 340000}, cloud_25m: {price: 50075, searches: 25000000, throughput_per_hour: 350000}, cloud_26m: {price: 52000, searches: 26000000, throughput_per_hour: 360000}, cloud_27m: {price: 53925, searches: 27000000, throughput_per_hour: 370000}, cloud_28m: {price: 55850, searches: 28000000, throughput_per_hour: 380000}, cloud_29m: {price: 57800, searches: 29000000, throughput_per_hour: 390000}, cloud_30m: {price: 59725, searches: 30000000, throughput_per_hour: 400000}, cloud_31m: {price: 61650, searches: 31000000, throughput_per_hour: 410000}, cloud_32m: {price: 63575, searches: 32000000, throughput_per_hour: 420000}, cloud_33m: {price: 65500, searches: 33000000, throughput_per_hour: 430000}, cloud_34m: {price: 67450, searches: 34000000, throughput_per_hour: 440000}, cloud_35m: {price: 69375, searches: 35000000, throughput_per_hour: 450000}, cloud_36m: {price: 71300, searches: 36000000, throughput_per_hour: 460000}, cloud_37m: {price: 73225, searches: 37000000, throughput_per_hour: 470000}, cloud_38m: {price: 75150, searches: 38000000, throughput_per_hour: 480000}, cloud_39m: {price: 77100, searches: 39000000, throughput_per_hour: 490000}, cloud_40m: {price: 79025, searches: 40000000, throughput_per_hour: 500000}, cloud_41m: {price: 80950, searches: 41000000, throughput_per_hour: 510000}, cloud_42m: {price: 82875, searches: 42000000, throughput_per_hour: 520000}, cloud_43m: {price: 84800, searches: 43000000, throughput_per_hour: 530000}, cloud_44m: {price: 86750, searches: 44000000, throughput_per_hour: 540000}, cloud_45m: {price: 88675, searches: 45000000, throughput_per_hour: 550000}, cloud_46m: {price: 90600, searches: 46000000, throughput_per_hour: 560000}, cloud_47m: {price: 92525, searches: 47000000, throughput_per_hour: 570000}, cloud_48m: {price: 94450, searches: 48000000, throughput_per_hour: 580000}, cloud_49m: {price: 96400, searches: 49000000, throughput_per_hour: 590000}, cloud_50m: {price: 98325, searches: 50000000, throughput_per_hour: 600000}, cloud_51m: {price: 100250, searches: 51000000, throughput_per_hour: 610000}, cloud_52m: {price: 102175, searches: 52000000, throughput_per_hour: 620000}, cloud_53m: {price: 104100, searches: 53000000, throughput_per_hour: 630000}, cloud_54m: {price: 106050, searches: 54000000, throughput_per_hour: 640000}}, rule: "other sizes of Cloud, USD per month, Best Effort", source: [S01, S186]}
+    enterprise_speed: {complimentary: {ludicrous_speed: 50000, ludicrous_speed_max: 25000}, on_demand_per_1000: {ludicrous_speed: 15.0, ludicrous_speed_max: 30.0}, source: S28}
+    enterprise_reserved: {price: 2.75, value: 1000, rule: "reserved searches with a monthly commitment, no rollover ($5.50 Ludicrous, $11.00 Max)", source: S28}
+    refund: {rule: "full refund within 7 days unless more than 20% of the searches were used", source: S01}
+  plan_features:
+    legal_shield: {rule: "U.S. Legal Shield up to $2 million, from Production up", source: [S01, S186]}
+    zerotrace_priority_support: {rule: "from Cloud 1M up and Enterprise", source: [S01, S186]}
+
+conflicts:
+  - field: features of Free
+    values:
+      - {value: "Free card lists U.S. Legal Shield, ZeroTrace Mode and Priority support", source: S01}
+      - {value: "No for all three", source: S186}
+    chosen: not scored (plan content)
+  - field: Big Data monthly price
+    values:
+      - {value: 250.0, source: S02}
+      - {value: 275.0, source: [S01, S186]}
+    chosen: S01 (the pricing page; S02 is an example response)
+  - field: what the hourly throughput counts
+    values:
+      - {value: "successful searches per hour", source: S186}
+      - {value: "errored searches count toward the hourly limit", source: S41}
+    chosen: S186 for the value; S41 in extensions
+  - field: ZeroTrace availability
+    values:
+      - {value: "Enterprise only", source: [S05, S07]}
+      - {value: "from Cloud 1M", source: [S01, S186]}
+    chosen: not scored (plan content)
+  - field: U.S. Legal Shield on Starter and Developer
+    values:
+      - {value: "listed on the cards", source: S01}
+      - {value: "No", source: S186}
+    chosen: not scored (plan content)

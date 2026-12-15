@@ -1,0 +1,330 @@
+api: serpapi
+checked: 2026-12-15
+pool: evaluation/snapshots/serpapi/2026-12-15 (188 URLs - 3 S1 runs of v2.4.0 and the exploration; all downloaded)
+built_by: Claude, judged from the snapshot and, for the pages whose Markdown S2 lost, from the rendered HTML of the
+  snapshot (transcribed for the review); checked against the exploration of 2026-12-14; review by Daniel Ruiz Lopez
+procedure: evaluation/references/README.md (rendered page wins); decisions D12, D15 and D26
+exploration: references/serpapi/exploration.yaml (commit 6cb816a, before the S1 runs)
+split: evaluation (pipeline frozen at v2.4.0)
+judgement: 'Every page was screened for searches, credits, throughput, counting rules and paths. The engine pages
+  (GET /search with one engine, one endpoint by D26) repeat the cache rule and are tier A, not essential; the free
+  operations (account, locations, archive) are tier B except the Account API, whose limits fields are unique.
+  Blogs, forms, parameter lists, indexes, features without figures and the terms are out.
+
+  '
+scope: SerpApi searches (GET /search with any engine, Extract API included) - plans, speed modes, monthly searches,
+  hourly throughput, counting rules and the Enterprise plan. USD, Best Effort.
+s2_losses: 'S2 BUG (2026-12-15): serpapi.com pages hold seven <main> elements, the first six are menus; S2 converts
+  the first one, so the Markdown of S01, S04, S06, S26, S27, S28, S31, S127, S41, S88 (and the blog pages) holds
+  only a menu stub. Their facts are in the HTML of the snapshot (in_snapshot false). S1 never found pricing.md
+  (S186, exploration only), the one copy of the pricing table that S2 converts. Speed-mode prices (x2, x4) appear
+  only with the switch (extensions).
+
+  '
+reviewed: 2026-12-15 by ChatGPT (independent), triaged in review_2026-12-15.md
+
+sources:
+  - {id: S01, url: 'https://serpapi.com/pricing', tier: A, essential: true, in_snapshot: false, categories: [pricing, quotas, rates], facts: 'Rendered page - cards Starter $25/month 1,000 searches per month 200 throughput per hour; Developer $75 5,000 1,000; Production $150 15,000 3,000; Big Data $275 30,000 6,000; Free $0/month 250 50; Enterprise contact sales, custom searches and throughput. All plans table (Best Effort): Searcher $725 100,000 20,000; Volume $1,475 250,000 50,000; Infrastructure $2,750 500,000 100,000; Cloud 1M $3,750 1,000,000 110,000 ... Cloud 54M $106,050 54,000,000 640,000. Speed mode switch Ludicrous Speed (x2 prices) and Ludicrous Speed Max (x4). Tooltip - throughput is the guaranteed number of successful searches per hour. FAQ - only successful searches count; cached, errored and failed do not; one credit whatever the number of results; downgrade leaves remaining searches as Extra Credits; Automatic Early Renewal when searches run out.'}
+  - {id: S06, url: 'https://serpapi.com/', tier: A, essential: false, in_snapshot: false, categories: [rates, crf], facts: 'Home FAQ - hourly throughput limit 20% of the plan volume under 1 million searches per month (Developer 5,000 -> 1,000 per hour); 100,000 + 1% of the volume from 1 million; 1 search credit per search whatever the results; cards as S01.'}
+  - {id: S04, url: 'https://serpapi.com/faq', tier: A, essential: true, in_snapshot: false, categories: [quotas, crf], facts: FAQ - the monthly subscription restarts with its allowance of successful search credits on the first day of the billing cycle (no rollover); only successful searches counted.}
+  - {id: S28, url: 'https://serpapi.com/enterprise', tier: A, essential: true, in_snapshot: false, categories: [pricing, quotas, overage], facts: 'Enterprise $3,750 per month with 100,000 complimentary searches per month (50,000 Ludicrous Speed, 25,000 Max); searches billed in addition - on-demand $7.50 per 1,000 ($15.00 / $30.00), no commitment; reserved $2.75 per 1,000 ($5.50 / $11.00) with a monthly commitment, no rollover; only fully successful searches counted, empty queries counted, pagination queries are separate searches.'}
+  - {id: S07, url: 'https://serpapi.com/extract-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'GET /search?engine=extract (scrape, map, crawl); crawl consumes one search credit per successfully extracted page including the starting page, max_pages default 10 (up to 10 credits), maximum 100; failed pages and cached responses not charged; credits_consumed in the metadata.'}
+  - {id: S88, url: 'https://serpapi.com/markdown-output', tier: A, essential: true, in_snapshot: false, categories: [crf], facts: 'Markdown output (output=md, /search.md) at no extra cost on all plans; one search credit, same as a JSON search.'}
+  - {id: S02, url: 'https://serpapi.com/account-api', tier: A, essential: true, in_snapshot: true, categories: [scope], facts: 'GET /account - searches this month, monthly limit, searches left, renewal date (null for enterprise credit-pool accounts), hourly throughput limit; free and not counted toward the monthly searches.'}
+  - {id: S03, url: 'https://serpapi.com/api-status-and-error-codes', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: HTTP 429 when the hourly throughput limit is exceeded or the account has run out of searches.}
+  - {id: S26, url: 'https://serpapi.com/ludicrous-speed', tier: A, essential: false, in_snapshot: false, categories: [pricing], facts: 'Ludicrous Speed at 2x the Best Effort price, on all paid plans and all search APIs.'}
+  - {id: S27, url: 'https://serpapi.com/ludicrous-speed-max', tier: A, essential: false, in_snapshot: false, categories: [pricing], facts: 'Ludicrous Speed Max at 4x the Best Effort price, on all paid plans and all search APIs.'}
+  - {id: S186, url: 'https://serpapi.com/pricing.md', tier: A, essential: false, in_snapshot: true, categories: [pricing, quotas, rates], facts: 'Markdown copy of the pricing page (pricing.md) - the same table of 62 plans with price, searches and throughput; speed mode multipliers 1x / 2x / 4x; the same FAQ.'}
+  - {id: S31, url: 'https://serpapi.com/mcp', tier: A, essential: false, in_snapshot: false, categories: [rates, crf], facts: MCP - HTTP 429 at the hourly throughput limit or out of searches; crawl one search credit per extracted page.}
+  - {id: S127, url: 'https://serpapi.com/integrations/mcp', tier: A, essential: false, in_snapshot: false, categories: [rates, crf], facts: Same page as S31 under /integrations/mcp.}
+  - {id: S41, url: 'https://serpapi.com/integrations/cli', tier: A, essential: true, in_snapshot: false, categories: [crf, rates, scope], facts: 'CLI - each successful search counts, each --all-pages page included; cached, errored and failed ones do not, though errored ones count toward the hourly limit; crawl one search per extracted page; account, locations, archive and image upload free, the upload needs searches left this month and this hour and has its own hourly limit; a timed-out search may still count; no_cache=true forces a counted search.'}
+  - {id: S188, url: 'https://serpapi.com/tools/uule-generator', tier: A, essential: false, in_snapshot: false, categories: [quotas], facts: UULE tool page - free SerpApi plan with 250 searches per month.}
+  - {id: S05, url: 'https://serpapi.com/search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour). Representative page (engine=google).}
+  - {id: S08, url: 'https://serpapi.com/bing-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S09, url: 'https://serpapi.com/google-ai-overview-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S11, url: 'https://serpapi.com/google-scholar-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S13, url: 'https://serpapi.com/yandex-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S15, url: 'https://serpapi.com/baidu-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S18, url: 'https://serpapi.com/ebay-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S19, url: 'https://serpapi.com/naver-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S20, url: 'https://serpapi.com/amazon-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S24, url: 'https://serpapi.com/search-index-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S34, url: 'https://serpapi.com/google-light-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S40, url: 'https://serpapi.com/google-ai-mode-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S45, url: 'https://serpapi.com/google-ads-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S46, url: 'https://serpapi.com/google-flights-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S47, url: 'https://serpapi.com/google-hotels-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S48, url: 'https://serpapi.com/google-maps-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S49, url: 'https://serpapi.com/google-shopping-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S50, url: 'https://serpapi.com/home-depot-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S52, url: 'https://serpapi.com/autozone-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S57, url: 'https://serpapi.com/duckduckgo-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S58, url: 'https://serpapi.com/google-ads-transparency-center-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S59, url: 'https://serpapi.com/google-images-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S60, url: 'https://serpapi.com/google-lens-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S61, url: 'https://serpapi.com/google-local-services-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S62, url: 'https://serpapi.com/google-news-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S63, url: 'https://serpapi.com/google-trends-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S65, url: 'https://serpapi.com/amazon-product-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S68, url: 'https://serpapi.com/google-finance-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S69, url: 'https://serpapi.com/google-jobs-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S70, url: 'https://serpapi.com/google-local-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S71, url: 'https://serpapi.com/google-play-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S72, url: 'https://serpapi.com/google-videos-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S74, url: 'https://serpapi.com/walmart-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S75, url: 'https://serpapi.com/yahoo-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S76, url: 'https://serpapi.com/youtube-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S77, url: 'https://serpapi.com/apple-app-store', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S85, url: 'https://serpapi.com/google-patents-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S86, url: 'https://serpapi.com/google-shopping-light-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S90, url: 'https://serpapi.com/yelp-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S104, url: 'https://serpapi.com/google-maps-reviews-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S105, url: 'https://serpapi.com/bbb-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S106, url: 'https://serpapi.com/google-autocomplete-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S107, url: 'https://serpapi.com/google-books-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S108, url: 'https://serpapi.com/google-events-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S111, url: 'https://serpapi.com/brave-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S113, url: 'https://serpapi.com/google-images-light-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S114, url: 'https://serpapi.com/google-product-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S117, url: 'https://serpapi.com/bing-copilot-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S118, url: 'https://serpapi.com/google-finance-markets', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S119, url: 'https://serpapi.com/google-gemini-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S120, url: 'https://serpapi.com/google-translate-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S121, url: 'https://serpapi.com/airbnb-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S122, url: 'https://serpapi.com/apple-maps-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S123, url: 'https://serpapi.com/bing-maps-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S124, url: 'https://serpapi.com/booking-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S125, url: 'https://serpapi.com/expedia-flights-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S126, url: 'https://serpapi.com/expedia-hotels-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S129, url: 'https://serpapi.com/tripadvisor-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S131, url: 'https://serpapi.com/youtube-video-transcript', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S139, url: 'https://serpapi.com/indeed-jobs-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S140, url: 'https://serpapi.com/tiktok-discover-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S142, url: 'https://serpapi.com/yelp-place', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S144, url: 'https://serpapi.com/zillow-search-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S158, url: 'https://serpapi.com/amazon-autocomplete-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S159, url: 'https://serpapi.com/google-reverse-image', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S163, url: 'https://serpapi.com/youtube-video-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Engine page - GET /search with its engine; cached searches are free and not counted toward the monthly searches (cache 1 hour).}
+  - {id: S32, url: 'https://forum.serpapi.com/other/p/concurrent-api-calls', tier: B, in_snapshot: true, categories: [scope], facts: Forum answer by SerpApi - no limit on concurrent calls below the hourly and monthly limits.}
+  - {id: S51, url: 'https://serpapi.com/locations-api', tier: B, in_snapshot: true, categories: [scope], facts: Locations API GET /locations.json - free to use.}
+  - {id: S128, url: 'https://serpapi.com/pixel-position', tier: B, in_snapshot: false, categories: [scope], facts: Pixel Position free of charge up to a certain usage limit (no figure).}
+  - {id: S157, url: 'https://serpapi.com/integrations/dotnet', tier: B, in_snapshot: false, categories: [scope], facts: Search Archive API - retrieving previous search results free of charge.}
+
+excluded_after_reading:
+- id: S10
+  reason: index of engines
+- id: S12
+  reason: integration page, no capacity fact beyond S41 and S31
+- id: S14
+  reason: parameter list, docs page or index without capacity fact
+- id: S16
+  reason: blog (dated)
+- id: S17
+  reason: blog (dated)
+- id: S21
+  reason: blog (dated)
+- id: S22
+  reason: blog (dated)
+- id: S23
+  reason: sign-up, sign-in or account form
+- id: S25
+  reason: blog (dated)
+- id: S29
+  reason: parameter list, docs page or index without capacity fact
+- id: S30
+  reason: blog (dated)
+- id: S33
+  reason: blog (dated)
+- id: S35
+  reason: integration page, no capacity fact beyond S41 and S31
+- id: S36
+  reason: parameter list, docs page or index without capacity fact
+- id: S37
+  reason: plan feature or tool without capacity figure
+- id: S38
+  reason: blog (dated)
+- id: S39
+  reason: blog (dated)
+- id: S42
+  reason: integration page, no capacity fact beyond S41 and S31
+- id: S43
+  reason: parameter list, docs page or index without capacity fact
+- id: S44
+  reason: parameter list, docs page or index without capacity fact
+- id: S53
+  reason: blog (dated)
+- id: S54
+  reason: blog (dated)
+- id: S55
+  reason: blog (dated)
+- id: S56
+  reason: blog (dated)
+- id: S64
+  reason: Image API - upload limits (500 KB, 10 minutes), not capacity
+- id: S66
+  reason: blog (dated)
+- id: S67
+  reason: blog (dated)
+- id: S73
+  reason: release notes (dated)
+- id: S78
+  reason: blog (dated)
+- id: S79
+  reason: blog (dated)
+- id: S80
+  reason: blog (dated)
+- id: S81
+  reason: blog (dated)
+- id: S82
+  reason: blog (dated)
+- id: S83
+  reason: blog (dated)
+- id: S84
+  reason: parameter list, docs page or index without capacity fact
+- id: S87
+  reason: plan feature or tool without capacity figure
+- id: S89
+  reason: plan feature or tool without capacity figure
+- id: S91
+  reason: blog (dated)
+- id: S92
+  reason: parameter list, docs page or index without capacity fact
+- id: S93
+  reason: sign-up, sign-in or account form
+- id: S94
+  reason: blog (dated)
+- id: S95
+  reason: blog (dated)
+- id: S96
+  reason: blog (dated)
+- id: S97
+  reason: blog (dated)
+- id: S98
+  reason: blog (dated)
+- id: S99
+  reason: parameter list, docs page or index without capacity fact
+- id: S100
+  reason: blog (dated)
+- id: S101
+  reason: blog (dated)
+- id: S102
+  reason: blog (dated)
+- id: S103
+  reason: blog (dated)
+- id: S109
+  reason: blog (dated)
+- id: S110
+  reason: blog (dated)
+- id: S112
+  reason: sign-up, sign-in or account form
+- id: S115
+  reason: parameter list, docs page or index without capacity fact
+- id: S116
+  reason: parameter list, docs page or index without capacity fact
+- id: S130
+  reason: sign-up, sign-in or account form
+- id: S132
+  reason: sign-up, sign-in or account form
+- id: S133
+  reason: sign-up, sign-in or account form
+- id: S134
+  reason: sign-up, sign-in or account form
+- id: S135
+  reason: sign-up, sign-in or account form
+- id: S136
+  reason: sign-up, sign-in or account form
+- id: S137
+  reason: blog (dated)
+- id: S138
+  reason: blog (dated)
+- id: S141
+  reason: parameter list, docs page or index without capacity fact
+- id: S143
+  reason: plan feature or tool without capacity figure
+- id: S145
+  reason: blog (dated)
+- id: S146
+  reason: blog (dated)
+- id: S147
+  reason: blog (dated)
+- id: S148
+  reason: blog (dated)
+- id: S149
+  reason: blog (dated)
+- id: S150
+  reason: blog (dated)
+- id: S151
+  reason: plan feature or tool without capacity figure
+- id: S152
+  reason: blog (dated)
+- id: S153
+  reason: blog (dated)
+- id: S154
+  reason: parameter list, docs page or index without capacity fact
+- id: S155
+  reason: parameter list, docs page or index without capacity fact
+- id: S156
+  reason: parameter list, docs page or index without capacity fact
+- id: S160
+  reason: index of engines
+- id: S161
+  reason: index of engines
+- id: S162
+  reason: index of engines
+- id: S164
+  reason: blog (dated)
+- id: S165
+  reason: index of engines
+- id: S166
+  reason: index of engines
+- id: S167
+  reason: index of engines
+- id: S168
+  reason: index of engines
+- id: S169
+  reason: parameter list, docs page or index without capacity fact
+- id: S170
+  reason: parameter list, docs page or index without capacity fact
+- id: S171
+  reason: parameter list, docs page or index without capacity fact
+- id: S172
+  reason: parameter list, docs page or index without capacity fact
+- id: S173
+  reason: parameter list, docs page or index without capacity fact
+- id: S174
+  reason: parameter list, docs page or index without capacity fact
+- id: S175
+  reason: parameter list, docs page or index without capacity fact
+- id: S176
+  reason: parameter list, docs page or index without capacity fact
+- id: S177
+  reason: parameter list, docs page or index without capacity fact
+- id: S178
+  reason: parameter list, docs page or index without capacity fact
+- id: S179
+  reason: parameter list, docs page or index without capacity fact
+- id: S180
+  reason: parameter list, docs page or index without capacity fact
+- id: S181
+  reason: parameter list, docs page or index without capacity fact
+- id: S182
+  reason: parameter list, docs page or index without capacity fact
+- id: S183
+  reason: blog (dated)
+- id: S184
+  reason: blog (dated)
+- id: S185
+  reason: blog (dated)
+- id: S187
+  reason: legal page (terms), left out as in the other references
+conflicts:
+- Big Data price - S02 Account API example plan_monthly_price 250.0; S01 and S186 $275 (chosen).
+- Throughput - S186 counts successful searches per hour; S41 says errored searches count toward the hourly limit.
+- ZeroTrace - S05 and S07 say Enterprise only; S01 and S186 mark it from Cloud 1M (plan content, not scored).
+- U.S. Legal Shield - the S01 cards of Starter and Developer list it; S186 and the table say No (plan content).
+- Features of Free - the Free card lists U.S. Legal Shield, ZeroTrace Mode and Priority support; pricing.md says
+  No (plan content, not scored).
+notes:
+- 'Recall of each S1 discovery run (RQ1a; no S3-S6 run exists yet) - run 1 (20261214T232320Z): essential 7/7 (missing
+  none), tier A 51/81; run 2 (20261214T232409Z): essential 7/7 (missing none), tier A 74/81; run 3 (20261214T232516Z):
+  essential 7/7 (missing none), tier A 61/81.'
