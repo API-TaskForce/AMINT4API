@@ -1,0 +1,397 @@
+api: lettermint
+checked: 2026-12-15
+pool: evaluation/snapshots/lettermint/2026-12-15 (202 URLs - 3 S1 runs of v2.4.0 and the exploration; 4 downloads
+  failed on docs.lettermint.co)
+built_by: Claude, judged from the snapshot Markdown and the rendered HTML of the snapshot, checked against the
+  exploration of 2026-12-14; review by Daniel Ruiz Lopez
+procedure: evaluation/references/README.md (rendered page wins); decisions D12, D15 and D26
+exploration: references/lettermint/exploration.yaml (before the S1 runs)
+split: evaluation (pipeline frozen at v2.4.0)
+judgement: 'Every English page was screened for emails, overage, rates, limits and paths. Translations, changelog,
+  roadmap and the terms are out; comparison pages are tier A for their facts about Lettermint. The Team API reference pages are tier A for the paths of the
+  operations with a rate of their own; provisioning, retention and page-size limits are out.
+
+  '
+scope: Lettermint email sending and receiving (Sending API, SMTP; transactional, broadcast and inbound sharing one
+  monthly volume), plans at the smallest volume size, overage, the Team API and analytics rates and Sandbox mode.
+  EUR.
+s2_losses: 'S01 (pricing): the FAQ answers (no rate limits, batch of 500, small fee above the limit, euros) are in
+  the rendered HTML but not in the Markdown; the volume sizes above 10,000 appear only with the slider (pricing.md
+  S80, found by one run, holds them as text).
+
+  '
+reviewed: 2026-12-15 by ChatGPT (independent), triaged in review_2026-12-15.md
+
+sources:
+  - {id: S01, url: 'https://lettermint.co/pricing', tier: A, essential: false, in_snapshot: partial, categories: [pricing, quotas, overage], facts: 'Rendered page, default volume 10,000 - Free EUR 0 300 emails/month, monthly limit 300; Starter EUR 10, Growth EUR 13, Pro EUR 15 per month, extra emails EUR 1.50 / 1.15 / 1.10 per 1,000; monthly limit No limit, daily limit No limit; tooltip - monthly emails are transactional, broadcast and inbound combined; spend limits pause sending at the cap; add-on Dedicated IPs EUR 50/mo, Pro only, from 300,000 emails per month. Slider sizes 50K to 1.5M (rendered only). FAQ (rendered only) - extra emails for a small fee above the monthly limit; sending has no rate limits; batch up to 500 emails per request; plans above 1.5 million; billing in euros.'}
+  - {id: S17, url: 'https://lettermint.co/docs/platform/teams/spend-limits', tier: A, essential: true, in_snapshot: true, categories: [quotas, overage, crf], facts: 'Free has a fixed limit of 300 emails per month with no overage; overage billed per 1,000 at a rate that varies by plan; spend limit options; at the limit new emails beyond the included amount are rejected; overage spending resets at the start of each billing period; each unique outbound recipient accepted uses one unit, suppressed and testing recipients none; each inbound email accepted for a valid route uses one unit; scheduled emails reserve capacity.'}
+  - {id: S02, url: 'https://lettermint.co/docs/api-reference/sending/send', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: POST /v1/send and POST /v1/send/batch (up to 500 emails per request); request body at most 50 MB (413 above).}
+  - {id: S14, url: 'https://lettermint.co/docs/platform/emails/limitations', tier: A, essential: true, in_snapshot: true, categories: [crf], facts: 'At most 50 recipients across to, cc and bcc per email (API, each email of a batch, SMTP); batch up to 500 emails; email up to 50 MB; request body up to 50 MB.'}
+  - {id: S05, url: 'https://lettermint.co/docs/platform/teams/team-api/reference', tier: A, essential: true, in_snapshot: true, categories: [rates], facts: 'Team API rate limits - read (GET) 300 requests per minute, write (POST, PUT, DELETE) 60 per minute; lower limits per minute for special endpoints: 3 webhook secret regeneration, 5 project token rotation, DKIM changes and webhook tests, 10 DNS verification and webhook delivery retries, 20 team invites; 429 with retry_after.'}
+  - {id: S13, url: 'https://lettermint.co/docs/platform/projects-and-routes/sandbox-mode', tier: A, essential: true, in_snapshot: true, categories: [rates, crf], facts: 'Sandbox mode on Starter, Growth and Pro, not Free; Sandbox messages do not use the email quota; up to 100 recipients per team per minute (429 when used up; 422 for one request or batch above 100); 50 recipients per message.'}
+  - {id: S146, url: 'https://lettermint.co/docs/platform/analytics/mcp', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: Pro plan only; MCP and API share the query limits of a team - 60 queries in one minute and 2 at the same time; windows of 90 days.}
+  - {id: S201, url: 'https://lettermint.co/docs/platform/emails/resending', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /v1/messages/{messageId}/resend - the new email counts towards usage like any other send; 5 resends in 24 hours (429 RESEND_LIMIT_REACHED).'}
+  - {id: S82, url: 'https://lettermint.co/docs/api-reference/team/message', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /v1/messages/{messageId}/resend - while its content is retained, at most 5 times in 24 hours.'}
+  - {id: S07, url: 'https://lettermint.co/docs/api-reference/team/domain', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: 'Team API Domain - paths of the DNS verification and DKIM operations (POST /v1/domains/{domainId}/dns-records/verify, /dns-records/{recordId}/verify, /dkim/upgrade, /dkim/upgrade/activate, /dkim/rotate).'}
+  - {id: S83, url: 'https://lettermint.co/docs/api-reference/team/webhook', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: 'Team API Webhook - paths of POST /v1/webhooks/{webhookId}/regenerate-secret, /test and /deliveries/{deliveryId}/retry.'}
+  - {id: S61, url: 'https://lettermint.co/docs/api-reference/team/project', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: 'Team API Project - path of POST /v1/projects/{projectId}/rotate-token.'}
+  - {id: S49, url: 'https://lettermint.co/docs/api-reference/team/team', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: Team API Team - path of POST /v1/team/invites; included monthly emails of the team plan in GET /v1/team.}
+  - {id: S08, url: 'https://lettermint.co/docs/api-reference/team/analytics', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'POST /v1/analytics (Query email analytics), requires the Pro plan; window up to 90 days.'}
+  - {id: S35, url: 'https://lettermint.co/docs/platform/analytics/query', tier: A, essential: true, in_snapshot: true, categories: [endpoints, rates], facts: 'POST /v1/analytics - a team on the Pro plan; queries for each team 60 in one minute and 2 at the same time, shared with MCP; 90 days at most; the next page uses a query.'}
+  - {id: S110, url: 'https://lettermint.co/docs/guides/send-email-with-smtp/response-codes', tier: A, essential: true, in_snapshot: true, categories: [crf], facts: SMTP - 550 above 50 recipients; 550 5.7.0 when the team reached its monthly email limit or its overage spending limit; 451 when Sandbox exceeds 100 recipients per team per minute; 552 above 50 MB.}
+  - {id: S176, url: 'https://lettermint.co/docs/platform/inbound-mail/inbound-rules', tier: A, essential: true, in_snapshot: true, categories: [crf], facts: An inbound message refused by an inbound rule is not kept and does not count toward usage.}
+  - {id: S25, url: 'https://docs.lettermint.co/guides/send-email-with-smtp', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: 'Same text as S62 on docs.lettermint.co - send endpoints not throttled by a fixed per-minute limit; quota, spend limits and abuse controls apply.'}
+  - {id: S164, url: 'https://lettermint.co/docs/guides/send-email-with-nodejs', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Node.js SDK - up to 500 emails in one batch request.}
+  - {id: S101, url: 'https://lettermint.co/docs/platform/teams/team-api/member-access', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'Paths of the team invites (GET, POST /v1/team/invites; GET, PUT, DELETE /v1/team/invites/{inviteId}).'}
+  - {id: S120, url: 'https://lettermint.co/docs/platform/analytics/examples', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: POST /v1/analytics in the analytics examples.}
+  - {id: S97, url: 'https://lettermint.co/compare/mailgun-alternative', tier: A, essential: false, in_snapshot: true, categories: [rates, pricing], facts: 'Comparison page - Lettermint has no sending rate limits and no daily limit on any plan; from EUR 10 for 10,000 emails.'}
+  - {id: S163, url: 'https://lettermint.co/compare/mailersend-alternative', tier: A, essential: false, in_snapshot: true, categories: [rates, pricing], facts: Comparison page - no cap on requests or emails per second and no daily limit on any plan.}
+  - {id: S188, url: 'https://lettermint.co/compare/amazon-ses-alternative', tier: A, essential: false, in_snapshot: true, categories: [rates, pricing], facts: 'Comparison page - from EUR 10 for 10,000 emails; billing in euros; no sending rate limits.'}
+  - {id: S80, url: 'https://lettermint.co/pricing.md', tier: A, essential: false, in_snapshot: true, categories: [pricing, quotas, overage], facts: 'pricing.md - the 25 plan sizes as a text table (Free 300 EUR 0; Starter, Growth, Pro from 10,000 to 1,500,000 emails with price and overage per 1,000); custom above 1.5M.'}
+  - {id: S11, url: 'https://lettermint.co/', tier: A, essential: false, in_snapshot: true, categories: [pricing, quotas], facts: 'Home - paid plans share one monthly volume across transactional, broadcast and inbound; Free 300 emails per month; the pricing slider of S01.'}
+  - {id: S135, url: 'https://lettermint.co/for/saas', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: Sending endpoints have no rate limits; spend limits; Free 300 emails per month.}
+  - {id: S198, url: 'https://lettermint.co/for/ecommerce', tier: A, essential: false, in_snapshot: true, categories: [rates, pricing], facts: 'No rate limits on sending; attachments up to 50 MB; dedicated IPs on Pro from 300,000 emails a month; BYOIP above 1.5 million on a custom plan.'}
+  - {id: S62, url: 'https://lettermint.co/docs/guides/send-email-with-smtp', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: SMTP guide - same pipeline as the Sending API; no fixed per-minute rate limit on send endpoints; quota and spend limits apply.}
+  - {id: S65, url: 'https://lettermint.co/docs/platform/emails/scheduling', tier: A, essential: true, in_snapshot: true, categories: [crf], facts: 'Scheduled delivery on Growth and Pro; quota reserved at acceptance, converted to submitted usage at release without a new check; a cancellation or permanent failure before release removes the reservation.'}
+  - {id: S199, url: 'https://lettermint.co/docs/platform/emails/sending-test-emails', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Emails to the test addresses do not count toward the monthly email quota.}
+  - {id: S200, url: 'https://lettermint.co/knowledge-base/deliverability/test-emails-with-our-test-email-addresses-and-prevent-problems', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Emails to @testing.lettermint.co addresses don't count toward the monthly usage.}
+  - {id: S116, url: 'https://lettermint.co/llms.txt', tier: A, essential: false, in_snapshot: true, categories: [pricing, quotas], facts: 'llms.txt - Free 300 emails/month; Starter EUR 10, Growth EUR 13, Pro EUR 15 per month at 10,000 emails.'}
+  - {id: S202, url: 'https://lettermint.co/docs/platform/inbound-mail/attachments-and-raw-email', tier: B, in_snapshot: true, categories: [scope], facts: Inbound messages up to 25 MB.}
+  - {id: S78, url: 'https://lettermint.co/knowledge-base/account/verified-account-required-to-send-emails-this-is-why', tier: B, in_snapshot: true, categories: [scope], facts: 'Until the account is verified, emails go only to the owner''s address.'}
+  - {id: S100, url: 'https://lettermint.co/docs/platform/onboarding/compliance-verification', tier: B, in_snapshot: true, categories: [scope], facts: Unverified teams can only send to verified team members and test addresses.}
+  - {id: S169, url: 'https://lettermint.co/docs/platform/inbound-mail/introduction', tier: B, in_snapshot: true, categories: [scope], facts: Inbound messages larger than 25 MB are refused (inbound.rejected).}
+  - {id: S177, url: 'https://lettermint.co/docs/platform/webhooks/events', tier: B, in_snapshot: true, categories: [scope], facts: inbound.rejected when the message exceeds 25 MB.}
+  - {id: S99, url: 'https://lettermint.co/docs/platform/emails/idempotency', tier: B, in_snapshot: true, categories: [scope], facts: Idempotency - an email whose key was accepted in the last 24 hours with the same content returns its original result and is not sent again.}
+  - {id: S118, url: 'https://lettermint.co/promo-codes-and-discounts/startups', tier: B, in_snapshot: true, categories: [scope], facts: 'Startups - six months of a paid plan with 10,000 emails a month free.'}
+  - {id: S137, url: 'https://lettermint.co/promo-codes-and-discounts/students', tier: B, in_snapshot: true, categories: [scope], facts: Students - six months of a paid plan free.}
+  - {id: S86, url: 'https://lettermint.co/docs/quickstart', tier: B, in_snapshot: true, categories: [scope], facts: Shared sender usable before domain verification; normal team quota applies.}
+
+excluded_after_reading:
+- id: S03
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S04
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S06
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S09
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S10
+  reason: changelog or roadmap (dated)
+- id: S12
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S15
+  reason: changelog or roadmap (dated)
+- id: S16
+  reason: translation (other locale)
+- id: S18
+  reason: translation (other locale)
+- id: S19
+  reason: translation (other locale)
+- id: S20
+  reason: translation (other locale)
+- id: S21
+  reason: changelog or roadmap (dated)
+- id: S22
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S23
+  reason: translation (other locale)
+- id: S24
+  reason: download failed (no snapshot)
+- id: S26
+  reason: changelog or roadmap (dated)
+- id: S27
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S28
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S29
+  reason: translation (other locale)
+- id: S30
+  reason: translation (other locale)
+- id: S31
+  reason: translation (other locale)
+- id: S32
+  reason: download failed (no snapshot)
+- id: S33
+  reason: translation (other locale)
+- id: S34
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S36
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S37
+  reason: translation (other locale)
+- id: S38
+  reason: translation (other locale)
+- id: S39
+  reason: translation (other locale)
+- id: S40
+  reason: translation (other locale)
+- id: S41
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S42
+  reason: download failed (no snapshot)
+- id: S43
+  reason: changelog or roadmap (dated)
+- id: S44
+  reason: translation (other locale)
+- id: S45
+  reason: translation (other locale)
+- id: S46
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S47
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S48
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S50
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S51
+  reason: translation (other locale)
+- id: S52
+  reason: translation (other locale)
+- id: S53
+  reason: translation (other locale)
+- id: S54
+  reason: translation (other locale)
+- id: S55
+  reason: translation (other locale)
+- id: S56
+  reason: translation (other locale)
+- id: S57
+  reason: translation (other locale)
+- id: S58
+  reason: translation (other locale)
+- id: S59
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S60
+  reason: translation (other locale)
+- id: S63
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S64
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S66
+  reason: translation (other locale)
+- id: S67
+  reason: translation (other locale)
+- id: S68
+  reason: translation (other locale)
+- id: S69
+  reason: translation (other locale)
+- id: S70
+  reason: translation (other locale)
+- id: S71
+  reason: translation (other locale)
+- id: S72
+  reason: translation (other locale)
+- id: S73
+  reason: translation (other locale)
+- id: S74
+  reason: translation (other locale)
+- id: S75
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S76
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S77
+  reason: translation (other locale)
+- id: S79
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S81
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S84
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S85
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S87
+  reason: translation (other locale)
+- id: S88
+  reason: translation (other locale)
+- id: S89
+  reason: translation (other locale)
+- id: S90
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S91
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S92
+  reason: changelog or roadmap (dated)
+- id: S93
+  reason: changelog or roadmap (dated)
+- id: S94
+  reason: changelog or roadmap (dated)
+- id: S95
+  reason: changelog or roadmap (dated)
+- id: S96
+  reason: changelog or roadmap (dated)
+- id: S98
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S102
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S103
+  reason: translation (other locale)
+- id: S104
+  reason: translation (other locale)
+- id: S105
+  reason: translation (other locale)
+- id: S106
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S107
+  reason: translation (other locale)
+- id: S108
+  reason: translation (other locale)
+- id: S109
+  reason: translation (other locale)
+- id: S111
+  reason: translation (other locale)
+- id: S112
+  reason: translation (other locale)
+- id: S113
+  reason: translation (other locale)
+- id: S114
+  reason: translation (other locale)
+- id: S115
+  reason: translation (other locale)
+- id: S117
+  reason: translation (other locale)
+- id: S119
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S121
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S122
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S123
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S124
+  reason: translation (other locale)
+- id: S125
+  reason: translation (other locale)
+- id: S126
+  reason: translation (other locale)
+- id: S127
+  reason: translation (other locale)
+- id: S128
+  reason: translation (other locale)
+- id: S129
+  reason: translation (other locale)
+- id: S130
+  reason: translation (other locale)
+- id: S131
+  reason: translation (other locale)
+- id: S132
+  reason: translation (other locale)
+- id: S133
+  reason: translation (other locale)
+- id: S134
+  reason: translation (other locale)
+- id: S136
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S138
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S139
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S140
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S141
+  reason: translation (other locale)
+- id: S142
+  reason: translation (other locale)
+- id: S143
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S144
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S145
+  reason: changelog or roadmap (dated)
+- id: S147
+  reason: translation (other locale)
+- id: S148
+  reason: translation (other locale)
+- id: S149
+  reason: translation (other locale)
+- id: S150
+  reason: translation (other locale)
+- id: S151
+  reason: translation (other locale)
+- id: S152
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S153
+  reason: changelog or roadmap (dated)
+- id: S154
+  reason: translation (other locale)
+- id: S155
+  reason: translation (other locale)
+- id: S156
+  reason: translation (other locale)
+- id: S157
+  reason: translation (other locale)
+- id: S158
+  reason: translation (other locale)
+- id: S159
+  reason: translation (other locale)
+- id: S160
+  reason: translation (other locale)
+- id: S161
+  reason: translation (other locale)
+- id: S162
+  reason: changelog or roadmap (dated)
+- id: S165
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S166
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S167
+  reason: translation (other locale)
+- id: S168
+  reason: translation (other locale)
+- id: S170
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S171
+  reason: translation (other locale)
+- id: S172
+  reason: translation (other locale)
+- id: S173
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S174
+  reason: translation (other locale)
+- id: S175
+  reason: translation (other locale)
+- id: S178
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S179
+  reason: translation (other locale)
+- id: S180
+  reason: translation (other locale)
+- id: S181
+  reason: translation (other locale)
+- id: S182
+  reason: download failed (no snapshot)
+- id: S183
+  reason: translation (other locale)
+- id: S184
+  reason: translation (other locale)
+- id: S185
+  reason: translation (other locale)
+- id: S186
+  reason: translation (other locale)
+- id: S187
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S189
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S190
+  reason: changelog or roadmap (dated)
+- id: S191
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S192
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S193
+  reason: changelog or roadmap (dated)
+- id: S194
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S195
+  reason: translation (other locale)
+- id: S196
+  reason: no capacity fact (docs, schemas, features without figures, retention, provisioning or page-size limits)
+- id: S197
+  reason: legal page (terms), left out as in the other references
+conflicts:
+- Discount - six months of a paid plan (S118, S137) or a one-time credit of EUR 60 (S01, S80).
+- Unverified team - owner only (S78) or team members and test addresses (S110, S100).
+- Batch payload - S10 (changelog, excluded) says 25 MB; S02 and S14 say 50 MB.
+notes:
+- 'Recall of each S1 discovery run (RQ1a; no S3-S6 run exists yet) - run 1 (20261214T221114Z): essential 12/14 (missing
+  S201, S176), tier A 25/33; run 2 (20261214T221227Z): essential 12/14 (missing S13, S201), tier A 24/33; run 3
+  (20261214T221339Z): essential 12/14 (missing S201, S176), tier A 23/33.'

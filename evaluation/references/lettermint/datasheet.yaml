@@ -1,0 +1,216 @@
+# Reference Datasheet of Lettermint (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-15), before any S3-S6 run on this API. Lettermint is an EVALUATION API of the
+#   email domain; pipeline frozen at v2.4.0. D13 binds it once a run exists.
+# Sources: evaluation/references/lettermint/sources.yaml (pool 2026-12-15). Rendered-page rule; D26.
+# Prices: EUR per month [S01]; the pricing page has a volume slider with 8 sizes (10K to 1.5M): the plans carry the
+#   default and smallest size, 10,000 emails (D26, smallest plan size); the other sizes, prices and overage rates
+#   to extensions (only after moving the slider, S2 loss; pricing.md S80 states them as text).
+# Plans: Free, Starter, Growth, Pro [S01]; custom above 1.5M (no figure).
+# Quotas: emails per month, transactional, broadcast and inbound combined [S01][S17]; each unique outbound
+#   recipient accepted uses one unit, each inbound email accepted for a valid route one unit [S17]. Free is a hard
+#   limit of 300 with no overage [S01][S17]; paid plans have overage per 1,000 [S01][S80], cappable with spend
+#   limits. No page states when the allowance resets (S17: the overage spending resets each billing period), so no
+#   window_type.
+# Rates: sending has no rate limits [S01][S135][S198]. Team API - read 300/min, write 60/min, lower limits for
+#   seven special operations [S05]; analytics queries 60/min shared with MCP, Pro plan only [S35][S146]; Sandbox mode 100 recipients per
+#   team per minute, paid plans only [S13] (alias of the send endpoints).
+# Endpoints: paths as the API reference writes them, base /v1, without method (S02, S05, S07, S49, S61, S83).
+#   v1/send, v1/send/batch and v1/messages/{messageId}/resend consume emails (C1); the Team API operations with a
+#   rate of their own are listed; the others take the read/write tiers under /*.
+# Revisions:
+#   2026-12-15, before any S3-S6 run: independent check by ChatGPT (39 findings), triaged in
+#     references/lettermint/review_2026-12-15.md (original answer kept next to it). Scored changes: v1/analytics
+#     only on Pro; Sandbox alias on the resend endpoint; the Team API tiers as aliases of /* (no list of rates).
+
+associated_saas: Lettermint
+type: api_first            # not scored (D11)
+url: https://lettermint.co/pricing
+syntax_version: 0.3
+date: 2026-12-15
+currency: EUR
+consumption_units:
+  - emails
+  - requests
+  - recipients
+
+capacity:
+  quota_emails_free: {value: 300, unit: emails, period: {value: 1, unit: MONTH}}   # [S01] hard limit, no overage [S17]
+  quota_emails_starter: {value: 10000, unit: emails, period: {value: 1, unit: MONTH}, overage_cost: {price: 1.5, value: 1000}}   # [S01] extra per 1,000 [S80]
+  quota_emails_growth: {value: 10000, unit: emails, period: {value: 1, unit: MONTH}, overage_cost: {price: 1.15, value: 1000}}   # [S01] extra per 1,000 [S80]
+  quota_emails_pro: {value: 10000, unit: emails, period: {value: 1, unit: MONTH}, overage_cost: {price: 1.1, value: 1000}}   # [S01] extra per 1,000 [S80]
+
+max_power:
+  rate_requests_team_read:            {value: 300, unit: requests, period: {value: 1, unit: MIN}}   # [S05] GET endpoints
+  rate_requests_team_write:           {value: 60,  unit: requests, period: {value: 1, unit: MIN}}   # [S05] POST, PUT, DELETE
+  rate_webhook_secret_regeneration:   {value: 3,   unit: requests, period: {value: 1, unit: MIN}}   # [S05]
+  rate_project_token_rotation:        {value: 5,   unit: requests, period: {value: 1, unit: MIN}}   # [S05]
+  rate_dkim_changes:                  {value: 5,   unit: requests, period: {value: 1, unit: MIN}}   # [S05]
+  rate_webhook_tests:                 {value: 5,   unit: requests, period: {value: 1, unit: MIN}}   # [S05]
+  rate_dns_verification:              {value: 10,  unit: requests, period: {value: 1, unit: MIN}}   # [S05]
+  rate_webhook_delivery_retries:      {value: 10,  unit: requests, period: {value: 1, unit: MIN}}   # [S05]
+  rate_team_invites:                  {value: 20,  unit: requests, period: {value: 1, unit: MIN}}   # [S05]
+  rate_analytics_queries:             {value: 60,  unit: requests, period: {value: 1, unit: MIN}}   # [S35][S146] per team, shared by the API and MCP
+  rate_sandbox_recipients:            {value: 100, unit: recipients, period: {value: 1, unit: MIN}} # [S13] per team, all projects
+
+plans:
+  free:
+    price: 0.0                           # [S80] "€0/mo"; [S01] "300 emails/month", "without any costs"
+    period: {value: 1, unit: MONTH}
+    quota: quota_emails_free
+    endpoints:
+      /*:                                    # [S05] Team API tiers by operation type
+        read_operations: {rate: rate_requests_team_read}     # GET
+        write_operations: {rate: rate_requests_team_write}   # POST, PUT, DELETE
+      v1/send:
+        quota: quota_emails_free
+        workload: {unit: emails, min: 1, max: null, description: "one email, at most 50 recipients across to, cc and bcc [S14]; each unique recipient accepted uses one unit [S17]; total not stated (C2)"}   # [S02]
+      v1/send/batch:
+        quota: quota_emails_free
+        workload: {unit: emails, min: 1, max: null, description: "up to 500 emails per request, each with up to 50 recipients [S02][S14]; each unique recipient one unit [S17]; total not stated (C2)"}   # [S02]
+      v1/messages/{messageId}/resend:
+        quota: quota_emails_free
+        workload: {unit: emails, min: 1, max: null, description: "a resent email counts towards usage like any other send, to the chosen original recipients [S201][S82]; total not stated (C2)"}   # [S82]
+      v1/webhooks/{webhookId}/regenerate-secret: {rate: rate_webhook_secret_regeneration}   # [S05][S83]
+      v1/projects/{projectId}/rotate-token: {rate: rate_project_token_rotation}   # [S05][S61]
+      v1/domains/{domainId}/dkim/upgrade: {rate: rate_dkim_changes}   # [S05][S07]
+      v1/domains/{domainId}/dkim/upgrade/activate: {rate: rate_dkim_changes}   # [S05][S07]
+      v1/domains/{domainId}/dkim/rotate: {rate: rate_dkim_changes}   # [S05][S07]
+      v1/webhooks/{webhookId}/test: {rate: rate_webhook_tests}   # [S05][S83]
+      v1/domains/{domainId}/dns-records/verify: {rate: rate_dns_verification}   # [S05][S07]
+      v1/domains/{domainId}/dns-records/{recordId}/verify: {rate: rate_dns_verification}   # [S05][S07]
+      v1/webhooks/{webhookId}/deliveries/{deliveryId}/retry: {rate: rate_webhook_delivery_retries}   # [S05][S83]
+      v1/team/invites: {rate: rate_team_invites}   # [S05][S49]
+
+  starter:
+    price: 10.0                          # [S01] "10.000 emails per month. Starter: €10"
+    period: {value: 1, unit: MONTH}
+    quota: quota_emails_starter
+    endpoints:
+      /*:                                    # [S05] Team API tiers by operation type
+        read_operations: {rate: rate_requests_team_read}     # GET
+        write_operations: {rate: rate_requests_team_write}   # POST, PUT, DELETE
+      v1/send:
+        quota: quota_emails_starter
+        workload: {unit: emails, min: 1, max: null, description: "one email, at most 50 recipients across to, cc and bcc [S14]; each unique recipient accepted uses one unit [S17]; total not stated (C2)"}   # [S02]
+        sandbox_mode: {rate: rate_sandbox_recipients}   # [S13] Sandbox messages use no email quota; Starter, Growth, Pro
+      v1/send/batch:
+        quota: quota_emails_starter
+        workload: {unit: emails, min: 1, max: null, description: "up to 500 emails per request, each with up to 50 recipients [S02][S14]; each unique recipient one unit [S17]; total not stated (C2)"}   # [S02]
+        sandbox_mode: {rate: rate_sandbox_recipients}   # [S13] Sandbox messages use no email quota; Starter, Growth, Pro
+      v1/messages/{messageId}/resend:
+        quota: quota_emails_starter
+        workload: {unit: emails, min: 1, max: null, description: "a resent email counts towards usage like any other send, to the chosen original recipients [S201][S82]; total not stated (C2)"}   # [S82]
+        sandbox_mode: {rate: rate_sandbox_recipients}   # [S13] Sandbox messages use no email quota; Starter, Growth, Pro
+      v1/webhooks/{webhookId}/regenerate-secret: {rate: rate_webhook_secret_regeneration}   # [S05][S83]
+      v1/projects/{projectId}/rotate-token: {rate: rate_project_token_rotation}   # [S05][S61]
+      v1/domains/{domainId}/dkim/upgrade: {rate: rate_dkim_changes}   # [S05][S07]
+      v1/domains/{domainId}/dkim/upgrade/activate: {rate: rate_dkim_changes}   # [S05][S07]
+      v1/domains/{domainId}/dkim/rotate: {rate: rate_dkim_changes}   # [S05][S07]
+      v1/webhooks/{webhookId}/test: {rate: rate_webhook_tests}   # [S05][S83]
+      v1/domains/{domainId}/dns-records/verify: {rate: rate_dns_verification}   # [S05][S07]
+      v1/domains/{domainId}/dns-records/{recordId}/verify: {rate: rate_dns_verification}   # [S05][S07]
+      v1/webhooks/{webhookId}/deliveries/{deliveryId}/retry: {rate: rate_webhook_delivery_retries}   # [S05][S83]
+      v1/team/invites: {rate: rate_team_invites}   # [S05][S49]
+
+  growth:
+    price: 13.0                          # [S01] "Growth: €13"
+    period: {value: 1, unit: MONTH}
+    quota: quota_emails_growth
+    endpoints:
+      /*:                                    # [S05] Team API tiers by operation type
+        read_operations: {rate: rate_requests_team_read}     # GET
+        write_operations: {rate: rate_requests_team_write}   # POST, PUT, DELETE
+      v1/send:
+        quota: quota_emails_growth
+        workload: {unit: emails, min: 1, max: null, description: "one email, at most 50 recipients across to, cc and bcc [S14]; each unique recipient accepted uses one unit [S17]; total not stated (C2)"}   # [S02]
+        sandbox_mode: {rate: rate_sandbox_recipients}   # [S13] Sandbox messages use no email quota; Starter, Growth, Pro
+      v1/send/batch:
+        quota: quota_emails_growth
+        workload: {unit: emails, min: 1, max: null, description: "up to 500 emails per request, each with up to 50 recipients [S02][S14]; each unique recipient one unit [S17]; total not stated (C2)"}   # [S02]
+        sandbox_mode: {rate: rate_sandbox_recipients}   # [S13] Sandbox messages use no email quota; Starter, Growth, Pro
+      v1/messages/{messageId}/resend:
+        quota: quota_emails_growth
+        workload: {unit: emails, min: 1, max: null, description: "a resent email counts towards usage like any other send, to the chosen original recipients [S201][S82]; total not stated (C2)"}   # [S82]
+        sandbox_mode: {rate: rate_sandbox_recipients}   # [S13] Sandbox messages use no email quota; Starter, Growth, Pro
+      v1/webhooks/{webhookId}/regenerate-secret: {rate: rate_webhook_secret_regeneration}   # [S05][S83]
+      v1/projects/{projectId}/rotate-token: {rate: rate_project_token_rotation}   # [S05][S61]
+      v1/domains/{domainId}/dkim/upgrade: {rate: rate_dkim_changes}   # [S05][S07]
+      v1/domains/{domainId}/dkim/upgrade/activate: {rate: rate_dkim_changes}   # [S05][S07]
+      v1/domains/{domainId}/dkim/rotate: {rate: rate_dkim_changes}   # [S05][S07]
+      v1/webhooks/{webhookId}/test: {rate: rate_webhook_tests}   # [S05][S83]
+      v1/domains/{domainId}/dns-records/verify: {rate: rate_dns_verification}   # [S05][S07]
+      v1/domains/{domainId}/dns-records/{recordId}/verify: {rate: rate_dns_verification}   # [S05][S07]
+      v1/webhooks/{webhookId}/deliveries/{deliveryId}/retry: {rate: rate_webhook_delivery_retries}   # [S05][S83]
+      v1/team/invites: {rate: rate_team_invites}   # [S05][S49]
+
+  pro:
+    price: 15.0                          # [S01] "Pro: €15"
+    period: {value: 1, unit: MONTH}
+    quota: quota_emails_pro
+    endpoints:
+      /*:                                    # [S05] Team API tiers by operation type
+        read_operations: {rate: rate_requests_team_read}     # GET
+        write_operations: {rate: rate_requests_team_write}   # POST, PUT, DELETE
+      v1/send:
+        quota: quota_emails_pro
+        workload: {unit: emails, min: 1, max: null, description: "one email, at most 50 recipients across to, cc and bcc [S14]; each unique recipient accepted uses one unit [S17]; total not stated (C2)"}   # [S02]
+        sandbox_mode: {rate: rate_sandbox_recipients}   # [S13] Sandbox messages use no email quota; Starter, Growth, Pro
+      v1/send/batch:
+        quota: quota_emails_pro
+        workload: {unit: emails, min: 1, max: null, description: "up to 500 emails per request, each with up to 50 recipients [S02][S14]; each unique recipient one unit [S17]; total not stated (C2)"}   # [S02]
+        sandbox_mode: {rate: rate_sandbox_recipients}   # [S13] Sandbox messages use no email quota; Starter, Growth, Pro
+      v1/messages/{messageId}/resend:
+        quota: quota_emails_pro
+        workload: {unit: emails, min: 1, max: null, description: "a resent email counts towards usage like any other send, to the chosen original recipients [S201][S82]; total not stated (C2)"}   # [S82]
+        sandbox_mode: {rate: rate_sandbox_recipients}   # [S13] Sandbox messages use no email quota; Starter, Growth, Pro
+      v1/webhooks/{webhookId}/regenerate-secret: {rate: rate_webhook_secret_regeneration}   # [S05][S83]
+      v1/projects/{projectId}/rotate-token: {rate: rate_project_token_rotation}   # [S05][S61]
+      v1/domains/{domainId}/dkim/upgrade: {rate: rate_dkim_changes}   # [S05][S07]
+      v1/domains/{domainId}/dkim/upgrade/activate: {rate: rate_dkim_changes}   # [S05][S07]
+      v1/domains/{domainId}/dkim/rotate: {rate: rate_dkim_changes}   # [S05][S07]
+      v1/webhooks/{webhookId}/test: {rate: rate_webhook_tests}   # [S05][S83]
+      v1/domains/{domainId}/dns-records/verify: {rate: rate_dns_verification}   # [S05][S07]
+      v1/domains/{domainId}/dns-records/{recordId}/verify: {rate: rate_dns_verification}   # [S05][S07]
+      v1/webhooks/{webhookId}/deliveries/{deliveryId}/retry: {rate: rate_webhook_delivery_retries}   # [S05][S83]
+      v1/team/invites: {rate: rate_team_invites}   # [S05][S49]
+      v1/analytics: {rate: rate_analytics_queries}   # [S35][S146][S08] Pro plan only
+
+extensions:
+  rules:
+    - {rule: "sending (API and SMTP) has no rate limits; plan quota, spend limits, verification and abuse controls still apply", source: [S01, S62, S135, S198]}
+    - {rule: "spend limits on paid plans - unlimited, overage disabled (EUR 0) or a custom cap; at the limit new emails beyond the included amount are rejected; overage spending resets at the start of each billing period", source: S17}
+    - {rule: "no daily limit on any plan; paid plans have no monthly cap beyond spend limits (Monthly Limit No limit)", source: [S01, S80]}
+    - {rule: "inbound - each inbound email accepted for a valid route uses one unit; retries add none, later failures remove none; a message refused by an inbound rule does not count", source: [S17, S176]}
+    - {rule: "idempotency - the same key and body within 24 hours returns the original response without sending again, also for accepted items of a batch; in a failed batch the emails accepted before the failure are not rolled back", source: [S02, S99]}
+    - {rule: "suppressed and testing recipients use no units; a later bounce does not remove a unit; scheduled emails (Growth and Pro) reserve quota at acceptance, the reservation becomes usage at release without a new check, and a cancellation or permanent failure before release removes it", source: [S17, S65, S199, S200]}
+    - {rule: "Sandbox mode - messages use no email quota; up to 50 recipients per message; 429 when the 100 recipients per team per minute are used up, 422 for one request or batch with more than 100 Sandbox recipients; not on Free; resends follow the sending mode of the project", source: [S13, S201]}
+    - {rule: "limits per email - 50 recipients (to, cc, bcc), 50 MB; batch up to 500 emails; request body at most 50 MB (413 above); inbound messages up to 25 MB", source: [S14, S02, S202]}
+    - {rule: "SMTP 550 5.7.0 when the team reached its monthly email limit or its overage spending limit", source: S110}
+    - {rule: "one message can be resent at most 5 times in 24 hours (429 RESEND_LIMIT_REACHED), while its content is retained - a limit per original message, not a rate of the endpoint", source: [S201, S82]}
+    - {rule: "analytics (Pro plan only) - 2 queries at the same time, shared by the API and MCP; windows of 90 days; asking for the next page uses a query", source: [S35, S146, S08]}
+    - {rule: "Team API 429 with retry_after; X-RateLimit headers", source: S05}
+  billing:
+    volume_sizes: {rule: "per month and extra per 1,000 (Starter / Growth / Pro)", sizes: {"50000": {starter: [40, 1.50], growth: [45, 1.15], pro: [55, 1.10]}, "125000": {starter: [85, 1.30], growth: [100, 1.05], pro: [110, 0.95]}, "300000": {starter: [175, 1.20], growth: [200, 0.95], pro: [215, 0.90]}, "500000": {starter: [270, 1.15], growth: [320, 0.90], pro: [340, 0.85]}, "750000": {starter: [420, 1.10], growth: [520, 0.85], pro: [540, 0.70]}, "1000000": {starter: [500, 1.10], growth: [600, 0.85], pro: [620, 0.65]}, "1500000": {starter: [700, 1.10], growth: [720, 0.85], pro: [740, 0.60]}}, source: [S01, S80]}
+    custom: {rule: "custom plans above 1.5 million emails per month", source: [S01, S80]}
+    dedicated_ip: {price: 50, rule: "add-on, Pro only, from 300,000 emails per month; BYOIP on custom plans", source: [S01, S80, S198]}
+    currency: {rule: "billing in euros", source: [S01, S80]}
+    annual: {rule: "annual billing on request (no price)", source: [S01, S80]}
+    discounts: {rule: "startups and students - six months of a paid plan with 10,000 emails a month free (S118, S137) or a one-time credit of EUR 60, six months of Starter (S01, S80); Discord community - EUR 10 credit", source: [S118, S137, S01, S80, S116]}
+
+conflicts:
+  - field: startup and student discount
+    values:
+      - {value: "six months of Starter, Growth or Pro with 10,000 emails a month", source: [S118, S137]}
+      - {value: "one-time credit of EUR 60 (6 months Starter)", source: [S01, S80]}
+    chosen: not scored (extensions)
+  - field: recipients of an unverified team
+    values:
+      - {value: "only the account owner's own address", source: S78}
+      - {value: "team members and Lettermint test addresses", source: [S110, S100]}
+    chosen: not scored
+  - field: batch payload
+    values:
+      - {value: "25 MB", source: S10}
+      - {value: "50 MB", source: [S02, S14]}
+    chosen: S02 (API reference; S10 is a dated changelog)
