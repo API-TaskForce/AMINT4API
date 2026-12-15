@@ -1,0 +1,131 @@
+# Reference Datasheet of SearchApi.io (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-15), before any S3-S6 run on this API. SearchApi.io is an EVALUATION API of the
+#   web search domain; pipeline frozen at v2.4.0. D13 binds it once a run exists.
+# Sources: evaluation/references/searchapi/sources.yaml (pool 2026-12-15). Rendered-page rule; D26.
+# Prices: USD per month, Standard speed (base speed tier, D26); Enhanced speed (2x) to extensions.
+# Plans: Developer, Production, BigData, Scale (Regular view) and Octo (High Volume view) [S01]. Octo 500K, 1M,
+#   2M and 5M are sizes of one plan (name + size): Octo 500K on the plan, the others to extensions (D26). The 100
+#   free searches at sign-up are credits outside any plan (extensions). Custom plans on request: no figure.
+# Quotas: searches per month [S01]; S02 shows a monthly subscription period but no page states when the
+#   allowance resets, so no window_type (convention: only where a page states the reset).
+# Rates: "only up to 20% of the plan's searches each hour" [S01] states a rule, not a figure: no page gives the
+#   hourly number of any plan (the S02 example says 200000), so no max_power is written (a value derived from
+#   two facts is not written, as C2 for workloads; extraction prompts forbid computing). Rule in extensions.
+# Endpoints: GET /api/v1/search (every engine, Resolve included, one endpoint by D26), /api/v1/scrape (beta, on
+#   request) and the MCP endpoint /mcp. Account, history, analytics and locations are free (not required by C1).
+# Revisions:
+#   2026-12-15, before any S3-S6 run: independent check by ChatGPT (23 findings), triaged in
+#     references/searchapi/review_2026-12-15.md (original answer kept next to it). Scored change: no window_type.
+
+associated_saas: SearchApi.io
+type: api_first            # not scored (D11)
+url: https://www.searchapi.io/pricing
+syntax_version: 0.3
+date: 2026-12-15
+currency: USD
+consumption_units:
+  - searches
+
+capacity:
+  quota_searches_developer: {value: 10000, unit: searches, period: {value: 1, unit: MONTH}}   # [S01] "10,000 Searches"
+  quota_searches_production: {value: 35000, unit: searches, period: {value: 1, unit: MONTH}}   # [S01] "35,000 Searches"
+  quota_searches_bigdata: {value: 100000, unit: searches, period: {value: 1, unit: MONTH}}   # [S01] "100,000 Searches"
+  quota_searches_scale: {value: 250000, unit: searches, period: {value: 1, unit: MONTH}}   # [S01] "250,000 Searches"
+  quota_searches_octo: {value: 500000, unit: searches, period: {value: 1, unit: MONTH}}   # [S01] "500,000 Searches"
+
+plans:
+  developer:
+    price: 40.0                          # [S01] "Developer Plan $40 / month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_searches_developer
+    endpoints:
+      api/v1/search:
+        {quota: quota_searches_developer, workload: {unit: searches, min: 0, max: 1, description: "1 search per successful search, any engine; the Resolve engines (google_resolve, brave_resolve) use no credits [S211][S215]; failed requests free except the exceptions of the FAQ [S01]"}}   # [S08]
+      api/v1/scrape:
+        {quota: quota_searches_developer, workload: {unit: searches, min: 1, max: 5, description: "HTTP mode 1 credit, browser mode 5 credits, auto mode 1 or 5 by the load that answered; Markdown no extra credit [S04]"}}   # [S04]
+      mcp:
+        {quota: quota_searches_developer, workload: {unit: searches, min: 1, max: 1, description: "each tool call counts as one API request [S24]"}}   # [S24]
+
+  production:
+    price: 100.0                         # [S01] "$100 / month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_searches_production
+    endpoints:
+      api/v1/search:
+        {quota: quota_searches_production, workload: {unit: searches, min: 0, max: 1, description: "1 search per successful search, any engine; the Resolve engines (google_resolve, brave_resolve) use no credits [S211][S215]; failed requests free except the exceptions of the FAQ [S01]"}}   # [S08]
+      api/v1/scrape:
+        {quota: quota_searches_production, workload: {unit: searches, min: 1, max: 5, description: "HTTP mode 1 credit, browser mode 5 credits, auto mode 1 or 5 by the load that answered; Markdown no extra credit [S04]"}}   # [S04]
+      mcp:
+        {quota: quota_searches_production, workload: {unit: searches, min: 1, max: 1, description: "each tool call counts as one API request [S24]"}}   # [S24]
+
+  bigdata:
+    price: 250.0                         # [S01] "BigData Plan $250 / month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_searches_bigdata
+    endpoints:
+      api/v1/search:
+        {quota: quota_searches_bigdata, workload: {unit: searches, min: 0, max: 1, description: "1 search per successful search, any engine; the Resolve engines (google_resolve, brave_resolve) use no credits [S211][S215]; failed requests free except the exceptions of the FAQ [S01]"}}   # [S08]
+      api/v1/scrape:
+        {quota: quota_searches_bigdata, workload: {unit: searches, min: 1, max: 5, description: "HTTP mode 1 credit, browser mode 5 credits, auto mode 1 or 5 by the load that answered; Markdown no extra credit [S04]"}}   # [S04]
+      mcp:
+        {quota: quota_searches_bigdata, workload: {unit: searches, min: 1, max: 1, description: "each tool call counts as one API request [S24]"}}   # [S24]
+
+  scale:
+    price: 500.0                         # [S01] "$500 / month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_searches_scale
+    endpoints:
+      api/v1/search:
+        {quota: quota_searches_scale, workload: {unit: searches, min: 0, max: 1, description: "1 search per successful search, any engine; the Resolve engines (google_resolve, brave_resolve) use no credits [S211][S215]; failed requests free except the exceptions of the FAQ [S01]"}}   # [S08]
+      api/v1/scrape:
+        {quota: quota_searches_scale, workload: {unit: searches, min: 1, max: 5, description: "HTTP mode 1 credit, browser mode 5 credits, auto mode 1 or 5 by the load that answered; Markdown no extra credit [S04]"}}   # [S04]
+      mcp:
+        {quota: quota_searches_scale, workload: {unit: searches, min: 1, max: 1, description: "each tool call counts as one API request [S24]"}}   # [S24]
+
+  octo:
+    price: 900.0                         # [S01] "Octo 500K $900 / month" (smallest Octo size, D26)
+    period: {value: 1, unit: MONTH}
+    quota: quota_searches_octo
+    endpoints:
+      api/v1/search:
+        {quota: quota_searches_octo, workload: {unit: searches, min: 0, max: 1, description: "1 search per successful search, any engine; the Resolve engines (google_resolve, brave_resolve) use no credits [S211][S215]; failed requests free except the exceptions of the FAQ [S01]"}}   # [S08]
+      api/v1/scrape:
+        {quota: quota_searches_octo, workload: {unit: searches, min: 1, max: 5, description: "HTTP mode 1 credit, browser mode 5 credits, auto mode 1 or 5 by the load that answered; Markdown no extra credit [S04]"}}   # [S04]
+      mcp:
+        {quota: quota_searches_octo, workload: {unit: searches, min: 1, max: 1, description: "each tool call counts as one API request [S24]"}}   # [S24]
+
+extensions:
+  rules:
+    - {rule: "hourly limit - only up to 20% of the plan's searches each hour (no figure per plan)", source: S01}
+    - {rule: "only successful searches are charged; failed requests free, except some Google Lens, Reverse Image and AI Mode searches with a failing image link and AI Mode follow-ups after the conversation ended (one credit each); some engines bill error answers", source: [S01, S216, S217, S218, S21]}
+    - {rule: "Resolve engines (POST) - no credits, 500 requests per minute, 100 (Google) or 20 (Brave) at a time, 10 at a time without a subscription; at most 25 items and 1 MB of JSON per request (Google attempts up to 25 distinct links); rates of one engine value stay here (one endpoint by D26)", source: [S211, S215]}
+    - {rule: "Scrape - charged when the site answers with a page, a redirect or a client error the request caused (404); failed scrapes and the site's own server errors free; browser mode starts only with 5 credits left; 429 for no credits, the hourly limit, too many scrapes at the same time or overdue payment", source: S04}
+    - {rule: "Scrape - after too many failed scrapes of a website, scrapes of it are limited to 1 per second until more succeed (target_throttled); a condition of the target site, not of the plan", source: S04}
+    - {rule: "Scrape limits - request body 1 MB, URL 8 KB, 100 headers, selector 1,000 characters, session id 255; answers over 20,000,000 bytes, Markdown over 5,000,000 bytes fail", source: S04}
+    - {rule: "free sign-up credits are spent once no allowance is left; the unused allowance counts while the subscription is active or past due, and for a canceled one until its paid period ends; at 0 searches are rejected until the allowance renews or credits are added, unless automatic early renewal is enabled and no payment is past due (the next search attempts the renewal)", source: S02}
+    - {rule: "Search History (90 days), Search Analytics (last year) and Locations APIs are free (no page says whether the Account API is)", source: [S05, S22, S16]}
+    - {rule: "MCP - up to 10 integrations per account; rate limits same as the API plan", source: S24}
+  billing:
+    enhanced_speed: {developer: 80.0, production: 200.0, bigdata: 500.0, scale: 1000.0, octo: 1800.0, rule: "Enhanced speed, same searches; tooltip - multiple parallel threads, nearly 2x the speed (rendered page); prices after the switch", source: S01}
+    octo_sizes: {octo_1m: {price: 1500.0, searches: 1000000, enhanced: 3000.0}, octo_2m: {price: 2800.0, searches: 2000000, enhanced: 5600.0}, octo_5m: {price: 5000.0, searches: 5000000, enhanced: 10000.0}, source: S01}
+    price_per_1000: {developer: 4, production: 3, bigdata: 2.5, scale: 2, octo_500k: 1.8, octo_1m: 1.5, octo_2m: 1.4, octo_5m: 1, source: S01}
+    free_signup: {searches: 100, rule: "100 free searches at sign-up, no credit card (credits outside the monthly allowance)", source: [S01, S07, S02]}
+    custom: {rule: "custom plans on request", source: S01}
+
+conflicts:
+  - field: hourly limit
+    values:
+      - {value: "up to 20% of the plan's searches each hour", source: S01}
+      - {value: "hourly_rate_limit 200000 with monthly_allowance 10000 (example response)", source: S02}
+    chosen: S01 (rule in extensions, no max_power)
+  - field: billed errors
+    values:
+      - {value: "failed requests are free, with two exceptions", source: S01}
+      - {value: "some error answers cost a credit", source: [S216, S217, S218]}
+    chosen: S01 for the plans; the engine rules in extensions
+  - field: Resolve method
+    values:
+      - {value: "POST with a JSON body", source: [S211, S215]}
+      - {value: "curl --get", source: [S63, S87]}
+    chosen: one key per path (api/v1/search), D26
