@@ -1,6 +1,6 @@
 """Render again, with the current S2 (D29: visible frames copied into the page), only the pages of a
-snapshot that may hold a frame: an <iframe> outside <noscript>, or an empty custom element (a web
-component whose content lives in its shadow root, where a frame may be). A page is replaced only when at least one frame was
+snapshot that may hold a frame inside a shadow root: an empty custom element (a web component whose
+content lives in its shadow root). A page is replaced only when at least one frame was
 copied into it; every other page, and the raw HTML of all of them, stay as they are, so the pool
 keeps the date it was judged on. `index.json` records the run and each replaced page.
 
@@ -27,8 +27,7 @@ EMPTY_CUSTOM = re.compile(r"<([a-z][a-z0-9]*-[a-z0-9-]+)\b[^>]*>\s*</\1>", re.I)
 
 
 def may_hold_a_frame(html: str) -> bool:
-    html = NOSCRIPT.sub("", html)
-    return "<iframe" in html.lower() or bool(EMPTY_CUSTOM.search(html))
+    return bool(EMPTY_CUSTOM.search(NOSCRIPT.sub("", html)))
 
 
 def main(slug: str, name: str) -> None:

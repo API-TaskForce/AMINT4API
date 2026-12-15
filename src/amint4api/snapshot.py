@@ -151,12 +151,20 @@ DROP_CLIPPED_JS = """() => {
 }"""
 
 
-# D29: what an embedded frame shows (a pricing table served by a payment provider in an iframe,
-# often inside a web component's shadow root) is part of the page a reader sees, but page.content()
-# serialises neither shadow roots nor frames. The body of every visible frame is copied into the
-# page, right after the outermost element that hosts it, before the DOM is taken.
+# D29: a web component that draws its content in a frame inside its shadow root (a pricing table
+# served by a payment provider) is part of the page a reader sees, but page.content() serialises
+# neither shadow roots nor frames. The body of every visible frame that lives in a shadow root is
+# copied into the page, right after the outermost element that hosts it, before the DOM is taken.
+# A frame in the page itself (a video, a map, a captcha, an example of another site's page) is a
+# separate document the page embeds, and stays out, as it did before D29.
 FRAME_MIN_PX = 100         # smaller frames are widgets, trackers or controllers, not content
 FRAME_MIN_CHARS = 40
+
+IN_SHADOW_VISIBLE_JS = """(el) => {
+  if (!(el.getRootNode() instanceof ShadowRoot)) return false;
+  const s = getComputedStyle(el);
+  return s.visibility !== 'hidden' && s.display !== 'none' && parseFloat(s.opacity || '1') > 0;
+}"""
 
 INSERT_FRAME_JS = """([el, html]) => {
   let host = el;
@@ -176,6 +184,8 @@ def inline_frames(page) -> int:
             continue
         try:
             el = frame.frame_element()
+            if not el.evaluate(IN_SHADOW_VISIBLE_JS):
+                continue
             box = el.bounding_box()
             if not box or box["width"] < FRAME_MIN_PX or box["height"] < FRAME_MIN_PX:
                 continue
