@@ -21,8 +21,10 @@ from .config import EVALUATION_DIR
 from .crawl import fetch
 from .urls import with_www
 
-REMOVE_TAGS = ["script", "style", "noscript", "svg", "iframe", "form", "button", "nav", "footer",
-               "header", "aside"]
+# <template> holds inert markup that a browser never shows (client-side templates, components not
+# yet mounted); a site can keep whole <main> elements in it (D28).
+REMOVE_TAGS = ["script", "style", "noscript", "template", "svg", "iframe", "form", "button", "nav",
+               "footer", "header", "aside"]
 EMPTY_CHARS = 300          # below this, the page probably needs a browser to render
 RENDER = True              # D16 iteration 3: S2 reads each page as a browser renders it
 RENDER_TIMEOUT_MS = 30_000
@@ -149,6 +151,44 @@ DROP_CLIPPED_JS = """() => {
 }"""
 
 
+# D29: what an embedded frame shows (a pricing table served by a payment provider in an iframe,
+# often inside a web component's shadow root) is part of the page a reader sees, but page.content()
+# serialises neither shadow roots nor frames. The body of every visible frame is copied into the
+# page, right after the outermost element that hosts it, before the DOM is taken.
+FRAME_MIN_PX = 100         # smaller frames are widgets, trackers or controllers, not content
+FRAME_MIN_CHARS = 40
+
+INSERT_FRAME_JS = """([el, html]) => {
+  let host = el;
+  for (let root = host.getRootNode(); root instanceof ShadowRoot; root = host.getRootNode()) host = root.host;
+  const div = document.createElement('div');
+  div.setAttribute('data-amint-frame', '');
+  div.innerHTML = html;
+  host.after(div);
+}"""
+
+
+def inline_frames(page) -> int:
+    """Copy the body of every visible frame of a rendered page into the page; return how many."""
+    n = 0
+    for frame in page.frames:
+        if frame == page.main_frame or frame.parent_frame != page.main_frame:
+            continue
+        try:
+            el = frame.frame_element()
+            box = el.bounding_box()
+            if not box or box["width"] < FRAME_MIN_PX or box["height"] < FRAME_MIN_PX:
+                continue
+            body = frame.evaluate("() => document.body ? [document.body.innerHTML, document.body.innerText] : null")
+            if not body or len(body[1].strip()) < FRAME_MIN_CHARS:
+                continue
+            page.evaluate(INSERT_FRAME_JS, [el, body[0]])
+            n += 1
+        except Exception:                      # noqa: BLE001 (a frame that navigated away or closed)
+            continue
+    return n
+
+
 def render_pages(pages: list[dict], out_dir: Path) -> None:
     """Load every page in a headless browser, one after another, and keep what it shows."""
     try:
@@ -181,6 +221,7 @@ def render_pages(pages: list[dict], out_dir: Path) -> None:
                 entry["clipped_removed"] = page.evaluate(DROP_CLIPPED_JS)
             except Exception:                  # noqa: BLE001
                 entry["clipped_removed"] = None
+            entry["frames_inlined"] = inline_frames(page)
             try:
                 html = page.content()
             except Exception as exc:           # noqa: BLE001

@@ -126,3 +126,16 @@ def test_a_form_that_holds_most_of_the_page_keeps_its_content():
     Pro from $1 per month with more requests per day.</p></div></form><p>x</p></body></html>"""
     md = snap.clean_html(html)
     assert "500 requests per day" in md and "# Plans" in md
+
+
+def test_markup_inside_a_template_is_not_content():
+    html = """<html><body><template><main><p>Menu item</p></main></template>
+    <main><h1>Pricing</h1><p>Starter 1,000 searches per month</p></main></body></html>"""
+    md = snap.clean_html(html)
+    assert "Starter 1,000 searches" in md and "Menu item" not in md
+
+
+def test_an_inlined_frame_is_content():
+    html = """<html><body><main><h1>Pricing</h1><x-table></x-table>
+    <div data-amint-frame=""><p>Standard 29 EUR per month</p></div></main></body></html>"""
+    assert "Standard 29 EUR per month" in snap.clean_html(html)
