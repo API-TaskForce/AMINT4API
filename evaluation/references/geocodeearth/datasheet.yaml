@@ -1,0 +1,128 @@
+# Reference Datasheet of Geocode Earth (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-15), before any S3-S6 run on this API. Geocode Earth is an EVALUATION
+#   API of the geocoding domain (held out, test only); pipeline frozen at v2.4.0. D13 binds it once a run
+#   exists: only factual errors are corrected afterwards, with a dated note and an adjudication file.
+# Sources: the pages of evaluation/references/geocodeearth/sources.yaml (pool 2026-12-15). Rendered-page
+#   rule (README, 2026-12-13); D26 for endpoints and variants. Page ids as [Sxx].
+# Scope: Geocode Earth API v1 (https://api.geocode.earth/v1) - search, search/structured, autocomplete,
+#   reverse, place, geometry [S09][S10][S03][S11][S13][S14]; paths as the docs write them, without the
+#   host or leading slash. USD (the only currency on the site).
+# Plans: Lite, Basic, Advanced, Custom [S17]. No free plan: the two-week trial is not a plan (extensions).
+# Unit: requests ("150,000 requests per month", "Up to 10 requests per second" [S17]). Every operation is
+#   one request (C1, min 1 max 1); the pages do not say how many requests a place lookup with several GIDs
+#   counts as, so it is written like the rest (one request) and the doubt goes to extensions.
+# Window: monthly limits "counted over each billing cycle, so it will reset on the same day every month"
+#   [S01] - fixed_billing_cycle.
+# Soft monthly limit: emails at 80% and 100%, per-second limit halved at 110%, requests refused (HTTP 403)
+#   at 120% [S01]; no overage charges [S08]. The quota is the published monthly number; the steps go to
+#   extensions.
+# Custom: "50+ million requests per month" [S17] - quota custom (lower bound in extensions); no price
+#   period and no rate, none stated.
+# Price period: monthly ("$100/month") [S17]; annual terms exist [S08] with no price (extensions).
+# Revisions:
+#   2026-12-15, before any S3-S6 run: independent check by ChatGPT (17 findings), triaged in
+#     references/geocodeearth/review_2026-12-15.md (original answer kept next to it). Custom got its
+#     window_type; extensions corrected; terms, batch service and result size left out.
+
+associated_saas: Geocode Earth
+type: api_first            # not scored (D11)
+url: https://geocode.earth/
+syntax_version: 0.3
+date: 2026-12-15
+currency: USD
+consumption_units:
+  - requests
+
+capacity:
+  quota_requests_lite:
+    value: 150000                                # [S17] "150,000 requests per month"
+    unit: requests
+    period: {value: 1, unit: MONTH}
+    window_type: fixed_billing_cycle             # [S01] reset on the same day every month (billing cycle)
+  quota_requests_basic:
+    value: 400000                                # [S17] "400,000 requests per month"
+    unit: requests
+    period: {value: 1, unit: MONTH}
+    window_type: fixed_billing_cycle             # [S01]
+  quota_requests_advanced:
+    value: 2000000                               # [S17] "2 million requests per month"
+    unit: requests
+    period: {value: 1, unit: MONTH}
+    window_type: fixed_billing_cycle             # [S01]
+  quota_requests_custom:
+    value: custom                                # [S17] "50+ million requests per month"
+    unit: requests
+    period: {value: 1, unit: MONTH}
+    window_type: fixed_billing_cycle             # [S01] rule for the monthly limits of every plan
+
+max_power:
+  rate_requests_lite:     {value: 10, unit: requests, period: {value: 1, unit: SECOND}}   # [S17]; hard [S01]; per account, shared by all keys [S02]
+  rate_requests_basic:    {value: 10, unit: requests, period: {value: 1, unit: SECOND}}   # [S17][S01][S02]
+  rate_requests_advanced: {value: 20, unit: requests, period: {value: 1, unit: SECOND}}   # [S17][S01][S02]
+
+plans:
+  lite:
+    price: 100.0                                 # [S17] "$100/month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_requests_lite
+    rate: rate_requests_lite
+    endpoints:
+      v1/search:            {quota: quota_requests_lite, workload: {unit: requests, min: 1, max: 1}}   # [S09]
+      v1/search/structured: {quota: quota_requests_lite, workload: {unit: requests, min: 1, max: 1}}   # [S10]
+      v1/autocomplete:      {quota: quota_requests_lite, workload: {unit: requests, min: 1, max: 1}}   # [S03]
+      v1/reverse:           {quota: quota_requests_lite, workload: {unit: requests, min: 1, max: 1}}   # [S11]
+      v1/place:             {quota: quota_requests_lite, workload: {unit: requests, min: 1, max: 1}}   # [S13]
+      v1/geometry:          {quota: quota_requests_lite, workload: {unit: requests, min: 1, max: 1}}   # [S14]
+
+  basic:
+    price: 200.0                                 # [S17] "$200/month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_requests_basic
+    rate: rate_requests_basic
+    endpoints:
+      v1/search:            {quota: quota_requests_basic, workload: {unit: requests, min: 1, max: 1}}   # [S09]
+      v1/search/structured: {quota: quota_requests_basic, workload: {unit: requests, min: 1, max: 1}}   # [S10]
+      v1/autocomplete:      {quota: quota_requests_basic, workload: {unit: requests, min: 1, max: 1}}   # [S03]
+      v1/reverse:           {quota: quota_requests_basic, workload: {unit: requests, min: 1, max: 1}}   # [S11]
+      v1/place:             {quota: quota_requests_basic, workload: {unit: requests, min: 1, max: 1}}   # [S13]
+      v1/geometry:          {quota: quota_requests_basic, workload: {unit: requests, min: 1, max: 1}}   # [S14]
+
+  advanced:
+    price: 500.0                                 # [S17] "$500/month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_requests_advanced
+    rate: rate_requests_advanced
+    endpoints:
+      v1/search:            {quota: quota_requests_advanced, workload: {unit: requests, min: 1, max: 1}}   # [S09]
+      v1/search/structured: {quota: quota_requests_advanced, workload: {unit: requests, min: 1, max: 1}}   # [S10]
+      v1/autocomplete:      {quota: quota_requests_advanced, workload: {unit: requests, min: 1, max: 1}}   # [S03]
+      v1/reverse:           {quota: quota_requests_advanced, workload: {unit: requests, min: 1, max: 1}}   # [S11]
+      v1/place:             {quota: quota_requests_advanced, workload: {unit: requests, min: 1, max: 1}}   # [S13]
+      v1/geometry:          {quota: quota_requests_advanced, workload: {unit: requests, min: 1, max: 1}}   # [S14]
+
+  custom:
+    price: custom                                # [S17] "Contact Us"
+    quota: quota_requests_custom
+    endpoints:
+      v1/search:            {quota: quota_requests_custom, workload: {unit: requests, min: 1, max: 1}}   # [S09]
+      v1/search/structured: {quota: quota_requests_custom, workload: {unit: requests, min: 1, max: 1}}   # [S10]
+      v1/autocomplete:      {quota: quota_requests_custom, workload: {unit: requests, min: 1, max: 1}}   # [S03]
+      v1/reverse:           {quota: quota_requests_custom, workload: {unit: requests, min: 1, max: 1}}   # [S11]
+      v1/place:             {quota: quota_requests_custom, workload: {unit: requests, min: 1, max: 1}}   # [S13]
+      v1/geometry:          {quota: quota_requests_custom, workload: {unit: requests, min: 1, max: 1}}   # [S14]
+
+extensions:
+  rules:
+    - {rule: "per-second limits are hard and not averaged; requests above them get HTTP 429", source: S01}
+    - {rule: "monthly limits are soft: a usage status email at 80%, 100%, 110% and 120%; routine use above 100% may lead to a request to move to a larger plan; at 110% the per-second limit is reduced by 50%; at 120% no more requests are accepted (HTTP 403) until the reset", source: S01}
+    - {rule: "one flat price, no overage charges", source: S08}
+    - {rule: "all API keys of an account (up to 10) share the per-second and per-month limits", source: S02}   # S02 tier B (scope)
+    - {rule: "a geometry request for a record without geometry returns HTTP 404 and does not count towards any request quota", source: S14}
+    - {rule: "CORS preflight (OPTIONS) requests are not billable and do not count towards the plan limits", source: S21}
+    - {rule: "the place endpoint accepts several GIDs in one request; how many requests that counts as is not stated", source: S13}
+  custom_plan: {requests_per_month: "50+ million", priority_support: optional, source: S17}
+  trial: {rule: "two-week free trial, no credit card; hard per-day limit (figure not stated), reset at 00:00 GMT", source: [S17, S01]}
+  billing:
+    annual_terms: {rule: "plans can be bought on monthly or annual terms; no annual price published", source: S08}
+    discounts: {rule: "discounts for non-profit, academic and open-source projects (no figure)", source: S17}

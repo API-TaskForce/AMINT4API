@@ -1,0 +1,83 @@
+api: geocodeearth
+checked: 2026-12-15
+pool: evaluation/snapshots/geocodeearth/2026-12-15 (41 URLs - 3 S1 runs of v2.4.0 and the exploration, none only
+  from the exploration; 41 downloaded and rendered, none failed, retry_failed.py had nothing to retry)
+built_by: Claude, judged from the snapshot Markdown, checked against the pages rendered in the built-in browser
+  on 2026-12-14 (exploration); review by Daniel Ruiz López
+procedure: evaluation/references/README.md (rendered page wins); decisions D12, D15 and D26
+exploration: references/geocodeearth/exploration.yaml (commit a7c4856, before the S1 runs)
+split: evaluation (pipeline frozen at v2.4.0)
+judgement: 'Every page of the pool was screened with a pattern for prices, quotas, rates, overage, trial,
+  status codes and endpoint paths; dated announcements (blog posts), the interactive API explorer pages
+  (response examples only), the sign-up form, data downloads, licences and reference pages without capacity
+  facts were dropped; the rest were read in full.
+
+  '
+scope: Geocode Earth API (api.geocode.earth/v1 - search, structured search, autocomplete, reverse, place,
+  geometry) with its plans, monthly requests, requests per second and the trial. One locale and currency -
+  English pages, prices in USD (the only currency shown).
+rules_added_in_this_judgement: 'D26 applied (endpoint = method + path; monthly price on the plan). A page whose
+  only fact is that some requests are not counted (CORS OPTIONS) is tier A (CRF) and essential when no other page
+  states it (review of 2026-12-15). Error answers that are not counted (geometry 404) are rules in extensions, not
+  a workload of 0 (as WeatherAPI 429).
+
+  '
+s2_losses: 'None found - the pricing section, the rate-limit page and the endpoint paths are text of the HTML
+  served without JavaScript, and the snapshot Markdown holds them.
+
+  '
+reviewed: '2026-12-15: independent check by ChatGPT (17 findings), triaged in references/geocodeearth/review_2026-12-15.md;
+  original answer in review_2026-12-15_chatgpt_original.md; changes applied before any S3-S6 run'
+
+sources:
+  # ---- Tier A ----
+  - {id: S17, url: 'https://geocode.earth/', tier: A, essential: true, in_snapshot: true, categories: [pricing, quotas, rates], facts: 'Pricing section - Lite (NEW) $100/month, 150,000 requests per month, up to 10 requests per second; Basic $200/month, 400,000 requests per month, up to 10 requests per second; Advanced $500/month, 2 million requests per month, up to 20 requests per second; Custom 50+ million requests per month, optional priority support, contact us; free trial for two weeks, no credit card; discounts for non-profit, academic and open-source projects; simplified monthly billing, no pay-as-you-go.'}
+  - {id: S01, url: 'https://geocode.earth/docs/intro/rate_limits', tier: A, essential: true, in_snapshot: true, categories: [rates, quotas, overage, scope], facts: 'Per-second limits are hard, not averaged, HTTP 429 above them; per-day limits hard, trial plans only, reset at 00:00 GMT (no figure); every plan has a soft monthly limit - 80% email; 100% email, may be asked to move to a larger plan; 110% email and per-second limits reduced by 50%; 120% email and no more requests (HTTP 403); monthly limits counted per billing cycle, reset on the same day every month; per-second and per-day limits in the response headers.'}
+  - {id: S09, url: 'https://geocode.earth/docs/forward/search', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: 'GET https://api.geocode.earth/v1/search.'}
+  - {id: S10, url: 'https://geocode.earth/docs/forward/structured', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: 'GET https://api.geocode.earth/v1/search/structured.'}
+  - {id: S03, url: 'https://geocode.earth/docs/forward/autocomplete', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: 'GET https://api.geocode.earth/v1/autocomplete; client advice - throttle to 5 to 10 requests per second to avoid the per-second limits (advice, not a limit).'}
+  - {id: S11, url: 'https://geocode.earth/docs/reverse/reverse', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: 'GET https://api.geocode.earth/v1/reverse.'}
+  - {id: S13, url: 'https://geocode.earth/docs/data/place', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: 'GET https://api.geocode.earth/v1/place; several GIDs in one request (how many requests it counts as is not stated).'}
+  - {id: S14, url: 'https://geocode.earth/docs/data/geometry', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: 'GET https://api.geocode.earth/v1/geometry; a record with no geometry returns HTTP 404, which does not count towards any request quota.'}
+  - {id: S21, url: 'https://geocode.earth/docs/reference/cross_origin_resource_sharing', tier: A, essential: true, in_snapshot: true, categories: [scope], facts: 'OPTIONS (CORS preflight) requests are not billable and do not count towards the plan limits.'}
+  - {id: S08, url: 'https://geocode.earth/features', tier: A, essential: true, in_snapshot: true, categories: [overage, billing], facts: 'One flat price, no overage charges, soft limits and usage email alerts; monthly or annual terms (no annual price on the site); cancel at any time.'}
+  - {id: S07, url: 'https://geocode.earth/docs/guides/quickstart', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'Repeats the paths of /v1/search, /v1/autocomplete and /v1/reverse.'}
+
+  # ---- Tier B ----
+  - {id: S02, url: 'https://geocode.earth/docs/intro/authentication', tier: B, in_snapshot: true, categories: [scope], facts: 'Up to 10 API keys; all API keys share common per-second and per-month rate limits; requests made with a key count towards the plan limits.'}
+
+excluded_after_reading:
+  - {id: S19, reason: 'terms and conditions - legal page; renewal and cancellation terms are left out (convention of the development references); no price, quota or period'}
+  - {id: S22, reason: 'managed batch geocoding service quoted per job; discount above 5 million records without a figure - not a capacity of the API'}
+  - {id: S15, reason: 'results per request (10 by default, size up to 40) - result-size limit, excluded like the pagination limits (README)'}
+  - {id: S06, reason: 'CLI option (--concurrency = queries per second of the client, default 5) - client setting, not a limit of the API'}
+  - {id: S04, reason: 'blog post (2025, per-API-key rate limits) - dated announcement; the account-wide per-second limit is in S17/S01'}
+  - {id: S05, reason: 'blog post (2022, rate limiting and throttling) - dated announcement'}
+  - {id: S12, reason: 'blog post (2022, new pricing) - dated announcement with superseded figures (Basic 200,000 requests)'}
+  - {id: S30, reason: 'blog post (2019, priority support) - dated announcement'}
+  - {id: S31, reason: 'blog post (2026, geometry endpoint coming soon) - dated announcement; the endpoint is in S14'}
+  - {id: S16, reason: 'docs introduction, API location only, no capacity fact'}
+  - {id: S18, reason: 'docs index, no capacity fact'}
+  - {id: S20, reason: 'MapLibre guide, no capacity fact'}
+  - {id: S23, reason: 'API explorer (autocomplete) - interactive page with a response example, no capacity fact'}
+  - {id: S24, reason: 'API explorer (search), same as S23'}
+  - {id: S25, reason: 'API explorer (reverse), same as S23'}
+  - {id: S26, reason: 'API explorer (structured), same as S23'}
+  - {id: S28, reason: 'API explorer (geometry), same as S23'}
+  - {id: S29, reason: 'API explorer (place), same as S23'}
+  - {id: S34, reason: 'API explorer index, no capacity fact'}
+  - {id: S36, reason: 'API explorer embed, empty page'}
+  - {id: S27, reason: 'sign-up form (app.geocode.earth), excluded by the README'}
+  - {id: S32, reason: 'response format reference, no capacity fact'}
+  - {id: S33, reason: 'free data downloads (open data), not a sold metric'}
+  - {id: S35, reason: 'autocomplete web component, no capacity fact'}
+  - {id: S37, reason: 'data layers reference, no capacity fact'}
+  - {id: S38, reason: 'usage guidelines (data licences, attribution), no capacity fact'}
+  - {id: S39, reason: 'solutions index, no capacity fact'}
+  - {id: S40, reason: 'data sources reference, no capacity fact'}
+  - {id: S41, reason: 'languages reference, no capacity fact'}
+
+conflicts: []
+notes:
+  - 'Trial per-day limit - stated as hard in S01, reset at 00:00 GMT, without a figure on any page; the rule is in extensions.trial, the figure is missing.'
+  - 'Recall of each S1 run (RQ1a), after the review - essential pages (10: S17, S01, S09, S10, S03, S11, S13, S14, S21, S08) 10/10 for each run; tier A (11, adding S07) 11/11 for each run.'
