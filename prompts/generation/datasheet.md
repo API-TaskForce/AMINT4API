@@ -138,6 +138,15 @@ extensions:                    # facts the structure above cannot hold
   with price 0. When the allowance of a plan is an amount of money (credits in a currency) that
   requests spend, that money is the unit (for example `usd_credits`), and the workload of an
   endpoint is what one request costs in it (`min` and `max` from the prices per request).
+- Requests that cost money: when the facts give a price per request of an endpoint (or per a
+  number of requests, for example per 1,000) and no quota of the plan counts that endpoint's
+  requests in another unit, its requests spend money. Then the money is the unit of that endpoint
+  (for example `usd_credits`, in `consumption_units`) in every plan that sells it, and its
+  workload is the price of one request: a price per N requests divided by N, the lowest and the
+  highest price as `min` and `max`. This is the only computation allowed. Those prices are then
+  the consumption of the endpoint, not only `extensions`. When any account can pay those prices
+  without a plan fee, that option is a plan with price 0 (pay as you go), even if no page calls it
+  a plan; an amount of money it receives each period is its quota in that unit.
 - An allowance bought as an add-on or package (a monthly allowance with its own price) is a
   quota: put it in `capacity` with its `overage_cost`, and reference it from the endpoints that
   consume it, in every plan that can buy it. Its price goes to `extensions`.

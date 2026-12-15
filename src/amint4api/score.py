@@ -77,6 +77,8 @@ def norm_unit(u) -> str | None:
 def norm_endpoint(e) -> str:
     e = METHODS.sub("", str(e).strip()).strip().lower().lstrip("/").rstrip("/")
     # the version segment belongs to the base URL: "v3/items/send" is "items/send" (D18)
+    # so is an "api" segment before it: "api/v1/items" is "items" (D31)
+    e = re.sub(r"^api/(?=v\d)", "", e)
     e = re.sub(r"^v\d+(?:\.\d+)?/", "", e)
     # a path parameter is a placeholder: "{id}", ":id" and "<id>" are the same segment (2.4.0.dev1)
     e = re.sub(r"\{[^}/]*\}|<[^>/]*>|(?<=/):[^/]+|^:[^/]+", "{}", e)

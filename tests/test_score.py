@@ -103,3 +103,9 @@ def test_aliases_align_by_content_not_by_name():
     m = align_aliases_by_content(g, r)
     assert m == {"account_under_review": "under_review_reputation"}
     assert ("pro", "send", "under_review_reputation", 10.0, ("s", 60.0)) in g["max_power"]
+
+
+def test_an_api_segment_before_the_version_is_part_of_the_base_url():
+    from amint4api.score import norm_endpoint
+    assert norm_endpoint("GET /api/v1/search") == norm_endpoint("search") == "search"
+    assert norm_endpoint("api/items") == "api/items"
