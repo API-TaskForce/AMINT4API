@@ -50,7 +50,11 @@ judged on tier-A kind facts. Report RQ1a: per S1 run, essential and tier-A pages
 
 ## 4. Reference Datasheet: `evaluation/references/<api>/datasheet.yaml`
 Format and header of `ahasend/datasheet.yaml`. Rendered-page rule; one locale and currency (the
-page default); plans at their smallest size, other sizes in `extensions`; C1 (every endpoint that
+page default as rendered for the browser used, Spain); plans at their smallest size, other sizes in
+`extensions`; D26 - monthly price on the plan when sold (yearly to `extensions`, whatever the switch
+default), base speed/priority tier on the plan (other tiers to `extensions`), quantity 1 of a plan sold
+by quantity (tiers to `extensions`), endpoint = method + path (parameter values are one endpoint, cost
+differences as a workload range); facts missing from the HTML without JavaScript are S2 losses; C1 (every endpoint that
 consumes a sold metric listed), C2 (`max` only when a page states the total in the consumed unit),
 C3 (add-on allowances as quotas); `window_type` only where a page states the reset (0.3 allows
 rolling, fixed_utc_midnight, fixed_billing_cycle). Validate with the pipeline's own validator and
