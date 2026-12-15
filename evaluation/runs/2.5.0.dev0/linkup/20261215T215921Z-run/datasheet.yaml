@@ -1,0 +1,98 @@
+associated_saas: Linkup
+type: api_first  # F002-F032: the facts describe API operations only; no fact states the type
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F001
+consumption_units: [credits, queries, requests]  # credits: F001, F014, F027; queries: F034; requests: F036
+
+capacity: {}  # no fact states a quota with a total amount and a period
+
+max_power:
+  rate_queries_per_organization_enterprise:
+    value: 10  # F034
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F034
+  rate_requests_enterprise:
+    value: 1  # F036
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F036
+  rate_requests_polling_research_task:
+    value: 1  # F037
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F037
+
+plans:
+  Enterprise:
+    price: custom  # F033
+    endpoints:
+      v1/search:
+        rate: rate_queries_per_organization_enterprise  # F034
+      v1/fetch:
+        rate: rate_queries_per_organization_enterprise  # F034
+      "v1/research/{id}":
+        rate: rate_requests_enterprise  # F036
+        polling_research_task:  # alias: polling context
+          rate: rate_requests_polling_research_task  # F037
+
+conflicts:
+  - field: "rate of GET v1/extract/{id} (polling_extract_task), 1 request per second, written as 'request' and 'requests'"  # F035
+    values:
+      - {value: 1, facts: [F035]}
+  - field: "maximum request size of v1/fetch (metric split - HTML page size and PDF document size)"  # F043
+    values:
+      - {value: "20 MB HTML", facts: [F043]}
+      - {value: "100 MB PDF", facts: [F043]}
+
+extensions:
+  request_limits:
+    v1/fetch:
+      html_page_max_mb: 20  # F042, F043
+      pdf_document_max_mb: 100  # F045, F046
+      urls_per_request: 1  # F044
+    v1/search:
+      standard_depth_urls_per_call: 1  # F048
+      max_results_cap: 20  # F053
+      default_results_without_max_results: 10  # F049, F058 (from 2026-12-01)
+      default_results_without_max_results_before_2026_12_01: 20  # F050, F057
+      included_or_excluded_domains: 100  # F051, F052
+    v1/research:
+      included_domains: 100  # F047
+    v1/tasks:
+      calls_per_batch: 100  # F054
+      tasks_per_submission: {min: 1, max: 100}  # F055, F059
+    batch_submission_via_tasks:
+      fetch_calls_per_submission: 100  # F056
+  consumption_rules:
+    error_no_credit: {value: custom, metric: credits, currency: USD}  # F001
+    failed_tasks_credits: 0  # F041 (v1/tasks)
+    research_metric: credits  # F014 (v1/research)
+    extract_closed_beta_metric: credits  # F027 (POST v1/extract)
+  rates:
+    global_queries_per_second: 1000000  # F038 (no endpoint stated)
+    polling_task_status:  # F039, F040 (endpoints named tasks.get and tasks.list, not mapped to paths)
+      value: 1
+      unit: requests
+      period: {value: 1, unit: SECOND}
+  payment_channels:
+    x402_payment_fetch_requests: v1/fetch  # F012
+    x402_payment_search_requests: v1/search  # F018
+  operations_without_path:  # F002-F004: operations named without an API path
+    pause: {description: "snapshot → identical results", facts: [F002]}
+    play: {description: "query → live results", facts: [F003]}
+    rewind: {description: "query + date → past results", facts: [F004]}
+  beta_operations:
+    v1/extract: {context: beta, facts: [F006]}
+    "v1/extract/{id}": {context: beta, facts: [F009]}
+    v1/extract_closed_beta: {facts: [F007, F021, F023, F027]}
+  other_operations:
+    v1/credits/balance: {facts: [F005]}
+    v1/extract: {facts: [F008, F022, F028]}
+    v1/fetch: {facts: [F011, F029]}
+    v1/research: {facts: [F013, F030]}
+    v1/search: {facts: [F016, F017, F031]}
+    v1/tasks: {facts: [F019, F032]}
+    "v1/tasks/{id}": {facts: [F020, F026]}
+    "v1/extract/{id}_get": {facts: [F010, F024]}
+    "v1/research/{id}_get": {facts: [F015]}
+    v1/tasks_list: {facts: [F025]}

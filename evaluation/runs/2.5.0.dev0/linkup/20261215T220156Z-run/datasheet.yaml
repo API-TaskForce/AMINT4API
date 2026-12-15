@@ -1,0 +1,105 @@
+associated_saas: Linkup
+type: api_first  # no fact states the type; all facts describe API endpoints
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # prices quoted with "$" in F028, F029, F030
+consumption_units: [usd_credits, queries, requests]
+
+capacity: {}  # no fact gives a quota or an allowance per period
+
+max_power:
+  rate_queries_standard:
+    value: 10  # F032
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F032
+  rate_queries_all:
+    value: 1000000  # F036
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F036
+  rate_requests_extract_poll:
+    value: 1  # F033
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F033
+  rate_requests_research_poll:
+    value: 1  # F034, F035
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F034, F035
+
+plans:
+  pay_as_you_go:
+    price: 0  # F028, F029, F030: per-request prices, no plan fee stated; no page names this option
+    rate: rate_queries_all  # F036
+    endpoints:
+      "v1/fetch":
+        workload: {unit: usd_credits, min: 0.001, max: 0.006, description: "One url per request (F041). HTML over 20 MB and PDF over 100 MB return a 400 error (F040, F042). Price per request from F028."}  # F028, F041, F040, F042
+        non_x402_requests:
+          rate: rate_queries_standard  # F032
+      "v1/search":
+        workload: {unit: usd_credits, min: 0.005, max: 0.006, description: "Price per request from F030. Results default to 10, capped at 20 (F047). Up to 100 include domains (F046)."}  # F030, F047, F046
+        non_x402_requests:
+          rate: rate_queries_standard  # F032
+      "v1/research":
+        workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "Price per request from F029. Up to 100 include domains (F044)."}  # F029, F044
+      "v1/research/{id}":
+        non_x402_requests: {rate: rate_requests_research_poll}  # F034, F035 (polling_research_task context)
+      "v1/extract/{id}":
+        rate: rate_requests_extract_poll  # F033
+
+  Enterprise:
+    price: custom  # F031
+    rate: rate_queries_all  # F036
+    endpoints:
+      "v1/fetch":
+        non_x402_requests:
+          rate: rate_queries_standard  # F032
+      "v1/search":
+        non_x402_requests:
+          rate: rate_queries_standard  # F032
+      "v1/research/{id}":
+        polling_research_task: {rate: rate_requests_research_poll}  # F034, F035
+      "v1/extract/{id}":
+        rate: rate_requests_extract_poll  # F033
+
+conflicts: []  # no fact has conflict, plan_sizes, metric_split or window_conflict
+
+extensions:
+  operations:
+    - {path: pause, facts: [F001]}
+    - {path: play, facts: [F002]}
+    - {path: rewind, facts: [F003]}
+    - {path: v1/credits/balance, facts: [F004]}
+    - {path: v1/extract, method: POST, context: closed_beta, facts: [F005, F023]}
+    - {path: v1/extract, method: GET, facts: [F006]}
+    - {path: v1/extract, method: GET, context: closed_beta, facts: [F017]}
+    - {path: "v1/extract/{id}", method: GET, facts: [F007]}
+    - {path: "v1/extract/{id}", method: GET, context: closed_beta, facts: [F018]}
+    - {path: v1/fetch, method: POST, facts: [F008, F024]}
+    - {path: v1/fetch, method: POST, context: x402_payment, facts: [F010]}
+    - {path: v1/research, method: POST, facts: [F011, F025]}
+    - {path: "v1/research/{id}", method: GET, facts: [F012]}
+    - {path: v1/research, method: GET, facts: [F019]}
+    - {path: "v1/research/{id}", method: GET, facts: [F020]}
+    - {path: v1/search, method: POST, facts: [F013, F026]}
+    - {path: v1/search, method: POST, context: x402_payment, facts: [F014]}
+    - {path: v1/tasks, method: POST, facts: [F015, F027]}
+    - {path: "v1/tasks/{id}", method: GET, facts: [F016, F022]}
+    - {path: v1/tasks, method: GET, facts: [F021]}
+    - {path: v1/fetch, method: POST, metric: requests, facts: [F009]}
+  request_limits:
+    - {endpoint: v1/fetch, limit: "one url per request", facts: [F041]}
+    - {endpoint: v1/fetch, limit: "HTML page size up to 20 MB", facts: [F039, F040]}
+    - {endpoint: v1/fetch, limit: "PDF size up to 100 MB", facts: [F042, F043]}
+    - {endpoint: v1/research, limit: "up to 100 include domains", facts: [F044]}
+    - {endpoint: v1/search, limit: "up to 100 include domains", facts: [F046]}
+    - {endpoint: v1/search, limit: "exclude domains unlimited", facts: [F045]}
+    - {endpoint: v1/search, limit: "results default 10, capped at 20", facts: [F047]}
+    - {endpoint: v1/tasks, limit: "batch of up to 100 search, fetch or research calls", facts: [F048]}
+    - {endpoint: v1/tasks, limit: "1 to 100 elements per request", facts: [F049]}
+    - {endpoint: "POST v1/tasks", limit: "up to 100 tasks per call", facts: [F051]}
+    - {context: batch_submission, limit: "up to 100 fetch calls per submission, same parameters and pricing as direct fetch", facts: [F050]}
+  channels:
+    - {channel: x402_payment, endpoints: [v1/fetch, v1/search], note: "non-HTTP payment channel; no separate price fact", facts: [F010, F014]}
+  rate_limits_without_endpoint:
+    - {limit: "maximum poll rate of 1 request per second, no endpoint given", facts: [F037]}
+    - {limit: "1 request per second for polling submitted tasks, no endpoint given", context: polling_submitted_tasks, facts: [F038]}

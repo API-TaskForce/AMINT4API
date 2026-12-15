@@ -1,0 +1,183 @@
+associated_saas: Parallel
+type: api_first                                  # F078, F075, F082 (API sold per request and per plan)
+url: https://parallel.ai/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD                                    # F075, F081
+consumption_units: [usd_credits, requests, runs]
+
+capacity:
+  quota_usd_credits_scale:
+    value: 1000                                  # F085, F086
+    unit: usd_credits
+    period: {value: 1, unit: MONTH}              # F085, F086
+    window_type: fixed_billing_cycle             # F085, F086
+
+max_power:
+  rate_requests_search_build:
+    value: 600                                   # F112, F101, F092
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_search_scale:
+    value: 3000                                  # F121, F120 (excludes Turbo mode, see extensions)
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_extract_build:
+    value: 600                                   # F111, F094
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_extract_scale:
+    value: 3000                                  # F120, F111
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_decisions_build:
+    value: 600                                   # F110, F092, F091
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_decisions_scale:
+    value: 600                                   # F119, F092
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_images:
+    value: 600                                   # F097
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_places:
+    value: 300                                   # F099
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_monitors:
+    value: 300                                   # F098, F107
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_flights:
+    value: 120                                   # F095
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_hotels:
+    value: 120                                   # F096
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_shopping:
+    value: 120                                   # F102
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_findall_entity_search:
+    value: 600                                   # F104
+    unit: requests
+    period: {value: 1, unit: MIN}
+  rate_requests_findall_runs:
+    value: 300                                   # F105, F106
+    unit: requests
+    period: {value: 1, unit: HOUR}
+  rate_runs_tasks:
+    value: 2000                                  # F103, F108 (runs created through the task run and task group run paths, combined)
+    unit: runs
+    period: {value: 1, unit: MIN}
+
+plans:
+  build:
+    price: 0                                     # pay as you go, no fixed fee stated; per-request prices F075
+    endpoints:
+      v1/search: {rate: rate_requests_search_build, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F075, F112, F101, F065, F126
+      v1/extract: {rate: rate_requests_extract_build, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests; up to 20 URLs per request in extensions"}}  # F075, F111, F094, F050, F161
+      v1/decisions: {rate: rate_requests_decisions_build, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000; batched questions billed as one request"}}  # F075, F110, F123, F047
+      v1/responses: {workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F075, F012
+      v1/images/search: {rate: rate_requests_images, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F075, F097, F057
+      v1/places/search: {rate: rate_requests_places, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F075, F099, F061
+      v1/shopping/search: {rate: rate_requests_shopping, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F075, F102, F067
+      v1/flights/search: {rate: rate_requests_flights, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F075, F095, F053
+      v1/hotels/search: {rate: rate_requests_hotels, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F075, F096, F055
+      v1/monitors: {rate: rate_requests_monitors, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F075, F098, F059
+      v1beta/findall/entity-search: {rate: rate_requests_findall_entity_search, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F075, F104, F028, F069
+      v1beta/findall/runs: {rate: rate_requests_findall_runs, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests; creating a generator"}}  # F075, F105, F031
+      v1/tasks/runs: {rate: rate_runs_tasks, workload: {unit: runs, min: 1, max: 1, description: "one run per request; rate shared with the task group run path"}}  # F103, F017, F020, F129
+      v1/tasks/groups/{taskgroup_id}/runs: {rate: rate_runs_tasks, workload: {unit: runs, min: 1, max: 1000, description: "one run per run created; up to 1,000 runs per POST; rate shared with the task run path"}}  # F103, F017, F129, F136, F178
+
+  Parallel Search (Fast):
+    price: 12000                                 # F079 (only a yearly price is stated)
+    period: {value: 1, unit: YEAR}               # F079
+    endpoints:
+      v1/search: {workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "overage at $1 per 1,000 requests"}}  # F077, F079
+
+  Parallel Search (Advanced):
+    price: 0                                     # per-request pricing only; treated as pay as you go
+    endpoints:
+      v1/search: {workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "one request at $5 per 1,000 requests"}}  # F076
+
+  Scale:
+    price: 1000                                  # F081
+    period: {value: 1, unit: MONTH}              # F081
+    quota: quota_usd_credits_scale               # F085, F086
+    endpoints:
+      v1/search: {rate: rate_requests_search_scale, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests at standard API rates"}}  # F001, F002, F075, F121, F126
+      v1/extract: {rate: rate_requests_extract_scale, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests; up to 20 URLs per request in extensions"}}  # F001, F075, F120, F050
+      v1/decisions: {rate: rate_requests_decisions_scale, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000; batched questions billed as one request"}}  # F001, F119, F123, F047
+      v1/responses: {workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F001, F075, F012
+      v1/images/search: {rate: rate_requests_images, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F001, F075, F097, F057
+      v1/places/search: {rate: rate_requests_places, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F001, F075, F099, F061
+      v1/shopping/search: {rate: rate_requests_shopping, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F001, F075, F102, F067
+      v1/flights/search: {rate: rate_requests_flights, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F001, F075, F095, F053
+      v1/hotels/search: {rate: rate_requests_hotels, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F001, F075, F096, F055
+      v1/monitors: {rate: rate_requests_monitors, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F001, F075, F098, F059
+      v1beta/findall/entity-search: {rate: rate_requests_findall_entity_search, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests"}}  # F001, F075, F104, F028
+      v1beta/findall/runs: {rate: rate_requests_findall_runs, workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "one request at $1 per 1,000 requests; creating a generator"}}  # F001, F075, F105, F031
+      v1/tasks/runs: {rate: rate_runs_tasks, workload: {unit: runs, min: 1, max: 1, description: "one run per request; rate shared with the task group run path"}}  # F001, F103, F017, F020, F129
+      v1/tasks/groups/{taskgroup_id}/runs: {rate: rate_runs_tasks, workload: {unit: runs, min: 1, max: 1000, description: "one run per run created; up to 1,000 runs per POST; rate shared with the task run path"}}  # F001, F103, F017, F129, F136, F178
+
+  Enterprise:
+    price: custom                                # F078
+    endpoints: {}                                # rates and quotas are custom, see extensions
+
+conflicts: []                                    # no fact is marked as a conflict
+
+extensions:
+  pricing_other_periods:
+    - {item: "Scale yearly, charged upfront: $10,000/year for $12,000 in credits over 12 months", facts: [F080, F087, F088]}
+    - {item: "Parallel Search (Fast) monthly search quota of 1M (context only, no quota value stated)", facts: [F079]}
+  pricing_volume_and_fees:
+    - {item: "Parallel Search (Fast) overage $1 per 1,000 requests; Parallel Search (Advanced) $5 per 1,000 requests", facts: [F076, F077]}
+    - {item: "Free allowance of up to 80,000 search requests to get started (no period stated, applies to all plans)", facts: [F082]}
+    - {item: "Usage beyond credits draws on prepaid funds", facts: [F003]}
+  enterprise:
+    - {item: "Enterprise custom pricing, rate limits and contract terms", facts: [F078, F114]}
+    - {item: "Enterprise included usage and USD credits set per contract", facts: [F083, F084]}
+    - {item: "Enterprise Decisions rate custom (600/min listed for Build and Scale)", facts: [F115]}
+    - {item: "Enterprise Extract rate custom (600/min Build, 3,000/min Scale)", facts: [F116]}
+    - {item: "Enterprise Search rate custom (600/min Build, 3,000/min Scale excluding Turbo)", facts: [F117]}
+    - {item: "Enterprise Task API rate custom (2,000/min)", facts: [F118]}
+    - {item: "EU data residency for POST /v1/extract and POST /v1/search, only through enterprise agreement", facts: [F073, F074, F160, F174]}
+  rates_not_bound_to_plan:
+    - {item: "Task API: 2,000 requests per minute per API key across all POST and GET requests", facts: [F090, F108, F113, F122, F118]}
+    - {item: "Task runs: one charge per run, regardless of output fields", facts: [F017, F020, F129, F072]}
+    - {item: "Prompts default quota 200 per minute (no endpoint stated)", facts: [F089]}
+    - {item: "Web Tools 600 per minute; lower limit for some tools", facts: [F109]}
+    - {item: "Search, Extract and Decisions with an API key: 600 requests per minute each (key context)", facts: [F091, F093, F100]}
+    - {item: "Search rate excludes Turbo mode requests on Scale", facts: [F121]}
+    - {item: "Monitor checks: each execution counts as one check", facts: [F071, F128]}
+    - {item: "FindAll API counted in runs; FindAll POST rate 300 per hour", facts: [F070, F105, F106]}
+  task_runs_limits:
+    - {item: "Up to 1,000 runs per POST to task groups; 10 MCP servers per request on task runs; one tool per request for lite and core processors", facts: [F135, F136, F137, F138, F178]}
+  concurrency_and_consumption:
+    - {item: "Decisions: batched questions (max 100) billed as one request at $1 per 1,000", facts: [F123, F149]}
+    - {item: "Search, Extract, Shopping, Images and Flights/Hotels results per request limits", facts: [F166, F169, F172, F173, F175, F177]}
+  request_limits:
+    - {endpoint: v1/responses, items: "at most 200 entries across domain lists; 10 mcp tools per request; metadata up to 16 keys; one web_search tool", facts: [F130, F131, F132, F133, F134, F145]}
+    - {endpoint: v1/extract, items: "up to 20 URLs per request", facts: [F152, F161]}
+    - {endpoint: v1/search, items: "queries up to 5, 200 characters each; results up to 20 per request", facts: [F148, F174, F175]}
+    - {endpoint: v1/decisions, items: "1 to 100 questions per request; 2-255 options per choice question; 2-10 levels per score question; 32,000 estimated input tokens per question including shared state", facts: [F146, F147, F151, F153, F154, F155, F156, F157, F158, F159]}
+    - {endpoint: v1/images/search, items: "up to 3 queries used, 200 characters each; up to 20 results per request", facts: [F171, F172]}
+    - {endpoint: v1/shopping/search, items: "up to 5 queries, 200 characters each", facts: [F176]}
+    - {endpoint: v1/flights/search, items: "1-7 origins and items; up to 10 included and 10 excluded airlines", facts: [F162, F163, F164, F165]}
+    - {endpoint: v1/hotels/search, items: "up to 8 rooms, 8 children, 5 hotel classes", facts: [F167, F168, F170]}
+    - {endpoint: v1beta/findall/runs, items: "matches 5-1000; exclusions up to 10,000; preview candidates 5-10", facts: [F141, F142, F143]}
+    - {endpoint: v1beta/findall/entity-search, items: "entities 5-1000; results default 100", facts: [F139, F140]}
+    - {endpoint: "v1beta/findall/runs/{findall_id}/extend", items: "match_limit plus additional_match_limit cannot exceed 1,000", facts: [F036, F037, F144]}
+    - {endpoint: "openrouter:web_search", items: "results per call 1-25", facts: [F179]}
+    - {endpoint: web_fetch, items: "up to 20 URLs per call", facts: [F180]}
+  deprecated_or_legacy_paths:
+    - {item: "Beta search and extract paths only for existing integrations; v1alpha monitors and v1beta paths listed as operations", facts: [F025, F026, F043, F011]}
+  operations_without_stated_consumption:
+    - {item: "Monitor management, FindAll management and memory operations; no price or allowance stated for their requests", facts: [F005, F006, F007, F008, F009, F010, F013, F014, F015, F016, F018, F021, F022, F023, F024, F029, F030, F032, F033, F034, F035, F038, F039, F040, F041, F042, F044, F045, F046, F048, F049, F052, F054, F056, F060, F062, F063, F064, F066, F068]}
+  sku_search_counts:
+    - {item: "Search, shopping, hotels and flights calls count one sku_search each; no price stated for sku_search", facts: [F062, F068, F124, F125, F126, F127]}

@@ -1,0 +1,61 @@
+associated_saas: Linkup
+type: api_first   # F017, F020: the facts describe only API operations; no fact states another type
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: null    # no fact states a currency
+consumption_units: [requests, queries, polls]   # units used by the rates below (F022-F028)
+
+capacity: {}   # no fact states a quota or an allowance
+
+max_power:
+  rate_queries_enterprise:
+    value: 1000000   # F026
+    unit: queries
+    period: {value: 1, unit: SECOND}
+  rate_queries_organization_enterprise:
+    value: 10        # F028
+    unit: queries
+    period: {value: 1, unit: SECOND}
+  rate_requests_enterprise:
+    value: 1         # F022, F023, F025
+    unit: requests
+    period: {value: 1, unit: SECOND}
+  rate_polls_mcp_research_polling_enterprise:
+    value: 1         # F024
+    unit: polls
+    period: {value: 1, unit: SECOND}
+
+plans:
+  Enterprise:
+    price: custom    # F021
+    rate: rate_queries_enterprise   # F026 (no endpoint, no plan: applies to every plan)
+    endpoints:
+      v1/tasks: {rate: rate_requests_enterprise}                # F022
+      v1/extract/:id: {rate: rate_requests_enterprise}          # F023
+      v1/research/:id:
+        rate: rate_requests_enterprise                          # F025
+        mcp_research_polling: {rate: rate_polls_mcp_research_polling_enterprise}   # F024
+      v1/search: {rate: rate_queries_organization_enterprise}   # F028
+      v1/fetch: {rate: rate_queries_organization_enterprise}    # F028
+
+conflicts:
+  - field: domains in excludedomains for POST /v1/search
+    values:
+      - {value: 100, facts: [F039]}
+      - {value: unlimited, facts: [F039]}
+
+extensions:
+  request_limits:
+    - {endpoint: v1/research, metric: domains in includedomains, value: 100, facts: [F029, F038]}   # F029, F038
+    - {endpoint: v1/research, metric: items in includedomains, value: 100, facts: [F030]}           # F030
+    - {endpoint: v1/search, metric: domains in includedomains, value: 100, facts: [F040]}           # F040
+    - {endpoint: v1/search, metric: results, value: 20, facts: [F041]}                              # F041 (default 10)
+    - {endpoint: v1/fetch, metric: urls per request, value: 1, facts: [F036]}                      # F036
+    - {endpoint: v1/fetch, context: html_page, metric: MB, value: 20, facts: [F035]}               # F035
+    - {endpoint: v1/fetch, context: pdf_document, metric: MB, value: 100, facts: [F037]}           # F037
+    - {endpoint: v1/tasks, metric: elements in request body array, value: 100, facts: [F031]}      # F031
+    - {endpoint: v1/tasks, metric: requests per batch, value: 100, facts: [F032, F033]}            # F032, F033
+    - {endpoint: v1/tasks, metric: tasks per submission, value: 100, facts: [F034, F042]}          # F034, F042
+  rates_without_endpoint:
+    - {context: task_status_polling, metric: requests, value: 1, period: {value: 1, unit: SECOND}, facts: [F027]}   # F027
