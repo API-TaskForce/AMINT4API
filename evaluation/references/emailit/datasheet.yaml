@@ -1,0 +1,290 @@
+# Reference Datasheet of Emailit (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-15), before any S3-S6 run on this API. Emailit is an EVALUATION API of the email
+#   domain; pipeline frozen at v2.4.0. D13 binds it once a run exists.
+# Sources: evaluation/references/emailit/sources.yaml (pool 2026-12-15). Rendered-page rule; D26.
+# Prices: USD per month; the pricing page opens on Yearly ($20 / $200 per month billed yearly) and shows $25 / $250
+#   billed monthly with the switch (both page text) - the plans carry the monthly price (D26); yearly to extensions.
+# Plans: Pay as you go, Pro, Business, Contract/Custom [S23][S21]. Free is Pay as you go before the first credit
+#   purchase (a state of the account, alias of the send endpoints), not a plan.
+# Quotas: one pool of credits for every action [S29]: included credits per month (3,000 / 100,000 / 2,500,000 /
+#   flexible); extra credits bought at $2 per 10,000 (Pay as you go) or $1 per 10,000 (Pro, Business) as overage
+#   [S29][S23]. Reset - monthly Pro or Business at the paid renewal (fixed_billing_cycle); Pay as you go on the 1st
+#   at 00:00 UTC (calendar month, no value in ACM2YAML 0.3; as AhaSend). Daily sending limit in emails (recipients),
+#   resets at 00:00 UTC [S01][S04]: 100 before the first purchase, 5,000 after or on Pro and Business (starting
+#   value; raised automatically on Pro and Business, extensions).
+# Rates: 2 emails per second per workspace (sliding window) on every plan [S01][S04]; fixed limits of a few
+#   endpoints [S01] (forward 3 per hour per workspace; per IP address - webhook test 5/min, hosted subscribe and
+#   unsubscribe links 30/min, public form load 60/min and submit 30/min, tracking script 600/min); MJML render
+#   120/min [S250]. Only send and forward count against the sending limits [S01].
+# Endpoints: paths relative to https://api.emailit.com/v2 as the API reference writes them [S08], with v2/;
+#   consuming credits (C1): send, retry, forward, campaign send, automation trigger, verification and verification
+#   lists, and the MCP endpoint (sends through MCP cost as the API [S379]). Inbound email costs 1 credit per
+#   message but has no API path (SMTP/MX).
+# Revisions:
+#   2026-12-15, before any S3-S6 run: independent check by ChatGPT (68 findings), triaged in
+#     references/emailit/review_2026-12-15.md (original answer kept next to it). Scored changes: retry max 2;
+#     campaign send and automation trigger with the daily quota (and the free alias); tracking off Pay as you go;
+#     oauth/register 20/hour; Contract without period.
+
+associated_saas: Emailit
+type: api_first            # not scored (D11)
+url: https://emailit.com/pricing/
+syntax_version: 0.3
+date: 2026-12-15
+currency: USD
+consumption_units:
+  - credits
+  - emails
+  - requests
+
+capacity:
+  quota_credits_pay_as_you_go: {value: 3000, unit: credits, period: {value: 1, unit: MONTH}, overage_cost: {price: 2.0, value: 10000}}   # [S29][S21] no window_type: included credits reset at 00:00 UTC on the 1st (calendar month, no ACM2YAML value) [S29]
+  quota_credits_pro: {value: 100000, unit: credits, period: {value: 1, unit: MONTH}, window_type: fixed_billing_cycle, overage_cost: {price: 1.0, value: 10000}}   # [S29][S21]
+  quota_credits_business: {value: 2500000, unit: credits, period: {value: 1, unit: MONTH}, window_type: fixed_billing_cycle, overage_cost: {price: 1.0, value: 10000}}   # [S29][S21]
+  quota_credits_contract: {value: custom, unit: credits, period: {value: 1, unit: MONTH}}   # [S29][S21]
+  quota_emails_daily_start:   {value: 100,  unit: emails, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}   # [S01][S04] Pay as you go until the first credit purchase
+  quota_emails_daily:         {value: 5000, unit: emails, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}   # [S01][S04] after a purchase, Pro and Business (start value)
+  quota_emails_daily_contract: {value: custom, unit: emails, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}   # [S04] Custom by agreement
+
+max_power:
+  rate_emails_second:     {value: 2,   unit: emails,   period: {value: 1, unit: SECOND}}   # [S01][S04][S06] per workspace, sliding window
+  rate_forward:           {value: 3,   unit: requests, period: {value: 1, unit: HOUR}}     # [S01] per workspace
+  rate_webhook_test:      {value: 5,   unit: requests, period: {value: 1, unit: MIN}}      # [S01] per IP address
+  rate_subscribe_links:   {value: 30,  unit: requests, period: {value: 1, unit: MIN}}      # [S01] per IP address
+  rate_form_load:         {value: 60,  unit: requests, period: {value: 1, unit: MIN}}      # [S01] per IP address
+  rate_form_submit:       {value: 30,  unit: requests, period: {value: 1, unit: MIN}}      # [S01] per IP address
+  rate_tracking_events:   {value: 600, unit: requests, period: {value: 1, unit: MIN}}      # [S01] per tracking key and IP, up to 50 events each
+  rate_mjml_render:       {value: 120, unit: requests, period: {value: 1, unit: MIN}}      # [S250]
+  rate_oauth_register:    {value: 20,  unit: requests, period: {value: 1, unit: HOUR}}     # [S116] per IP address
+
+plans:
+  pay_as_you_go:
+    price: 0.0                           # [S23] "$2/10,000 credits", no subscription; [S21] "$0"
+    period: {value: 1, unit: MONTH}
+    quota: quota_credits_pay_as_you_go
+    rate: rate_emails_second
+    endpoints:
+      v2/emails:                            # [S08][S27]
+        quota: [quota_credits_pay_as_you_go, quota_emails_daily]
+        rate: rate_emails_second
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient across to, cc and bcc, up to 50 each [S29][S27]; total not stated (C2)"}
+        before_first_purchase: {quota: [quota_credits_pay_as_you_go, quota_emails_daily_start]}   # [S01][S04][S29] free Pay as you go - no credit purchase and no AppSumo licence
+      v2/emails/{id}/forward:               # [S08][S206]
+        quota: [quota_credits_pay_as_you_go, quota_emails_daily]
+        rate: rate_forward
+        workload: {unit: credits, min: 1, max: null, description: "a new send, credits per recipient [S206][S29]; new recipients in the formats of to on a send, up to 50 [S206][S27]; also counts against the per-second and daily limits [S01]; total not stated (C2)"}
+        before_first_purchase: {quota: [quota_credits_pay_as_you_go, quota_emails_daily_start]}   # [S01][S04][S29] free Pay as you go - no credit purchase and no AppSumo licence
+      v2/emails/{id}/retry:                 # [S08][S206]
+        quota: quota_credits_pay_as_you_go
+        workload: {unit: credits, min: 1, max: 2, description: "a new email to the original recipient - 1 credit, or 2 if the original was a campaign email [S206]"}
+      v2/campaigns/{id}/send:               # [S08]
+        quota: quota_credits_pay_as_you_go
+        workload: {unit: credits, min: 2, max: null, description: "2 credits per recipient after unsubscribed, suppressed and duplicate contacts are removed [S29][S28][S280]; total not stated (C2)"}
+        before_first_purchase: {quota: [quota_credits_pay_as_you_go, quota_emails_daily_start]}   # [S01][S04][S29] campaign emails count toward the 100 a day until the first purchase [S04] - no credit purchase and no AppSumo licence
+      v2/automations/{id}/trigger:          # [S08]
+        quota: [quota_credits_pay_as_you_go, quota_emails_daily]
+        workload: {unit: credits, min: 3, max: null, description: "3 credits per run when it starts, +1 credit per email sent or forwarded by the run [S90][S478]; the emails count toward the daily limit [S488][S04]; total not stated (C2)"}
+        before_first_purchase: {quota: [quota_credits_pay_as_you_go, quota_emails_daily_start]}   # [S01][S04][S29] free Pay as you go - no credit purchase and no AppSumo licence
+      v2/email-verifications:               # [S08][S37]
+        quota: quota_credits_pay_as_you_go
+        workload: {unit: credits, min: 5, max: 5, description: "5 credits per address [S37][S29]"}
+      v2/email-verification-lists:          # [S08][S85]
+        quota: quota_credits_pay_as_you_go
+        workload: {unit: credits, min: 5, max: 50000, description: "5 credits per unique address, charged up front; up to 10,000 addresses - a list of 10,000 needs 50,000 credits [S85]"}
+      mcp:                                  # [S178] https://api.emailit.com/mcp
+        quota: quota_credits_pay_as_you_go
+        workload: {unit: credits, min: 1, max: null, description: "sends through MCP follow the same rules and credit costs as the API [S379]; total not stated (C2)"}
+      v2/webhooks/{id}/test: {rate: rate_webhook_test}       # [S01][S08]
+      subscribe/{token}: {rate: rate_subscribe_links}         # [S01] hosted link
+      unsubscribe/{token}: {rate: rate_subscribe_links}       # [S01] hosted link
+      forms/{token}: {rate: rate_form_load}                   # [S01] public form endpoint
+      forms/{token}/submit: {rate: rate_form_submit}          # [S01]
+      v2/mjml/render: {rate: rate_mjml_render}                # [S250]
+      oauth/register: {rate: rate_oauth_register}             # [S116] per IP address
+
+  pro:
+    price: 25.0                          # [S23] Monthly "$25/month billed monthly" (Yearly default $20, D26)
+    period: {value: 1, unit: MONTH}
+    quota: quota_credits_pro
+    rate: rate_emails_second
+    endpoints:
+      v2/emails:                            # [S08][S27]
+        quota: [quota_credits_pro, quota_emails_daily]
+        rate: rate_emails_second
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient across to, cc and bcc, up to 50 each [S29][S27]; total not stated (C2)"}
+      v2/emails/{id}/forward:               # [S08][S206]
+        quota: [quota_credits_pro, quota_emails_daily]
+        rate: rate_forward
+        workload: {unit: credits, min: 1, max: null, description: "a new send, credits per recipient [S206][S29]; new recipients in the formats of to on a send, up to 50 [S206][S27]; also counts against the per-second and daily limits [S01]; total not stated (C2)"}
+      v2/emails/{id}/retry:                 # [S08][S206]
+        quota: quota_credits_pro
+        workload: {unit: credits, min: 1, max: 2, description: "a new email to the original recipient - 1 credit, or 2 if the original was a campaign email [S206]"}
+      v2/campaigns/{id}/send:               # [S08]
+        quota: quota_credits_pro
+        workload: {unit: credits, min: 2, max: null, description: "2 credits per recipient after unsubscribed, suppressed and duplicate contacts are removed [S29][S28][S280]; total not stated (C2)"}
+      v2/automations/{id}/trigger:          # [S08]
+        quota: [quota_credits_pro, quota_emails_daily]
+        workload: {unit: credits, min: 3, max: null, description: "3 credits per run when it starts, +1 credit per email sent or forwarded by the run [S90][S478]; the emails count toward the daily limit [S488][S04]; total not stated (C2)"}
+      v2/email-verifications:               # [S08][S37]
+        quota: quota_credits_pro
+        workload: {unit: credits, min: 5, max: 5, description: "5 credits per address [S37][S29]"}
+      v2/email-verification-lists:          # [S08][S85]
+        quota: quota_credits_pro
+        workload: {unit: credits, min: 5, max: 50000, description: "5 credits per unique address, charged up front; up to 10,000 addresses - a list of 10,000 needs 50,000 credits [S85]"}
+      mcp:                                  # [S178] https://api.emailit.com/mcp
+        quota: quota_credits_pro
+        workload: {unit: credits, min: 1, max: null, description: "sends through MCP follow the same rules and credit costs as the API [S379]; total not stated (C2)"}
+      v2/webhooks/{id}/test: {rate: rate_webhook_test}       # [S01][S08]
+      subscribe/{token}: {rate: rate_subscribe_links}         # [S01] hosted link
+      unsubscribe/{token}: {rate: rate_subscribe_links}       # [S01] hosted link
+      forms/{token}: {rate: rate_form_load}                   # [S01] public form endpoint
+      forms/{token}/submit: {rate: rate_form_submit}          # [S01]
+      public/v1/track/{key}: {rate: rate_tracking_events}     # [S01] tracking script; tracking keys need Pro or above [S04]
+      v2/mjml/render: {rate: rate_mjml_render}                # [S250]
+      oauth/register: {rate: rate_oauth_register}             # [S116] per IP address
+
+  business:
+    price: 250.0                         # [S23] Monthly "$250/month" (Yearly default $200, D26)
+    period: {value: 1, unit: MONTH}
+    quota: quota_credits_business
+    rate: rate_emails_second
+    endpoints:
+      v2/emails:                            # [S08][S27]
+        quota: [quota_credits_business, quota_emails_daily]
+        rate: rate_emails_second
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient across to, cc and bcc, up to 50 each [S29][S27]; total not stated (C2)"}
+      v2/emails/{id}/forward:               # [S08][S206]
+        quota: [quota_credits_business, quota_emails_daily]
+        rate: rate_forward
+        workload: {unit: credits, min: 1, max: null, description: "a new send, credits per recipient [S206][S29]; new recipients in the formats of to on a send, up to 50 [S206][S27]; also counts against the per-second and daily limits [S01]; total not stated (C2)"}
+      v2/emails/{id}/retry:                 # [S08][S206]
+        quota: quota_credits_business
+        workload: {unit: credits, min: 1, max: 2, description: "a new email to the original recipient - 1 credit, or 2 if the original was a campaign email [S206]"}
+      v2/campaigns/{id}/send:               # [S08]
+        quota: quota_credits_business
+        workload: {unit: credits, min: 2, max: null, description: "2 credits per recipient after unsubscribed, suppressed and duplicate contacts are removed [S29][S28][S280]; total not stated (C2)"}
+      v2/automations/{id}/trigger:          # [S08]
+        quota: [quota_credits_business, quota_emails_daily]
+        workload: {unit: credits, min: 3, max: null, description: "3 credits per run when it starts, +1 credit per email sent or forwarded by the run [S90][S478]; the emails count toward the daily limit [S488][S04]; total not stated (C2)"}
+      v2/email-verifications:               # [S08][S37]
+        quota: quota_credits_business
+        workload: {unit: credits, min: 5, max: 5, description: "5 credits per address [S37][S29]"}
+      v2/email-verification-lists:          # [S08][S85]
+        quota: quota_credits_business
+        workload: {unit: credits, min: 5, max: 50000, description: "5 credits per unique address, charged up front; up to 10,000 addresses - a list of 10,000 needs 50,000 credits [S85]"}
+      mcp:                                  # [S178] https://api.emailit.com/mcp
+        quota: quota_credits_business
+        workload: {unit: credits, min: 1, max: null, description: "sends through MCP follow the same rules and credit costs as the API [S379]; total not stated (C2)"}
+      v2/webhooks/{id}/test: {rate: rate_webhook_test}       # [S01][S08]
+      subscribe/{token}: {rate: rate_subscribe_links}         # [S01] hosted link
+      unsubscribe/{token}: {rate: rate_subscribe_links}       # [S01] hosted link
+      forms/{token}: {rate: rate_form_load}                   # [S01] public form endpoint
+      forms/{token}/submit: {rate: rate_form_submit}          # [S01]
+      public/v1/track/{key}: {rate: rate_tracking_events}     # [S01] tracking script; tracking keys need Pro or above [S04]
+      v2/mjml/render: {rate: rate_mjml_render}                # [S250]
+      oauth/register: {rate: rate_oauth_register}             # [S116] per IP address
+
+  contract:
+    price: custom                        # [S23] "Contract Custom"; [S21] Custom plan
+    quota: quota_credits_contract
+    endpoints:
+      v2/emails:                            # [S08][S27]
+        quota: [quota_credits_contract, quota_emails_daily_contract]
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient across to, cc and bcc, up to 50 each [S29][S27]; total not stated (C2)"}
+      v2/emails/{id}/forward:               # [S08][S206]
+        quota: [quota_credits_contract, quota_emails_daily_contract]
+        rate: rate_forward
+        workload: {unit: credits, min: 1, max: null, description: "a new send, credits per recipient [S206][S29]; new recipients in the formats of to on a send, up to 50 [S206][S27]; also counts against the per-second and daily limits [S01]; total not stated (C2)"}
+      v2/emails/{id}/retry:                 # [S08][S206]
+        quota: quota_credits_contract
+        workload: {unit: credits, min: 1, max: 2, description: "a new email to the original recipient - 1 credit, or 2 if the original was a campaign email [S206]"}
+      v2/campaigns/{id}/send:               # [S08]
+        quota: quota_credits_contract
+        workload: {unit: credits, min: 2, max: null, description: "2 credits per recipient after unsubscribed, suppressed and duplicate contacts are removed [S29][S28][S280]; total not stated (C2)"}
+      v2/automations/{id}/trigger:          # [S08]
+        quota: [quota_credits_contract, quota_emails_daily_contract]
+        workload: {unit: credits, min: 3, max: null, description: "3 credits per run when it starts, +1 credit per email sent or forwarded by the run [S90][S478]; the emails count toward the daily limit [S488][S04]; total not stated (C2)"}
+      v2/email-verifications:               # [S08][S37]
+        quota: quota_credits_contract
+        workload: {unit: credits, min: 5, max: 5, description: "5 credits per address [S37][S29]"}
+      v2/email-verification-lists:          # [S08][S85]
+        quota: quota_credits_contract
+        workload: {unit: credits, min: 5, max: 50000, description: "5 credits per unique address, charged up front; up to 10,000 addresses - a list of 10,000 needs 50,000 credits [S85]"}
+      mcp:                                  # [S178] https://api.emailit.com/mcp
+        quota: quota_credits_contract
+        workload: {unit: credits, min: 1, max: null, description: "sends through MCP follow the same rules and credit costs as the API [S379]; total not stated (C2)"}
+      v2/webhooks/{id}/test: {rate: rate_webhook_test}       # [S01][S08]
+      subscribe/{token}: {rate: rate_subscribe_links}         # [S01] hosted link
+      unsubscribe/{token}: {rate: rate_subscribe_links}       # [S01] hosted link
+      forms/{token}: {rate: rate_form_load}                   # [S01] public form endpoint
+      forms/{token}/submit: {rate: rate_form_submit}          # [S01]
+      public/v1/track/{key}: {rate: rate_tracking_events}     # [S01] tracking script; tracking keys need Pro or above [S04]
+      v2/mjml/render: {rate: rate_mjml_render}                # [S250]
+      oauth/register: {rate: rate_oauth_register}             # [S116] per IP address
+
+extensions:
+  rules:
+    - {rule: "sending limits are per workspace, shared by all API keys and SMTP; counted by recipients (each unique address across to, cc, bcc); only send and forward count; a send is accepted only if all its recipients fit; 429 with retry-after, nothing sent and no credits used", source: [S01, S04, S06]}
+    - {rule: "daily limit raised to 5,000 by the first credit purchase or an AppSumo licence; on Pro and Business it rises automatically and gradually with healthy sending; increases on request (+5,000, +10,000, +15,000 a day or more); a downgrade does not lower raised limits", source: [S01, S04, S476, S383]}
+    - {rule: "campaign emails count toward the daily limit only on free Pay as you go; automation, form and double opt-in emails count", source: S04}
+    - {rule: "inbound - 1 credit per received message (no API path); without credits the sender gets 452 Insufficient credits to receive inbound email", source: [S29, S487, S124]}
+    - {rule: "included credits spent first, do not roll over; purchased credits never expire; 402 Insufficient credits when the workspace can't pay for every recipient; canceling a scheduled API email does not refund", source: [S29, S27, S118]}
+    - {rule: "automation runs - without 3 credits the run fails; skipped runs and emails skipped for unsubscribed contacts use no credits", source: S488}
+    - {rule: "idempotent replays send nothing and use no credits, but are checked against the sending limits", source: S301}
+    - {rule: "message size up to 40 MB; attachment fetched from a URL 25 MB per file, 30-second timeout; JSON request body up to 50 MB", source: [S06, S04, S68, S03]}
+    - {rule: "events - send events from Pro (100 event types Pro, 1,000 Business); batch up to 100 events", source: S276}
+    - {rule: "credits reset - monthly Pro or Business at the paid renewal; Pay as you go, yearly subscriptions and AppSumo-only workspaces at 00:00 UTC on the 1st of each month", source: [S29, S32]}
+    - {rule: "SMTP - the per-second limit counts transactions, the daily limit recipients; the per-second limit follows the daily limit as it grows on Pro and Business", source: [S06, S04, S17]}
+    - {rule: "limit increase requests - one every 7 days, one at a time, up to 2,000,000 emails a day (more on a Custom plan); not on free Pay as you go", source: [S383, S04]}
+    - {rule: "campaign test sends - 3 test batches per minute, up to 5 addresses each; dashboard compose - 3 per minute and 10 per hour per workspace", source: [S280, S04]}
+    - {rule: "idempotent replays - nothing sent, no credits and no sending counters, but forwards count against the hourly forward limit even when replayed", source: S301}
+    - {rule: "charging - API sends charged on acceptance; SMTP and campaign emails when processed for delivery, held when credits are missing; accepted emails are not refunded if they bounce, are suppressed or are canceled", source: [S28, S17, S118]}
+    - {rule: "verification lists - duplicates and entries without @ removed before charging; credits refunded if the list can't be started", source: S85}
+    - {rule: "automations - max_concurrent_runs (0 = no limit) skips new runs while that many are in progress", source: S488}
+    - {rule: "events - fair use limits per workspace (requests per minute, events per day, no figure); sending events needs Pro or above", source: [S04, S276]}
+    - {rule: "dedicated IP warm-up - daily volume capped at 500 emails at first, reset each day to about 1.5 times what the IP sent the day before", source: [S388, S406]}
+    - {rule: "webhooks deliver one request at a time per webhook, batches of 1 to 100 events", source: S381}
+  billing:
+    yearly_prices: {pro: 20.0, business: 200.0, rule: "per month billed yearly; the default state of the pricing page", source: [S23, S21]}
+    credit_purchases: {rule: "from $20 to $500; the rate is fixed at purchase; auto-refill in whole dollars $20 to $500 (default $20, threshold 10,000 credits), at most one refill per hour", source: [S29, S41]}
+    included_bonus: {rule: "partner or referral code - +5,000 credits a month (+10,000 on Pro and Business), first workspace only", source: S29}
+    dedicated_ip: {price: 30, rule: "per IP per month, add-on, min. 1k emails/day", source: [S23, S12]}
+    deliverability_optimization: {price: 299, rule: "one-time", source: [S23, S35]}
+    contract: {rule: "volume pricing of extra credits; flexible credits, limits and verification pricing", source: [S21, S79]}
+    data_retention: {price: 50, rule: "per month per workspace", source: [S35, S23]}
+    discounts: {rule: "50% off credit purchases for non-profits and students", source: [S35, S23]}
+    verification_price: {pay_as_you_go: "$1 per 1,000", pro_business: "$0.50 per 1,000", source: [S69, S79, S23]}
+    appsumo: {rule: "lifetime licences bought on AppSumo add monthly included credits to one workspace, stacking with the plan - tier 1 20,000, 2 50,000, 3 100,000, 4 250,000, 5 1,000,000, 6 2,000,000 (+2,000,000 one-time)", source: S174}
+
+conflicts:
+  - field: Contract daily sending limit
+    values:
+      - {value: "From 5,000", source: S23}
+      - {value: "By agreement", source: S04}
+    chosen: custom (S04)
+  - field: unit of the per-second limit
+    values:
+      - {value: "2 requests per second", source: S09}
+      - {value: "2 emails per second, counted by recipients", source: [S01, S04]}
+    chosen: emails (S01)
+  - field: unit of the forward limit
+    values:
+      - {value: "3 emails per hour (error message)", source: S01}
+      - {value: "3 forward requests per hour", source: S206}
+    chosen: requests (S206)
+  - field: scope of the webhook test limit
+    values:
+      - {value: "5 per minute per IP address", source: [S01, S264]}
+      - {value: "5 per minute per webhook", source: [S72, S281]}
+    chosen: S01 (both may apply)
+  - field: free volume
+    values:
+      - {value: "3,000 credits a month", source: [S29, S21]}
+      - {value: "3,000 emails a month", source: [S139, S12, S184]}
+    chosen: credits (S29)
+  - field: expiry of credits
+    values:
+      - {value: "included credits reset monthly, purchased credits never expire", source: S29}
+      - {value: "Emailit credits never expire", source: S139}
+    chosen: S29

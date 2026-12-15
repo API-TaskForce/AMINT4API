@@ -1,0 +1,1055 @@
+api: emailit
+checked: 2026-12-15
+pool: evaluation/snapshots/emailit/2026-12-15 (488 URLs - 3 S1 runs of v2.4.0 and the exploration)
+built_by: Claude, judged from the snapshot Markdown, checked against the exploration of 2026-12-14; review by
+  Daniel Ruiz Lopez
+procedure: evaluation/references/README.md (rendered page wins); decisions D12, D15 and D26
+exploration: references/emailit/exploration.yaml (commit 3026981, before the S1 runs)
+split: evaluation (pipeline frozen at v2.4.0)
+judgement: 'English pages screened for credits, sending limits, rates and paths. The API reference serves one page per
+  resource under many URLs (identical content): the pages of the resources with credit-consuming or rate-limited
+  operations are tier A, not essential (each repeats the others). Comparison pages are tier A for their facts about Emailit. Translations, blog, changelog,
+  Inbox (no credits), and pages with only provisioning, retention, page-size or account limits are out.
+
+  '
+scope: Emailit sending and receiving (API, SMTP, inbound) and the other credit-consuming actions (campaigns,
+  automations, verification), plans, credits, overage (purchased credits), daily and per-second sending limits and
+  the endpoints with fixed limits. USD, monthly prices.
+s2_losses: 'None found: both billing periods of the pricing page are page text.
+
+  '
+reviewed: 2026-12-15 by ChatGPT (independent), triaged in review_2026-12-15.md
+
+sources:
+  - {id: S23, url: 'https://emailit.com/pricing', tier: A, essential: true, in_snapshot: true, categories: [pricing, quotas, overage], facts: 'Pay as you go $2/10,000 credits, 3,000 free credits/month, credits from $20 never expire, from 5,000 emails per day; Pro $20/month billed yearly or $25 billed monthly, 100,000 credits, extra $1 per 10,000; Business $200 or $250, 2,500,000 credits, extra $1 per 10,000; Contract custom; table - daily limits, dedicated IP $30/month per IP, verification $1 / $0.50 per 1,000, data retention $50/month; FAQ - extra usage covered by purchased credits.'}
+  - {id: S29, url: 'https://emailit.com/docs/billing/credits', tier: A, essential: true, in_snapshot: true, categories: [quotas, overage, crf], facts: 'Credits per action - API or SMTP email 1 per recipient, inbound 1, campaign 2 per recipient, automation run 3, verification 5 per address; retry and forward cost again; included credits per month 3,000 / 100,000 / 2,500,000 / flexible, spent first, no rollover; reset at the paid renewal for monthly Pro or Business, at 00:00 UTC on the 1st for everyone else; purchased credits never expire, $20 to $500, $2 per 10,000 (PAYG) or $1 (Pro, Business); partner and referral bonuses.'}
+  - {id: S21, url: 'https://emailit.com/docs/billing/plans', tier: A, essential: true, in_snapshot: true, categories: [pricing, quotas], facts: 'Four plans - Pay as you go $0 with 3,000 free credits a month, Pro $25/mo or $20 billed yearly with 100,000, Business $250/mo or $200 with 2,500,000, Custom; extra credits $2 / $1 / $1 per 10,000.'}
+  - {id: S01, url: 'https://emailit.com/docs/api-reference/rate-limits', tier: A, essential: true, in_snapshot: true, categories: [rates, quotas, endpoints], facts: 'Sending limits per workspace - 2 emails per second (sliding window), 100 per day on Pay as you go until the first credit purchase then 5,000, 5,000 on Pro and Business, reset 00:00 UTC; counted by recipients; only send and forward count; endpoint limits - POST /emails/{id}/forward 3 per hour per workspace, POST /webhooks/{id}/test 5 per minute per IP, subscribe/unsubscribe links 30 per minute, GET /forms/{token} 60, POST /forms/{token}/submit 30, tracking script 600 per minute up to 50 events; nothing sent and no credits used on 429; increases on request.'}
+  - {id: S04, url: 'https://emailit.com/docs/limits', tier: A, essential: true, in_snapshot: true, categories: [rates, quotas], facts: 'Limits by plan - Pay as you go before a purchase 100 per day and 2 per second, after 5,000 and 2; Pro and Business start at 5,000 and 2, raised automatically; Custom by agreement; daily resets 00:00 UTC; campaign emails count only on free Pay as you go; automation, form and double opt-in emails count; a downgrade does not lower raised limits.'}
+  - {id: S08, url: 'https://emailit.com/docs/api-reference/endpoints', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'Endpoint list - POST /emails, /emails/{id}/retry, /emails/{id}/forward, /campaigns/{id}/send, /automations/{id}/trigger, /email-verifications, /email-verification-lists, /webhooks/{id}/test, /events (base https://api.emailit.com/v2).'}
+  - {id: S85, url: 'https://emailit.com/docs/email-verification/lists', tier: A, essential: true, in_snapshot: true, categories: [crf], facts: 'Verification lists up to 10,000 addresses; 5 credits per unique address charged on creation; a list of 10,000 addresses needs 50,000 credits.'}
+  - {id: S379, url: 'https://emailit.com/docs/quickstart/mcp', tier: A, essential: true, in_snapshot: true, categories: [crf], facts: Sends through MCP follow the same rules and credit costs as the API.}
+  - {id: S178, url: 'https://emailit.com/docs/mcp', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'MCP server URL https://api.emailit.com/mcp.'}
+  - {id: S488, url: 'https://emailit.com/docs/automations/', tier: A, essential: true, in_snapshot: true, categories: [crf], facts: A run charges 3 credits when it starts; without 3 credits the run fails; emails skipped for unsubscribed contacts use no credits.}
+  - {id: S476, url: 'https://emailit.com/docs/deliverability/sending-health', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: 'Pro and Business start at 5,000 emails per day and 2 per second; the daily limit rises automatically with healthy sending.'}
+  - {id: S06, url: 'https://emailit.com/docs/smtp/settings', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: 'SMTP and API share one set of sending limits; 2 messages per second, 100 per day to start; message size 40 MB.'}
+  - {id: S09, url: 'https://emailit.com/products/email-api', tier: A, essential: true, in_snapshot: true, categories: [rates], facts: 'Workspaces start at 2 requests per second; free Pay as you go 100 emails a day, any purchase or Pro/Business 5,000.'}
+  - {id: S11, url: 'https://emailit.com/docs/get-started/how-emailit-works', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'Each action costs a fixed number of credits, 1 for an API or SMTP email.'}
+  - {id: S12, url: 'https://emailit.com/', tier: A, essential: false, in_snapshot: true, categories: [pricing], facts: '3,000 emails a month free; $2/10,000 credits; dedicated IP from $30 a month.'}
+  - {id: S17, url: 'https://emailit.com/docs/smtp', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: SMTP - credits charged when each email is processed; API 402 when there are not enough credits.}
+  - {id: S27, url: 'https://emailit.com/docs/email-api/send-email', tier: A, essential: false, in_snapshot: true, categories: [crf, endpoints], facts: POST /emails - each recipient costs 1 credit and counts toward the rate limits; 402 Insufficient credits; 429 rate or daily limit.}
+  - {id: S28, url: 'https://emailit.com/docs/kb/how-credits-are-charged-per-recipient', tier: A, essential: true, in_snapshot: true, categories: [crf], facts: 'API sends charged per recipient on acceptance; SMTP and campaign emails when processed; campaigns 2 credits per recipient after unsubscribed, suppressed and duplicate contacts are removed; accepted emails are not refunded if they bounce, are suppressed or are canceled.'}
+  - {id: S31, url: 'https://emailit.com/docs/kb/429-rate-limit-exceeded', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: 429 on the per-second and daily sending limits; same limits over SMTP (452).}
+  - {id: S32, url: 'https://emailit.com/docs/kb/credits-did-not-reset', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: Included credits reset on the billing date for monthly subscriptions and on the 1st (UTC) for everyone else; no rollover.}
+  - {id: S33, url: 'https://emailit.com/docs/quickstart/api', tier: B, in_snapshot: true, categories: [scope], facts: 402 Insufficient credits; 429 Rate limit exceeded.}
+  - {id: S35, url: 'https://emailit.com/docs/billing/add-ons', tier: A, essential: true, in_snapshot: true, categories: [pricing], facts: Data retention add-on $50 per month per workspace; 50% off credit purchases for non-profits and students.}
+  - {id: S36, url: 'https://emailit.com/docs/kb/402-insufficient-credits', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 402 Insufficient credits.}
+  - {id: S37, url: 'https://emailit.com/docs/api-reference/email-verifications/verify', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /email-verifications - 5 credits per verification, 402 without 5 credits.'}
+  - {id: S40, url: 'https://emailit.com/docs/billing', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Every action paid in credits; included credits go first.}
+  - {id: S41, url: 'https://emailit.com/docs/billing/auto-refill', tier: A, essential: true, in_snapshot: true, categories: [pricing], facts: 'Auto-refill from $20 to $500 in whole dollars, default $20, threshold 10,000 credits; one refill per hour.'}
+  - {id: S42, url: 'https://emailit.com/docs/email-api', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: The Email API charges 1 credit per recipient.}
+  - {id: S45, url: 'https://emailit.com/products/smtp-relay', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'One email through SMTP costs one credit, same as the API.'}
+  - {id: S61, url: 'https://emailit.com/docs/api-reference/email-verifications', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Same page as S37.}
+  - {id: S69, url: 'https://emailit.com/docs/email-verification', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'Verification 5 credits per address; lists up to 10,000; $1 per 1,000 PAYG, $0.50 Pro and Business.'}
+  - {id: S70, url: 'https://emailit.com/docs/email-verification/single', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Each verification costs 5 credits.}
+  - {id: S79, url: 'https://emailit.com/products/email-verification', tier: A, essential: false, in_snapshot: true, categories: [pricing], facts: 'Verification $1 per 1,000 PAYG, $0.50 Pro and Business.'}
+  - {id: S115, url: 'https://emailit.com/docs/developers', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: Sending is limited per workspace (rate limits page).}
+  - {id: S118, url: 'https://emailit.com/docs/email-api/scheduling', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Canceling a scheduled API email does not refund its credits.}
+  - {id: S119, url: 'https://emailit.com/docs/get-started/api-or-smtp', tier: A, essential: false, in_snapshot: true, categories: [crf, rates], facts: API and SMTP - 1 credit per recipient; sending limits shared per workspace.}
+  - {id: S123, url: 'https://emailit.com/docs/quickstart/smtp', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: SMTP 452 per-second and daily limits; daily resets at midnight UTC.}
+  - {id: S124, url: 'https://emailit.com/products/inbound', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'Each received email costs one credit, on every plan.'}
+  - {id: S186, url: 'https://emailit.com/products', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Automations - three credits per run.}
+  - {id: S206, url: 'https://emailit.com/docs/email-api/retry-and-forward', tier: A, essential: true, in_snapshot: true, categories: [crf, endpoints, rates], facts: 'Retry costs 1 credit, or 2 if the original was a campaign email; forward is a new send following POST /emails; 3 forward requests per hour per workspace, dashboard and API together.'}
+  - {id: S210, url: 'https://emailit.com/docs/kb/campaign-send-blocked', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'Campaign emails cost 2 credits each, charged as sent.'}
+  - {id: S216, url: 'https://emailit.com/docs/account', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: 'Pay as you go - 3,000 free credits a month, 100 emails a day until the first purchase.'}
+  - {id: S245, url: 'https://emailit.com/docs/api-reference/errors', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Insufficient credits; composed email over 40 MB rejected.}
+  - {id: S277, url: 'https://emailit.com/docs/get-started/go-live', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: 'Free PAYG 100 emails per day; a purchase or Pro/Business 5,000.'}
+  - {id: S280, url: 'https://emailit.com/docs/quickstart/campaign', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Each campaign email costs 2 credits.}
+  - {id: S301, url: 'https://emailit.com/docs/api-reference/idempotency', tier: A, essential: true, in_snapshot: true, categories: [crf, rates], facts: An idempotent replay sends nothing and uses no credits; forwards count against the hourly forward limit even when replayed.}
+  - {id: S312, url: 'https://emailit.com/docs/email-api/idempotency', tier: B, in_snapshot: true, categories: [scope], facts: Rate limits are checked before the idempotency key.}
+  - {id: S313, url: 'https://emailit.com/docs/logs/request-logs', tier: B, in_snapshot: true, categories: [scope], facts: 402 not enough credits; 429 per-second or daily sending limit.}
+  - {id: S314, url: 'https://emailit.com/docs/smtp/troubleshooting', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: SMTP 452 per-second and daily limits; 452 insufficient credits for inbound.}
+  - {id: S383, url: 'https://emailit.com/docs/workspaces/requests', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: Request higher sending limits.}
+  - {id: S473, url: 'https://emailit.com/docs/inbound/set-up', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Each received message costs 1 credit.}
+  - {id: S487, url: 'https://emailit.com/docs/inbound', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Inbound - 1 credit per received message; 452 without credits.}
+  - {id: S44, url: 'https://emailit.com/docs/workspaces/production-access', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: 'Sandbox workspaces stay on their plan limits - 2 per second, 100 per day on free Pay as you go.'}
+  - {id: S139, url: 'https://emailit.com/answers/email-api-without-subscription', tier: A, essential: false, in_snapshot: true, categories: [pricing], facts: 'Free plan 3,000 emails a month; purchased credits do not expire.'}
+  - {id: S03, url: 'https://emailit.com/docs/api-reference', tier: A, essential: false, in_snapshot: true, categories: [crf, endpoints], facts: 'API reference index - request body up to 50 MB; MCP at https://api.emailit.com/mcp.'}
+  - {id: S68, url: 'https://emailit.com/docs/email-api/attachments', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: JSON request body 50 MB; attachments by URL 25 MB.}
+  - {id: S116, url: 'https://emailit.com/docs/developers/oauth-apps', tier: A, essential: false, in_snapshot: true, categories: [rates, endpoints], facts: POST /oauth/register - each IP address can register up to 20 clients per hour.}
+  - {id: S72, url: 'https://emailit.com/docs/webhooks', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: Each webhook can send at most 5 test events per minute.}
+  - {id: S281, url: 'https://emailit.com/docs/webhooks/set-up', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: Each webhook allows 5 tests per minute; webhook endpoints 3 / 10 / 100.}
+  - {id: S388, url: 'https://emailit.com/docs/deliverability/dedicated-ips', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: 'New dedicated IPs - daily volume capped at 500 emails, then about 1.5 times the previous day.'}
+  - {id: S406, url: 'https://emailit.com/docs/deliverability/warm-up', tier: A, essential: false, in_snapshot: true, categories: [rates], facts: Dedicated IP warm-up cap from 500 emails a day; sending limits and their reset.}
+  - {id: S478, url: 'https://emailit.com/docs/glossary', tier: A, essential: false, in_snapshot: true, categories: [crf, quotas], facts: 'Glossary - a run costs 3 credits plus 1 per email it sends; Business 2,500,000 credits a month; campaign 2 credits.'}
+  - {id: S138, url: 'https://emailit.com/answers/cheapest-transactional-email-service', tier: A, essential: false, in_snapshot: true, categories: [pricing, quotas], facts: 'Business 2.5 million credits for $250 a month ($200 billed yearly); Pay as you go free with 3,000 emails a month plus extra credits at $2 per 10,000.'}
+  - {id: S401, url: 'https://emailit.com/vs/resend', tier: A, essential: false, in_snapshot: true, categories: [rates, pricing], facts: 'Comparison page - Emailit 100/day free, from 5,000/day after a purchase or on Pro and Business.'}
+  - {id: S415, url: 'https://emailit.com/vs/sparkpost', tier: A, essential: false, in_snapshot: true, categories: [rates, pricing], facts: Comparison page - facts about Emailit plans and limits.}
+  - {id: S452, url: 'https://emailit.com/vs/elastic-email', tier: A, essential: false, in_snapshot: true, categories: [rates, pricing], facts: Comparison page - facts about Emailit plans and limits.}
+  - {id: S125, url: 'https://emailit.com/products/webhooks', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: '3,000 emails a month free.'}
+  - {id: S184, url: 'https://emailit.com/infrastructure', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: 'Start free with 3,000 emails a month.'}
+  - {id: S285, url: 'https://emailit.com/products/mcp', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: '3,000 emails a month free.'}
+  - {id: S469, url: 'https://emailit.com/products/security', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: '3,000 emails a month free.'}
+  - {id: S02, url: 'https://emailit.com/docs/api-reference/emails', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /emails, /emails/{id}/retry, /emails/{id}/forward - credits per recipient (Emails resource page; same content on every page of the group)'}
+  - {id: S05, url: 'https://emailit.com/docs/api-reference/emails/send', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /emails, /emails/{id}/retry, /emails/{id}/forward - credits per recipient (Emails resource page; same content on every page of the group)'}
+  - {id: S63, url: 'https://emailit.com/docs/api-reference/emails/attachments', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /emails, /emails/{id}/retry, /emails/{id}/forward - credits per recipient (Emails resource page; same content on every page of the group)'}
+  - {id: S64, url: 'https://emailit.com/docs/api-reference/emails/list', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /emails, /emails/{id}/retry, /emails/{id}/forward - credits per recipient (Emails resource page; same content on every page of the group)'}
+  - {id: S102, url: 'https://emailit.com/docs/api-reference/emails/get', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /emails, /emails/{id}/retry, /emails/{id}/forward - credits per recipient (Emails resource page; same content on every page of the group)'}
+  - {id: S103, url: 'https://emailit.com/docs/api-reference/emails/raw', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /emails, /emails/{id}/retry, /emails/{id}/forward - credits per recipient (Emails resource page; same content on every page of the group)'}
+  - {id: S129, url: 'https://emailit.com/docs/api-reference/emails/deliveries', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /emails, /emails/{id}/retry, /emails/{id}/forward - credits per recipient (Emails resource page; same content on every page of the group)'}
+  - {id: S154, url: 'https://emailit.com/docs/api-reference/emails/body', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /emails, /emails/{id}/retry, /emails/{id}/forward - credits per recipient (Emails resource page; same content on every page of the group)'}
+  - {id: S155, url: 'https://emailit.com/docs/api-reference/emails/update', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /emails, /emails/{id}/retry, /emails/{id}/forward - credits per recipient (Emails resource page; same content on every page of the group)'}
+  - {id: S198, url: 'https://emailit.com/docs/api-reference/emails/cancel', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /emails, /emails/{id}/retry, /emails/{id}/forward - credits per recipient (Emails resource page; same content on every page of the group)'}
+  - {id: S199, url: 'https://emailit.com/docs/api-reference/emails/forward', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /emails, /emails/{id}/retry, /emails/{id}/forward - credits per recipient (Emails resource page; same content on every page of the group)'}
+  - {id: S200, url: 'https://emailit.com/docs/api-reference/emails/meta', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /emails, /emails/{id}/retry, /emails/{id}/forward - credits per recipient (Emails resource page; same content on every page of the group)'}
+  - {id: S201, url: 'https://emailit.com/docs/api-reference/emails/retry', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /emails, /emails/{id}/retry, /emails/{id}/forward - credits per recipient (Emails resource page; same content on every page of the group)'}
+  - {id: S244, url: 'https://emailit.com/docs/api-reference/emails/status', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /emails, /emails/{id}/retry, /emails/{id}/forward - credits per recipient (Emails resource page; same content on every page of the group)'}
+  - {id: S54, url: 'https://emailit.com/docs/api-reference/campaigns/send', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /campaigns/{id}/send - 2 credits per recipient (Campaigns resource page)'}
+  - {id: S91, url: 'https://emailit.com/docs/api-reference/campaigns', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /campaigns/{id}/send - 2 credits per recipient (Campaigns resource page)'}
+  - {id: S92, url: 'https://emailit.com/docs/api-reference/campaigns/create', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /campaigns/{id}/send - 2 credits per recipient (Campaigns resource page)'}
+  - {id: S192, url: 'https://emailit.com/docs/api-reference/campaigns/list', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /campaigns/{id}/send - 2 credits per recipient (Campaigns resource page)'}
+  - {id: S228, url: 'https://emailit.com/docs/api-reference/campaigns/cancel', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /campaigns/{id}/send - 2 credits per recipient (Campaigns resource page)'}
+  - {id: S229, url: 'https://emailit.com/docs/api-reference/campaigns/get', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /campaigns/{id}/send - 2 credits per recipient (Campaigns resource page)'}
+  - {id: S230, url: 'https://emailit.com/docs/api-reference/campaigns/stats', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /campaigns/{id}/send - 2 credits per recipient (Campaigns resource page)'}
+  - {id: S231, url: 'https://emailit.com/docs/api-reference/campaigns/update', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /campaigns/{id}/send - 2 credits per recipient (Campaigns resource page)'}
+  - {id: S290, url: 'https://emailit.com/docs/api-reference/campaigns/delete', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /campaigns/{id}/send - 2 credits per recipient (Campaigns resource page)'}
+  - {id: S90, url: 'https://emailit.com/docs/api-reference/automations/trigger', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S149, url: 'https://emailit.com/docs/api-reference/automations', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S150, url: 'https://emailit.com/docs/api-reference/automations/create', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S222, url: 'https://emailit.com/docs/api-reference/automations/get', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S223, url: 'https://emailit.com/docs/api-reference/automations/list', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S224, url: 'https://emailit.com/docs/api-reference/automations/run', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S225, url: 'https://emailit.com/docs/api-reference/automations/runs', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S226, url: 'https://emailit.com/docs/api-reference/automations/start', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S227, url: 'https://emailit.com/docs/api-reference/automations/update', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S318, url: 'https://emailit.com/docs/api-reference/automations/cancel-run', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S319, url: 'https://emailit.com/docs/api-reference/automations/contact-runs', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S320, url: 'https://emailit.com/docs/api-reference/automations/contact-unsubscribes', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S321, url: 'https://emailit.com/docs/api-reference/automations/delete', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S322, url: 'https://emailit.com/docs/api-reference/automations/exit', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S323, url: 'https://emailit.com/docs/api-reference/automations/pause', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S324, url: 'https://emailit.com/docs/api-reference/automations/resubscribe', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S325, url: 'https://emailit.com/docs/api-reference/automations/stats', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S326, url: 'https://emailit.com/docs/api-reference/automations/step-stats', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S327, url: 'https://emailit.com/docs/api-reference/automations/stop', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S328, url: 'https://emailit.com/docs/api-reference/automations/unsubscribe', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S329, url: 'https://emailit.com/docs/api-reference/automations/unsubscribes', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: 'POST /automations/{id}/trigger - a run charges 3 credits (Automations resource page)'}
+  - {id: S62, url: 'https://emailit.com/docs/api-reference/email-verifications/lists/create', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: POST /email-verification-lists - 5 credits per unique address (lists resource page)}
+  - {id: S101, url: 'https://emailit.com/docs/api-reference/email-verifications/lists', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: POST /email-verification-lists - 5 credits per unique address (lists resource page)}
+  - {id: S240, url: 'https://emailit.com/docs/api-reference/email-verifications/lists/export', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: POST /email-verification-lists - 5 credits per unique address (lists resource page)}
+  - {id: S241, url: 'https://emailit.com/docs/api-reference/email-verifications/lists/get', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: POST /email-verification-lists - 5 credits per unique address (lists resource page)}
+  - {id: S242, url: 'https://emailit.com/docs/api-reference/email-verifications/lists/list', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: POST /email-verification-lists - 5 credits per unique address (lists resource page)}
+  - {id: S243, url: 'https://emailit.com/docs/api-reference/email-verifications/lists/results', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: POST /email-verification-lists - 5 credits per unique address (lists resource page)}
+  - {id: S250, url: 'https://emailit.com/docs/api-reference/mjml', tier: A, essential: false, in_snapshot: true, categories: [endpoints, rates], facts: POST /mjml/render limited to 120 requests per minute (MJML resource page)}
+  - {id: S251, url: 'https://emailit.com/docs/api-reference/mjml/render', tier: A, essential: false, in_snapshot: true, categories: [endpoints, rates], facts: POST /mjml/render limited to 120 requests per minute (MJML resource page)}
+  - {id: S252, url: 'https://emailit.com/docs/api-reference/mjml/validate', tier: A, essential: false, in_snapshot: true, categories: [endpoints, rates], facts: POST /mjml/render limited to 120 requests per minute (MJML resource page)}
+  - {id: S384, url: 'https://emailit.com/docs/api-reference/mjml/reference', tier: A, essential: false, in_snapshot: true, categories: [endpoints, rates], facts: POST /mjml/render limited to 120 requests per minute (MJML resource page)}
+  - {id: S264, url: 'https://emailit.com/docs/api-reference/webhooks', tier: A, essential: false, in_snapshot: true, categories: [endpoints, rates], facts: 'POST /webhooks/{id}/test - 5 test events per minute from the same IP address (Webhooks resource page)'}
+  - {id: S265, url: 'https://emailit.com/docs/api-reference/webhooks/create', tier: A, essential: false, in_snapshot: true, categories: [endpoints, rates], facts: 'POST /webhooks/{id}/test - 5 test events per minute from the same IP address (Webhooks resource page)'}
+  - {id: S266, url: 'https://emailit.com/docs/api-reference/webhooks/reset-secret', tier: A, essential: false, in_snapshot: true, categories: [endpoints, rates], facts: 'POST /webhooks/{id}/test - 5 test events per minute from the same IP address (Webhooks resource page)'}
+  - {id: S267, url: 'https://emailit.com/docs/api-reference/webhooks/retry-failed', tier: A, essential: false, in_snapshot: true, categories: [endpoints, rates], facts: 'POST /webhooks/{id}/test - 5 test events per minute from the same IP address (Webhooks resource page)'}
+  - {id: S268, url: 'https://emailit.com/docs/api-reference/webhooks/retry-request', tier: A, essential: false, in_snapshot: true, categories: [endpoints, rates], facts: 'POST /webhooks/{id}/test - 5 test events per minute from the same IP address (Webhooks resource page)'}
+  - {id: S367, url: 'https://emailit.com/docs/api-reference/webhooks/delete', tier: A, essential: false, in_snapshot: true, categories: [endpoints, rates], facts: 'POST /webhooks/{id}/test - 5 test events per minute from the same IP address (Webhooks resource page)'}
+  - {id: S368, url: 'https://emailit.com/docs/api-reference/webhooks/get', tier: A, essential: false, in_snapshot: true, categories: [endpoints, rates], facts: 'POST /webhooks/{id}/test - 5 test events per minute from the same IP address (Webhooks resource page)'}
+  - {id: S369, url: 'https://emailit.com/docs/api-reference/webhooks/list', tier: A, essential: false, in_snapshot: true, categories: [endpoints, rates], facts: 'POST /webhooks/{id}/test - 5 test events per minute from the same IP address (Webhooks resource page)'}
+  - {id: S370, url: 'https://emailit.com/docs/api-reference/webhooks/test', tier: A, essential: false, in_snapshot: true, categories: [endpoints, rates], facts: 'POST /webhooks/{id}/test - 5 test events per minute from the same IP address (Webhooks resource page)'}
+  - {id: S371, url: 'https://emailit.com/docs/api-reference/webhooks/update', tier: A, essential: false, in_snapshot: true, categories: [endpoints, rates], facts: 'POST /webhooks/{id}/test - 5 test events per minute from the same IP address (Webhooks resource page)'}
+  - {id: S174, url: 'https://emailit.com/docs/billing/appsumo', tier: A, essential: true, in_snapshot: true, categories: [quotas], facts: 'AppSumo licence tiers add monthly included credits to one workspace, stacking with the plan - 20,000 / 50,000 / 100,000 / 250,000 / 1,000,000 / 2,000,000 (tier 6 +2,000,000 one-time).'}
+  - {id: S381, url: 'https://emailit.com/docs/webhooks/webhook-requests', tier: B, in_snapshot: true, categories: [scope], facts: Webhooks - one request at a time per webhook; batches of 1 to 100 events.}
+  - {id: S276, url: 'https://emailit.com/docs/events/send-events', tier: B, in_snapshot: true, categories: [scope], facts: 'Sending events on Pro, Business and Custom; 100 or 1,000 event types; batch up to 100 events.'}
+  - {id: S279, url: 'https://emailit.com/docs/kb/refund-policy', tier: B, in_snapshot: true, categories: [scope], facts: 'Purchased credits never expire, also when switching plans.'}
+  - {id: S53, url: 'https://emailit.com/docs/api-reference/audiences/subscribers/bulk', tier: B, in_snapshot: true, categories: [scope], facts: 'Subscribers - a double opt-in email that can not be sent returns 422 (insufficient_credits, daily_limit_exceeded).'}
+  - {id: S120, url: 'https://emailit.com/docs/kb/403-unverified-workspace-recipient', tier: B, in_snapshot: true, categories: [scope], facts: A request to an address outside an unverified workspace's members is rejected and no credits are charged.}
+  - {id: S121, url: 'https://emailit.com/docs/kb/test-sending-before-production-access', tier: B, in_snapshot: true, categories: [scope], facts: Test emails use credits like any other email.}
+  - {id: S207, url: 'https://emailit.com/docs/inbox', tier: B, in_snapshot: true, categories: [scope], facts: Inbox uses no credits.}
+
+excluded_after_reading:
+- id: S07
+  reason: blog or changelog (dated)
+- id: S10
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S13
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S14
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S15
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S16
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S18
+  reason: blog or changelog (dated)
+- id: S19
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S20
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S22
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S24
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S25
+  reason: blog or changelog (dated)
+- id: S26
+  reason: blog or changelog (dated)
+- id: S30
+  reason: blog or changelog (dated)
+- id: S34
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S38
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S39
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S43
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S46
+  reason: blog or changelog (dated)
+- id: S47
+  reason: translation (other locale)
+- id: S48
+  reason: translation (other locale)
+- id: S49
+  reason: translation (other locale)
+- id: S50
+  reason: translation (other locale)
+- id: S51
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S52
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S55
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S56
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S57
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S58
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S59
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S60
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S65
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S66
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S67
+  reason: blog or changelog (dated)
+- id: S71
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S73
+  reason: translation (other locale)
+- id: S74
+  reason: translation (other locale)
+- id: S75
+  reason: translation (other locale)
+- id: S76
+  reason: translation (other locale)
+- id: S77
+  reason: translation (other locale)
+- id: S78
+  reason: translation (other locale)
+- id: S80
+  reason: translation (other locale)
+- id: S81
+  reason: translation (other locale)
+- id: S82
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S83
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S84
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S86
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S87
+  reason: blog or changelog (dated)
+- id: S88
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S89
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S93
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S94
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S95
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S96
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S97
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S98
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S99
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S100
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S104
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S105
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S106
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S107
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S108
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S109
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S110
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S111
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S112
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S113
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S114
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S117
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S122
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S126
+  reason: translation (other locale)
+- id: S127
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S128
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S130
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S131
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S132
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S133
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S134
+  reason: blog or changelog (dated)
+- id: S135
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S136
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S137
+  reason: translation (other locale)
+- id: S140
+  reason: blog or changelog (dated)
+- id: S141
+  reason: translation (other locale)
+- id: S142
+  reason: translation (other locale)
+- id: S143
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S144
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S145
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S146
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S147
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S148
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S151
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S152
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S153
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S156
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S157
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S158
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S159
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S160
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S161
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S162
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S163
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S164
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S165
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S166
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S167
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S168
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S169
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S170
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S171
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S172
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S173
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S175
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S176
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S177
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S179
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S180
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S181
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S182
+  reason: translation (other locale)
+- id: S183
+  reason: translation (other locale)
+- id: S185
+  reason: translation (other locale)
+- id: S187
+  reason: translation (other locale)
+- id: S188
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S189
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S190
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S191
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S193
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S194
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S195
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S196
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S197
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S202
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S203
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S204
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S205
+  reason: blog or changelog (dated)
+- id: S208
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S209
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S211
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S212
+  reason: blog or changelog (dated)
+- id: S213
+  reason: blog or changelog (dated)
+- id: S214
+  reason: translation (other locale)
+- id: S215
+  reason: translation (other locale)
+- id: S217
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S218
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S219
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S220
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S221
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S232
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S233
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S234
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S235
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S236
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S237
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S238
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S239
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S246
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S247
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S248
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S249
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S253
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S254
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S255
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S256
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S257
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S258
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S259
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S260
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S261
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S262
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S263
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S269
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S270
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S271
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S272
+  reason: blog or changelog (dated)
+- id: S273
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S274
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S275
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S278
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S282
+  reason: translation (other locale)
+- id: S283
+  reason: translation (other locale)
+- id: S284
+  reason: translation (other locale)
+- id: S286
+  reason: translation (other locale)
+- id: S287
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S288
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S289
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S291
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S292
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S293
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S294
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S295
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S296
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S297
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S298
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S299
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S300
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S302
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S303
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S304
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S305
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S306
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S307
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S308
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S309
+  reason: blog or changelog (dated)
+- id: S310
+  reason: blog or changelog (dated)
+- id: S311
+  reason: blog or changelog (dated)
+- id: S315
+  reason: translation (other locale)
+- id: S316
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S317
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S330
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S331
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S332
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S333
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S334
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S335
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S336
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S337
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S338
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S339
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S340
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S341
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S342
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S343
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S344
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S345
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S346
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S347
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S348
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S349
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S350
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S351
+  reason: Inbox (uses no credits; mailbox policies)
+- id: S352
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S353
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S354
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S355
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S356
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S357
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S358
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S359
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S360
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S361
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S362
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S363
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S364
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S365
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S366
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S372
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S373
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S374
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S375
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S376
+  reason: blog or changelog (dated)
+- id: S377
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S378
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S380
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S382
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S385
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S386
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S387
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S389
+  reason: translation (other locale)
+- id: S390
+  reason: translation (other locale)
+- id: S391
+  reason: translation (other locale)
+- id: S392
+  reason: translation (other locale)
+- id: S393
+  reason: translation (other locale)
+- id: S394
+  reason: translation (other locale)
+- id: S395
+  reason: translation (other locale)
+- id: S396
+  reason: translation (other locale)
+- id: S397
+  reason: translation (other locale)
+- id: S398
+  reason: translation (other locale)
+- id: S399
+  reason: translation (other locale)
+- id: S400
+  reason: translation (other locale)
+- id: S402
+  reason: translation (other locale)
+- id: S403
+  reason: translation (other locale)
+- id: S404
+  reason: translation (other locale)
+- id: S405
+  reason: translation (other locale)
+- id: S407
+  reason: translation (other locale)
+- id: S408
+  reason: translation (other locale)
+- id: S409
+  reason: translation (other locale)
+- id: S410
+  reason: translation (other locale)
+- id: S411
+  reason: translation (other locale)
+- id: S412
+  reason: translation (other locale)
+- id: S413
+  reason: translation (other locale)
+- id: S414
+  reason: translation (other locale)
+- id: S416
+  reason: translation (other locale)
+- id: S417
+  reason: translation (other locale)
+- id: S418
+  reason: translation (other locale)
+- id: S419
+  reason: translation (other locale)
+- id: S420
+  reason: translation (other locale)
+- id: S421
+  reason: translation (other locale)
+- id: S422
+  reason: translation (other locale)
+- id: S423
+  reason: translation (other locale)
+- id: S424
+  reason: translation (other locale)
+- id: S425
+  reason: translation (other locale)
+- id: S426
+  reason: translation (other locale)
+- id: S427
+  reason: translation (other locale)
+- id: S428
+  reason: translation (other locale)
+- id: S429
+  reason: translation (other locale)
+- id: S430
+  reason: translation (other locale)
+- id: S431
+  reason: translation (other locale)
+- id: S432
+  reason: translation (other locale)
+- id: S433
+  reason: translation (other locale)
+- id: S434
+  reason: translation (other locale)
+- id: S435
+  reason: translation (other locale)
+- id: S436
+  reason: translation (other locale)
+- id: S437
+  reason: translation (other locale)
+- id: S438
+  reason: translation (other locale)
+- id: S439
+  reason: translation (other locale)
+- id: S440
+  reason: translation (other locale)
+- id: S441
+  reason: translation (other locale)
+- id: S442
+  reason: translation (other locale)
+- id: S443
+  reason: translation (other locale)
+- id: S444
+  reason: translation (other locale)
+- id: S445
+  reason: translation (other locale)
+- id: S446
+  reason: translation (other locale)
+- id: S447
+  reason: translation (other locale)
+- id: S448
+  reason: translation (other locale)
+- id: S449
+  reason: translation (other locale)
+- id: S450
+  reason: translation (other locale)
+- id: S451
+  reason: translation (other locale)
+- id: S453
+  reason: translation (other locale)
+- id: S454
+  reason: translation (other locale)
+- id: S455
+  reason: translation (other locale)
+- id: S456
+  reason: translation (other locale)
+- id: S457
+  reason: translation (other locale)
+- id: S458
+  reason: translation (other locale)
+- id: S459
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S460
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S461
+  reason: blog or changelog (dated)
+- id: S462
+  reason: translation (other locale)
+- id: S463
+  reason: translation (other locale)
+- id: S464
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S465
+  reason: translation (other locale)
+- id: S466
+  reason: translation (other locale)
+- id: S467
+  reason: translation (other locale)
+- id: S468
+  reason: translation (other locale)
+- id: S470
+  reason: translation (other locale)
+- id: S471
+  reason: blog or changelog (dated)
+- id: S472
+  reason: blog or changelog (dated)
+- id: S474
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S475
+  reason: blog or changelog (dated)
+- id: S477
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S479
+  reason: no capacity fact of the sold metric (docs, resource pages without credits, provisioning, retention, page-size
+    or account limits)
+- id: S480
+  reason: blog or changelog (dated)
+- id: S481
+  reason: blog or changelog (dated)
+- id: S482
+  reason: blog or changelog (dated)
+- id: S483
+  reason: translation (other locale)
+- id: S484
+  reason: translation (other locale)
+- id: S485
+  reason: translation (other locale)
+- id: S486
+  reason: translation (other locale)
+conflicts:
+- Contract daily limit - From 5,000 (S23) or by agreement (S04).
+- Per-second limit - 2 requests (S09) or 2 emails counted by recipients (S01).
+- Forward limit - 3 emails (S01 error message) or 3 forward requests (S206) per hour.
+- Webhook test - 5 per minute per IP (S01, S264) or per webhook (S72, S281).
+- Free volume - 3,000 credits (S29) or 3,000 emails (S139 and landing pages).
+- Credit expiry - purchased credits never expire (S29) or all credits never expire (S139).
+- Pay as you go daily limit - the pricing card says From 5,000 emails per day; S01 and S04 say 100 until the first
+  credit purchase (consistent once read together).
+notes:
+- 'Recall of each S1 discovery run (RQ1a; no S3-S6 run exists yet) - run 1 (20261214T222543Z): essential 14/15 (missing
+  S488), tier A 120/131; run 2 (20261214T222830Z): essential 14/15 (missing S488), tier A 126/131; run 3 (20261214T223136Z):
+  essential 13/15 (missing S379, S488), tier A 118/131.'
