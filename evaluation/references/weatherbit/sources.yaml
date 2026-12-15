@@ -1,0 +1,148 @@
+api: weatherbit
+checked: 2026-12-15
+pool: evaluation/snapshots/weatherbit/2026-12-15 (69 URLs - 3 S1 runs of v2.4.0 and the exploration, none only from
+  the exploration; 69 downloaded and rendered, none failed)
+built_by: Claude, judged from the snapshot Markdown, checked against the pages rendered in the built-in browser on
+  2026-12-14 (exploration); review by Daniel Ruiz López
+procedure: evaluation/references/README.md (rendered page wins); decisions D12, D15 and D26
+exploration: references/weatherbit/exploration.yaml (commit 312c0d9, before the S1 runs)
+split: evaluation (pipeline frozen at v2.4.0)
+judgement: 'Every page was screened for prices, requests, quotas, plan access, "Estimated quota" figures and endpoint
+  paths; help-centre index pages, forms, blog posts, the terms and pages without capacity figures were dropped.
+  Pages with identical content under two URLs (weather-history-* and historical-weather-*, cdn host) - the URL
+  listed in the sitemap is the essential one.
+
+  '
+scope: Weatherbit API v2.0 (api.weatherbit.io and the map tiles on maps.weatherbit.io) with plans, daily request
+  quotas (general and historical), requests per second, APIs by plan and the request counting of each API. One
+  locale and currency - English pages, EUR as rendered here; D26 - monthly prices on the plans.
+rules_added_in_this_judgement: 'The "Estimated quota: N requests standard|historical" shown on each docs page is a
+  fact about what a request consumes (CRF). Two quotas per plan (requests per day and historical requests per day),
+  both in requests.
+
+  '
+s2_losses: 'S01 (pricing): the snapshot holds the default Yearly state (EUR 45 / 195 / 450); the monthly prices
+  (EUR 49 / 209 / 475), which D26 puts on the plans, appear only after the switch. The check and cross icons of the
+  comparison table (which APIs each plan includes) are in the rendered HTML kept by S2 (fa-check / fa-times) but
+  are lost in the Markdown, so the snapshot text does not say which plan has alerts, maps, lightning, air quality,
+  ag-weather or degree days.
+
+  '
+reviewed: '2026-12-15: independent check by ChatGPT (31 findings), triaged in references/weatherbit/review_2026-12-15.md;
+  original answer in review_2026-12-15_chatgpt_original.md; changes applied before any S3-S6 run'
+
+sources:
+  - {id: S01, url: 'https://weatherbit.io/pricing', tier: A, essential: true, in_snapshot: partial, categories: [pricing, quotas, rates, endpoints], facts: 'Rendered default Yearly (EUR) - Free EUR 0/mo, Standard EUR 45/mo, Plus EUR 195/mo, Business EUR 450/mo, Enterprise starting at EUR 950/mo; Monthly switch - Standard EUR 49, Plus EUR 209, Business EUR 475, Enterprise 950. Table - requests per day Free 50, Standard 25,000, Plus 250,000, Business 2 M, Enterprise > 2 M; requests per day (Historical Weather API) Plus 10,000, Business 100,000, Enterprise > 100,000; requests per second / historical Free 1/0, Standard 25/0, Plus 50/25, Business 150/50, Enterprise custom; APIs by plan (current + alerts and 7-day daily forecast on Free; hourly, minutely, current lightning, maps from Standard; historical, historical lightning, climate normals from Plus; air quality, ag-weather, degree days from Business); support levels Priority EUR 100/mo, Premium EUR 500/mo billed separately; FAQ - Business trial up to 1,500 requests per day (21 days, no card); limited always-free plan; monthly or annual renewal.'}
+  - {id: S02, url: 'https://help.weatherbit.io/faq/what-happens-when-i-exceed-a-rate-limit', tier: A, essential: true, in_snapshot: true, categories: [rates, quotas], facts: Daily limit exceeded - HTTP 429 until the limit resets at 00 UTC; per-second limit exceeded - HTTP 429 for the requests in excess.}
+  - {id: S06, url: 'https://weatherbit.io/api/subscription-usage', tier: A, essential: true, in_snapshot: true, categories: [endpoints, quotas], facts: 'GET /v2.0/subscription/usage - quota usage counters (calls_count, historical_calls_count), remaining quota, reset timestamps; daily request limits reset at 00:00 UTC; estimated quota 1 request (standard).'}
+  - {id: S07, url: 'https://weatherbit.io/api/weather-current', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'GET /v2.0/current; include (minutely, lightning, alerts) consumes additional request quota based on the selected include values; the example with include=minutely shows estimated quota 2 requests (standard).'}
+  - {id: S09, url: 'https://weatherbit.io/api/alerts', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: GET /v2.0/alerts; estimated quota 1 request (standard).}
+  - {id: S11, url: 'https://weatherbit.io/api/weather-forecast-16-day', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: GET /v2.0/forecast/daily; estimated quota 1 request (standard).}
+  - {id: S12, url: 'https://weatherbit.io/api/weather-forecast-hourly', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: GET /v2.0/forecast/hourly; estimated quota 1 request (standard).}
+  - {id: S68, url: 'https://weatherbit.io/api/weather-forecast-minutely', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: GET /v2.0/forecast/minutely; estimated quota 1 request (standard).}
+  - {id: S34, url: 'https://weatherbit.io/api/lightning-current', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'GET /v2.0/current/lightning consumes 10 requests of the account quotas per API request (estimated quota 10 requests, standard); data up to 45 minutes back.'}
+  - {id: S65, url: 'https://weatherbit.io/api/lightning-history', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'GET /v2.0/history/lightning consumes 10 historical requests per API request, even with no lightning (estimated quota 10 requests, historical); data back to 2024-08-15.'}
+  - {id: S10, url: 'https://weatherbit.io/api/historical-weather-daily', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'GET /v2.0/history/daily; Plus / Business / Enterprise 15 days per request, other plans no access; up to 1 year per request, requests over 15 days count as multiple requests against the plan daily quota (364 days = 25, 30 days = 2); estimated quota 1 request (historical).'}
+  - {id: S03, url: 'https://weatherbit.io/api/historical-weather-hourly', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'GET /v2.0/history/hourly; Plus / Business / Enterprise 10 days per request, other plans no access; up to 1 month, over 10 days counts as multiple requests (30 days = 3, 14 days = 2); historical.'}
+  - {id: S14, url: 'https://weatherbit.io/api/historical-weather-subhourly', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'GET /v2.0/history/subhourly; Plus / Business / Enterprise 5 days per request, other plans no access; up to 1 month, over 5 days counts as multiple requests (30 days = 6, 14 days = 3); historical.'}
+  - {id: S27, url: 'https://weatherbit.io/api/climate-normals', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: GET /v2.0/normals; other plans no access; calls count as multiple historical requests - one per 5-day period between start and end (366 days = 74 requests); example estimated quota 7 requests (historical).}
+  - {id: S05, url: 'https://weatherbit.io/api/ag-weather-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'GET /v2.0/history/agweather; Business / Enterprise 7 days per request, other plans no access; up to 1 month, over 7 days counts as multiple requests (30 days = 5, 14 days = 2); historical.'}
+  - {id: S08, url: 'https://weatherbit.io/api/weather-energy', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'GET /v2.0/history/energy; trial 1 day per request, Business / Enterprise 5 days, other plans no access; up to 1 year, over 5 days counts as multiple requests (364 days = 73, 30 days = 6); historical.'}
+  - {id: S15, url: 'https://weatherbit.io/api/weather-energy-forecast', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: GET /v2.0/forecast/energy; estimated quota 1 request (standard).}
+  - {id: S21, url: 'https://weatherbit.io/api/ag-weather-api-forecast', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: GET /v2.0/forecast/agweather; estimated quota 1 request (standard).}
+  - {id: S67, url: 'https://weatherbit.io/api/airquality-current', tier: A, essential: true, in_snapshot: true, categories: [endpoints], facts: GET /v2.0/current/airquality; estimated quota 1 request (standard).}
+  - {id: S43, url: 'https://weatherbit.io/api/maps', tier: A, essential: true, in_snapshot: true, categories: [endpoints, crf], facts: 'Map tiles https://maps.weatherbit.io/v2.0/{source}/{field}/{time}/{z}/{x}/{y}.png; tile integrations can consume hundreds of requests per use.'}
+  - {id: S17, url: 'https://weatherbit.io/api/weather-history-daily', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Same content as S10.}
+  - {id: S66, url: 'https://weatherbit.io/api/weather-history-hourly', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Same content as S03.}
+  - {id: S35, url: 'https://weatherbit.io/api/weather-history-subhourly', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Same content as S14.}
+  - {id: S37, url: 'https://cdn.weatherbit.io/api/ag-weather-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, crf], facts: Same content as S05 (cdn host).}
+  - {id: S19, url: 'https://help.weatherbit.io/faq/how-can-i-monitor-my-usage', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: 'X-RateLimit-Limit, -Remaining and -Reset headers; quota counted since 00:00 UTC; daily limits reset at 00:00 UTC.'}
+  - {id: S20, url: 'https://help.weatherbit.io/why-cant-i-retrieve-more-than-a-month-of-data-in-a-single-api-call', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: 'Historical requests must be broken into smaller requests, one month per call (Business example, 12 requests for a year of hourly data).'}
+  - {id: S36, url: 'https://weatherbit.io/', tier: A, essential: true, in_snapshot: true, categories: [pricing, quotas], facts: Premium Weather API starting at $45/mo; scale up to 10 Million requests/day in the account dashboard.}
+  - {id: S18, url: 'https://help.weatherbit.io/faq/can-i-be-billed-annually', tier: A, essential: false, in_snapshot: true, categories: [pricing], facts: Annual plans can be enrolled in the dashboard; bank transfer or purchase order through support.}
+  - {id: S28, url: 'https://help.weatherbit.io/can-i-be-billed-in-a-different-currency', tier: B, in_snapshot: true, categories: [scope], facts: 'Billing in USD, EUR or GBP, selected after the first login.'}
+  - {id: S32, url: 'https://help.weatherbit.io/what-does-3-years-historical-access-mean', tier: B, in_snapshot: true, categories: [plans], facts: Up to 30 years of historical data depending on the plan; the Pro plan 3 years back.}
+  - {id: S23, url: 'https://help.weatherbit.io/does-every-plan-allow-historical-data-access', tier: B, in_snapshot: true, categories: [scope], facts: Free allows trial access to historical data; Standard has no historical access.}
+  - {id: S04, url: 'https://help.weatherbit.io/topic/subscriptions-and-access', tier: A, essential: false, in_snapshot: true, categories: [quotas, rates], facts: 'Help topic index with answer excerpts - daily limit exceeded returns HTTP 429 until the reset at 00 UTC; daily rate limits reset at 00:00 UTC.'}
+  - {id: S31, url: 'https://help.weatherbit.io/topic/billing', tier: A, essential: false, in_snapshot: true, categories: [pricing], facts: Billing topic index with excerpts - annual plans can be enrolled in the dashboard; billing currencies; purchase orders.}
+  - {id: S64, url: 'https://help.weatherbit.io/faq/what-payment-methods-do-you-accept', tier: A, essential: false, in_snapshot: true, categories: [pricing], facts: Credit/debit card for monthly subscriptions; card or bank transfer for annual subscriptions.}
+  - {id: S62, url: 'https://help.weatherbit.io/faq/what-is-included-with-email-support', tier: A, essential: true, in_snapshot: true, categories: [pricing], facts: 'Priority Support $100/mo and Premium Support $500/mo, billed separately (USD prices of the support add-ons).'}
+  - {id: S49, url: 'https://help.weatherbit.io/topic/historical-weather', tier: A, essential: false, in_snapshot: true, categories: [crf], facts: Historical topic index with the excerpt of S20 - large historical requests must be broken into several smaller requests (1 month per call).}
+  - {id: S22, url: 'https://weatherbit.io/api/weather-bulk', tier: B, in_snapshot: true, categories: [scope], facts: 'Docs index with FAQ excerpts - Business trial up to 1,500 requests per day; limited always-free plan; monthly and annual subscriptions.'}
+  - {id: S33, url: 'https://weatherbit.io/api', tier: B, in_snapshot: true, categories: [scope], facts: Same as S22.}
+  - {id: S60, url: 'https://weatherbit.io/api/bulk-datasets', tier: B, in_snapshot: true, categories: [scope], facts: Same as S22.}
+  - {id: S47, url: 'https://help.weatherbit.io/faq/custom-invoicing', tier: B, in_snapshot: true, categories: [scope], facts: Purchase-order invoicing - annual billing required; Enterprise and a contract.}
+  - {id: S29, url: 'https://help.weatherbit.io/do-you-offer-discounts-for-non-profit-businesses', tier: B, in_snapshot: true, categories: [scope], facts: Discount on all plans for US certified 501(c) non-profit organizations (no figure).}
+
+excluded_after_reading:
+- id: S38
+  reason: help centre FAQ index
+- id: S46
+  reason: help centre home index
+- id: S48
+  reason: help centre topic index
+- id: S52
+  reason: help centre topic index
+- id: S56
+  reason: help centre topic index
+- id: S57
+  reason: help centre topic index
+- id: S58
+  reason: help centre topic index
+- id: S30
+  reason: help centre subscribe form
+- id: S54
+  reason: help centre account form
+- id: S55
+  reason: help centre sign-in form
+- id: S44
+  reason: blog post - dated announcement
+- id: S45
+  reason: blog post - dated announcement
+- id: S69
+  reason: blog post - dated announcement
+- id: S61
+  reason: terms of service - legal page, left out as in the other references
+- id: S16
+  reason: forecast product page, no capacity figure
+- id: S25
+  reason: ag-weather product page, no capacity figure
+- id: S26
+  reason: air-quality product page, no capacity figure
+- id: S53
+  reason: features page, no capacity figure
+- id: S59
+  reason: maps page, no capacity fact
+- id: S39
+  reason: cancellation terms
+- id: S40
+  reason: commercial use - plan content
+- id: S41
+  reason: custom historical data reports, invoiced apart, price per report without figure - not a capacity of the
+    API
+- id: S42
+  reason: historical forecast data orders - reports invoiced apart from the API subscription (its price table has
+    figures); not a capacity of the API
+- id: S50
+  reason: local storage of data - licence
+- id: S51
+  reason: invoices
+- id: S63
+  reason: data validity, no capacity fact
+- id: S13
+  reason: historical product page - recommends chunked (monthly) retrieval; no limit, rate or quota
+- id: S24
+  reason: best-practice article - recommends small concurrent requests; no figure
+conflicts:
+- Plan names - S32 names a Pro plan with 3 years of history; S01 has Plus (5 years) and no Pro plan.
+- Historical data per call - S20 (and S49) state a limit of one month per call; S10 and S08 allow up to 1 year per
+  request (counted as several).
+notes:
+- 'Recall of each S1 run (RQ1a), after the review - run 1: essential 18/22 (missing S68, S65, S67, S62), tier A
+  27/33 (missing S68, S65, S67, S66, S64, S62); run 2: essential 17/22 (missing S68, S65, S27, S67, S43), tier A
+  26/33 (missing S68, S65, S27, S67, S43, S66, S49); run 3: essential 19/22 (missing S14, S43, S36), tier A 29/33
+  (missing S14, S43, S36, S64).'
+- Not in the pool (no S1 run found them and the exploration did not list them) - forecast and history of air quality,
+  geocode and meta docs pages; their paths are not in the reference.
+- Pages with identical content under two URLs (S10/S17, S03/S66, S14/S35, S05/S37) - the URL listed in the sitemap
+  is the essential one; the copy is tier A, not essential.

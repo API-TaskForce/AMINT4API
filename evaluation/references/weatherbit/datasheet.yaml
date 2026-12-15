@@ -1,0 +1,251 @@
+# Reference Datasheet of Weatherbit (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-15), before any S3-S6 run on this API. Weatherbit is an EVALUATION API of the
+#   weather domain; pipeline frozen at v2.4.0. D13 binds it once a run exists.
+# Sources: the pages of evaluation/references/weatherbit/sources.yaml (pool 2026-12-15). Rendered-page rule; D26.
+# Prices: monthly prices on the plans (D26): the pricing page opens on Yearly (EUR 45 / 195 / 450 per month billed
+#   yearly) and shows EUR 49 / 209 / 475 with Monthly [S01]; yearly to extensions. EUR as rendered here (the help
+#   centre bills in USD, EUR or GBP [S28]; the home page says $45 [S36], conflicts). Enterprise "Starting at EUR
+#   950/mo" - 950 (lowest price stated, as "starting at" prices in the development references).
+# Plans: Free, Standard, Plus, Business, Enterprise [S01]. The 21-day Business trial (1,500 requests per day) is not
+#   a plan (extensions). Support levels Priority and Premium are add-ons without capacity (extensions).
+# Quotas: two daily quotas per plan, both in requests - requests per day, and requests per day of the Historical
+#   Weather API (Plus and above) [S01]; reset at 00:00 UTC [S02][S06][S19] (fixed_utc_midnight). Enterprise "> 2 M"
+#   and "> 100,000": custom.
+# Rates: requests per second and historical requests per second [S01]; the general rate is the plan rate, the
+#   historical rate sits on the historical endpoints; Enterprise "Custom" - no rate.
+# Endpoints by plan [S01 table]: current, alerts, daily forecast on every plan; hourly and minutely forecasts,
+#   current lightning and map tiles from Standard; history (daily, hourly, subhourly), historical lightning and
+#   climate normals from Plus; air quality, ag-weather and degree days (energy) from Business. Subscription usage
+#   counts 1 request ("Estimated quota: 1 request" [S06]) and is on every plan. Paths as the docs write them,
+#   without host; map tiles on maps.weatherbit.io. Not in the pool: air-quality forecast and history, geocode.
+# Workload: standard 1-1; current lightning 10 and historical lightning 10 historical requests [S34][S65]; history,
+#   normals, ag-weather and energy history counted by days of data, min 1 max null (C2: totals derived) [S10][S03]
+#   [S14][S27][S05][S08]; current with include, min 1 max null [S07].
+# Revisions:
+#   2026-12-15, before any S3-S6 run: independent check by ChatGPT (31 findings), triaged in
+#     references/weatherbit/review_2026-12-15.md (original answer kept next to it). Conflicts reworked,
+#     extensions completed; scored values unchanged.
+
+associated_saas: Weatherbit
+type: api_first            # not scored (D11)
+url: https://www.weatherbit.io/pricing
+syntax_version: 0.3
+date: 2026-12-15
+currency: EUR
+consumption_units:
+  - requests
+
+capacity:
+  quota_requests_free:       {value: 50,      unit: requests, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}   # [S01] "Requests per day 50"; reset [S02]
+  quota_requests_standard:   {value: 25000,   unit: requests, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}   # [S01]; [S02]
+  quota_requests_plus:       {value: 250000,  unit: requests, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}   # [S01]; [S02]
+  quota_requests_business:   {value: 2000000, unit: requests, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}   # [S01] "2 M"; [S02]
+  quota_requests_enterprise: {value: custom,  unit: requests, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}   # [S01] "> 2 M"
+  quota_historical_plus:       {value: 10000,  unit: requests, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}   # [S01] "Requests per day (Historical Weather API)"
+  quota_historical_business:   {value: 100000, unit: requests, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}   # [S01]
+  quota_historical_enterprise: {value: custom, unit: requests, period: {value: 1, unit: DAY}, window_type: fixed_utc_midnight}   # [S01] "> 100,000"
+
+max_power:
+  rate_requests_free:       {value: 1,   unit: requests, period: {value: 1, unit: SECOND}}   # [S01] "1 / 0"
+  rate_requests_standard:   {value: 25,  unit: requests, period: {value: 1, unit: SECOND}}   # [S01] "25 / 0"
+  rate_requests_plus:       {value: 50,  unit: requests, period: {value: 1, unit: SECOND}}   # [S01] "50 / 25"
+  rate_requests_business:   {value: 150, unit: requests, period: {value: 1, unit: SECOND}}   # [S01] "150 / 50"
+  rate_historical_plus:     {value: 25,  unit: requests, period: {value: 1, unit: SECOND}}   # [S01] "Requests per second (Historical)"
+  rate_historical_business: {value: 50,  unit: requests, period: {value: 1, unit: SECOND}}   # [S01]
+
+plans:
+  free:
+    price: 0.0                                     # [S01] "EUR 0/mo"
+    period: {value: 1, unit: MONTH}
+    quota: quota_requests_free
+    rate: rate_requests_free
+    endpoints:
+      v2.0/current:
+        {quota: quota_requests_free, workload: {unit: requests, min: 1, max: null, description: "1 request; include (minutely, lightning, alerts) consumes additional request quota by the include values (example with include=minutely: 2 requests) [S07]; total not stated (C2)"}}   # [S07]
+      v2.0/alerts:
+        {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1}}   # [S09]
+      v2.0/forecast/daily:
+        {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1}}   # [S11]
+      v2.0/subscription/usage:
+        {quota: quota_requests_free, workload: {unit: requests, min: 1, max: 1}}   # [S06]
+
+  standard:
+    price: 49.0                                    # [S01] Monthly switch "EUR 49/mo" (Yearly default EUR 45)
+    period: {value: 1, unit: MONTH}
+    quota: quota_requests_standard
+    rate: rate_requests_standard
+    endpoints:
+      v2.0/current:
+        {quota: quota_requests_standard, workload: {unit: requests, min: 1, max: null, description: "1 request; include (minutely, lightning, alerts) consumes additional request quota by the include values (example with include=minutely: 2 requests) [S07]; total not stated (C2)"}}   # [S07]
+      v2.0/alerts:
+        {quota: quota_requests_standard, workload: {unit: requests, min: 1, max: 1}}   # [S09]
+      v2.0/forecast/daily:
+        {quota: quota_requests_standard, workload: {unit: requests, min: 1, max: 1}}   # [S11]
+      v2.0/subscription/usage:
+        {quota: quota_requests_standard, workload: {unit: requests, min: 1, max: 1}}   # [S06]
+      v2.0/forecast/hourly:
+        {quota: quota_requests_standard, workload: {unit: requests, min: 1, max: 1}}   # [S12]
+      v2.0/forecast/minutely:
+        {quota: quota_requests_standard, workload: {unit: requests, min: 1, max: 1}}   # [S68]
+      v2.0/current/lightning:
+        {quota: quota_requests_standard, workload: {unit: requests, min: 10, max: 10}}   # [S34]
+      v2.0/{source}/{field}/{time}/{z}/{x}/{y}.png:
+        {quota: quota_requests_standard, workload: {unit: requests, min: 1, max: 1}}   # [S43]
+
+  plus:
+    price: 209.0                                   # [S01] Monthly "EUR 209/mo" (Yearly EUR 195)
+    period: {value: 1, unit: MONTH}
+    quota: quota_requests_plus
+    rate: rate_requests_plus
+    endpoints:
+      v2.0/current:
+        {quota: quota_requests_plus, workload: {unit: requests, min: 1, max: null, description: "1 request; include (minutely, lightning, alerts) consumes additional request quota by the include values (example with include=minutely: 2 requests) [S07]; total not stated (C2)"}}   # [S07]
+      v2.0/alerts:
+        {quota: quota_requests_plus, workload: {unit: requests, min: 1, max: 1}}   # [S09]
+      v2.0/forecast/daily:
+        {quota: quota_requests_plus, workload: {unit: requests, min: 1, max: 1}}   # [S11]
+      v2.0/subscription/usage:
+        {quota: quota_requests_plus, workload: {unit: requests, min: 1, max: 1}}   # [S06]
+      v2.0/forecast/hourly:
+        {quota: quota_requests_plus, workload: {unit: requests, min: 1, max: 1}}   # [S12]
+      v2.0/forecast/minutely:
+        {quota: quota_requests_plus, workload: {unit: requests, min: 1, max: 1}}   # [S68]
+      v2.0/current/lightning:
+        {quota: quota_requests_plus, workload: {unit: requests, min: 10, max: 10}}   # [S34]
+      v2.0/{source}/{field}/{time}/{z}/{x}/{y}.png:
+        {quota: quota_requests_plus, workload: {unit: requests, min: 1, max: 1}}   # [S43]
+      v2.0/history/daily:
+        {quota: quota_historical_plus, rate: rate_historical_plus, workload: {unit: requests, min: 1, max: null, description: "1 request per 15 days of data; up to 1 year per request, over 15 days counts as several (364 days = 25) [S10]; total not stated (C2)"}}   # [S10]
+      v2.0/history/hourly:
+        {quota: quota_historical_plus, rate: rate_historical_plus, workload: {unit: requests, min: 1, max: null, description: "1 request per 10 days of data; up to 1 month per request, over 10 days counts as several (30 days = 3) [S03]; total not stated (C2)"}}   # [S03]
+      v2.0/history/subhourly:
+        {quota: quota_historical_plus, rate: rate_historical_plus, workload: {unit: requests, min: 1, max: null, description: "1 request per 5 days of data; up to 1 month per request, over 5 days counts as several (30 days = 6) [S14]; total not stated (C2)"}}   # [S14]
+      v2.0/history/lightning:
+        {quota: quota_historical_plus, rate: rate_historical_plus, workload: {unit: requests, min: 10, max: 10}}   # [S65]
+      v2.0/normals:
+        {quota: quota_historical_plus, rate: rate_historical_plus, workload: {unit: requests, min: 1, max: null, description: "one historical request per 5-day period between start and end (366 days = 74 requests) [S27]; total not stated (C2)"}}   # [S27]
+
+  business:
+    price: 475.0                                   # [S01] Monthly "EUR 475/mo" (Yearly EUR 450)
+    period: {value: 1, unit: MONTH}
+    quota: quota_requests_business
+    rate: rate_requests_business
+    endpoints:
+      v2.0/current:
+        {quota: quota_requests_business, workload: {unit: requests, min: 1, max: null, description: "1 request; include (minutely, lightning, alerts) consumes additional request quota by the include values (example with include=minutely: 2 requests) [S07]; total not stated (C2)"}}   # [S07]
+      v2.0/alerts:
+        {quota: quota_requests_business, workload: {unit: requests, min: 1, max: 1}}   # [S09]
+      v2.0/forecast/daily:
+        {quota: quota_requests_business, workload: {unit: requests, min: 1, max: 1}}   # [S11]
+      v2.0/subscription/usage:
+        {quota: quota_requests_business, workload: {unit: requests, min: 1, max: 1}}   # [S06]
+      v2.0/forecast/hourly:
+        {quota: quota_requests_business, workload: {unit: requests, min: 1, max: 1}}   # [S12]
+      v2.0/forecast/minutely:
+        {quota: quota_requests_business, workload: {unit: requests, min: 1, max: 1}}   # [S68]
+      v2.0/current/lightning:
+        {quota: quota_requests_business, workload: {unit: requests, min: 10, max: 10}}   # [S34]
+      v2.0/{source}/{field}/{time}/{z}/{x}/{y}.png:
+        {quota: quota_requests_business, workload: {unit: requests, min: 1, max: 1}}   # [S43]
+      v2.0/current/airquality:
+        {quota: quota_requests_business, workload: {unit: requests, min: 1, max: 1}}   # [S67]
+      v2.0/forecast/agweather:
+        {quota: quota_requests_business, workload: {unit: requests, min: 1, max: 1}}   # [S21]
+      v2.0/forecast/energy:
+        {quota: quota_requests_business, workload: {unit: requests, min: 1, max: 1}}   # [S15]
+      v2.0/history/daily:
+        {quota: quota_historical_business, rate: rate_historical_business, workload: {unit: requests, min: 1, max: null, description: "1 request per 15 days of data; up to 1 year per request, over 15 days counts as several (364 days = 25) [S10]; total not stated (C2)"}}   # [S10]
+      v2.0/history/hourly:
+        {quota: quota_historical_business, rate: rate_historical_business, workload: {unit: requests, min: 1, max: null, description: "1 request per 10 days of data; up to 1 month per request, over 10 days counts as several (30 days = 3) [S03]; total not stated (C2)"}}   # [S03]
+      v2.0/history/subhourly:
+        {quota: quota_historical_business, rate: rate_historical_business, workload: {unit: requests, min: 1, max: null, description: "1 request per 5 days of data; up to 1 month per request, over 5 days counts as several (30 days = 6) [S14]; total not stated (C2)"}}   # [S14]
+      v2.0/history/lightning:
+        {quota: quota_historical_business, rate: rate_historical_business, workload: {unit: requests, min: 10, max: 10}}   # [S65]
+      v2.0/normals:
+        {quota: quota_historical_business, rate: rate_historical_business, workload: {unit: requests, min: 1, max: null, description: "one historical request per 5-day period between start and end (366 days = 74 requests) [S27]; total not stated (C2)"}}   # [S27]
+      v2.0/history/agweather:
+        {quota: quota_historical_business, rate: rate_historical_business, workload: {unit: requests, min: 1, max: null, description: "1 request per 7 days of data; up to 1 month per request, over 7 days counts as several (30 days = 5) [S05]; total not stated (C2)"}}   # [S05]
+      v2.0/history/energy:
+        {quota: quota_historical_business, rate: rate_historical_business, workload: {unit: requests, min: 1, max: null, description: "1 request per 5 days of data on Business and Enterprise (1 day on the trial); up to 1 year per request, over 5 days counts as several (364 days = 73) [S08]; total not stated (C2)"}}   # [S08]
+
+  enterprise:
+    price: 950.0                                   # [S01] "Starting at EUR 950/mo" (both periods)
+    period: {value: 1, unit: MONTH}
+    quota: quota_requests_enterprise
+    endpoints:
+      v2.0/current:
+        {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: null, description: "1 request; include (minutely, lightning, alerts) consumes additional request quota by the include values (example with include=minutely: 2 requests) [S07]; total not stated (C2)"}}   # [S07]
+      v2.0/alerts:
+        {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}   # [S09]
+      v2.0/forecast/daily:
+        {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}   # [S11]
+      v2.0/subscription/usage:
+        {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}   # [S06]
+      v2.0/forecast/hourly:
+        {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}   # [S12]
+      v2.0/forecast/minutely:
+        {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}   # [S68]
+      v2.0/current/lightning:
+        {quota: quota_requests_enterprise, workload: {unit: requests, min: 10, max: 10}}   # [S34]
+      v2.0/{source}/{field}/{time}/{z}/{x}/{y}.png:
+        {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}   # [S43]
+      v2.0/current/airquality:
+        {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}   # [S67]
+      v2.0/forecast/agweather:
+        {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}   # [S21]
+      v2.0/forecast/energy:
+        {quota: quota_requests_enterprise, workload: {unit: requests, min: 1, max: 1}}   # [S15]
+      v2.0/history/daily:
+        {quota: quota_historical_enterprise, workload: {unit: requests, min: 1, max: null, description: "1 request per 15 days of data; up to 1 year per request, over 15 days counts as several (364 days = 25) [S10]; total not stated (C2)"}}   # [S10]
+      v2.0/history/hourly:
+        {quota: quota_historical_enterprise, workload: {unit: requests, min: 1, max: null, description: "1 request per 10 days of data; up to 1 month per request, over 10 days counts as several (30 days = 3) [S03]; total not stated (C2)"}}   # [S03]
+      v2.0/history/subhourly:
+        {quota: quota_historical_enterprise, workload: {unit: requests, min: 1, max: null, description: "1 request per 5 days of data; up to 1 month per request, over 5 days counts as several (30 days = 6) [S14]; total not stated (C2)"}}   # [S14]
+      v2.0/history/lightning:
+        {quota: quota_historical_enterprise, workload: {unit: requests, min: 10, max: 10}}   # [S65]
+      v2.0/normals:
+        {quota: quota_historical_enterprise, workload: {unit: requests, min: 1, max: null, description: "one historical request per 5-day period between start and end (366 days = 74 requests) [S27]; total not stated (C2)"}}   # [S27]
+      v2.0/history/agweather:
+        {quota: quota_historical_enterprise, workload: {unit: requests, min: 1, max: null, description: "1 request per 7 days of data; up to 1 month per request, over 7 days counts as several (30 days = 5) [S05]; total not stated (C2)"}}   # [S05]
+      v2.0/history/energy:
+        {quota: quota_historical_enterprise, workload: {unit: requests, min: 1, max: null, description: "1 request per 5 days of data on Business and Enterprise (1 day on the trial); up to 1 year per request, over 5 days counts as several (364 days = 73) [S08]; total not stated (C2)"}}   # [S08]
+
+extensions:
+  rules:
+    - {rule: "daily limit exceeded: HTTP 429 until the reset at 00:00 UTC; per-second limit exceeded: HTTP 429 for the requests in excess", source: S02}
+    - {rule: "X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset headers; quota counted since 00:00 UTC", source: S19}
+    - {rule: "each docs page shows the estimated quota of its example request, standard or historical", source: [S06, S07, S27, S34, S65]}
+    - {rule: "map tile integrations can consume hundreds of requests per use", source: S43}
+    - {rule: "historical requests: S20 states a limit of 1 month per call (large requests must be broken into several smaller ones); the API pages allow up to 1 year (daily, energy) or 1 month (hourly, subhourly, ag-weather) per request, counted as several (conflicts)", source: [S20, S49, S10, S08]}
+  billing:
+    yearly_prices: {standard: 45.0, plus: 195.0, business: 450.0, enterprise: 950.0, rule: "per month billed yearly; the default state of the pricing page", source: S01}
+    currencies: {rule: "billing in USD, EUR or GBP, chosen after the first login; the home page says starting at $45/mo; support add-ons $100/mo and $500/mo in USD", source: [S28, S36, S62]}
+    non_profit: {rule: "discount on all plans for US certified 501(c) non-profit organizations (no figure)", source: [S01, S29]}
+    purchase_orders: {rule: "purchase-order invoicing requires annual billing, Enterprise and a contract", source: S47}
+    support_levels: {basic: "EUR 0/mo (included)", priority: "EUR 100/mo", premium: "EUR 500/mo", rule: "billed separately", source: S01}
+    annual: {rule: "annual plans in the dashboard; bank transfer or purchase order through support", source: S18}
+  trial: {rule: "21-day Business trial, no card, up to 1,500 requests per day; energy history 1 day per request on the trial", source: [S01, S08]}
+  plan_features:
+    historical_depth: {plus: "5 years", business: "30 years", enterprise: "30 years", ag_weather: "10 years", historical_lightning: "back to 2024-08-15", source: [S01, S05, S65]}
+    dashboard_scaling: {rule: "usage can be scaled up to 10 million requests/day in the account dashboard", source: S36}
+    daily_forecast_days: {free: 7, others: 16, source: S01}
+    api_keys: {free: 1, standard: 1, plus: 1, business: 10, enterprise: ">10", source: S01}
+  request_limits:
+    history_daily: {rule: "up to 1 year per request", source: S10}
+    history_hourly_subhourly: {rule: "up to 1 month per request", source: [S03, S14]}
+    lightning_current: {rule: "data up to 45 minutes back; search distance default 20 km, max 75 km (the example request uses 100 km)", source: S34}
+    lightning_history: {rule: "search distance max 75 km", source: S65}
+    forecast_hourly: {rule: "48 hours by default, up to 240 hours where the plan allows", source: S12}
+
+conflicts:
+  - field: limit of historical data per call
+    values:
+      - {value: "1 month per call; large requests must be broken into several smaller requests", source: [S20, S49]}
+      - {value: "up to 1 year per request (history/daily, history/energy), counted as several requests", source: [S10, S08]}
+    chosen: S10 and S08 (the API reference of each endpoint) - only in workload descriptions and extensions
+  - field: plan names
+    values:
+      - {value: "a Pro plan with 3 years of history", source: S32}
+      - {value: "Free, Standard, Plus, Business, Enterprise", source: S01}
+    chosen: S01 (no Pro plan)
