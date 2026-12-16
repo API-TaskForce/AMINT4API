@@ -123,3 +123,43 @@ def test_unlimited_is_not_a_limit():
     ds = {"capacity": {"quota_a": {"value": "unlimited"}, "quota_b": {"value": 10}}, "max_power": {}}
     errs = unlimited_errors(ds)
     assert len(errs) == 1 and "quota_a" in errs[0]
+
+
+def test_a_cut_answer_is_written_again_in_compact_form(tmp_path, monkeypatch):
+    """D34: an answer cut at the output limit gets one fresh attempt in the compact form."""
+    import json
+    from types import SimpleNamespace as NS
+
+    from amint4api import generation as gen
+
+    prompts = []
+
+    class FakeLLM:
+        def __init__(self, *_):
+            pass
+
+        def call(self, prompt, **_):
+            prompts.append(prompt)
+            cut = len(prompts) == 1
+            text = "```yaml\nassociated_saas: X\nplans:\n  a:\n" if cut else "```yaml\n" + GOOD + "\n```"
+            return NS(text=text, record=NS(stop_reason="max_tokens" if cut else "end_turn"))
+
+    class FakeRun:
+        dir = tmp_path
+
+        def add_call(self, _):
+            pass
+
+        def write_json(self, name, obj):
+            (tmp_path / name).write_text(json.dumps(obj, default=str))
+
+        def stage(self, *_, **__):
+            pass
+
+    monkeypatch.setattr(gen, "LLMClient", FakeLLM)
+    monkeypatch.setattr(gen, "compact_facts", lambda reg: "(facts)")
+    res = gen.generate(REG, {"name": "X", "seed_url": "https://x.com"}, "2026-12-09",
+                       NS(llm=None), FakeRun())
+    assert len(prompts) >= 2 and gen.COMPACT in prompts[1]
+    assert res["compact_retry"] is True
+    assert "answer cut at max_tokens" not in res["errors"]

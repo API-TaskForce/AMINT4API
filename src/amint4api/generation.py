@@ -338,6 +338,14 @@ def placement_errors(ds: dict, registry: dict) -> list[str]:
     return sorted(set(errors))
 
 
+# D34: a Datasheet longer than the output limit is written again in a compact form, with the same
+# content: no `description` in workloads, YAML comments with fact ids only, every endpoint on one line.
+COMPACT = ("\n\n## OUTPUT SIZE\n\nA previous answer to this request was cut at the output limit. Write the "
+           "same Datasheet in a compact form: no `description` fields, comments with the fact ids only, each "
+           "endpoint on one line, and `extensions` as short lists of fact ids grouped by topic. Leave out "
+           "nothing that belongs in `capacity`, `max_power`, `plans` or `conflicts`.")
+
+
 def generate(registry: dict, api: dict, date: str, settings: Settings, run: Run, max_fixes: int = 5) -> dict:
     template = (PROMPTS_DIR / "generation" / "datasheet.md").read_text(encoding="utf-8")
     version = hashlib.sha256(template.encode()).hexdigest()[:12]
@@ -351,6 +359,13 @@ def generate(registry: dict, api: dict, date: str, settings: Settings, run: Run,
     history = []
     ds, errors, warnings = validate(text, registry)
     truncated = res.record.stop_reason == "max_tokens"
+    if truncated:  # D34: one fresh attempt in the compact form before giving up
+        history.append({"attempt": "cut", "errors": ["answer cut at max_tokens"], "warnings": warnings})
+        res = llm.call(prompt + COMPACT, stage="S6", agent="generate:compact", prompt_version=version)
+        run.add_call(res.record)
+        text = extract_yaml(res.text)
+        ds, errors, warnings = validate(text, registry)
+        truncated = res.record.stop_reason == "max_tokens"
     for attempt in range(1, max_fixes + 1):
         if truncated:  # a cut answer cannot be fixed by asking again with the same limit
             errors = ["answer cut at max_tokens"] + errors
@@ -369,7 +384,9 @@ def generate(registry: dict, api: dict, date: str, settings: Settings, run: Run,
             errors = ["answer cut at max_tokens"] + errors
         history.append({"attempt": max_fixes, "errors": errors, "warnings": warnings})
     (run.dir / "datasheet.yaml").write_text(text + "\n", encoding="utf-8")
-    result = {"valid": ds is not None and not errors, "fix_attempts": len(history) - 1,
+    result = {"valid": ds is not None and not errors,
+              "fix_attempts": sum(isinstance(h["attempt"], int) for h in history) - 1,
+              "compact_retry": any(h["attempt"] == "cut" for h in history),
               "errors": errors, "warnings": warnings, "history": history}
     run.write_json("validation.json", result)
     run.stage("S6_generation", time.time() - t0, valid=result["valid"], fix_attempts=result["fix_attempts"])
