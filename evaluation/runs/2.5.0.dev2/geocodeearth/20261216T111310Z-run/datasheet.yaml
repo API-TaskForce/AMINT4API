@@ -1,0 +1,112 @@
+associated_saas: Geocode Earth
+type: full_saas  # no fact states the type
+url: https://geocode.earth/
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F009, F010, F012 ("$" in the quotes)
+consumption_units: [requests, queries]
+
+capacity:
+  quota_requests_advanced:
+    value: 2000000  # F013
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F013
+  quota_requests_basic:
+    value: 400000  # F014
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F014
+  quota_requests_lite:
+    value: 150000  # F016
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F016
+
+max_power:
+  rate_requests_advanced:
+    value: 20  # F017
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F017
+  rate_requests_basic:
+    value: 10  # F019
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F019
+  rate_requests_lite:
+    value: 10  # F020
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F020
+
+plans:
+  Advanced:
+    price: 500  # F009
+    period: {value: 1, unit: MONTH}  # F009
+    quota: quota_requests_advanced  # F013
+    rate: rate_requests_advanced  # F017
+    endpoints:
+      v1/autocomplete:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F003, F013)."}
+      v1/geometry:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F004, F013). Requests for a record with no geometry (HTTP 404) do not count (F001, F021)."}
+      v1/place:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F005, F013)."}
+      v1/reverse:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F006, F013)."}
+      v1/search:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F007, F013)."}
+      v1/search/structured:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F008, F013)."}
+  Basic:
+    price: 200  # F010
+    period: {value: 1, unit: MONTH}  # F010
+    quota: quota_requests_basic  # F014
+    rate: rate_requests_basic  # F019
+    endpoints:
+      v1/autocomplete:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F003, F014)."}
+      v1/geometry:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F004, F014). Requests for a record with no geometry (HTTP 404) do not count (F001, F021)."}
+      v1/place:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F005, F014)."}
+      v1/reverse:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F006, F014)."}
+      v1/search:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F007, F014)."}
+      v1/search/structured:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F008, F014)."}
+  Lite:
+    price: 100  # F012
+    period: {value: 1, unit: MONTH}  # F012
+    quota: quota_requests_lite  # F016
+    rate: rate_requests_lite  # F020
+    endpoints:
+      v1/autocomplete:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F003, F016)."}
+      v1/geometry:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F004, F016). Requests for a record with no geometry (HTTP 404) do not count (F001, F021)."}
+      v1/place:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F005, F016)."}
+      v1/reverse:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F006, F016)."}
+      v1/search:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F007, F016)."}
+      v1/search/structured:
+        workload: {unit: requests, min: 1, max: 1, description: "One request counts as one request (F008, F016)."}
+  Custom:
+    price: custom  # F011
+
+conflicts: []
+
+extensions:
+  consumption_rules:
+    - {endpoint: v1/geometry, rule: "Requests for a record with no geometry (HTTP 404) do not count towards any request quota.", facts: [F001, F021]}
+    - {rule: "OPTIONS requests are not billable and do not count towards plan limits.", facts: [F002]}
+  rates_other_units:
+    rate_queries_basic:
+      value: 10  # F018
+      unit: queries
+      period: {value: 1, unit: SECOND}  # F018
+      plan: Basic  # F018
+  custom_plan:
+    maximum_purchasable_volume_requests:
+      value: 50000000  # F015
+      unit: requests
+      period: {value: 1, unit: MONTH}  # F015
+      note: "50+ million requests per month; a maximum purchasable volume, not an allowance of the plan"

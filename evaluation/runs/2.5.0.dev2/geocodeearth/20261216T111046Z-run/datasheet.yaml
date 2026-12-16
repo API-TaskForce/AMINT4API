@@ -1,0 +1,92 @@
+associated_saas: Geocode Earth
+type: api_first  # no fact states the type; the pages sell API request allowances only
+url: https://geocode.earth/
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F010, F011, F013 ("$" prices)
+consumption_units: [requests]
+
+capacity:
+  quota_requests_lite:
+    value: 150000  # F017
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F017
+  quota_requests_basic:
+    value: 400000  # F015
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F015
+  quota_requests_advanced:
+    value: 2000000  # F014
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F014
+
+max_power:
+  rate_requests_lite:
+    value: 10  # F020
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F020
+  rate_requests_basic:
+    value: 10  # F015, F019
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F015, F019
+  rate_requests_advanced:
+    value: 20  # F018, F014
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F018
+
+plans:
+  Lite:
+    price: 100  # F013
+    period: {value: 1, unit: MONTH}  # F013
+    quota: quota_requests_lite  # F017
+    rate: rate_requests_lite  # F020
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; OPTIONS (CORS preflight) not billable"}}  # F004, F021, F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; HTTP 404 for a record with no geometry not counted"}}  # F005, F001
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F006
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F007
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F008
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F009
+  Basic:
+    price: 200  # F011
+    period: {value: 1, unit: MONTH}  # F011
+    quota: quota_requests_basic  # F015
+    rate: rate_requests_basic  # F015, F019
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; OPTIONS (CORS preflight) not billable"}}  # F004, F021, F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; HTTP 404 for a record with no geometry not counted"}}  # F005, F001
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F006
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F007
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F008
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F009
+  Advanced:
+    price: 500  # F010
+    period: {value: 1, unit: MONTH}  # F010
+    quota: quota_requests_advanced  # F014
+    rate: rate_requests_advanced  # F018
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; OPTIONS (CORS preflight) not billable"}}  # F004, F021, F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; HTTP 404 for a record with no geometry not counted"}}  # F005, F001
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F006
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F007
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F008
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F009
+  Custom:
+    price: custom  # F012
+
+conflicts: []
+
+extensions:
+  consumption_rules:
+    - {rule: "requests with no geometry (HTTP 404) do not count towards request quotas", endpoint: v1/geometry, facts: [F001]}
+    - {rule: "OPTIONS (CORS preflight) requests are not billable", endpoint: v1/autocomplete, facts: [F003, F021]}
+    - {rule: "API keys used client-side can be abused by third parties; the value is custom", facts: [F002]}
+  request_limits:
+    - {endpoint: v1/autocomplete, metric: results, max: 40, facts: [F022]}
+    - {endpoint: v1/reverse, metric: results, max: 40, facts: [F023]}
+  custom_plan:
+    maximum_purchasable_volume:
+      value: 50000000  # F016
+      min: 50000000  # F016
+      unit: requests
+      period: {value: 1, unit: MONTH}  # F016

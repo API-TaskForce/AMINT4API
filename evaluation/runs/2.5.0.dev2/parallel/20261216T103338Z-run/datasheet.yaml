@@ -1,0 +1,345 @@
+associated_saas: Parallel
+type: api_first  # no fact states the type; the offer is an API sold by request and plan (F072, F078, F086)
+url: https://parallel.ai/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F072, F074
+consumption_units: [usd_credits, requests, tasks]
+
+capacity:
+  quota_usd_credits_scale:
+    value: 1000  # F083
+    unit: usd_credits  # F083
+    period: {value: 1, unit: MONTH}  # F083
+    window_type: fixed_billing_cycle  # F083
+    # F084 (yearly billing, $12,000 over 12 months) goes to extensions: other billing period
+
+max_power:
+  rate_requests_decisions_all:
+    value: 600  # F087
+    unit: requests
+    period: {value: 1, unit: MIN}  # F087
+  rate_requests_decisions_scale:
+    value: 600  # F106
+    unit: requests
+    period: {value: 1, unit: MIN}  # F106
+  rate_requests_extract_all:
+    value: 600  # F088
+    unit: requests
+    period: {value: 1, unit: MIN}  # F088; default, Scale overrides with F107
+  rate_requests_extract_scale:
+    value: 3000  # F107
+    unit: requests
+    period: {value: 1, unit: MIN}  # F107
+  rate_requests_search_all:
+    value: 600  # F094
+    unit: requests
+    period: {value: 1, unit: MIN}  # F094; default, also used for turbo mode and API key access (F108, F099)
+  rate_requests_search_scale:
+    value: 3000  # F108
+    unit: requests
+    period: {value: 1, unit: MIN}  # F108 (excludes Turbo mode Search requests, see extensions)
+  rate_requests_flights_all:
+    value: 120  # F089
+    unit: requests
+    period: {value: 1, unit: MIN}  # F089
+  rate_requests_hotels_all:
+    value: 120  # F090
+    unit: requests
+    period: {value: 1, unit: MIN}  # F090
+  rate_requests_images_all:
+    value: 600  # F091
+    unit: requests
+    period: {value: 1, unit: MIN}  # F091
+  rate_requests_monitors_all:
+    value: 300  # F092
+    unit: requests
+    period: {value: 1, unit: MIN}  # F092
+  rate_requests_places_all:
+    value: 300  # F093
+    unit: requests
+    period: {value: 1, unit: MIN}  # F093
+  rate_requests_shopping_all:
+    value: 120  # F095
+    unit: requests
+    period: {value: 1, unit: MIN}  # F095
+  rate_requests_entity_search_all:
+    value: 600  # F097
+    unit: requests
+    period: {value: 1, unit: MIN}  # F097
+  rate_requests_findall_runs_all:
+    value: 300  # F098, F086
+    unit: requests
+    period: {value: 1, unit: HOUR}  # F098, F086
+  rate_tasks_runs_all:
+    value: 2000  # F096
+    unit: tasks
+    period: {value: 1, unit: MIN}  # F096
+  rate_tasks_runs_scale:
+    value: 2000  # F109, F103, F096
+    unit: tasks
+    period: {value: 1, unit: MIN}  # F109
+
+plans:
+  Launch:
+    price: 0  # F071
+    endpoints: {}  # no allowance, price or add-on for a unit is stated for this plan; variable limits in extensions (F105)
+  Scale:
+    price: 1000  # F072, F074
+    period: {value: 1, unit: MONTH}  # F072, F074
+    quota: quota_usd_credits_scale  # F083
+    endpoints:
+      v1/decisions:
+        rate: rate_requests_decisions_scale  # F106 (default F087)
+        workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "$1 per 1k requests; a batch of questions is billed as one request (F182, F111)"}
+        api_key_auth:
+          rate: rate_requests_decisions_all  # F099 (API key, 600 per minute)
+      v1/extract:
+        rate: rate_requests_extract_scale  # F107 (default F088)
+        workload: {unit: usd_credits, min: 0.001, max: null, description: "priced per URL: from $0.001 (F173) to $0.01 (F158), $1 per 1k URLs (F174, F189); up to 20 URLs per request (F133); total not computed"}
+        api_key_auth:
+          rate: rate_requests_extract_all  # F099 (API key, 600 per minute)
+      v1/search:
+        rate: rate_requests_search_scale  # F108 (default F094)
+        workload: {unit: usd_credits, min: 0.001, max: 0.005, description: "fast and turbo $1 per 1k requests, basic and advanced $5 per 1k requests (F166-F169, F185-F188)"}
+        mode_turbo:
+          rate: rate_requests_search_all  # F094; Scale 3000 excludes Turbo mode (F108, F102)
+        api_key_auth:
+          rate: rate_requests_search_all  # F099 (API key, 600 per minute)
+      v1/images/search:
+        rate: rate_requests_images_all  # F091
+        workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "from $1 per 1k requests (F183)"}
+      v1/flights/search:
+        rate: rate_requests_flights_all  # F089
+      v1/hotels/search:
+        rate: rate_requests_hotels_all  # F090
+      v1/places/search:
+        rate: rate_requests_places_all  # F093
+      v1/shopping/search:
+        rate: rate_requests_shopping_all  # F095
+      v1/monitors:
+        rate: rate_requests_monitors_all  # F092
+      v1/tasks/runs:
+        rate: rate_tasks_runs_scale  # F109, F103, F096
+        workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "$5 per 1k successful runs (F192, F181); one task run per created run (F020)"}
+      v1/tasks/groups/{taskgroup_id}/runs:
+        rate: rate_tasks_runs_scale  # F109, F096
+        workload: {unit: usd_credits, min: 0.005, max: null, description: "$5 per 1k successful runs (F192, F181); each input item creates a run (F114); up to 1,000 runs per POST (F145, F146); total not computed"}
+      v1beta/findall/runs:
+        rate: rate_requests_findall_runs_all  # F098
+      v1beta/findall/entity-search:
+        rate: rate_requests_entity_search_all  # F097
+  Enterprise:
+    price: custom  # F070
+    endpoints: {}  # custom limits and quotas per contract (F104, F082), see extensions
+
+conflicts:
+  - field: consumption rule of credits (free credit versus paid balance; metric as written differs)
+    values:
+      - {value: "custom", facts: [F001]}
+      - {value: "credits", facts: [F001]}
+  - field: items limit of /v1/extract (urls 20) and search_queries (5); metric split, used per block
+    values:
+      - {value: 20, facts: [F124]}
+      - {value: 5, facts: [F124]}
+  - field: items limit of flights search (destinations and origins 7; include and exclude airlines 10); metric split
+    values:
+      - {value: 7, facts: [F134]}
+      - {value: 10, facts: [F134]}
+  - field: items limit of hotels search (children_ages 8; hotel_classes 5); metric split
+    values:
+      - {value: 8, facts: [F137]}
+      - {value: 5, facts: [F137]}
+  - field: candidates evaluated per FindAll generator preview (metric split)
+    values:
+      - {value: 10, facts: [F149]}
+      - {value: "5 to 10", facts: [F149]}
+
+extensions:
+  build_plan_facts:  # no price fact for Build, so it is not a plan here
+    - {fact: F077, value: "$5 free monthly with a card on file", unit: usd_credits}
+    - {fact: F078, value: "5000 free requests per month", unit: requests, period: "1 MONTH"}
+    - {fact: F079, value: "up to $250 startup credits, qualified startups"}
+    - {fact: F080, value: "recurring $5 monthly with a card on file"}
+    - {fact: F081, value: "up to $80 signup credit"}
+    - {fact: F100, value: "decisions 600 requests per minute on Build"}
+    - {fact: F101, value: "search and extract 600 requests per minute on Build"}
+    - {fact: F102, value: "search and extract 600 requests per minute on Build; Scale limit excludes Turbo mode"}
+    - {fact: F103, value: "task API 2000 requests per minute on Build"}
+  free_and_account_states:
+    - {fact: F075, value: "$5 free credits each month with card on file", unit: usd_credits}
+    - {fact: F076, value: "up to 80,000 free search requests (no period stated)", unit: requests}
+    - {fact: F165, value: "calls without an account are free", price: 0}
+    - {fact: F105, value: "Launch: variable limits, enough for personal use"}
+    - {fact: F085, value: "google gemini enterprise default 200 prompts per minute"}
+  scale_billing:
+    - {fact: F073, value: "$10,000/year charged upfront, for $12,000 in credits over 12 months", price: 10000, period: "1 YEAR"}
+    - {fact: F084, value: "$12,000 in credits over 12 months (yearly billing)", unit: usd_credits, period: "12 MONTH"}
+    - {fact: F002, value: "credits used at standard API rates"}
+    - {fact: F003, value: "credits used at standard API rates, USD, custom value"}
+  enterprise:
+    - {fact: F070, value: "custom pricing, rate limits, and contract terms"}
+    - {fact: F082, value: "usages per contract (no period stated)"}
+    - {fact: F104, value: "custom limits"}
+    - {fact: F066, value: "EU endpoint for POST /v1/extract"}
+    - {fact: F067, value: "EU endpoint for POST /v1/search"}
+    - {fact: F153, value: "POST /v1/extract accepts up to 20 URLs per request", unit: urls}
+    - {fact: F154, value: "POST /v1/search returns up to 20 results per request"}
+  prices_per_unit_other_than_request:
+    - {fact: F068, value: "additional results $1 per 1k results", price: 1.0, per: 1000, unit: results}
+    - {fact: F069, value: "search api: additional results $1 per 1k results", price: 1.0, per: 1000, unit: results}
+    - {fact: F158, value: "$0.01 per URL extracted"}
+    - {fact: F173, value: "$0.001 per URL extracted"}
+    - {fact: F174, value: "$1 per 1k URLs"}
+    - {fact: F189, value: "extract from $1 per 1k URLs"}
+    - {fact: F170, value: "$0.001 per request with 10 results plus $0.001 per page extracted"}
+    - {fact: F171, value: "$0.001 per request with 10 results"}
+    - {fact: F172, value: "$1 per 1k requests"}
+    - {fact: F178, value: "monitors from $3 per 1k checks"}
+    - {fact: F184, value: "POST /v1/monitors from $3 per 1k checks"}
+    - {fact: F179, value: "from $1 per 1k requests (lowest tier)"}
+    - {fact: F191, value: "search api from $1 per 1k requests (lowest tier)"}
+    - {fact: F162, value: "POST /api/search $0.01 per request"}
+    - {fact: F163, value: "/api/task pro $0.10 per request"}
+    - {fact: F164, value: "/api/task ultra $0.30 per request"}
+    - {fact: F180, value: "from $10 per 1k successful requests"}
+    - {fact: F181, value: "from $5 per 1k successful runs"}
+    - {fact: F190, value: "responses from $10 per 1k successful requests"}
+    - {fact: F192, value: "task API from $5 per 1k successful runs"}
+    - {fact: F159, value: "/api/responses high: $0.25 per request"}
+    - {fact: F160, value: "/api/responses low: $0.01 per request"}
+    - {fact: F161, value: "/api/responses medium: $0.05 per request"}
+    - {fact: F110, value: "/v1/responses billed per request, not per token"}
+    - {fact: F111, value: "POST /v1/decisions: one request per batch, $1 per 1k"}
+  findall_plans:
+    - {fact: F195, value: "FindAll Base: $60 per 1000 requests", price: 60}
+    - {fact: F196, value: "FindAll Core: $230 per 1000 requests", price: 230}
+    - {fact: F197, value: "FindAll Pro: $1430 per 1000 requests", price: 1430}
+    - {fact: F155, value: "FindAll Base match limit 5 to 1000"}
+    - {fact: F156, value: "FindAll Core match limit 5 to 1000"}
+    - {fact: F157, value: "FindAll Pro match limit 5 to 1000"}
+    - {fact: F151, value: "matches per FindAll run 5 to 1000"}
+    - {fact: F123, value: "match_limit plus additional_match_limit cannot exceed 1000"}
+    - {fact: F030, value: "extend a FindAll run by adding matches"}
+    - {fact: F031, value: "extend endpoint consumes matches (no matches unit sold)"}
+  other_products:
+    - {fact: F198, value: "Parallel Chat API $5 per 1,000 chat completions", price: 5}
+    - {fact: F199, value: "Parallel Search (Advanced) list price $5 per 1,000 requests"}
+    - {fact: F200, value: "Parallel Search (Fast) $1 per 1,000"}
+  search_modes_and_channels:
+    - {fact: F166, value: "advanced $5 per 1,000 requests"}
+    - {fact: F167, value: "basic $5 per 1,000 requests"}
+    - {fact: F168, value: "fast $1 per 1,000 requests"}
+    - {fact: F169, value: "turbo $1 per 1,000 requests"}
+    - {fact: F185, value: "POST /v1/search advanced $5 per 1K requests"}
+    - {fact: F186, value: "POST /v1/search basic $5 per 1K requests"}
+    - {fact: F187, value: "POST /v1/search fast $1 per 1K requests"}
+    - {fact: F188, value: "POST /v1/search turbo $1 per 1K requests"}
+    - {fact: F175, value: "OpenRouter: basic and advanced $5 per 1,000"}
+    - {fact: F176, value: "OpenRouter: turbo and fast $1 per 1,000"}
+    - {fact: F177, value: "OpenRouter: additional results $1 per 1,000"}
+    - {fact: F193, value: "web_search: basic and advanced $5 per 1,000; fast and turbo $1 per 1,000"}
+    - {fact: F194, value: "web_search fast or turbo $1 per 1,000"}
+    - {fact: F152, value: "OpenRouter web_search results per call 1 to 25", metric: results}
+    - {fact: F143, value: "public search modes cap results at 20"}
+    - {fact: F126, value: "max_results 1 to 20 for grounding"}
+    - {fact: F108, value: "Scale 3000 per minute excludes Turbo mode Search requests"}
+  concurrency_and_request_limits:
+    - {fact: F115, value: "at most 200 entries across both lists per /v1/responses request"}
+    - {fact: F116, value: "at most 10 MCP tools per request"}
+    - {fact: F117, value: "at most 10 MCP tools per request"}
+    - {fact: F118, value: "at most 16 metadata keys"}
+    - {fact: F119, value: "at most 200 source filters"}
+    - {fact: F120, value: "at most one web_search tool per request"}
+    - {fact: F121, value: "up to 10 MCP servers per task run request"}
+    - {fact: F122, value: "lite and core: at most one tool invoked"}
+    - {fact: F125, value: "one to five keyword queries, each 3-6 words, 200 characters max"}
+    - {fact: F127, value: "2 to 255 options per choice question"}
+    - {fact: F128, value: "at most 32,000 estimated input tokens"}
+    - {fact: F129, value: "32,000 estimated tokens per question including shared state"}
+    - {fact: F130, value: "up to 100 questions per request"}
+    - {fact: F131, value: "up to 100 questions per request, one shared retrieval"}
+    - {fact: F132, value: "2 to 10 levels per score question"}
+    - {fact: F133, value: "up to 20 URLs per extract request"}
+    - {fact: F135, value: "hotels fast mode searches one room"}
+    - {fact: F136, value: "hotels adults 1 to 16"}
+    - {fact: F138, value: "at most 30 nights"}
+    - {fact: F139, value: "hotels rooms 1 to 8"}
+    - {fact: F140, value: "images search: first 3 queries used, 200 characters each"}
+    - {fact: F141, value: "images search: first 3 queries used"}
+    - {fact: F142, value: "up to 20 results per images request"}
+    - {fact: F144, value: "shopping at most 5 queries, 200 characters each"}
+    - {fact: F145, value: "up to 1000 runs per POST to task group runs"}
+    - {fact: F146, value: "Task Group API up to 1000 runs per submission"}
+    - {fact: F147, value: "entity search entities 5 to 1000"}
+    - {fact: F148, value: "entity search results 5 to 1000, default 100"}
+    - {fact: F150, value: "at most 10,000 entries per FindAll run request"}
+  operations_not_tied_to_a_priced_unit:
+    - {fact: F004, value: "account balance endpoint /account/service/v1/balance"}
+    - {fact: F005, value: "streaming events endpoint /events"}
+    - {fact: F006, value: "result endpoint /result"}
+    - {fact: F007, value: "monitors stats endpoint"}
+    - {fact: F008, value: "get monitor v1/monitors/{monitor_id}"}
+    - {fact: F009, value: "cancel monitor v1/monitors/{monitor_id}/cancel"}
+    - {fact: F010, value: "monitor events v1/monitors/{monitor_id}/events"}
+    - {fact: F011, value: "trigger monitor v1/monitors/{monitor_id}/trigger"}
+    - {fact: F012, value: "update monitor v1/monitors/{monitor_id}/update"}
+    - {fact: F013, value: "v1/responses"}
+    - {fact: F015, value: "create task group v1/tasks/groups"}
+    - {fact: F016, value: "task group v1/tasks/groups/{taskgroup_id}"}
+    - {fact: F017, value: "task group events v1/tasks/groups/{taskgroup_id}/events"}
+    - {fact: F018, value: "task group run v1/tasks/groups/{taskgroup_id}/runs/{run_id}"}
+    - {fact: F019, value: "initiates a task run v1/tasks/runs"}
+    - {fact: F021, value: "task run v1/tasks/runs/{run_id}"}
+    - {fact: F022, value: "task run events v1/tasks/runs/{run_id}/events"}
+    - {fact: F023, value: "task run input v1/tasks/runs/{run_id}/input"}
+    - {fact: F024, value: "task run result v1/tasks/runs/{run_id}/result"}
+    - {fact: F025, value: "v1beta/findall/ingest"}
+    - {fact: F026, value: "v1beta/findall/runs/{findall_id}"}
+    - {fact: F027, value: "v1beta/findall/runs/{findall_id}/cancel"}
+    - {fact: F028, value: "v1beta/findall/runs/{findall_id}/enrich"}
+    - {fact: F029, value: "v1beta/findall/runs/{findall_id}/events"}
+    - {fact: F032, value: "v1beta/findall/runs/{findall_id}/result"}
+    - {fact: F033, value: "v1beta/findall/runs/{findall_id}/schema"}
+    - {fact: F034, value: "v1beta/memory/clear"}
+    - {fact: F035, value: "v1beta/memory/evict"}
+    - {fact: F036, value: "v1beta/memory/retrieve"}
+    - {fact: F037, value: "v1beta/tasks/suggest"}
+    - {fact: F038, value: "v1beta/tasks/suggest-processor"}
+    - {fact: F041, value: "lookback as_of set on /v1/extract"}
+    - {fact: F054, value: "lookback search is a /v1/search request with as_of cutoff"}
+    - {fact: F059, value: "shopping sku_search metric"}
+    - {fact: F112, value: "flights sku_search count 1 per request"}
+    - {fact: F113, value: "shopping sku_search count 1 per request"}
+    - {fact: F014, value: "responses bill per request, not per token"}
+    - {fact: F040, value: "decisions billed per POST request"}
+    - {fact: F043, value: "extract billed per POST request"}
+    - {fact: F086, value: "FindAll 300 runs per hour"}
+    - {fact: F114, value: "each task group input item creates a run and counts toward the Tasks quota", unit: tasks}
+    - {fact: F020, value: "each task run counts toward the tasks quota", unit: tasks}
+    - {fact: F061, value: "each task run created through task group runs counts as a task", unit: tasks}
+    - {fact: F050, value: "create a monitor"}
+    - {fact: F051, value: "each POST to monitors counts a request"}
+    - {fact: F062, value: "entity-search operation"}
+    - {fact: F063, value: "each POST to entity-search counts a request"}
+    - {fact: F065, value: "each POST to findall runs (creating a generator) counts a request"}
+    - {fact: F064, value: "POST v1beta/findall/runs"}
+    - {fact: F039, value: "POST /v1/decisions"}
+    - {fact: F042, value: "extract relevant content from specific web URLs"}
+    - {fact: F044, value: "POST /v1/flights/search"}
+    - {fact: F046, value: "POST /v1/hotels/search"}
+    - {fact: F048, value: "POST /v1/images/search"}
+    - {fact: F052, value: "POST /v1/places/search"}
+    - {fact: F055, value: "POST /v1/search"}
+    - {fact: F057, value: "POST /v1/shopping/search"}
+    - {fact: F099, value: "with an API key, search, extract and decisions each allow 600 requests per minute", context: api_key_auth}
+    - {fact: F060, value: "POST v1/tasks/groups/{taskgroup_id}/runs"}
+  conflict_pointers:
+    - {fact: F001, value: "free credit always spent before paid balance (conflict, see conflicts)"}
+    - {fact: F124, value: "extract up to 20 URLs and search up to 5 queries (conflict, see conflicts)"}
+    - {fact: F134, value: "flights search required array length 1 to 7 (conflict, see conflicts)"}
+    - {fact: F137, value: "hotels maximum array length 8 (conflict, see conflicts)"}
+    - {fact: F149, value: "preview mode: candidates evaluated 5 to 10 (conflict, see conflicts)"}
+  task_processor_prices:
+    - {fact: F163, value: "task processor pro $0.10 per request", unit: usd_credits}
+    - {fact: F164, value: "task processor ultra $0.30 per request", unit: usd_credits}

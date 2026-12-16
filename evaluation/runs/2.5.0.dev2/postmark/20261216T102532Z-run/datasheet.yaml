@@ -1,0 +1,237 @@
+# Notes on this revision:
+# - type: api_first, inferred from the facts. Every pricing and quota fact concerns the API
+#   (endpoints F017-F098, API tokens F065), and no fact states the SaaS type explicitly.
+# - max 50 on the email endpoints follows the request_limit facts F167, F169, F173 and F177,
+#   which are tagged with metric "emails".
+# - max for /email/batch and /email/batchWithTemplates is 50 per the same facts. The 500-message
+#   limit per call (F171, F172, F174) is a request limit in messages, not in emails.
+associated_saas: Postmark
+type: api_first  # inferred, see note above; no fact states it explicitly
+url: https://postmarkapp.com/pricing
+syntax_version: 0.3
+date: 2026-12-13
+currency: USD
+consumption_units: [emails]
+
+capacity:
+  quota_emails_monthly_free:
+    value: 100  # F159, F146
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F159
+    window_type: fixed_billing_cycle  # F012
+  quota_emails_monthly_entry:
+    value: 10000  # F145, F115
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F145
+    window_type: fixed_billing_cycle  # F012
+    overage_cost: {price: 1.8, value: 1000}  # F099
+
+max_power: {}  # no numeric rate is stated; unlimited rates are in extensions
+
+plans:
+  Free:
+    price: 0  # F128
+    period: {value: 1, unit: MONTH}  # F128
+    quota: quota_emails_monthly_free  # F159, F146
+    endpoints:
+      email: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients (To, CC, BCC) combined per request, stated in emails (F167); one message counts as 1 email (F014)"}}  # F014, F167
+      email/batch: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients per message (F169); up to 500 messages per call (F171, F172); one message counts as 1 email (F014)"}}  # F014, F169, F171, F172
+      email/batchWithTemplates: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients per message (F173); up to 500 messages per API call (F174); one message counts as 1 email (F014)"}}  # F014, F173, F174
+      email/withTemplate: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients per request (F177); one message counts as 1 email (F014)"}}  # F014, F177
+
+  "10,000 emails/month":
+    price: 15  # F115
+    period: {value: 1, unit: MONTH}  # F115
+    quota: quota_emails_monthly_entry  # F145
+    endpoints:
+      email: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients (To, CC, BCC) combined per request, stated in emails (F167); one message counts as 1 email (F014)"}}  # F014, F167
+      email/batch: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients per message (F169); up to 500 messages per call (F171, F172); one message counts as 1 email (F014)"}}  # F014, F169, F171, F172
+      email/batchWithTemplates: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients per message (F173); up to 500 messages per API call (F174); one message counts as 1 email (F014)"}}  # F014, F173, F174
+      email/withTemplate: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients per request (F177); one message counts as 1 email (F014)"}}  # F014, F177
+
+  Basic:
+    price: 15  # F119, F126
+    period: {value: 1, unit: MONTH}  # F119
+    endpoints:
+      email: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients (To, CC, BCC) combined per request, stated in emails (F167); one message counts as 1 email (F014)"}}  # F014, F167
+      email/batch: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients per message (F169); up to 500 messages per call (F171, F172); one message counts as 1 email (F014)"}}  # F014, F169, F171, F172
+      email/batchWithTemplates: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients per message (F173); up to 500 messages per API call (F174); one message counts as 1 email (F014)"}}  # F014, F173, F174
+      email/withTemplate: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients per request (F177); one message counts as 1 email (F014)"}}  # F014, F177
+
+  Platform:
+    price: 18  # F129, F136
+    period: {value: 1, unit: MONTH}  # F129
+    endpoints:
+      email: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients (To, CC, BCC) combined per request, stated in emails (F167); one message counts as 1 email (F014)"}}  # F014, F167
+      email/batch: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients per message (F169); up to 500 messages per call (F171, F172); one message counts as 1 email (F014)"}}  # F014, F169, F171, F172
+      email/batchWithTemplates: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients per message (F173); up to 500 messages per API call (F174); one message counts as 1 email (F014)"}}  # F014, F173, F174
+      email/withTemplate: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients per request (F177); one message counts as 1 email (F014)"}}  # F014, F177
+
+  Pro:
+    price: 16.50  # F137, F144
+    period: {value: 1, unit: MONTH}  # F137
+    endpoints:
+      email: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients (To, CC, BCC) combined per request, stated in emails (F167); one message counts as 1 email (F014)"}}  # F014, F167
+      email/batch: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients per message (F169); up to 500 messages per call (F171, F172); one message counts as 1 email (F014)"}}  # F014, F169, F171, F172
+      email/batchWithTemplates: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients per message (F173); up to 500 messages per API call (F174); one message counts as 1 email (F014)"}}  # F014, F173, F174
+      email/withTemplate: {workload: {unit: emails, min: 1, max: 50, description: "max 50 recipients per request (F177); one message counts as 1 email (F014)"}}  # F014, F177
+
+conflicts:
+  - field: max purchasable volume, emails per month (F148)
+    values:
+      - {value: 3000000, facts: [F148]}
+      - {value: 10000, facts: [F148]}
+  - field: messages per request on messages/inbound (F180)
+    values:
+      - {value: 500, facts: [F180]}  # messages in count
+      - {value: 10000, facts: [F180]}  # messages (count + offset)
+  - field: messages per request on messages/outbound (F181)
+    values:
+      - {value: 500, facts: [F181]}  # messages in count
+      - {value: 10000, facts: [F181]}  # messages (count + offset)
+  - field: messages per request on messages/outbound/opens (F184)
+    values:
+      - {value: 500, facts: [F184]}  # messages in count
+      - {value: 10000, facts: [F184]}  # messages (count + offset)
+
+extensions:
+  developer_trial_plan:  # trial state with no price of its own, so not a plan
+    price: 0  # F127
+    emails_per_month: 100  # F127, F157, F158
+    period: {value: 1, unit: MONTH}  # F157, F158
+
+  not_generally_available:
+    bulk_api:
+      endpoints: ["email/bulk", "email/bulk/{bulk-request-id}"]  # F007, F034, F035, F036, F037, F038
+      note: "available on all plans, enabled on request through support (F035); the approved-account context is F034 and F037; broadcast streams only (F036); counts toward the monthly email limit (F007); max 50 recipients (F175); 50 MB payload (F176)"
+    data_removals:
+      endpoints: ["data-removals", "data-removals/{id}"]  # F021, F022
+      note: "available by request only"
+    delete_server:
+      endpoint: "DELETE servers/{serverid}"  # F090
+      note: "not enabled for all accounts"
+    servers_api:
+      endpoint: "servers"  # F065
+      note: "requires an account API token"
+
+  max_purchasable_volume_by_plan:  # not allowances of the plans, so not in capacity
+    Basic: {value: 10000, unit: emails, period: MONTH, facts: [F155]}
+    Platform: {value: 10000, unit: emails, period: MONTH, facts: [F160]}
+    Pro: {value: 10000, unit: emails, period: MONTH, facts: [F162]}
+
+  addons:
+    custom_activity_retention:
+      - {price: 5, period: {value: 1, unit: MONTH}, plans: all, note: "starts at", facts: [F001]}
+      - {price: 5, period: {value: 1, unit: MONTH}, plans: "Pro or higher", facts: [F002]}
+    dedicated_ips:
+      - {price: 50, period: {value: 1, unit: MONTH}, basis: "flat monthly rate", facts: [F003]}
+      - {price: 50, period: {value: 1, unit: MONTH}, basis: "per IP", note: "starts at", facts: [F004]}
+      - {price: 50, period: {value: 1, unit: MONTH}, basis: "per IP", plans: "Pro or higher at 300k monthly", facts: [F005]}
+    dmarc_monitoring:
+      - {price: 14, period: {value: 1, unit: MONTH}, basis: "per domain", note: "starts at", facts: [F006]}
+
+  price_by_volume:  # monthly price of each volume size of a plan, not a plan of its own
+    Basic:
+      - {volume: 10000, price: 15, facts: [F119]}
+      - {volume: 50000, price: 55, facts: [F123]}
+      - {volume: 125000, price: 115, facts: [F120]}
+      - {volume: 300000, price: 245, facts: [F122]}
+      - {volume: 700000, price: 455, facts: [F124]}
+      - {volume: 1500000, price: 775, facts: [F121]}
+      - {volume: "above 1500000", price: custom, facts: [F125]}
+    Platform:
+      - {volume: 10000, price: 18, facts: [F129]}
+      - {volume: 50000, price: 66, facts: [F133]}
+      - {volume: 125000, price: 138, facts: [F130]}
+      - {volume: 300000, price: 294, facts: [F132]}
+      - {volume: 700000, price: 546, facts: [F134]}
+      - {volume: 1500000, price: 930, facts: [F131]}
+      - {volume: "above 1500000", price: custom, facts: [F135]}
+    Pro:
+      - {volume: 10000, price: 16.50, facts: [F137]}
+      - {volume: 50000, price: 60.50, facts: [F141]}
+      - {volume: 125000, price: 126.50, facts: [F138]}
+      - {volume: 300000, price: 269.50, facts: [F140]}
+      - {volume: 700000, price: 500.50, facts: [F142]}
+      - {volume: 1500000, price: 852.50, facts: [F139]}
+      - {volume: "above 1500000", price: custom, facts: [F143]}
+
+  overage_by_volume:  # overage per 1,000 emails, by volume size
+    Basic:
+      - {volume: "10000 to 125000", price: 1.8, facts: [F102]}
+      - {volume: "300000 to 700000", price: 1.7, facts: [F104]}
+      - {volume: 1500000, price: 1.7, facts: [F103]}
+      - {volume: "any, no context", price: 1.8, facts: [F105, F106]}
+    Platform:
+      - {volume: "10000 to 125000", price: 1.2, facts: [F107]}
+      - {volume: "300000 to 700000", price: 1.15, facts: [F109]}
+      - {volume: 1500000, price: 1.15, facts: [F108]}
+      - {volume: "any, no context", price: 1.2, facts: [F110]}
+    Pro:
+      - {volume: "10000 to 125000", price: 1.3, facts: [F111]}
+      - {volume: "300000 to 700000", price: 1.25, facts: [F113]}
+      - {volume: 1500000, price: 1.2, facts: [F112]}
+      - {volume: "any, no context", price: 1.3, facts: [F114]}
+
+  volume_tier_facts:
+    - {context: volume_tier_10_000_emails, price: 15, quota_emails: 10000, facts: [F116, F152]}
+    - {context: volume_tier_basic_10k, price: 15, facts: [F118]}
+    - {context: volume_tier_50_000_emails, quota_emails: 50000, overage_per_1000_emails: 1.3, facts: [F153, F100]}
+    - {context: volume_tier_5_million_plan, price: 1200, quota_messages: 5000000, overage_per_1000_messages: 0.25, facts: [F117, F154, F101]}
+
+  max_purchasable_volume:  # not allowances of the plans
+    - {scope: "all plans", value: "3,000,000 or 10,000 emails per month (conflict, see conflicts)", facts: [F148]}
+    - {scope: "all plans", value: 5000000, unit: messages, period: MONTH, facts: [F149]}
+
+  unlimited_emails_per_day:  # no numeric rate and no monthly period
+    Basic: {value: unlimited, period: DAY, facts: [F156, F164]}
+    Platform: {value: unlimited, period: DAY, facts: [F161, F165]}
+    Pro: {value: unlimited, period: DAY, facts: [F163, F166]}
+
+  custom_sending_domains:
+    Basic: {value: 5, facts: [F164]}
+    Platform: {value: unlimited, facts: [F165]}
+    Pro: {value: 10, facts: [F166]}
+
+  sending_statements:
+    - {statement: "no sending quotas or maximum sending rates", facts: [F151]}
+    - {statement: "unlimited sending per day while the account meets the qualifications", facts: [F147]}
+    - {statement: "transactional emails only, no sending limits", facts: [F016]}
+    - {statement: "pricing scales with monthly email volume, emails sent and received", facts: [F013]}
+
+  credits:
+    - {free_credits_at_signup: 25000, metric: credits, facts: [F150]}
+    - {rule: "credit-based pay as you go: each credit is one message sent, bounced or not", facts: [F010]}
+
+  consumption_rules:
+    - {rule: "emails sent through Sandbox Servers count toward the monthly sending volume", facts: [F015]}
+    - {rule: "fake bounces created by bounce-testing messages count toward sending volume but not bounce limits", facts: [F008, F009]}
+    - {rule: "bounce events shown in red in the activity and stats pages count toward the bounce rate, with exceptions (text cut off in the source fact)", facts: [F011]}
+
+  request_limits:
+    - {endpoint: email, limit: "50 recipients (To, CC, BCC combined) per message", facts: [F167, F187]}
+    - {endpoint: email, limit: "10 MB request size", facts: [F168, F188]}
+    - {endpoint: "email/batch", limit: "50 recipients per message", facts: [F169]}
+    - {endpoint: "email/batch", limit: "50 MB total payload", facts: [F170, F168]}
+    - {endpoint: "email/batchWithTemplates", limit: "50 recipients per message", facts: [F173]}
+    - {endpoint: "email/withTemplate", limit: "50 recipients per message", facts: [F177]}
+    - {endpoint: "message-streams/{stream_id}/suppressions", limit: "50 suppressions per call", facts: [F178]}
+    - {endpoint: "message-streams/{stream_id}/suppressions/delete", limit: "50 suppressions per call", facts: [F179]}
+    - {endpoint: "messages/outbound/clicks", limit: "500 clicks per request", facts: [F182]}
+    - {endpoint: "messages/outbound/clicks/{messageid}", limit: "500 clicks per request", facts: [F183]}
+    - {endpoint: "messages/outbound/opens/{messageid}", limit: "500 opens per request", facts: [F185]}
+    - {endpoint: "templates/push", limit: "100 templates per request", facts: [F186]}
+
+  operations_not_counted_by_quota:  # paths that no sold unit counts; listed for completeness
+    - {paths: ["bounces", "bounces/{bounceid}", "bounces/{bounceid}/activate", "bounces/{bounceid}/dump"], facts: [F017, F018, F019, F020]}
+    - {paths: ["deliverystats"], facts: [F023]}
+    - {paths: ["domains", "domains/{domainid}", "domains/{domainid}/rotatedkim", "domains/{domainid}/verifyDkim", "domains/{domainid}/verifyReturnPath", "domains/{domainid}/verifyspf"], facts: [F024, F025, F026, F027, F028, F029]}
+    - {paths: ["message-streams", "message-streams/{stream_ID}", "message-streams/{stream_ID}/archive", "message-streams/{stream_ID}/unarchive", "message-streams/{stream_id}/suppressions", "message-streams/{stream_id}/suppressions/delete", "message-streams/{stream_id}/suppressions/dump"], facts: [F040, F041, F042, F043, F044, F045, F046]}
+    - {paths: ["messages/inbound", "messages/inbound/{messageid}/bypass", "messages/inbound/{messageid}/details", "messages/inbound/{messageid}/retry"], facts: [F047, F048, F049, F050]}
+    - {paths: ["messages/outbound", "messages/outbound/clicks", "messages/outbound/clicks/{messageid}", "messages/outbound/opens", "messages/outbound/opens/{messageid}", "messages/outbound/{messageid}/details", "messages/outbound/{messageid}/dump"], facts: [F051, F052, F053, F054, F055, F056, F057, F091]}
+    - {paths: ["senders", "senders/{signatureid}", "senders/{signatureid}/requestnewdkim", "senders/{signatureid}/resend", "senders/{signatureid}/verifyspf"], facts: [F058, F059, F060, F061, F062]}
+    - {paths: ["server", "servers", "servers/{serverid}"], facts: [F063, F064, F066, F092, F093, F097, F098]}
+    - {paths: ["stats/outbound", "stats/outbound/bounces", "stats/outbound/clicks", "stats/outbound/clicks/browserfamilies", "stats/outbound/clicks/location", "stats/outbound/clicks/platforms", "stats/outbound/opens", "stats/outbound/opens/emailclients", "stats/outbound/opens/platforms", "stats/outbound/sends", "stats/outbound/spam", "stats/outbound/tracked"], facts: [F067, F068, F069, F070, F071, F072, F073, F074, F075, F076, F077, F078, F094]}
+    - {paths: ["templates", "templates/push", "templates/validate", "templates/{templateID}", "templates/{templateIdOrAlias}"], facts: [F079, F080, F081, F082, F083]}
+    - {paths: ["triggers/inboundrules", "triggers/inboundrules/{triggerid}"], facts: [F084, F085]}
+    - {paths: ["webhooks", "webhooks/{Id}", "webhooks/{Id}/statistics", "webhooks/{Id}/verify"], facts: [F086, F087, F088, F089]}

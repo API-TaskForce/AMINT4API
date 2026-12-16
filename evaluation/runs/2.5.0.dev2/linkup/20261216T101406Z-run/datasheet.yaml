@@ -1,0 +1,119 @@
+associated_saas: Linkup
+type: api_first  # no fact states the type
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F045, F079
+consumption_units: [usd, queries, requests]
+
+capacity: {}  # no fact states a quota or an allowance per period
+
+max_power:
+  rate_queries_pay_as_you_go:
+    value: 10  # F029
+    unit: queries  # F029
+    period: {value: 1, unit: SECOND}  # F029
+  rate_requests_extract_poll:
+    value: 1  # F030
+    unit: requests  # F030
+    period: {value: 1, unit: SECOND}  # F030
+  rate_requests_task_polling:
+    value: 1  # F031
+    unit: requests  # F031
+    period: {value: 1, unit: SECOND}  # F031
+
+plans:
+  pay_as_you_go:  # no page names this option; per-request prices with no plan fee stated (F045-F088)
+    price: 0  # F045-F088 (no fixed fee stated)
+    endpoints:
+      v1/search: {rate: rate_queries_pay_as_you_go, workload: {unit: usd, min: 0.005, max: 0.055, description: "Price per request by depth and output: 0.005 to 0.055 USD (F070-F073); unspecified tier 0.005-0.006 (F074). See request_prices.v1/search."}}  # F029, F070-F074
+      v1/fetch: {rate: rate_queries_pay_as_you_go, workload: {unit: usd, min: 0.001, max: 0.011, description: "Price per request by mode, JS and output: 0.001 to 0.011 USD (F045-F052, F056-F059); unspecified tier 0.001-0.006 (F053). See request_prices.v1/fetch."}}  # F029, F045-F059
+      v1/research: {workload: {unit: usd, min: 0.25, max: 2.5, description: "Price per request by reasoning depth S, M, L, XL: 0.25 to 2.5 USD. See request_prices.v1/research."}}  # F061-F069, F085-F088
+
+conflicts:
+  - field: exclude domains on v1/search (maximum number of domains)  # F037, chosen null
+    values:
+      - {value: 100, facts: [F037]}
+      - {value: unlimited, facts: [F037]}
+
+extensions:
+  beta_or_closed_access_endpoints:  # not generally available (beta, closed access), so no entry in plans
+    v1/extract:
+      operations: [F003, F004, F005, F024]  # POST v1/extract; F003, F004, F024 closed beta
+      operations_get: [F018]  # GET v1/extract, [BETA]
+    v1/extract/:id:
+      operations: [F006, F007, F019]  # GET v1/extract/:id; F006, F019 closed beta (F019 marks it [BETA])
+      rate: {key: rate_requests_extract_poll, value: 1, unit: requests, period: {value: 1, unit: SECOND}}  # F030: polling above 1 request per second is rate-limited. Defined in max_power; kept out of plans because the endpoint is beta (F019, F006), per the beta rule
+  rate_extensions:
+    task_polling: {key: rate_requests_task_polling, value: 1, unit: requests, period: {value: 1, unit: SECOND}}  # F031 (context task_polling, no endpoint given)
+  request_limits:
+    v1/fetch:
+      html_max_mb: 20  # F032, F033
+      pdf_max_mb: 100  # F033, F034, F035
+      urls_per_request: 1  # F042
+    v1/search:
+      results_max: 20  # F039
+      include_domains_max: 100  # F038
+    v1/research:
+      include_domains_max: 100  # F036, F043
+    v1/tasks:  # operations F016, F022, F028
+      batched_calls_max: 100  # F040
+      body_array_elements: "1-100"  # F041
+      tasks_per_call_max: 100  # F044
+  addon_prices:
+    v1/fetch:
+      schema_output_flat_usd: 0.001  # F001 (flat, on top of any combination)
+      task_schema_usd: 0.001  # F060 (add to the matching task row)
+  non_http_channels:
+    x402_payment:
+      min_charge_usd_per_request: 0.01  # F084
+      operations: {v1/search: F015, v1/fetch: F010}  # F015, F010
+  per_1000_query_prices:  # no endpoint given
+    v1/search:
+      general: {usd_per_1000_queries: 0.25, facts: [F079]}
+      deep_answer: {usd_per_1000_queries: 55, facts: [F080]}
+      deep_search_results: {usd_per_1000_queries: 50, facts: [F081]}
+      fast_answer: {usd_per_1000_queries: 6, facts: [F082]}
+      fast_search_results: {usd_per_1000_queries: 5, facts: [F083]}
+  request_prices:  # per-request prices by variant, source of the workload ranges above
+    v1/fetch:
+      pro_js_markdown: {usd: 0.01, facts: [F045]}
+      pro_js_schema: {usd: 0.011, facts: [F046]}
+      pro_no_js_markdown: {usd: 0.005, facts: [F047]}
+      pro_no_js_schema: {usd: 0.006, facts: [F048]}
+      standard_js_markdown: {usd: 0.005, facts: [F049]}
+      standard_js_schema: {usd: 0.006, facts: [F050]}
+      standard_no_js_markdown: {usd: 0.001, facts: [F051]}
+      standard_no_js_schema: {usd: 0.002, facts: [F052]}
+      unspecified_tier: {min_usd: 0.001, max_usd: 0.006, facts: [F053]}
+      js_rendered: {usd: 0.005, facts: [F054]}
+      no_js: {usd: 0.001, facts: [F055]}
+      task_pro_js: {usd: 0.01, facts: [F056]}
+      task_pro_no_js: {usd: 0.005, facts: [F057]}
+      task_standard_js: {usd: 0.005, facts: [F058]}
+      task_standard_no_js: {usd: 0.001, facts: [F059]}
+    v1/search:
+      deep_answer: {usd: 0.055, facts: [F070]}
+      deep_search_results: {usd: 0.05, facts: [F071]}
+      fast_answer: {usd: 0.006, facts: [F072]}
+      fast_search_results: {usd: 0.005, facts: [F073]}
+      unspecified_tier: {min_usd: 0.005, max_usd: 0.006, facts: [F074]}
+      task_deep_answer: {usd: 0.055, facts: [F075]}
+      task_deep_search_results: {usd: 0.05, facts: [F076]}
+      task_fast_answer: {usd: 0.006, facts: [F077]}
+      task_fast_search_results: {usd: 0.005, facts: [F078]}
+    v1/research:
+      unspecified_tier: {min_usd: 0.25, max_usd: 2.5, facts: [F061]}
+      depth_s: {usd: 0.25, facts: [F064, F087]}
+      depth_m: {usd: 0.5, facts: [F063, F086]}
+      depth_l: {usd: 1.5, facts: [F062, F085]}
+      depth_xl: {usd: 2.5, facts: [F065, F088]}
+      task_depth_l: {usd: 1.5, facts: [F066]}
+      task_depth_m: {usd: 0.5, facts: [F067]}
+      task_depth_s: {usd: 0.25, facts: [F068]}
+      task_depth_xl: {usd: 2.5, facts: [F069]}
+  operations_not_counted:  # no fact ties these paths to a unit, and no quota counts requests
+    v1/credits/balance: [F002]
+    v1/research/:id: [F012, F021]
+    v1/tasks: [F016, F022, F028]  # batch calls use the search, fetch and research prices (F040), not stated as a unit of /v1/tasks
+    v1/tasks/:id: [F017, F023]
