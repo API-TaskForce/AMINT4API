@@ -109,3 +109,8 @@ def test_an_api_segment_before_the_version_is_part_of_the_base_url():
     from amint4api.score import norm_endpoint
     assert norm_endpoint("GET /api/v1/search") == norm_endpoint("search") == "search"
     assert norm_endpoint("api/items") == "api/items"
+
+
+def test_query_and_format_are_not_part_of_the_endpoint():
+    from amint4api.score import norm_endpoint
+    assert norm_endpoint("search.json?engine=autozone") == norm_endpoint("/search") == "search"

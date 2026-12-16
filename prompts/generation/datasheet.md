@@ -119,7 +119,9 @@ extensions:                    # facts the structure above cannot hold
   `capacity` (for example because no period is stated), and even when its only facts are request
   limits that go to `extensions` (size, destinations): every endpoint that sends the unit a plan
   counts is listed, not only the ones with a fact about consumption. Only the quota goes to `extensions` then, not the endpoint. An endpoint
-  whose requests consume nothing (not counted) is not added for that reason.
+  whose requests consume nothing (not counted) is not added for that reason, but an endpoint with
+  a rate or a quota of its own (a fact whose endpoint is that path) goes in `endpoints` of every
+  plan the fact applies to, with that rate or quota, whatever its requests consume.
 - An `operation` fact is an operation of the API: put its path in `endpoints` of every plan
   that includes the unit its requests count towards. An operation is tied to a unit when any
   fact about its path gives that unit (a price, a consumption or a limit of its requests), or when
@@ -138,8 +140,9 @@ extensions:                    # facts the structure above cannot hold
   with price 0. When the allowance of a plan is an amount of money (credits in a currency) that
   requests spend, that money is the unit (for example `usd_credits`), and the workload of an
   endpoint is what one request costs in it (`min` and `max` from the prices per request).
-- Requests that cost money: when the facts give a price per request of an endpoint (or per a
-  number of requests, for example per 1,000) and no quota of the plan counts that endpoint's
+- Requests that cost money: when the facts give a price per request of an endpoint (a
+  `usage_price` fact, or an `overage_price` per request; per one request or per a number of
+  requests, for example per 1,000) and no quota of the plan counts that endpoint's
   requests in another unit, its requests spend money. Then the money is the unit of that endpoint
   (for example `usd_credits`, in `consumption_units`) in every plan that sells it, and its
   workload is the price of one request: a price per N requests divided by N, the lowest and the

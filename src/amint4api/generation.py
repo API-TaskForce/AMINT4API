@@ -155,7 +155,7 @@ def validate(text: str, registry: dict) -> tuple[dict | None, list[str], list[st
     return ds, errors, warnings
 
 
-COVERED_KINDS = {"plan_price", "overage_price", "quota", "rate"}
+COVERED_KINDS = {"plan_price", "overage_price", "usage_price", "quota", "rate"}
 FACT_ID = re.compile(r"\bF\d{3,}\b")
 
 

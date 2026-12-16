@@ -20,7 +20,7 @@ from .routing import quote_in_page
 from .runlog import Run
 
 EXTRACTORS = {
-    "pricing": ["plan_price", "overage_price", "addon_price"],
+    "pricing": ["plan_price", "overage_price", "usage_price", "addon_price"],
     "quotas": ["quota", "consumption_rule"],
     "rate_limits": ["rate", "burst", "concurrency"],
     "endpoints": ["operation", "request_consumption", "request_limit"],

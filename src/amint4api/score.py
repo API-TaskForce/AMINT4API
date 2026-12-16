@@ -76,6 +76,8 @@ def norm_unit(u) -> str | None:
 
 def norm_endpoint(e) -> str:
     e = METHODS.sub("", str(e).strip()).strip().lower().lstrip("/").rstrip("/")
+    # a query string and a format suffix are not part of the endpoint (D33, as D26)
+    e = re.sub(r"\.(?:json|xml|csv|html?|ya?ml|txt)$", "", e.split("?", 1)[0].split("#", 1)[0]).rstrip("/")
     # the version segment belongs to the base URL: "v3/items/send" is "items/send" (D18)
     # so is an "api" segment before it: "api/v1/items" is "items" (D31)
     e = re.sub(r"^api/(?=v\d)", "", e)

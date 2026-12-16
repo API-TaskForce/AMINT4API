@@ -40,8 +40,21 @@ def load_facts(extract_dir: Path) -> tuple[list[dict], dict]:
             elif not f["kind_ok"]:
                 dropped["wrong_kind"] += 1
             else:
+                if f.get("endpoint"):
+                    f["endpoint"] = bare_path(f["endpoint"])
                 facts.append(f)
     return facts, dropped
+
+
+FORMAT_SUFFIX = re.compile(r"\.(?:json|xml|csv|html?|ya?ml|txt)$", re.I)
+
+
+def bare_path(endpoint: str) -> str:
+    """A query string and a response-format suffix are not part of an endpoint: the values of a
+    parameter (`?mode=a`, `?mode=b`) and the formats of one path (`.json`, `.xml`) are one
+    endpoint (D33, the convention of D26 for the references)."""
+    e = str(endpoint).split("?", 1)[0].split("#", 1)[0].rstrip()
+    return FORMAT_SUFFIX.sub("", e) or str(endpoint)
 
 
 def canonicalize(facts: list[dict], llm: LLMClient, run: Run) -> dict:
@@ -279,6 +292,8 @@ def prefer_written_units(facts: list[dict], mapping: dict) -> int:
         if not canon or f["kind"] not in ("quota", "overage_price", "plan_price"):
             continue
         w = str(m).strip().lower()
+        if re.fullmatch(r"[a-z]+(?: [a-z]+)+", w):      # "api calls": the noun is the last word (D33)
+            w = w.split()[-1]
         if not re.fullmatch(r"[a-z]+", w):
             continue
         w = w if w.endswith("s") else w + "s"

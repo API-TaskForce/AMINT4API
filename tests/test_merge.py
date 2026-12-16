@@ -143,3 +143,9 @@ def test_a_plus_volume_written_as_custom_gives_the_plan_its_smallest_size():
            q("F4", "Pro", None, [{"value": 16.5}], kind="plan_price")]
     assert mg.mark_plan_minimums(reg) == 2
     assert reg[0]["chosen"]["value"] == 10000.0 and reg[2]["chosen"]["value"] == 10000.0 and reg[2]["context"] is None
+
+
+def test_a_query_string_or_a_format_suffix_is_not_an_endpoint():
+    from amint4api.merge import bare_path
+    assert bare_path("/search.json?engine=a") == bare_path("/search?engine=b") == "/search"
+    assert bare_path("GET /v1/items/{id}.xml") == "GET /v1/items/{id}"
