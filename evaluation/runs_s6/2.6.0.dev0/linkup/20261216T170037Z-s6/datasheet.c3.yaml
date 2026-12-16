@@ -1,0 +1,112 @@
+associated_saas: Linkup
+type: api_first  # no fact states the type; to be confirmed
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14  # snapshot label is "2026-12-14b"
+currency: USD  # F055, F076, F077
+consumption_units: [usd_credits, requests, queries]  # usd_credits: money per request; requests and queries: rate units
+
+capacity: {}  # no fact gives an allowance, quota or period
+
+max_power:
+  rate_requests_extract_poll:
+    value: 1  # F034
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F034
+  rate_requests_research_poll:
+    value: 1  # F035
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F035
+  rate_requests_tasks_poll:
+    value: 1  # F036
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F036
+  rate_queries_fetch:
+    value: 10  # F039, per organization
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F039
+  rate_queries_search:
+    value: 10  # F040, per organization
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F040
+
+plans:
+  pay_as_you_go:
+    price: 0  # F055-F117: usage prices with no fixed fee; no page names this plan
+    endpoints:
+      "v1/fetch":
+        rate: rate_queries_fetch  # F039
+        workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "Price of one call by mode, JS and schema: lowest standard without JS, no schema $0.001 (F071, F108); highest pro with JS and schema $0.011 (F058, F103). Schema adds $0.001 (F001, F002)."}
+      "v1/research":
+        workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "Price per task by reasoning depth: S $0.25 (F079, F112); M $0.50 (F078, F111); L $1.50 (F077, F110); XL $2.50 (F080, F113)."}
+      "v1/search":
+        rate: rate_queries_search  # F040
+        workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "Price per call: non-deep with search results $0.005 (F085, F086, F116); non-deep sourced or structured $0.006 (F087, F088, F117); deep with search results $0.05 (F081, F082, F114); deep sourced or structured $0.055 (F083, F084, F115)."}
+      "v1/extract/:id":
+        rate: rate_requests_extract_poll  # F034
+      "v1/research/:id":
+        rate: rate_requests_research_poll  # F035
+      "v1/tasks":
+        rate: rate_requests_tasks_poll  # F036
+      "v1/tasks/:id":
+        rate: rate_requests_tasks_poll  # F036
+
+  Enterprise:
+    price: custom  # F033
+    endpoints:
+      "v1/fetch":
+        rate: rate_queries_fetch  # F039, no plan given
+      "v1/search":
+        rate: rate_queries_search  # F040, no plan given
+      "v1/extract/:id":
+        rate: rate_requests_extract_poll  # F034, no plan given
+      "v1/research/:id":
+        rate: rate_requests_research_poll  # F035, no plan given
+      "v1/tasks":
+        rate: rate_requests_tasks_poll  # F036, no plan given
+      "v1/tasks/:id":
+        rate: rate_requests_tasks_poll  # F036, no plan given
+
+conflicts:
+  - field: search endpoint, domains limit (includedomains, excludedomains)
+    values:
+      - {value: 100, facts: [F049]}  # domains or items in includedomains
+      - {value: unlimited, facts: [F049]}  # items in excludedomains
+
+extensions:
+  addon_prices:
+    - "Schema on fetch: flat $0.001 added per call, on top of the mode price (F001, F002)."
+    - "Schema on fetch, per task row: add $0.001 to the matching row (F075)."
+  fetch_prices_by_mode_per_call:
+    - "pro, JS: $0.01 (F056, F057, F102); with schema $0.011 (F058, F059, F103)."
+    - "pro, no JS: $0.005 (F061, F062, F104); with schema $0.006 (F063, F064, F105)."
+    - "standard, JS: $0.005 (F066, F067, F106); with schema $0.006 (F068, F069, F107)."
+    - "standard, no JS: $0.001 (F071, F072, F108); with schema $0.002 (F073, F074, F109)."
+    - "No-JS rate is cheaper: $0.001 vs $0.005 per call (F100, F101)."
+    - "Per-task rows of the same table repeat these prices: F055, F060, F065, F070."
+  search_volume_prices_per_1000_queries:
+    - "deep, search results $50 (F090); deep, sourced or structured $55 (F091)."
+    - "fast, search results $5 (F092); fast, sourced or structured $6 (F093)."
+    - "flash, search results $5 (F094); flash, sourced or structured $6 (F095)."
+    - "standard, search results $5 (F098); standard, sourced or structured $6 (F099)."
+    - "Unscoped price $0.25 per 1,000 queries (F096); RL volumes $0.25 CPM (F097)."
+  x402_payment_channel:  # non-HTTP channel
+    - "x402-enabled endpoints billed at a flat $0.01 per request (F076, F089)."
+    - "Operations of the x402 channel: v1/fetch (F014), v1/search (F019)."
+  request_limits:
+    - "Fetch: HTML pages over 20 MB return a 400 error (F043, F044, F047 for HTML); PDFs over 100 MB return a 400 error (F045, F046, F047)."
+    - "Research: up to 100 trusted domains (F048)."
+    - "Search: results capped at 20, default 10 (F050)."
+    - "Tasks: 1 to 100 elements per submission (F051, F052, F053); batch of up to 100 Search, Fetch or Research calls (F054)."
+  consumption_rules:
+    - "Research: no credit deducted for failed tasks or tasks with no result (F042)."
+  rates_without_endpoint:
+    - "Generic maximum poll rate of 1 request per second, endpoint not stated (F037)."
+    - "Polling faster than once per second rate-limited on a tool named linkup-get-research (F041)."
+    - "Large RL rollouts: up to 1M queries per second (F038)."
+  operations_without_unit_tie:
+    - "/pause, /play, /rewind (F003, F004, F005)."
+    - "/v1/credits/balance (F006)."
+    - "Closed beta extract operations: v1/extract, v1/extract/:id, GET and POST (F007, F010, F022, F023, F028); closed-beta extract credits used 1 (F008)."
+    - "GET v1/research, GET v1/research/:id, GET v1/tasks, GET v1/tasks/:id, POST v1/tasks (F024, F025, F026, F027, F032)."
+    - "POST v1/fetch, POST v1/research, POST v1/search are the same operations as the fetch, research and search endpoints (F029, F030, F031)."

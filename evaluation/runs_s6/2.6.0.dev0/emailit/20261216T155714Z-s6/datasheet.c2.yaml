@@ -1,0 +1,469 @@
+associated_saas: Emailit
+type: full_saas  # no fact states the SaaS type; provisional
+url: https://emailit.com/pricing/
+syntax_version: 0.3
+date: 2026-12-15
+currency: USD  # F001, F002, F006, F008, F724
+consumption_units: [credits, emails, forwards, requests, test_events, client_registrations]
+
+capacity:
+  quota_credits_monthly_pay_as_you_go:
+    value: 3000  # F781, F784, F785, F800, F802, F803, F846
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F800, F802, F803
+    overage_cost: {price: 2.0, value: 10000}  # F707, F008, F1201, F1207
+  quota_credits_monthly_pro:
+    value: 100000  # F825, F826, F827
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F827
+    window_type: fixed_billing_cycle  # F825, F826, F827
+    overage_cost: {price: 1.0, value: 10000}  # F708, F009, F010
+  quota_credits_monthly_business:
+    value: 2500000  # F763, F764, F765
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F765
+    window_type: fixed_billing_cycle  # F763, F764, F765
+    overage_cost: {price: 1.0, value: 10000}  # F704, F007
+  quota_credits_monthly_contract:
+    value: custom  # F772, F773
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F772
+  quota_credits_monthly_custom:
+    value: custom  # F777
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F777
+
+  quota_emails_daily_pay_as_you_go_before_purchase:
+    value: 100  # F780, F782, F795, F796, F801, F807, F809, F812, F814, F904, F906
+    unit: emails
+    period: {value: 1, unit: DAY}  # F780, F795
+    window_type: fixed_utc_midnight  # F795, F801, F807, F809
+  quota_emails_daily_pay_as_you_go_after_purchase:
+    value: 5000  # F787, F789, F790, F793, F804, F813, F902, F742
+    unit: emails
+    period: {value: 1, unit: DAY}  # F790, F787, F742
+    window_type: fixed_utc_midnight  # F789, F790, F793
+  # Daily email caps (DAY periods) are capacity quotas: max_power periods are SECOND, MIN or HOUR only.
+  # F912 (5,000 per day shared by POST /emails and SMTP) is modelled as the daily quotas below,
+  # referenced from the v2/emails, emails/{id}/forward and CHANNEL:smtp entries of Pro and Business.
+  quota_emails_daily_pro:
+    value: 5000  # F828 (conflict, chosen value), F835, F908, F910, F857; F836 and F837 (messages and recipients, same 5,000 per day); F912 (5,000 per day shared by POST /emails and SMTP)
+    unit: emails
+    period: {value: 1, unit: DAY}  # F828
+    window_type: fixed_utc_midnight  # F828, F835, F841, F842
+  quota_emails_daily_business:
+    value: 5000  # F766 (conflict, chosen value), F835, F899, F910, F912 (5,000 per day shared by POST /emails and SMTP); F836 and F837 (messages and recipients, same 5,000 per day)
+    unit: emails
+    period: {value: 1, unit: DAY}  # F766
+    window_type: fixed_utc_midnight  # F766, F841, F842
+  quota_emails_daily_contract:
+    value: 5000  # F774 (conflict, chosen value), F775
+    unit: emails
+    period: {value: 1, unit: DAY}  # F774, F775
+  quota_emails_daily_custom:
+    value: custom  # F776, F778
+    unit: emails
+    period: {value: 1, unit: DAY}  # F776, F778
+
+max_power:
+  rate_emails_second_all_plans:
+    value: 2  # F859, F860, F861, F862, F863, F864, F866, F867, F868, F870, F872, F905, F909, F911
+    unit: emails
+    period: {value: 1, unit: SECOND}  # F860, F862
+  rate_forwards_hour_all_plans:
+    value: 3  # F853, F875, F876, F877, F878, F879, F880, F881, F882, F883
+    unit: forwards
+    period: {value: 1, unit: HOUR}  # F875, F880
+  rate_requests_minute_tracking_all_plans:
+    value: 600  # F848, F849
+    unit: requests
+    period: {value: 1, unit: MIN}  # F848
+  rate_requests_minute_hosted_links_all_plans:
+    value: 30  # F850, F851, F852
+    unit: requests
+    period: {value: 1, unit: MIN}  # F851
+  rate_requests_minute_form_load_all_plans:
+    value: 60  # F855, F856
+    unit: requests
+    period: {value: 1, unit: MIN}  # F855
+  rate_requests_minute_form_submit_all_plans:
+    value: 30  # F884, F885
+    unit: requests
+    period: {value: 1, unit: MIN}  # F884
+  rate_requests_minute_mjml_render_all_plans:
+    value: 120  # F886
+    unit: requests
+    period: {value: 1, unit: MIN}  # F886
+  rate_test_events_minute_all_plans:
+    value: 5  # F865, F889, F890, F891, F892, F893, F894, F895, F896, F897, F898
+    unit: test_events
+    period: {value: 1, unit: MIN}  # F889, F898
+  rate_client_registrations_hour_all_plans:
+    value: 20  # F887, F888
+    unit: client_registrations
+    period: {value: 1, unit: HOUR}  # F887, F888
+
+plans:
+  "Pay as you go":
+    price: 0  # F727, F728, F729, F724
+    period: {value: 1, unit: MONTH}  # F727
+    endpoints:
+      v2/emails:
+        quota: [quota_credits_monthly_pay_as_you_go, quota_emails_daily_pay_as_you_go_after_purchase]  # F107, F813, F845
+        rate: rate_emails_second_all_plans  # F905, F870, F871, F872, F903, F907
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient across to, cc and bcc; up to 50 per field (F916, F973, F1033, F1078, F1203)"}
+        before_first_credit_purchase:  # F814, F812, F907, F902, F906
+          quota: [quota_credits_monthly_pay_as_you_go, quota_emails_daily_pay_as_you_go_before_purchase]
+          rate: rate_emails_second_all_plans  # F905
+      emails/{id}/forward:
+        quota: [quota_credits_monthly_pay_as_you_go, quota_emails_daily_pay_as_you_go_after_purchase]  # F107, F108
+        rate: rate_forwards_hour_all_plans  # F875, F880
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient; up to 50 new recipients (F978, F980, F1130)"}
+      emails/{id}/retry:
+        quota: [quota_credits_monthly_pay_as_you_go]
+        workload: {unit: credits, min: 1, max: 2, description: "1 credit, or 2 when the original is a campaign email (F922, F923, F984-F992)"}
+      campaigns/{id}/send:
+        quota: [quota_credits_monthly_pay_as_you_go]
+        workload: {unit: credits, min: 2, max: null, description: "2 credits per email sent to a recipient; recipients not stated (F959, F963, F1187, F1188)"}
+        before_first_credit_purchase:  # F112, F113, F115, F116, F117, F118, F119
+          quota: [quota_credits_monthly_pay_as_you_go, quota_emails_daily_pay_as_you_go_before_purchase]
+      automations/{id}/start:
+        quota: [quota_credits_monthly_pay_as_you_go]
+        workload: {unit: credits, min: 3, max: 3}  # F933, F944 (emails sent by the run cost 1 more each, F1180, F1181)
+      automations/{id}/trigger:
+        quota: [quota_credits_monthly_pay_as_you_go]
+        workload: {unit: credits, min: 3, max: 3}  # F945, F946, F949, F957
+      email-verifications:
+        quota: [quota_credits_monthly_pay_as_you_go]
+        workload: {unit: credits, min: 5, max: 5}  # F103, F921, F969
+      email-verification-lists:
+        quota: [quota_credits_monthly_pay_as_you_go]
+        workload: {unit: credits, min: 5, max: 50000, description: "5 credits per unique address, charged up front; up to 10,000 addresses per list; a list of 10,000 needs 50,000 credits (F913, F940, F1071, F1072, F1189)"}
+      public/v1/track/{key}: {rate: rate_requests_minute_tracking_all_plans}  # F848
+      subscribe/{token}: {rate: rate_requests_minute_hosted_links_all_plans}  # F850, F851
+      unsubscribe/{token}: {rate: rate_requests_minute_hosted_links_all_plans}  # F851
+      forms/{token}: {rate: rate_requests_minute_form_load_all_plans}  # F855
+      forms/{token}/submit: {rate: rate_requests_minute_form_submit_all_plans}  # F884
+      webhooks/{id}/test: {rate: rate_test_events_minute_all_plans}  # F889
+      mjml/render: {rate: rate_requests_minute_mjml_render_all_plans}  # F886
+      oauth/register: {rate: rate_client_registrations_hour_all_plans}  # F887
+
+  "Pro":
+    price: 25  # F739 (conflict, chosen value), F731, F732, F736, F738, F740
+    period: {value: 1, unit: MONTH}  # F731, F732
+    endpoints:
+      v2/emails:
+        quota: [quota_credits_monthly_pro, quota_emails_daily_pro]  # F825, F828, F845, F912 (daily cap shared with SMTP, modelled as this quota)
+        rate: rate_emails_second_all_plans  # F909, F911
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient across to, cc and bcc; up to 50 per field (F916, F973, F1078, F1203)"}
+      emails/{id}/forward:
+        quota: [quota_credits_monthly_pro, quota_emails_daily_pro]  # F107
+        rate: rate_forwards_hour_all_plans  # F876, F880
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient; up to 50 new recipients (F978, F980, F1130)"}
+      CHANNEL:smtp:
+        quota: [quota_credits_monthly_pro, quota_emails_daily_pro]  # F912 (SMTP shares the daily 5,000 with POST /emails), F014, F088
+        rate: rate_emails_second_all_plans  # F854, F866, F867
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient, charged when each email is processed (F924, F925, F926, F087)"}
+      emails/{id}/retry:
+        quota: [quota_credits_monthly_pro]
+        workload: {unit: credits, min: 1, max: 2, description: "1 credit, or 2 for a campaign email (F990-F992)"}
+      campaigns/{id}/send:  # F120: campaigns do not count toward the daily limit on Pro
+        quota: [quota_credits_monthly_pro]
+        workload: {unit: credits, min: 2, max: null, description: "2 credits per email; recipients not stated (F959, F963, F1187)"}
+      automations/{id}/start:
+        quota: [quota_credits_monthly_pro]
+        workload: {unit: credits, min: 3, max: 3}  # F944
+      automations/{id}/trigger:
+        quota: [quota_credits_monthly_pro]
+        workload: {unit: credits, min: 3, max: 3}  # F945, F949
+      email-verifications:
+        quota: [quota_credits_monthly_pro]
+        workload: {unit: credits, min: 5, max: 5}  # F103, F969
+      email-verification-lists:
+        quota: [quota_credits_monthly_pro]
+        workload: {unit: credits, min: 5, max: 50000, description: "5 credits per unique address; up to 10,000 addresses per list (F913, F1071, F1072)"}
+      public/v1/track/{key}: {rate: rate_requests_minute_tracking_all_plans}  # F848
+      subscribe/{token}: {rate: rate_requests_minute_hosted_links_all_plans}  # F851
+      unsubscribe/{token}: {rate: rate_requests_minute_hosted_links_all_plans}  # F851
+      forms/{token}: {rate: rate_requests_minute_form_load_all_plans}  # F855
+      forms/{token}/submit: {rate: rate_requests_minute_form_submit_all_plans}  # F884
+      webhooks/{id}/test: {rate: rate_test_events_minute_all_plans}  # F889
+      mjml/render: {rate: rate_requests_minute_mjml_render_all_plans}  # F886
+      oauth/register: {rate: rate_client_registrations_hour_all_plans}  # F887
+
+  "Business":
+    price: 250  # F720 (conflict, chosen value), F712, F713, F717, F719
+    period: {value: 1, unit: MONTH}  # F712, F713
+    endpoints:
+      v2/emails:
+        quota: [quota_credits_monthly_business, quota_emails_daily_business]  # F763, F766, F845, F912 (daily cap shared with SMTP, modelled as this quota)
+        rate: rate_emails_second_all_plans  # F909, F911
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient across to, cc and bcc; up to 50 per field (F916, F973, F1078, F1203)"}
+      emails/{id}/forward:
+        quota: [quota_credits_monthly_business, quota_emails_daily_business]  # F107
+        rate: rate_forwards_hour_all_plans  # F876, F880
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient; up to 50 new recipients (F978, F980, F1130)"}
+      CHANNEL:smtp:
+        quota: [quota_credits_monthly_business, quota_emails_daily_business]  # F912 (SMTP shares the daily 5,000 with POST /emails), F014, F088
+        rate: rate_emails_second_all_plans  # F854, F866, F867
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient, charged when each email is processed (F924, F925, F926, F087)"}
+      emails/{id}/retry:
+        quota: [quota_credits_monthly_business]
+        workload: {unit: credits, min: 1, max: 2, description: "1 credit, or 2 for a campaign email (F990-F992)"}
+      campaigns/{id}/send:  # F120
+        quota: [quota_credits_monthly_business]
+        workload: {unit: credits, min: 2, max: null, description: "2 credits per email; recipients not stated (F959, F963, F1187)"}
+      automations/{id}/start:
+        quota: [quota_credits_monthly_business]
+        workload: {unit: credits, min: 3, max: 3}  # F944
+      automations/{id}/trigger:
+        quota: [quota_credits_monthly_business]
+        workload: {unit: credits, min: 3, max: 3}  # F945, F949
+      email-verifications:
+        quota: [quota_credits_monthly_business]
+        workload: {unit: credits, min: 5, max: 5}  # F103, F969
+      email-verification-lists:
+        quota: [quota_credits_monthly_business]
+        workload: {unit: credits, min: 5, max: 50000, description: "5 credits per unique address; up to 10,000 addresses per list (F913, F1071, F1072)"}
+      public/v1/track/{key}: {rate: rate_requests_minute_tracking_all_plans}  # F848
+      subscribe/{token}: {rate: rate_requests_minute_hosted_links_all_plans}  # F851
+      unsubscribe/{token}: {rate: rate_requests_minute_hosted_links_all_plans}  # F851
+      forms/{token}: {rate: rate_requests_minute_form_load_all_plans}  # F855
+      forms/{token}/submit: {rate: rate_requests_minute_form_submit_all_plans}  # F884
+      webhooks/{id}/test: {rate: rate_test_events_minute_all_plans}  # F889
+      mjml/render: {rate: rate_requests_minute_mjml_render_all_plans}  # F886
+      oauth/register: {rate: rate_client_registrations_hour_all_plans}  # F887
+
+  "Contract":
+    price: custom  # F722
+    endpoints:
+      v2/emails:
+        quota: [quota_credits_monthly_contract, quota_emails_daily_contract]  # F772, F774
+        rate: rate_emails_second_all_plans  # F909
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient across to, cc and bcc; up to 50 per field (F916, F973, F1078)"}
+      emails/{id}/forward:
+        quota: [quota_credits_monthly_contract, quota_emails_daily_contract]  # F107
+        rate: rate_forwards_hour_all_plans  # F876
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient; up to 50 new recipients (F978, F1130)"}
+      emails/{id}/retry:
+        quota: [quota_credits_monthly_contract]
+        workload: {unit: credits, min: 1, max: 2, description: "1 credit, or 2 for a campaign email (F990-F992)"}
+      campaigns/{id}/send:
+        quota: [quota_credits_monthly_contract]
+        workload: {unit: credits, min: 2, max: null, description: "2 credits per email; recipients not stated (F959, F963)"}
+      automations/{id}/start:
+        quota: [quota_credits_monthly_contract]
+        workload: {unit: credits, min: 3, max: 3}  # F944
+      automations/{id}/trigger:
+        quota: [quota_credits_monthly_contract]
+        workload: {unit: credits, min: 3, max: 3}  # F945
+      email-verifications:
+        quota: [quota_credits_monthly_contract]
+        workload: {unit: credits, min: 5, max: 5}  # F103
+      email-verification-lists:
+        quota: [quota_credits_monthly_contract]
+        workload: {unit: credits, min: 5, max: 50000, description: "5 credits per unique address; up to 10,000 addresses per list (F913, F1071, F1072)"}
+      public/v1/track/{key}: {rate: rate_requests_minute_tracking_all_plans}  # F848
+      subscribe/{token}: {rate: rate_requests_minute_hosted_links_all_plans}  # F851
+      unsubscribe/{token}: {rate: rate_requests_minute_hosted_links_all_plans}  # F851
+      forms/{token}: {rate: rate_requests_minute_form_load_all_plans}  # F855
+      forms/{token}/submit: {rate: rate_requests_minute_form_submit_all_plans}  # F884
+      webhooks/{id}/test: {rate: rate_test_events_minute_all_plans}  # F889
+      mjml/render: {rate: rate_requests_minute_mjml_render_all_plans}  # F886
+      oauth/register: {rate: rate_client_registrations_hour_all_plans}  # F887
+
+  "Custom":
+    price: custom  # F723
+    endpoints:
+      v2/emails:
+        quota: [quota_credits_monthly_custom, quota_emails_daily_custom]  # F776, F777
+        rate: rate_emails_second_all_plans  # F900 (custom rate by agreement); shared default F860
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient across to, cc and bcc; up to 50 per field (F916, F973, F1078)"}
+      emails/{id}/forward:
+        quota: [quota_credits_monthly_custom, quota_emails_daily_custom]  # F107
+        rate: rate_forwards_hour_all_plans  # F876
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per recipient; up to 50 new recipients (F978, F1130)"}
+      emails/{id}/retry:
+        quota: [quota_credits_monthly_custom]
+        workload: {unit: credits, min: 1, max: 2, description: "1 credit, or 2 for a campaign email (F990-F992)"}
+      campaigns/{id}/send:
+        quota: [quota_credits_monthly_custom]
+        workload: {unit: credits, min: 2, max: null, description: "2 credits per email; recipients not stated (F959, F963)"}
+      automations/{id}/start:
+        quota: [quota_credits_monthly_custom]
+        workload: {unit: credits, min: 3, max: 3}  # F944
+      automations/{id}/trigger:
+        quota: [quota_credits_monthly_custom]
+        workload: {unit: credits, min: 3, max: 3}  # F945
+      email-verifications:
+        quota: [quota_credits_monthly_custom]
+        workload: {unit: credits, min: 5, max: 5}  # F103
+      email-verification-lists:
+        quota: [quota_credits_monthly_custom]
+        workload: {unit: credits, min: 5, max: 50000, description: "5 credits per unique address; up to 10,000 addresses per list (F913, F1071, F1072)"}
+      public/v1/track/{key}: {rate: rate_requests_minute_tracking_all_plans}  # F848
+      subscribe/{token}: {rate: rate_requests_minute_hosted_links_all_plans}  # F851
+      unsubscribe/{token}: {rate: rate_requests_minute_hosted_links_all_plans}  # F851
+      forms/{token}: {rate: rate_requests_minute_form_load_all_plans}  # F855
+      forms/{token}/submit: {rate: rate_requests_minute_form_submit_all_plans}  # F884
+      webhooks/{id}/test: {rate: rate_test_events_minute_all_plans}  # F889
+      mjml/render: {rate: rate_requests_minute_mjml_render_all_plans}  # F886
+      oauth/register: {rate: rate_client_registrations_hour_all_plans}  # F887
+
+conflicts:
+  - field: "Business plan monthly price (chosen 250)"
+    values:
+      - {value: 200, facts: [F720]}
+      - {value: 250, facts: [F720, F712]}
+      - {value: 500, facts: [F720]}
+  - field: "Pro plan monthly price (chosen 25)"
+    values:
+      - {value: 20, facts: [F739]}
+      - {value: 25, facts: [F739, F731]}
+  - field: "Business daily email limit (chosen 5000)"
+    values:
+      - {value: 5000, facts: [F766]}
+  - field: "Pro daily email limit (chosen 5000)"
+    values:
+      - {value: 5000, facts: [F828]}
+  - field: "Contract daily email limit (chosen 5000)"
+    values:
+      - {value: 5000, facts: [F774, F775]}
+  - field: "Pay as you go daily email limit after purchase (chosen 5000)"
+    values:
+      - {value: 5000, facts: [F790]}
+  - field: "Credits: SMTP consumption written as two metrics (no single chosen value)"
+    values:
+      - {value: 1, facts: [F087]}
+      - {value: "custom", facts: [F087]}
+  - field: "Credits: conflicting consumption values (chosen 1 per recipient)"
+    values:
+      - {value: "custom", facts: [F063]}
+      - {value: 5, facts: [F063]}
+      - {value: 1, facts: [F063]}
+      - {value: 3, facts: [F063]}
+  - field: "Maximum purchasable volume in USD (no chosen value)"
+    values:
+      - {value: 500, facts: [F749]}
+      - {value: "custom", facts: [F749]}
+  - field: "Coupon codes per request (chosen 10000)"
+    values:
+      - {value: 10000, facts: [F1020]}
+  - field: "Campaign A/B variants (no chosen value)"
+    values:
+      - {value: 5, facts: [F1107]}
+      - {value: "2 minimum", facts: [F1107]}
+  - field: "Contacts per bulk request (chosen 100)"
+    values:
+      - {value: 100, facts: [F1112]}
+      - {value: "1 minimum", facts: [F1112]}
+
+extensions:
+  purchased_credits:  # packages bought on top of the monthly credits; purchased credits never expire
+    - {plan: "Pay as you go", price: 2.0, per: 10000, currency: USD, facts: [F008, F707, F1201, F1207]}
+    - {plan: "Pro", price: 1.0, per: 10000, currency: USD, facts: [F009, F708, F010]}
+    - {plan: "Business", price: 1.0, per: 10000, currency: USD, facts: [F007, F704, F010]}
+    - {plan: "any", price: 2.0, per: 10000, currency: USD, note: "non-expiring extra credits", facts: [F006]}
+    - {plan: "Custom", note: "volume pricing by agreement", facts: [F706]}
+    - {note: "Included credits are used first, purchased credits never expire", facts: [F057, F060, F063, F070, F1184]}
+  concurrency:
+    - {endpoint: "inbox/jmap", limit: "8 concurrent requests", facts: [F011]}
+    - {endpoint: "inbox/jmap/upload/{account}", limit: "4 concurrent uploads", facts: [F012]}
+  consumption_rules:
+    - {rule: "Sends count against sending limits; reading data and managing resources do not", facts: [F013, F071, F086]}
+    - {rule: "SMTP: each accepted message counts once per RCPT TO address; each recipient costs 1 credit, charged when each email is processed", facts: [F014, F088, F089, F925, F926, F924, F087]}
+    - {rule: "Email sent via API or SMTP costs 1 credit on every plan", facts: [F016, F018, F019, F035, F044, F045, F046, F067, F084, F093, F110, F203, F935, F936, F993, F1186]}
+    - {rule: "Received inbound email costs 1 credit on every plan", facts: [F036, F037, F054, F055, F056, F072, F073, F074, F184, F942]}
+    - {rule: "Campaign email costs 2 credits per recipient, after unsubscribed, blocked and duplicate contacts are removed", facts: [F027, F028, F029, F030, F031, F032, F034, F042, F059, F066, F929]}
+    - {rule: "Automation run costs 3 credits when it starts; each email the run sends costs 1 more credit", facts: [F020, F021, F022, F025, F026, F041, F052, F053, F065, F069, F928, F932, F1180, F1181, F1182, F1183, F1185]}
+    - {rule: "Email verification costs 5 credits per address; lists are charged up front for every unique address", facts: [F033, F047, F048, F049, F050, F051, F068, F094, F931, F937, F941]}
+    - {rule: "Each unique address in to, cc and bcc is one email; duplicates are removed first", facts: [F017, F039, F061, F064, F090, F109, F995, F996, F997, F998]}
+    - {rule: "Rejected requests (402, 429) are not sent and not charged", facts: [F076, F077, F078, F079, F106]}
+    - {rule: "Retries and forwards are charged as new sends and count toward sending limits", facts: [F080, F081, F082, F083, F107, F108]}
+    - {rule: "Accepted emails are not refunded if they later bounce, are blocked or are cancelled", facts: [F015]}
+    - {rule: "Daily limit and per-second limit are shared per workspace by the API, SMTP and every API key", facts: [F091, F092, F085, F043]}
+    - {rule: "Rate limits count recipients: one request to n recipients uses n", facts: [F105]}
+    - {rule: "Smart sending hours: emails from automations and the Email API do not count", facts: [F095]}
+    - {rule: "Balance checked for auto-recharge: included remaining plus purchased credits", facts: [F040]}
+    - {rule: "Pay as you go before first purchase: campaigns and campaign test emails count toward the daily limit, one per recipient", facts: [F111, F112, F113, F114, F115, F116, F117, F118, F119]}
+    - {rule: "Campaigns on Pro and Business do not count toward the daily limit", facts: [F120]}
+  daily_limit_channels:  # the daily cap is one counter shared by the API and SMTP; it is a capacity quota, because max_power periods are SECOND, MIN or HOUR only
+    - {rule: "On Pro and Business, POST /emails and SMTP share one daily limit of 5,000 emails", quota: [quota_emails_daily_pro, quota_emails_daily_business], endpoint: "v2/emails", channel: "SMTP", facts: [F912, F871, F857]}
+  daily_limit_growth:
+    - {rule: "Pro and Business start at 5,000 emails per day and grow automatically; counter resets at midnight UTC", facts: [F762, F771, F824, F834, F840, F841, F842]}
+    - {rule: "New dedicated IP warm-up cap starts at 500 per day, reset to about 1.5 times the previous day", facts: [F750]}
+    - {rule: "Verified-address pricing and emails expressed as emails per month (same allowance, other unit)", facts: [F751, F767, F783, F805, F829, F833]}
+  daily_and_rate_notes:
+    - {rule: "Per-second limit for a new workspace (rolling one-second window for email sends and forwards)", facts: [F873, F874, F854, F866, F867, F869]}
+    - {rule: "Pay as you go nothing bought yet: 100 emails per day and 2 per second", facts: [F901, F904, F905]}
+    - {rule: "Rate limits for emails, forwards, tests: Pay as you go after purchase or AppSumo license 5,000 per day", facts: [F793, F857, F858, F871, F903, F912]}
+    - {rule: "Workspace in production after approval keeps its plan and limits", facts: [F870]}
+    - {rule: "Forwarding: 3 per hour per workspace, counted from dashboard and API together", facts: [F853, F875, F876, F877, F878, F879, F880, F881, F882, F883]}
+  add_ons:
+    - {item: "Data retention: $50 per month per workspace", facts: [F001, F002]}
+    - {item: "Dedicated sending IP: $30 per month per IP", facts: [F003, F004]}
+    - {item: "Deliverability optimization: $299 one-time", facts: [F005]}
+    - {item: "Pay as you go overage on emails: $1 per 1,000 for email verification; $0.10 per 1,000 extra emails on Pro and Business", facts: [F705, F709, F710]}
+  email_verification_prices:
+    - {plan: "Pay as you go", price: 1.0, per: 1000, currency: USD, facts: [F1199, F1200, F1202, F1204, F1205, F1206]}
+    - {plan: "Pro", price: 0.5, per: 1000, currency: USD, facts: [F1190, F1191, F1192, F1195, F1208, F1209, F1210, F1213]}
+    - {plan: "Business", price: 0.5, per: 1000, currency: USD, facts: [F1190, F1191, F1192, F1193, F1194, F1195, F1211, F1212]}
+    - {plan: "Contract", price: custom, facts: [F1196, F1197, F1198]}
+  annual_and_other_prices:
+    - {item: "Pro billed yearly: $20 per month, $240 per year", facts: [F730, F733, F734, F735, F737, F740]}
+    - {item: "Business billed yearly: $200 per month, $2,400 per year", facts: [F711, F714, F715, F716, F718, F721]}
+    - {item: "Monthly billing: Pro $25 per month, Business $250 per month", facts: [F712, F713, F717, F719, F731, F732, F736, F738]}
+  free_and_trial_states:  # states without a plan price of their own; not plans
+    - {item: "Free / Gratis / Zdarma: Pay as you go before first credit purchase, 3,000 credits and 100 emails per day", facts: [F724, F726, F741, F784, F785, F786, F799, F846, F847, F800, F802, F803]}
+    - {item: "Free: 3,000 emails a month on Pay as you go", facts: [F725, F783, F805, F804, F751]}
+    - {item: "Pay as you go before first purchase: monthly credits and daily limit", facts: [F782, F801, F806, F808, F809, F810, F811, F812, F779, F788, F794, F797, F798]}
+    - {item: "Pay as you go: units expressed as messages or recipients for the same daily limit", facts: [F791, F792, F796, F806, F807, F808]}
+  bonus_credits:
+    - {item: "Partner or referral signup: +5,000 credits per month (+10,000 on Pro and Business), first workspace of the invited person only", facts: [F752, F810, F811, F838, F839, F843, F844]}
+  appsumo_tiers:  # window fixed_calendar is not an allowed window_type; kept here
+    - {tier: 1, credits_per_month: 20000, facts: [F743]}
+    - {tier: 2, credits_per_month: 50000, facts: [F744]}
+    - {tier: 3, credits_per_month: 100000, facts: [F745]}
+    - {tier: 4, credits_per_month: 250000, facts: [F746]}
+    - {tier: 5, credits_per_month: 1000000, facts: [F747]}
+    - {tier: 6, credits_per_month: 2000000, facts: [F748]}
+  maximum_purchasable_volume:
+    - {item: "Whole-dollar purchase amount from $20 to $500", facts: [F749]}
+  included_features_by_plan:  # features included in the price (not allowances of the plan's unit)
+    - {plan: "Business", item: "Templates 25 per month, test inbox messages 1,000 per month, tests 100 per month", facts: [F754, F755, F756, F757, F758, F759, F760, F761, F768, F769, F770]}
+    - {plan: "Pro", item: "Templates 5 per month, test inbox messages 100 per month, tests 10 per month", facts: [F815, F816, F817, F818, F819, F820, F821, F822, F823, F830, F831, F832]}
+  planned_features:  # listed as in roadmap or planned; not in force
+    - {item: "Roadmap or planned features (test inbox, templates, previews, template forwards)", facts: [F753, F754, F755, F756, F757, F758, F759, F760, F761, F815, F816, F817, F818, F819, F820, F821, F822, F823]}
+  request_limits:
+    - {item: "Attachment URL download: max 25 MB, 30 second timeout, no redirects", facts: [F1026, F1027, F1028, F1029, F1032, F1120, F1121, F1122, F1123, F1124, F1128]}
+    - {item: "Attachments via v2 API: max 25 MB each", facts: [F1169, F1171]}
+    - {item: "Whole message including attachments: max 40 MB (SMTP and API)", facts: [F1030, F1062, F1063, F1080, F1081, F1125, F1126, F1127, F1170, F1172]}
+    - {item: "JSON request body: max 50 MB", facts: [F1031, F1076, F1077]}
+    - {item: "Recipients: up to 50 each in to, cc and bcc", facts: [F1033, F1078, F1129, F1130, F1173]}
+    - {item: "Single verification: one address per request", facts: [F1079]}
+    - {item: "Verification list: 1 to 10,000 addresses; uploaded file under 10 MB", facts: [F1023, F1024, F1025, F1072, F1082, F1083, F1119]}
+    - {item: "Events: custom event up to 32 KB and 8 levels; event batch up to 100 events", facts: [F1055, F1074, F1131, F1132, F1133, F1134, F1135, F1136]}
+    - {item: "Tracking script: up to 50 events per request", facts: [F1043, F1044]}
+    - {item: "Contacts: bulk action up to 100 contacts; export up to 10,000 contacts", facts: [F1015, F1016, F1017, F1053, F1054, F1065, F1066, F1067, F1069, F1070, F1073, F1113]}
+    - {item: "Tags: up to 50 per contact request", facts: [F1014, F1018, F1064, F1111, F1114]}
+    - {item: "Campaigns: 2 to 5 A/B variants, up to 20 tags, up to 100 recipient items", facts: [F1007, F1008, F1009, F1010, F1011, F1012, F1105, F1106, F1108, F1109]}
+    - {item: "Automations: condition filter up to 3 levels and 50 rules; up to 20 exit conditions", facts: [F1000, F1001, F1002, F1003, F1004, F1005, F1006, F1096, F1097, F1098, F1099, F1100, F1101, F1102, F1103, F1104]}
+    - {item: "Segments: up to 10 groups and 50 rules; up to 100 audience IDs; in/not_in/contains_all up to 100 values", facts: [F1045, F1046, F1047, F1048, F1049, F1050, F1159, F1160, F1161, F1162, F1163, F1164, F1165, F1166, F1167]}
+    - {item: "Commerce: up to 250 line items per order or cart; 20 codes per order; 1,000 orders per batch; 16 KB metadata; 50 categories", facts: [F1013, F1034, F1035, F1036, F1037, F1038, F1039, F1040, F1041, F1042, F1068, F1110, F1149, F1150, F1151, F1152, F1153, F1154, F1155, F1156, F1157, F1158]}
+    - {item: "Coupons and codes: up to 10,000 codes per request", facts: [F1019, F1115, F1116]}
+    - {item: "Subscriber bulk: up to 1,000 by IDs, up to 10,000 with all_matching; audiences merge up to 50", facts: [F1084, F1085, F1086, F1087, F1088, F1089, F1090, F1091, F1092, F1093, F1094, F1095]}
+    - {item: "DMARC report: decoded report up to 10 MB", facts: [F1021, F1022, F1075, F1117, F1118]}
+    - {item: "Webhook payload filter: up to 25 rules", facts: [F1056, F1057, F1174, F1175]}
+    - {item: "Workspace events: up to 50 property definitions", facts: [F1058, F1059, F1060, F1061, F1176, F1177, F1178, F1179]}
+    - {item: "Tracking keys: up to 50 origins", facts: [F1052, F1168]}
+    - {item: "Inbox JMAP server limits: request 10 MB, 32 calls, 500 objects per get or set; body over 50 MB rejected", facts: [F1137, F1138, F1139, F1140, F1141, F1142, F1143, F1144, F1145, F1146, F1147, F1148]}
+  operations_by_availability:
+    - {item: "Inbox operations open only to the Emailit team (alpha)", facts: [F169, F170, F172, F173, F175, F176, F178, F179, F181, F182, F184, F185, F188, F189, F191, F192, F194, F195, F198, F199, F202, F203, F206, F207, F212, F213, F365, F366, F475, F476, F484, F485, F488, F489, F492, F493]}
+    - {item: "Commerce operations in beta on Pro, Business and Contract", facts: [F528, F530, F531, F532, F533, F534, F535, F537, F539, F541, F551, F554, F561, F586, F588, F589, F590, F591, F592, F593, F595, F597, F599, F603, F606, F613, F620, F623, F644, F646, F647, F648, F649, F650, F651, F653, F655, F657, F667, F670, F677, F692, F695]}
+    - {item: "Events and workspace events included with Pro, Business and Custom plans", facts: [F543, F546, F569, F570, F571, F572, F573, F574, F582, F627, F630, F635, F636, F637, F638, F639, F640, F641, F659, F662, F685, F686, F687, F688, F689, F690, F698]}
+    - {item: "Website tracking keys available from Pro", facts: [F237, F515, F543, F659, F698]}
+    - {item: "Events Only keys can also write commerce data on Pro, Business and Contract", facts: [F529, F536, F537, F538, F540, F542]}
+  other_notes:
+    - {item: "Campaigns on Pro and Business do not count toward the daily limit", facts: [F120]}
+    - {item: "Pay as you go is a free plan with price 0 and pay-as-you-go credits", facts: [F727, F728, F729]}
+    - {item: "Contract and Custom plans: pricing and credits by agreement", facts: [F722, F723, F772, F773, F776, F777, F778, F900]}

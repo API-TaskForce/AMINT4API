@@ -1,0 +1,100 @@
+associated_saas: Linkup
+type: api_first  # no fact states the type; the schema requires one of the three values, so this is a placeholder to confirm
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14  # F-snapshot label "2026-12-14b"; the "b" suffix is not part of the date
+currency: USD  # F048, F049, F073
+consumption_units: [queries, requests, usd_credits]
+
+capacity: {}  # no quota has a stated period; the free allowance (F031) is in extensions
+
+max_power:
+  rate_queries_pay_as_you_go:
+    value: 10  # F032, F033
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F032, F033
+  rate_requests_polling_task_status_pay_as_you_go:
+    value: 1  # F034, F036
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F034, F036
+
+plans:
+  pay_as_you_go:  # no page names this plan; it is the per-use option with no fixed fee (F048, F073)
+    price: 0  # F048, F049, F073
+    endpoints:
+      v1/fetch:
+        rate: rate_queries_pay_as_you_go  # F032
+        workload: {unit: queries, min: 1, max: 1, description: "One url per request, so one query per request (F040). Consumption is counted in queries (F031, F032)."}  # F040, F031, F032
+      v1/search:
+        rate: rate_queries_pay_as_you_go  # F033
+        workload: {unit: queries, min: 1, max: 1, description: "No fact states a different consumption; one query per request, counted in queries (F014, F031, F033)."}  # F014, F031, F033
+      v1/research:
+        workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "Price per call by reasoning depth: S 0.25 (F077, F101), M 0.50 (F075, F100), L 1.50 (F073, F099), XL 2.50 (F079, F102). No quota of the plan counts research requests in another unit."}  # F073, F075, F077, F079, F099, F100, F101, F102
+      v1/extract/{id}:
+        polling_task_status:  # state of the request: polling the task status
+          rate: rate_requests_polling_task_status_pay_as_you_go  # F034, F036
+
+conflicts: []  # no fact is marked as a conflict
+
+extensions:
+  free_allowance:
+    - {quota: 4000, unit: queries, applies_to: all plans, period: not stated, facts: [F031]}
+  rate_unlimited_tier:
+    - {rate: 1000000, unit: queries, period: {value: 1, unit: SECOND}, note: "Row labelled 1M with no endpoint, plan or price; kept here because it cannot be tied to a plan", facts: [F035]}
+  request_limits:
+    - {endpoint: v1/fetch, limit: "HTML page size 20 MB", facts: [F037]}
+    - {endpoint: v1/fetch, limit: "PDF document size 100 MB", facts: [F038, F039]}
+    - {endpoint: v1/research, limit: "100 includeDomains entries", facts: [F041]}
+    - {endpoint: v1/search, limit: "100 excludeDomains entries", facts: [F042]}
+    - {endpoint: v1/search, limit: "100 includeDomains entries", facts: [F043]}
+    - {endpoint: v1/tasks, limit: "1 to 100 tasks in request body", facts: [F044]}
+    - {endpoint: v1/tasks, limit: "100 tasks per submission", facts: [F045, F047]}
+    - {context: tasks_submission, limit: "100 fetch calls per tasks submission", facts: [F046]}
+  usage_prices_fetch:  # USD per call unless noted; the endpoint consumes queries, so these are prices only
+    - {context: js, price: 0.005, facts: [F048]}
+    - {context: no_js, price: 0.001, facts: [F049]}
+    - {context: pro_js, price_per_task: 0.01, facts: [F050]}
+    - {context: pro_js_markdown, price: 0.01, facts: [F051, F052]}
+    - {context: pro_js_with_schema, price: 0.011, facts: [F053, F054]}
+    - {context: pro_no_js, price_per_task: 0.005, facts: [F055]}
+    - {context: pro_no_js_markdown, price: 0.005, facts: [F056, F057]}
+    - {context: pro_no_js_with_schema, price: 0.006, facts: [F058, F059]}
+    - {context: standard_js, price_per_task: 0.005, facts: [F060]}
+    - {context: standard_js_markdown, price: 0.005, facts: [F061, F062]}
+    - {context: standard_js_with_schema, price: 0.006, facts: [F063, F064]}
+    - {context: standard_no_js, price_per_task: 0.001, facts: [F065]}
+    - {context: standard_no_js_markdown, price: 0.001, facts: [F066, F067]}
+    - {context: standard_no_js_with_schema, price: 0.002, facts: [F068, F069]}
+    - {context: schema add-on, price: 0.001, facts: [F070, F071]}
+    - {context: x402_payment, price: 0.01, facts: [F072]}
+  usage_prices_search:  # USD per call unless noted
+    - {context: deep answer or structured, price: 0.055, price_per_task: 0.055, facts: [F081, F082]}
+    - {context: deep search results, price: 0.05, price_per_task: 0.05, facts: [F083, F084]}
+    - {context: flash/fast/standard answer or structured, price: 0.006, price_per_task: 0.006, facts: [F085, F086]}
+    - {context: flash/fast/standard search results, price: 0.005, price_per_task: 0.005, facts: [F087, F088]}
+    - {context: x402_payment, price: 0.01, facts: [F089]}
+  search_prices_per_1000_queries:  # USD per 1,000 queries
+    - {context: deep answer or structured, price: 55, facts: [F090]}
+    - {context: deep search results, price: 50, facts: [F091]}
+    - {context: fast answer or structured, price: 6, facts: [F092]}
+    - {context: fast search results, price: 5, facts: [F093]}
+    - {context: flash answer or structured, price: 6, facts: [F094]}
+    - {context: none stated, price: 0.25, facts: [F095]}
+    - {context: rl_volumes, price: 0.25, facts: [F096]}
+    - {context: standard answer or structured, price: 6, facts: [F097]}
+    - {context: standard search results, price: 5, facts: [F098]}
+  research_prices_by_depth_per_call:  # used in the workload of v1/research
+    - {depth: S, price: 0.25, facts: [F077, F078, F101]}
+    - {depth: M, price: 0.5, facts: [F075, F076, F100]}
+    - {depth: L, price: 1.5, facts: [F073, F074, F099]}
+    - {depth: XL, price: 2.5, facts: [F079, F080, F102]}
+  closed_beta_extract:  # restricted state of the extract paths; no unit or price is stated
+    - {endpoints: "v1/extract, v1/extract/{id}", facts: [F005, F007, F017, F019, F025]}
+    - {endpoint: "POST v1/extract", metric_as_written: credits, facts: [F026]}
+  operations_not_tied_to_a_unit:  # operations with no price or limit for a unit in the consumption model
+    - {paths: "v1/extract, v1/extract/{id}", facts: [F006, F008, F018, F020]}
+    - {paths: "v1/research/{id}", facts: [F012, F022]}
+    - {paths: "v1/tasks, v1/tasks/{id}", facts: [F015, F016, F023, F024, F030]}
+    - {paths: "v1/credits/balance", facts: [F004]}
+    - {paths: "research list, GET v1/research", facts: [F021]}
+    - {paths: "pause, play, rewind (not paths of this API's reference)", facts: [F001, F002, F003]}

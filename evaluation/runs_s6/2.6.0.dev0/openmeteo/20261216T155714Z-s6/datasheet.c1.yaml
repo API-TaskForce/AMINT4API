@@ -1,0 +1,96 @@
+associated_saas: Open-Meteo
+type: api_first  # F005, F020, F022: API endpoints sold as plans; no fact states the type explicitly
+url: https://open-meteo.com/en/pricing
+syntax_version: 0.3
+date: 2026-12-15
+currency: EUR  # F020, F022
+consumption_units: [calls]
+
+capacity:
+  quota_calls_api_standard:
+    value: 1000000  # F026
+    unit: calls
+    period: {value: 1, unit: MONTH}  # F026
+
+  quota_calls_api_professional:
+    value: 5000000  # F024
+    unit: calls
+    period: {value: 1, unit: MONTH}  # F024
+
+max_power: {}  # all rates in the facts are "unlimited"; see extensions
+
+plans:
+  API Standard:
+    price: 29  # F022
+    period: {value: 1, unit: MONTH}  # F022
+    quota: quota_calls_api_standard  # F026
+    endpoints:
+      v1/air-quality: {workload: {unit: calls, min: 1, max: 1}}  # F005
+      v1/archive: {workload: {unit: calls, min: 1, max: 1}}  # F006
+      v1/bom: {workload: {unit: calls, min: 1, max: 1}}  # F007
+      v1/climate: {workload: {unit: calls, min: 1, max: null, description: "A large request counts as 1844.5 calls (F033); requests over 10 weather variables or over 2 weeks for a single location count as multiple calls (F002)"}}  # F008, F001, F033, F002
+      v1/dwd-icon: {workload: {unit: calls, min: 1, max: 1}}  # F009
+      v1/elevation: {workload: {unit: calls, min: 1, max: 1}}  # F010
+      v1/ensemble: {workload: {unit: calls, min: 1, max: null, description: "A large request counts as 4.0 calls (F034)"}}  # F011, F034
+      v1/flood: {workload: {unit: calls, min: 1, max: 1}}  # F012
+      v1/forecast: {workload: {unit: calls, min: 1, max: 1}}  # F013
+      v1/get: {workload: {unit: calls, min: 1, max: 1}}  # F014
+      v1/gfs: {workload: {unit: calls, min: 1, max: 1}}  # F015
+      v1/jma: {workload: {unit: calls, min: 1, max: 1}}  # F016
+      v1/marine: {workload: {unit: calls, min: 1, max: 1}}  # F017
+      v1/metno: {workload: {unit: calls, min: 1, max: 1}}  # F018
+      v1/search: {workload: {unit: calls, min: 1, max: 1}}  # F019
+
+  API Professional:
+    price: 99  # F020
+    period: {value: 1, unit: MONTH}  # F020
+    quota: quota_calls_api_professional  # F024
+    endpoints:
+      v1/air-quality: {workload: {unit: calls, min: 1, max: 1}}  # F005
+      v1/archive: {workload: {unit: calls, min: 1, max: 1}}  # F006
+      v1/bom: {workload: {unit: calls, min: 1, max: 1}}  # F007
+      v1/climate: {workload: {unit: calls, min: 1, max: null, description: "A large request counts as 1844.5 calls (F033); requests over 10 weather variables or over 2 weeks for a single location count as multiple calls (F002)"}}  # F008, F001, F033, F002
+      v1/dwd-icon: {workload: {unit: calls, min: 1, max: 1}}  # F009
+      v1/elevation: {workload: {unit: calls, min: 1, max: 1}}  # F010
+      v1/ensemble: {workload: {unit: calls, min: 1, max: null, description: "A large request counts as 4.0 calls (F034)"}}  # F011, F034
+      v1/flood: {workload: {unit: calls, min: 1, max: 1}}  # F012
+      v1/forecast: {workload: {unit: calls, min: 1, max: 1}}  # F013
+      v1/get: {workload: {unit: calls, min: 1, max: 1}}  # F014
+      v1/gfs: {workload: {unit: calls, min: 1, max: 1}}  # F015
+      v1/jma: {workload: {unit: calls, min: 1, max: 1}}  # F016
+      v1/marine: {workload: {unit: calls, min: 1, max: 1}}  # F017
+      v1/metno: {workload: {unit: calls, min: 1, max: 1}}  # F018
+      v1/search: {workload: {unit: calls, min: 1, max: 1}}  # F019
+
+conflicts:
+  - field: calls consumed by one HTTP API request
+    values:
+      - {value: 1.0, facts: [F037]}
+      - {value: 1.3, facts: [F037]}
+
+extensions:
+  alternative_prices:
+    - {plan: API Professional, value: 160, currency: EUR, period: "1 MONTH", context: starting_price, facts: [F021]}  # F021; not used as the plan price, which is F020
+
+  daily_limits_unlimited:
+    - {plan: API Professional, quota: "calls per DAY", value: unlimited, facts: [F023]}  # F023
+    - {plan: API Standard, quota: "calls per DAY", value: unlimited, facts: [F025]}  # F025
+
+  rates_unlimited_stated_as_unlimited:
+    - {plan: API Professional, rate: "calls per DAY", value: unlimited, facts: [F027]}  # F027
+    - {plan: API Professional, rate: "calls per HOUR", value: unlimited, facts: [F028]}  # F028
+    - {plan: API Professional, rate: "calls per MINUTE", value: unlimited, facts: [F029]}  # F029
+    - {plan: API Standard, rate: "calls per DAY", value: unlimited, facts: [F030]}  # F030
+    - {plan: API Standard, rate: "calls per HOUR", value: unlimited, facts: [F031]}  # F031
+    - {plan: API Standard, rate: "calls per MINUTE", value: unlimited, facts: [F032]}  # F032
+
+  request_consumption_rules:
+    - {scope: all requests, rule: "fractional call counts are used", facts: [F003]}  # F003
+    - {scope: requests over 10 weather variables or over 2 weeks for a single location, rule: "counted as multiple API calls", facts: [F002]}  # F002
+    - {scope: large requests, rule: "a request for 2 weeks of data with 15 weather variables counts as 1.5 calls", facts: [F035]}  # F035
+    - {scope: long time range, rule: "4 weeks of data counts as 3.0 calls", facts: [F036]}  # F036
+    - {scope: metadata API, rule: "calls to the metadata API are not counted toward daily or monthly request limits", facts: [F004]}  # F004
+
+  request_limits:
+    - {endpoint: v1/elevation, metric: coordinates per request, value: 100, facts: [F038]}  # F038
+    - {endpoint: v1/search, metric: results per request, value: 100, facts: [F039]}  # F039

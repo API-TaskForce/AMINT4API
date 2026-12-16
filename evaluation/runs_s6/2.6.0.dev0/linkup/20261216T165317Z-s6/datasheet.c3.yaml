@@ -1,0 +1,109 @@
+associated_saas: Linkup
+type: api_first                 # F020 ("Call the Search API"); no fact gives a type, so this is inferred
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14                # snapshot label in the input is "2026-12-14b"
+currency: USD                   # F037, F070 and the usage prices
+consumption_units: [queries, requests, usd_credits]
+
+capacity: {}                    # F023 (free queries) has no period, so it goes to extensions
+
+max_power:
+  rate_queries_pay_as_you_go:
+    value: 10                   # F024
+    unit: queries
+    period: {value: 1, unit: SECOND}   # F024
+  rate_requests_pay_as_you_go:
+    value: 1                    # F025, F026
+    unit: requests
+    period: {value: 1, unit: SECOND}   # F025, F026
+
+plans:
+  pay_as_you_go:                # no page names a plan; neutral name, price 0 because any account
+    price: 0                    # can pay the per-use prices without a fee (F035-F085)
+    endpoints:
+      "v1/search":
+        rate: rate_queries_pay_as_you_go        # F024
+        workload:
+          unit: queries
+          min: 1                # one query per request (F012, F072)
+          max: 1
+          description: "One query per request. Prices per 1,000 queries in extensions (F062-F081). Up to 20 results per request (F032) and up to 100 domains (F031); these are request limits, not units."
+      "v1/fetch":
+        rate: rate_queries_pay_as_you_go        # F024
+        workload:
+          unit: queries
+          min: 1                # one request is one query, as for search (F024, F007)
+          max: 1
+          description: "One request per fetch. Per-call prices in extensions (F035-F052). HTML pages over 20 MB and PDFs over 100 MB return 400 (F028, F029)."
+      "v1/research":
+        workload:
+          unit: usd_credits
+          min: 0.25             # F053
+          max: 2.5              # F053
+          description: "USD per request by reasoning depth: S $0.25 (F058, F084), M $0.50 (F056, F083), L $1.50 (F054, F082), XL $2.50 (F060, F085). Up to 100 trusted domains (F030)."
+      "v1/research/{id}":
+        rate: rate_requests_pay_as_you_go       # F025
+      "v1/tasks/{id}":
+        rate: rate_requests_pay_as_you_go       # F026
+
+conflicts: []                   # no fact is marked as a conflict
+
+extensions:
+  free_allowance:
+    - {quota: 4000, unit: queries, applies_to: all plans, period: "not stated", facts: [F023]}
+  rates_custom:
+    - {context: frontier_lab_training, rate: 1000000, unit: queries, period: "1 SECOND", facts: [F027]}
+  request_limits:
+    - {endpoint: "v1/fetch", html_page_max_mb: 20, facts: [F028]}
+    - {endpoint: "v1/fetch", pdf_max_mb: 100, facts: [F029]}
+    - {endpoint: "v1/research", max_trusted_domains: 100, facts: [F030]}
+    - {endpoint: "v1/search", max_domains: 100, facts: [F031]}
+    - {endpoint: "v1/search", max_results: 20, facts: [F032]}
+    - {endpoint: "v1/tasks", max_tasks_per_request: 100, facts: [F033, F034]}
+  batch_tasks:
+    - {endpoint: "v1/tasks", note: "Batch wrapper over search, fetch and research tasks. Its cost is the per-task price of each underlying task (F038-F069); not computed here.", facts: [F014, F022, F034]}
+  fetch_prices_per_call:
+    - {context: standard_no_js, usd: 0.001, facts: [F036, F047, F048]}
+    - {context: standard_js, usd: 0.005, facts: [F035, F044, F045]}
+    - {context: standard_js_with_schema, usd: 0.006, facts: [F046]}
+    - {context: standard_no_js_with_schema, usd: 0.002, facts: [F049]}
+    - {context: pro_no_js, usd: 0.005, facts: [F041, F042]}
+    - {context: pro_no_js_with_schema, usd: 0.006, facts: [F043]}
+    - {context: pro_js, usd: 0.01, facts: [F038]}
+    - {context: pro_js_markdown_only, usd: 0.01, facts: [F039]}
+    - {context: pro_js_with_schema, usd: 0.011, facts: [F040]}
+    - {context: any_mode_range, usd_min: 0.001, usd_max: 0.006, facts: [F037]}
+    - {context: schema_addon, usd: 0.001, note: "added to the matching row", facts: [F050, F051]}
+  x402_pay_per_request:
+    - {endpoints: ["v1/fetch", "v1/search"], usd_per_request: 0.01, facts: [F052, F071]}
+    - {endpoints: ["v1/fetch", "v1/search"], channel: x402, facts: [F008, F013]}
+  search_prices_per_call:
+    - {context: range, usd_min: 0.005, usd_max: 0.006, facts: [F070]}
+    - {context: flash_fast_standard_search_results, usd: 0.005, facts: [F066, F067]}
+    - {context: flash_fast_standard_sourced_or_structured, usd: 0.006, facts: [F068, F069]}
+    - {context: deep_search_results, usd: 0.05, facts: [F062, F063]}
+    - {context: deep_sourced_or_structured, usd: 0.055, facts: [F064, F065]}
+  search_prices_per_1000_queries:
+    - {context: deep_search_results, usd: 50, facts: [F072]}
+    - {context: deep_sourced_or_structured, usd: 55, facts: [F073]}
+    - {context: fast_search_results, usd: 5, facts: [F074]}
+    - {context: fast_sourced_or_structured, usd: 6, facts: [F075]}
+    - {context: flash_search_results, usd: 5, facts: [F076]}
+    - {context: flash_sourced_or_structured, usd: 6, facts: [F077]}
+    - {context: standard_search_results, usd: 5, facts: [F080]}
+    - {context: standard_sourced_or_structured, usd: 6, facts: [F081]}
+    - {context: generic, usd: 0.25, facts: [F078]}
+    - {context: rl_volumes, usd_cpm: 0.25, facts: [F079]}
+  research_prices_per_call:
+    - {context: reasoning_depth_s, usd: 0.25, facts: [F058, F059, F084]}
+    - {context: reasoning_depth_m, usd: 0.5, facts: [F056, F057, F083]}
+    - {context: reasoning_depth_l, usd: 1.5, facts: [F054, F055, F082]}
+    - {context: reasoning_depth_xl, usd: 2.5, facts: [F060, F061, F085]}
+  operations_without_unit:
+    - {path: "v1/credits/balance", facts: [F001]}
+    - {path: "v1/extract", note: "credits per task; no value stated", facts: [F002, F003, F004, F005]}
+    - {path: "v1/extract/{id}", facts: [F006]}
+    - {path: "v1/research", note: "list endpoint", facts: [F009, F016, F021]}
+    - {path: "v1/tasks", note: "list endpoint", facts: [F018]}
+    - {path: "v1/tasks/{id}", facts: [F015, F019]}

@@ -1,0 +1,110 @@
+associated_saas: Linkup
+type: api_first  # no fact names the type; every fact describes API endpoints (F012, F017, F020)
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14  # snapshot label "2026-12-14b" in the facts
+currency: USD  # F001, F055, F081
+consumption_units: [usd_credits, queries, requests]  # usd_credits: money spent per request (F055-F117); queries and requests: rate units
+
+capacity: {}  # no fact states a period allowance for any unit
+
+max_power:
+  rate_queries_fetch:
+    value: 10  # F039
+    unit: queries
+    period: {value: 1, unit: SECOND}
+  rate_queries_search:
+    value: 10  # F040
+    unit: queries
+    period: {value: 1, unit: SECOND}
+  rate_requests_polling:
+    value: 1  # F034, F035, F036
+    unit: requests
+    period: {value: 1, unit: SECOND}
+
+plans:
+  pay_as_you_go:  # no page names this option; usage prices with no plan fee (F055, F060, F065, F070, F077, F081, F110)
+    price: 0  # F055, F060, F065, F070
+    endpoints:
+      "v1/extract/:id": {rate: rate_requests_polling}  # F034
+      v1/fetch:
+        rate: rate_queries_fetch  # F039
+        workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "price per call: 0.001 (standard, no JS, no schema) to 0.011 (pro, JS, with schema); each mode in its alias"}  # F071, F072, F108, F058, F059, F103
+        pro_js:
+          workload: {unit: usd_credits, min: 0.01, max: 0.011, description: "pro with JS: 0.01 without schema, 0.011 with schema"}  # F055, F056, F057, F102, F058, F059, F103
+        pro_no_js:
+          workload: {unit: usd_credits, min: 0.005, max: 0.006, description: "pro without JS: 0.005 without schema, 0.006 with schema"}  # F060, F061, F062, F104, F063, F064, F105
+        standard_js:
+          workload: {unit: usd_credits, min: 0.005, max: 0.006, description: "standard with JS: 0.005 without schema, 0.006 with schema"}  # F065, F066, F067, F106, F068, F069, F107
+        standard_no_js:
+          workload: {unit: usd_credits, min: 0.001, max: 0.002, description: "standard without JS: 0.001 without schema, 0.002 with schema"}  # F070, F071, F072, F108, F073, F074, F109
+      v1/research:
+        workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "price per task by reasoning depth: S 0.25 to XL 2.50; each depth in its alias"}  # F077-F080, F110-F113
+        reasoning_depth_s:
+          workload: {unit: usd_credits, min: 0.25, max: 0.25, description: "reasoning depth S: 0.25 per task"}  # F079, F112
+        reasoning_depth_m:
+          workload: {unit: usd_credits, min: 0.5, max: 0.5, description: "reasoning depth M: 0.50 per task"}  # F078, F111
+        reasoning_depth_l:
+          workload: {unit: usd_credits, min: 1.5, max: 1.5, description: "reasoning depth L: 1.50 per task"}  # F077, F110
+        reasoning_depth_xl:
+          workload: {unit: usd_credits, min: 2.5, max: 2.5, description: "reasoning depth XL: 2.50 per task"}  # F080, F113
+      "v1/research/:id": {rate: rate_requests_polling}  # F035
+      v1/search:
+        rate: rate_queries_search  # F040
+        workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "price per call: 0.005 (non-deep, search results) to 0.055 (deep, sourced or structured); each mode in its alias"}  # F085, F116, F083, F115
+        deep_search_results:
+          workload: {unit: usd_credits, min: 0.05, max: 0.05, description: "deep search, search results: 0.05 per call"}  # F081, F082, F114
+        deep_sourced_or_structured:
+          workload: {unit: usd_credits, min: 0.055, max: 0.055, description: "deep search, sourced answer or structured: 0.055 per call"}  # F083, F084, F115
+        non_deep_search_results:
+          workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "flash, fast or standard search, search results: 0.005 per call"}  # F085, F086, F116
+        non_deep_sourced_or_structured:
+          workload: {unit: usd_credits, min: 0.006, max: 0.006, description: "flash, fast or standard search, sourced answer or structured: 0.006 per call"}  # F087, F088, F117
+      v1/tasks: {rate: rate_requests_polling}  # F036
+      "v1/tasks/:id": {rate: rate_requests_polling}  # F036
+
+  Enterprise:
+    price: custom  # F033
+    endpoints:
+      "v1/extract/:id": {rate: rate_requests_polling}  # F034
+      v1/fetch: {rate: rate_queries_fetch}  # F039
+      "v1/research/:id": {rate: rate_requests_polling}  # F035
+      v1/search: {rate: rate_queries_search}  # F040
+      v1/tasks: {rate: rate_requests_polling}  # F036
+      "v1/tasks/:id": {rate: rate_requests_polling}  # F036
+
+conflicts:
+  - field: domains limit on v1/search (includedomains and excludedomains)  # metric_split, F049
+    values:
+      - {value: 100, facts: [F049]}  # "domains in includedomains" / "items in includedomains"
+      - {value: unlimited, facts: [F049]}  # "items in excludedomains"
+
+extensions:
+  addon_prices:
+    - {item: "schema add-on on v1/fetch: flat $0.001 per call on top of the call's price", value: 0.001, currency: USD, facts: [F001, F002, F075]}
+  payment_channel_x402:  # non-HTTP channel
+    - {item: "x402 payment: flat $0.01 per request on v1/fetch and v1/search", value: 0.01, currency: USD, facts: [F014, F019, F076, F089]}
+  usage_prices_per_1000_queries:  # same prices as the per-call rows (divided by 1,000)
+    - {item: "search deep results 50 per 1,000; deep sourced or structured 55; fast results 5; fast sourced or structured 6; flash results 5; flash sourced or structured 6; standard results 5; standard sourced or structured 6", facts: [F090, F091, F092, F093, F094, F095, F098, F099]}
+    - {item: "generic price 0.25 per 1,000 queries, no context", value: 0.25, currency: USD, facts: [F096]}
+  js_comparison:
+    - {item: "v1/fetch without JS is cheaper: 0.001 vs 0.005 per call", value: 0.001, currency: USD, facts: [F100, F101]}
+  rl_large_rollouts:
+    - {item: "rate of up to 1,000,000 queries per second for RL rollouts", value: 1000000, unit: queries, facts: [F038]}
+    - {item: "price 0.25 per 1,000 queries for RL volumes", value: 0.25, currency: USD, facts: [F097]}
+  rates_without_endpoint:
+    - {item: "maximum poll rate of 1 request per second, endpoint not stated", value: 1, unit: requests, facts: [F037]}
+    - {item: "polling of linkup-get-research faster than once per second is rate-limited", value: 1, unit: requests, facts: [F041]}
+  request_limits:
+    - {item: "v1/fetch: HTML pages over 20 MB return a 400 error", value: 20, unit: MB, facts: [F043, F044, F047]}
+    - {item: "v1/fetch: PDF documents over 100 MB return a 400 error", value: 100, unit: MB, facts: [F045, F046, F047]}
+    - {item: "v1/research: up to 100 trusted domains per search", value: 100, unit: domains, facts: [F048]}
+    - {item: "v1/search: results per call, default 10, capped at 20", value: 20, unit: results, facts: [F050]}
+    - {item: "v1/tasks: 1 to 100 elements per submission", value: 100, unit: elements, facts: [F032, F051, F052, F053]}
+    - {item: "tasks batch of up to 100 Search, Fetch or Research calls", value: 100, unit: calls, facts: [F054]}
+  consumption_rules:
+    - {item: "v1/research: no credit deducted for failed tasks or tasks with no result", value: 0, unit: credits, facts: [F042]}
+  closed_beta_extract:  # extract operations are in closed beta; credits used per call (no price or quota fact)
+    - {item: "v1/extract: POST, GET and GET by id in closed beta; creditsUsed 1 per call", value: 1, unit: credits, facts: [F007, F008, F009, F010, F011, F022, F023, F028]}
+  operations_not_tied_to_a_unit:  # left out of endpoints by the rules; listed for traceability
+    facts: [F003, F004, F005, F006, F021, F024, F025, F026, F027]

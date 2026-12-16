@@ -1,0 +1,119 @@
+associated_saas: Linkup
+type: api_first  # F001-F085 describe API endpoints and per-use prices only; no fact describes a SaaS application
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14  # snapshot label "2026-12-14b" (API section); the "b" suffix is dropped
+currency: USD  # F037, F053, F070
+consumption_units: [usd_credits, queries, requests]
+
+capacity: {}  # no quota with a stated period; the free allowance is in extensions
+
+max_power:
+  rate_queries:
+    value: 10  # F024
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F024
+  rate_requests:
+    value: 1  # F025, F026
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F025, F026
+
+plans:
+  pay_as_you_go:  # name assigned here, since no page names a plan; per-use prices apply with no plan fee
+    price: 0  # F037, F053, F070
+    endpoints:
+      "v1/search":
+        rate: rate_queries  # F024
+        workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "Price of one request, from $0.005 (flash, fast, standard, searchResults; F070, F066) to $0.055 (deep, sourcedAnswer or structured; F064). Modes below."}  # F070, F064
+        search_results_flash_fast_standard:  # output mode alias
+          workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "Modes flash, fast or standard with searchResults: $0.005 per request."}  # F066, F070
+        sourced_or_structured_flash_fast_standard:  # output mode alias
+          workload: {unit: usd_credits, min: 0.006, max: 0.006, description: "Modes flash, fast or standard with sourcedAnswer or structured: $0.006 per request."}  # F068
+        deep_search_results:  # mode alias
+          workload: {unit: usd_credits, min: 0.05, max: 0.05, description: "Deep mode with searchResults: $0.05 per request."}  # F062
+        deep_sourced_or_structured:  # mode alias
+          workload: {unit: usd_credits, min: 0.055, max: 0.055, description: "Deep mode with sourcedAnswer or structured: $0.055 per request."}  # F064
+      "v1/fetch":
+        rate: rate_queries  # F024
+        workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "Price of one request, from $0.001 (standard, no JS, markdown) to $0.011 (pro, JS, with schema). F037 states the range $0.001 - $0.006; F040 gives $0.011 for pro, JS, with schema. Modes below."}  # F037, F040, F048
+        pro_js_markdown_only:  # mode alias
+          workload: {unit: usd_credits, min: 0.01, max: 0.01, description: "Pro mode, with JS, markdown only: $0.01 per call."}  # F039
+        pro_js_with_schema:  # mode alias
+          workload: {unit: usd_credits, min: 0.011, max: 0.011, description: "Pro mode, with JS, with schema: $0.011 per call."}  # F040
+        pro_no_js_markdown_only:  # mode alias
+          workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "Pro mode, no JS, markdown only: $0.005 per call."}  # F042
+        pro_no_js_with_schema:  # mode alias
+          workload: {unit: usd_credits, min: 0.006, max: 0.006, description: "Pro mode, no JS, with schema: $0.006 per call."}  # F043
+        standard_js_markdown_only:  # mode alias
+          workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "Standard mode, with JS, markdown only: $0.005 per call."}  # F045
+        standard_js_with_schema:  # mode alias
+          workload: {unit: usd_credits, min: 0.006, max: 0.006, description: "Standard mode, with JS, with schema: $0.006 per call."}  # F046
+        standard_no_js_markdown_only:  # mode alias
+          workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "Standard mode, no JS, markdown only: $0.001 per call."}  # F048
+        standard_no_js_with_schema:  # mode alias
+          workload: {unit: usd_credits, min: 0.002, max: 0.002, description: "Standard mode, no JS, with schema: $0.002 per call."}  # F049
+      "v1/research":
+        workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "Price of one request by reasoning depth, $0.25 to $2.50. Depths below."}  # F053
+        reasoning_depth_s:  # condition alias
+          workload: {unit: usd_credits, min: 0.25, max: 0.25, description: "Reasoning depth S: $0.25 per call."}  # F058, F084
+        reasoning_depth_m:  # condition alias
+          workload: {unit: usd_credits, min: 0.5, max: 0.5, description: "Reasoning depth M: $0.50 per call."}  # F056, F083
+        reasoning_depth_l:  # condition alias
+          workload: {unit: usd_credits, min: 1.5, max: 1.5, description: "Reasoning depth L: $1.50 per call."}  # F054, F082
+        reasoning_depth_xl:  # condition alias
+          workload: {unit: usd_credits, min: 2.5, max: 2.5, description: "Reasoning depth XL: $2.50 per call."}  # F060, F085
+      "v1/research/{id}":
+        rate: rate_requests  # F025
+      "v1/tasks/{id}":
+        rate: rate_requests  # F026
+
+conflicts: []  # no fact is marked as conflicting
+
+extensions:
+  snapshot: "2026-12-14b"  # API section
+  free_allowance:
+    - {value: 4000, unit: queries, period: "none stated", text: "Run 4,000 queries for free.", facts: [F023]}
+  rate_frontier_lab_training:
+    - {value: 1000000, unit: queries, period: {value: 1, unit: SECOND}, context: frontier_lab_training, note: "No plan or price stated.", facts: [F027]}
+  x402_pay_per_request:  # non-HTTP payment channel
+    - {endpoint: "v1/search", price_per_request: 0.01, facts: [F013, F071]}
+    - {endpoint: "v1/fetch", price_per_request: 0.01, facts: [F008, F052]}
+  add_on_prices:
+    - {endpoint: "v1/fetch", context: with_schema, flat_price_per_request: 0.001, text: "Adding a schema costs a flat $0.001 on top of the markdown price.", facts: [F050]}
+  prices_per_1000_queries:
+    - {mode: deep, output: searchResults, price_per_1000: 50, facts: [F072]}
+    - {mode: deep, output: sourcedAnswer_or_structured, price_per_1000: 55, facts: [F073]}
+    - {mode: fast, output: searchResults, price_per_1000: 5, facts: [F074]}
+    - {mode: fast, output: sourcedAnswer_or_structured, price_per_1000: 6, facts: [F075]}
+    - {mode: flash, output: searchResults, price_per_1000: 5, facts: [F076]}
+    - {mode: flash, output: sourcedAnswer_or_structured, price_per_1000: 6, facts: [F077]}
+    - {mode: standard, output: searchResults, price_per_1000: 5, facts: [F080]}
+    - {mode: standard, output: sourcedAnswer_or_structured, price_per_1000: 6, facts: [F081]}
+    - {price_per_1000: 0.25, text: "Per 1,000 queries; no context stated", facts: [F078]}
+    - {price_per_1000: 0.25, context: rl_volumes, text: "CPM", facts: [F079]}
+  per_task_prices:  # per-task prices of the same modes as the per-request prices above
+    - {endpoint: "v1/fetch", facts: [F038, F041, F044, F047, F051]}
+    - {endpoint: "v1/research", facts: [F055, F057, F059, F061]}
+    - {endpoint: "v1/search", facts: [F063, F065, F067, F069]}
+  fetch_defaults:
+    - {text: "Default is JS rendering off; the no-JS rate is cheaper ($0.001 vs $0.005 per call).", facts: [F035, F036]}
+  request_limits:
+    - {endpoint: "v1/fetch", text: "HTML pages over 20 MB return a 400 error", value: 20, unit: MB, facts: [F028]}
+    - {endpoint: "v1/fetch", text: "PDFs over 100 MB return a 400 error", value: 100, unit: MB, facts: [F029]}
+    - {endpoint: "v1/research", text: "up to 100 trusted domains per request", value: 100, facts: [F030]}
+    - {endpoint: "v1/search", text: "up to 100 domains per request", value: 100, facts: [F031]}
+    - {endpoint: "v1/search", text: "results per request, default 10, capped at 20", value: 20, facts: [F032]}
+  batch_tasks:
+    - {endpoint: "v1/tasks", text: "Asynchronous batch wrapper; 1 to 100 tasks per request, in any mix of the three endpoints", value: 100, facts: [F014, F022, F033, F034]}
+    - {endpoint: "v1/tasks/{id}", operation: GET, facts: [F015, F019]}
+    - {endpoint: "v1/tasks", operation: "GET (list)", facts: [F018]}
+  operations_not_tied_to_a_unit:  # no plan quota counts requests in general, and no fact ties them to a unit
+    - {endpoint: "v1/credits/balance", operation: GET, facts: [F001]}
+    - {endpoint: "v1/extract", operation: "POST (closed beta)", facts: [F002, F003]}
+    - {endpoint: "v1/extract", operation: GET, facts: [F004]}
+    - {endpoint: "v1/extract/{id}", operation: GET, facts: [F006]}
+  extract:  # consumes credits; no plan includes credits and no price is stated
+    - {endpoint: "v1/extract", metric: credits, text: "Credits used by this extract task (no value stated)", facts: [F005]}
+  research_operations:  # no price or limit of their own
+    - {endpoint: "v1/research", operation: "GET (list)", facts: [F016]}
+    - {endpoint: "v1/research/{id}", operation: GET, facts: [F010, F017]}

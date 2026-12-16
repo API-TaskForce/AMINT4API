@@ -1,0 +1,256 @@
+associated_saas: Parallel
+type: api_first
+url: https://parallel.ai/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F084, F081
+consumption_units: [api_requests, usd_credits, task_runs, findall_generators]
+
+capacity:
+  quota_api_requests_monthly_build:
+    value: 5000  # F090
+    unit: api_requests  # every API request counts as one
+    period: {value: 1, unit: MONTH}  # F090
+  quota_usd_credits_card_on_file_build:
+    value: 5  # F089
+    unit: usd_credits
+    period: {value: 1, unit: MONTH}  # F089
+  quota_usd_credits_monthly_scale:
+    value: 1000  # F093, F095
+    unit: usd_credits
+    period: {value: 1, unit: MONTH}  # F093, F095
+    window_type: fixed_billing_cycle  # F095
+
+max_power:
+  rate_api_requests_general:
+    value: 600  # F096 (chosen value of a conflict)
+    unit: api_requests
+    period: {value: 1, unit: MIN}  # F096
+  rate_api_requests_decisions:
+    value: 600  # F097, F098, F113, F119
+    unit: api_requests
+    period: {value: 1, unit: MIN}  # F098
+  rate_api_requests_extract:
+    value: 600  # F099, F100, F114
+    unit: api_requests
+    period: {value: 1, unit: MIN}  # F100
+  rate_api_requests_extract_scale:
+    value: 3000  # F120
+    unit: api_requests
+    period: {value: 1, unit: MIN}  # F120
+  rate_api_requests_flights:
+    value: 120  # F101
+    unit: api_requests
+    period: {value: 1, unit: MIN}  # F101
+  rate_api_requests_hotels:
+    value: 120  # F102
+    unit: api_requests
+    period: {value: 1, unit: MIN}  # F102
+  rate_api_requests_images:
+    value: 600  # F103
+    unit: api_requests
+    period: {value: 1, unit: MIN}  # F103
+  rate_api_requests_monitors:
+    value: 300  # F104
+    unit: api_requests
+    period: {value: 1, unit: MIN}  # F104
+  rate_api_requests_places:
+    value: 300  # F105
+    unit: api_requests
+    period: {value: 1, unit: MIN}  # F105
+  rate_api_requests_search:
+    value: 600  # F106, F112, F115
+    unit: api_requests
+    period: {value: 1, unit: MIN}  # F106
+  rate_api_requests_search_scale:
+    value: 3000  # F121 (excludes turbo mode)
+    unit: api_requests
+    period: {value: 1, unit: MIN}  # F121
+  rate_api_requests_shopping:
+    value: 120  # F107
+    unit: api_requests
+    period: {value: 1, unit: MIN}  # F107
+  rate_api_requests_entity_search:
+    value: 600  # F109
+    unit: api_requests
+    period: {value: 1, unit: MIN}  # F109
+  rate_task_runs:
+    value: 2000  # F108, F116, F122
+    unit: task_runs
+    period: {value: 1, unit: MIN}  # F108
+  rate_findall_generators:
+    value: 300  # F110, F111
+    unit: findall_generators
+    period: {value: 1, unit: HOUR}  # F110
+
+plans:
+  launch:
+    price: 0  # F083
+    endpoints:
+      v1/decisions: {rate: rate_api_requests_decisions}  # F097, F098
+      v1/extract: {rate: rate_api_requests_extract}  # F099, F100
+      v1/flights/search: {rate: rate_api_requests_flights}  # F101
+      v1/hotels/search: {rate: rate_api_requests_hotels}  # F102
+      v1/images/search: {rate: rate_api_requests_images}  # F103
+      v1/monitors: {rate: rate_api_requests_monitors}  # F104
+      v1/places/search: {rate: rate_api_requests_places}  # F105
+      v1/search: {rate: rate_api_requests_search}  # F106, F112
+      v1/shopping/search: {rate: rate_api_requests_shopping}  # F107
+      v1/tasks/runs: {rate: rate_task_runs}  # F108
+      v1/tasks/groups/{taskgroup_id}/runs: {rate: rate_task_runs}  # F108
+      v1beta/findall/entity-search: {rate: rate_api_requests_entity_search}  # F109
+      v1beta/findall/runs: {rate: rate_findall_generators}  # F110
+  build:
+    price: 0  # F001, F089 (pay as you go, card on file)
+    quota: quota_api_requests_monthly_build  # F090
+    endpoints:
+      account/service/v1/apps/{app_id}/oauth-credentials/{credential_id}: {workload: {unit: api_requests, min: 1, max: 1}}  # F005, F090
+      events: {workload: {unit: api_requests, min: 1, max: 1}}  # F006, F090
+      result: {workload: {unit: api_requests, min: 1, max: 1}}  # F007, F090
+      v1/monitors/stats: {workload: {unit: api_requests, min: 1, max: 1}}  # F008, F090
+      v1/monitors/{monitor_id}: {workload: {unit: api_requests, min: 1, max: 1}}  # F009, F090
+      v1/monitors/{monitor_id}/cancel: {workload: {unit: api_requests, min: 1, max: 1}}  # F010, F090
+      v1/monitors/{monitor_id}/events: {workload: {unit: api_requests, min: 1, max: 1}}  # F011, F090
+      v1/monitors/{monitor_id}/trigger: {workload: {unit: api_requests, min: 1, max: 1}}  # F012, F090
+      v1/monitors/{monitor_id}/update: {workload: {unit: api_requests, min: 1, max: 1}}  # F013, F090
+      v1/responses: {workload: {unit: api_requests, min: 1, max: 1}}  # F014, F015, F090
+      v1/tasks/groups: {workload: {unit: api_requests, min: 1, max: 1}}  # F016, F090
+      v1/tasks/groups/{taskgroup_id}: {workload: {unit: api_requests, min: 1, max: 1}}  # F017, F090
+      v1/tasks/groups/{taskgroup_id}/events: {workload: {unit: api_requests, min: 1, max: 1}}  # F018, F090
+      v1/tasks/groups/{taskgroup_id}/runs/{run_id}: {workload: {unit: api_requests, min: 1, max: 1}}  # F019, F090
+      v1/tasks/runs/{run_id}: {workload: {unit: api_requests, min: 1, max: 1}}  # F020, F021, F090
+      v1/tasks/runs/{run_id}/events: {workload: {unit: api_requests, min: 1, max: 1}}  # F022, F090
+      v1/tasks/runs/{run_id}/input: {workload: {unit: api_requests, min: 1, max: 1}}  # F023, F090
+      v1/tasks/runs/{run_id}/result: {workload: {unit: api_requests, min: 1, max: 1}}  # F024, F090
+      v1alpha/monitors: {workload: {unit: api_requests, min: 1, max: 1}}  # F025, F090
+      v1beta/extract: {workload: {unit: api_requests, min: 1, max: 1}}  # F026, F027, F090 (existing integrations only)
+      v1beta/findall/ingest: {workload: {unit: api_requests, min: 1, max: 1}}  # F028, F090
+      v1beta/findall/runs/{findall_id}: {workload: {unit: api_requests, min: 1, max: 1}}  # F029, F032, F090
+      v1beta/findall/runs/{findall_id}/events: {workload: {unit: api_requests, min: 1, max: 1}}  # F030, F035, F090
+      v1beta/findall/runs/{findall_id}/result: {workload: {unit: api_requests, min: 1, max: 1}}  # F031, F038, F090
+      v1beta/findall/runs/{findall_id}/cancel: {workload: {unit: api_requests, min: 1, max: 1}}  # F033, F090
+      v1beta/findall/runs/{findall_id}/enrich: {workload: {unit: api_requests, min: 1, max: 1}}  # F034, F090
+      v1beta/findall/runs/{findall_id}/extend: {workload: {unit: api_requests, min: 1, max: 1}}  # F036, F037, F090
+      v1beta/findall/runs/{findall_id}/schema: {workload: {unit: api_requests, min: 1, max: 1}}  # F039, F090
+      v1beta/memory/clear: {workload: {unit: api_requests, min: 1, max: 1}}  # F040, F090
+      v1beta/memory/evict: {workload: {unit: api_requests, min: 1, max: 1}}  # F041, F090
+      v1beta/memory/retrieve: {workload: {unit: api_requests, min: 1, max: 1}}  # F042, F090
+      v1beta/search: {workload: {unit: api_requests, min: 1, max: 1}}  # F043, F090 (existing integrations only)
+      v1beta/tasks/suggest: {workload: {unit: api_requests, min: 1, max: 1}}  # F044, F090
+      v1beta/tasks/suggest-processor: {workload: {unit: api_requests, min: 1, max: 1}}  # F045, F090
+      v1/decisions: {rate: rate_api_requests_decisions, workload: {unit: api_requests, min: 1, max: 1}}  # F046, F047, F090, F097
+      v1/extract: {rate: rate_api_requests_extract, workload: {unit: api_requests, min: 1, max: 1}}  # F048, F050, F090, F099
+      v1/flights/search: {rate: rate_api_requests_flights, workload: {unit: api_requests, min: 1, max: 1}}  # F052, F053, F090, F101
+      v1/hotels/search: {rate: rate_api_requests_hotels, workload: {unit: api_requests, min: 1, max: 1}}  # F054, F055, F090, F102
+      v1/images/search: {rate: rate_api_requests_images, workload: {unit: api_requests, min: 1, max: 1}}  # F057, F058, F090, F103
+      v1/monitors: {rate: rate_api_requests_monitors, workload: {unit: api_requests, min: 1, max: 1}}  # F059, F060, F090, F104
+      v1/places/search: {rate: rate_api_requests_places, workload: {unit: api_requests, min: 1, max: 1}}  # F061, F062, F090, F105
+      v1/search: {rate: rate_api_requests_search, workload: {unit: api_requests, min: 1, max: 1}}  # F064, F065, F066, F090, F106, F115
+      v1/shopping/search: {rate: rate_api_requests_shopping, workload: {unit: api_requests, min: 1, max: 1}}  # F067, F068, F090, F107
+      v1/tasks/groups/{taskgroup_id}/runs: {rate: rate_task_runs, workload: {unit: api_requests, min: 1, max: 1}}  # F070, F090, F108
+      v1/tasks/runs: {rate: rate_task_runs, workload: {unit: api_requests, min: 1, max: 1}}  # F072, F073, F074, F090, F108
+      v1beta/findall/entity-search: {rate: rate_api_requests_entity_search, workload: {unit: api_requests, min: 1, max: 1}}  # F075, F076, F090, F109
+      v1beta/findall/runs: {rate: rate_findall_generators, workload: {unit: api_requests, min: 1, max: 1}}  # F077, F078, F090, F110
+  scale:
+    price: 1000  # F084
+    period: {value: 1, unit: MONTH}  # F084
+    quota: quota_usd_credits_monthly_scale  # F093, F095
+    endpoints:
+      v1/search: {rate: rate_api_requests_search_scale, workload: {unit: usd_credits, min: 0.001, max: 0.005}}  # F218, F219, F220, F221, F222, F256, F257
+      v1/extract: {rate: rate_api_requests_extract_scale, workload: {unit: usd_credits, min: 0.001, max: null, description: "priced per URL, up to 20 URLs per request (F151)"}}  # F205, F209, F210
+      v1/decisions: {rate: rate_api_requests_decisions, workload: {unit: usd_credits, min: 0.001, max: 0.001}}  # F123, F207, F208
+      v1/flights/search: {rate: rate_api_requests_flights, workload: {unit: usd_credits, min: 0.005, max: 0.005}}  # F211
+      v1/hotels/search: {rate: rate_api_requests_hotels, workload: {unit: usd_credits, min: 0.005, max: 0.005}}  # F212
+      v1/images/search: {rate: rate_api_requests_images, workload: {unit: usd_credits, min: 0.001, max: 0.005}}  # F213, F214, F215
+      v1/places/search: {rate: rate_api_requests_places, workload: {unit: usd_credits, min: 0.001, max: 0.005}}  # F216, F217
+      v1/shopping/search: {rate: rate_api_requests_shopping, workload: {unit: usd_credits, min: 0.005, max: 0.005}}  # F223
+      v1/responses: {workload: {unit: usd_credits, min: 0.01, max: 0.25}}  # F189, F190, F191, F239, F240, F241
+      v1/tasks/runs: {rate: rate_task_runs, workload: {unit: usd_credits, min: 0.005, max: 2.4}}  # F246, F247, F248, F249, F250, F251, F252, F253, F254, F255
+      v1/tasks/groups/{taskgroup_id}/runs: {rate: rate_task_runs, workload: {unit: usd_credits, min: 0.005, max: null, description: "one price per run by processor (F246-F255), up to 1000 runs per request (F175, F176)"}}  # F129, F175, F246, F247, F248, F249, F250, F251, F252, F253, F254, F255
+      v1/monitors/{monitor_id}/trigger: {workload: {unit: usd_credits, min: 0.003, max: 0.025}}  # F130, F234, F235, F236, F237
+      v1beta/findall/entity-search: {rate: rate_api_requests_entity_search, workload: {unit: usd_credits, min: 0.005, max: 0.005}}  # F225
+      v1beta/findall/runs: {rate: rate_findall_generators, workload: {unit: usd_credits, min: 0.1, max: null, description: "fixed price per run, per-match price added (F226-F233)"}}  # F226, F230
+  enterprise:
+    price: custom  # F082
+    # quota (F092), rates (F117, F118) and EU endpoints are custom: see extensions
+
+conflicts:
+  - field: rate of requests per minute for the Task API (no endpoint)
+    values:
+      - {value: 2000, facts: [F096]}
+      - {value: 600, facts: [F096]}
+
+extensions:
+  billing_and_plan_terms:
+    - scale_annual_price: {value: 10000, currency: USD, period: "12 MONTH, charged upfront", facts: [F085]}
+    - scale_annual_quota: {value: 12000, unit: usd_credits, period: "12 MONTH", facts: [F094]}
+    - enterprise_quota: {value: custom, unit: usages, context: per contract, facts: [F092]}
+    - enterprise_rates: {value: custom, context: custom rate limits, facts: [F117, F118]}
+    - enterprise_eu_data_residency_endpoints: [v1/extract, v1/search, F079, F080, F186, F187]
+    - build_signup_credit: {value: 80, unit: usd_credits, context: at_signup, facts: [F088]}
+    - build_qualified_startup_credit: {value: 250, unit: usd_credits, context: qualified_startups, facts: [F091]}
+    - search_getting_started_offer: {value: 80000, unit: search requests, context: getting_started_offer, facts: [F086, F087]}
+    - scale_pricing_applies_to_billed_monthly: {facts: [F084, F093]}
+  consumption_rules:
+    - free_credit_spent_first: {facts: [F001, F002]}
+    - scale_monthly_credits_do_not_roll_over: {facts: [F003]}
+    - scale_annual_credits_drawn_over_12_months: {facts: [F004]}
+  usage_prices_not_in_endpoints:
+    - search_results_beyond_10: {value: 1.0, per: 1000 results, facts: [F081, F242]}
+    - findall_results_beyond_default_100: {value: 0.05, per: 1000 results, facts: [F224]}
+    - search_per_page_extracted: {value: 0.001, per: page, facts: [F201, F222]}
+    - findall_per_run_and_per_match: {facts: [F226, F227, F228, F229, F230, F231, F232, F233]}
+    - responses_lowest_tier_per_1000_successful: {value: 10, facts: [F238]}
+    - chat_completions_per_1000: {value: 5, facts: [F199]}
+    - checks_from_per_1000: {value: 3, facts: [F200, F234]}
+    - generic_lowest_prices: {facts: [F195, F196, F197, F198, F202, F203, F204, F206, F243, F246, F213, F209]}
+    - product_prices_per_1000_requests: {facts: [F258, F259, F260, F261, F262, F263, F264]}
+    - legacy_api_paths_prices: {facts: [F188, F192, F193, F194]}
+    - extract_per_url_and_search_mode_prices: {facts: [F205, F206, F244, F245]}
+  concurrency_and_consumption:
+    - get_run_status_excluded_from_tasks_limit: {endpoint: "v1/tasks/runs/{run_id}", facts: [F020]}
+    - turbo_excluded_from_scale_search_rate: {facts: [F121]}
+    - batched_questions_one_request: {facts: [F123]}
+    - request_counts_for_quota: {facts: [F124, F125, F126, F127, F128, F130, F036, F048, F063]}
+    - task_run_counts_per_item: {facts: [F129, F071, F074]}
+    - streaming_channels: {facts: [F006, F007]}
+    - legacy_operations_use_restricted: {facts: [F026, F027, F043, F066]}
+  request_limits:
+    - responses_domain_filters: {value: 200, facts: [F131, F137]}
+    - responses_mcp_tools: {value: 10, facts: [F132]}
+    - responses_metadata_keys: {value: 16, facts: [F133]}
+    - responses_web_search_tools: {value: 1, facts: [F134]}
+    - findall_extend_match_limit: {value: 1000, facts: [F135]}
+    - decisions_choice_options: {value: 255, facts: [F136, F145]}
+    - extract_excerpt_characters: {value: 1000000, facts: [F138]}
+    - decisions_questions_per_request: {value: 100, facts: [F139, F148, F149]}
+    - search_max_results: {value: 20, facts: [F140, F172, F187]}
+    - decisions_score_levels: {value: 10, facts: [F141, F150]}
+    - search_queries: {value: 5, facts: [F142, F174]}
+    - decisions_tokens_per_question: {value: 32000, facts: [F143, F146, F147]}
+    - extract_urls: {value: 20, facts: [F144, F151, F186]}
+    - flights_adults: {value: 9, facts: [F152]}
+    - flights_children: {value: 8, facts: [F153]}
+    - flights_destinations_and_origins: {value: 7, facts: [F154, F159]}
+    - flights_airlines_include_exclude: {value: 10, facts: [F155, F156]}
+    - flights_infants: {value: 8, facts: [F157, F158]}
+    - flights_results: {value: 20, facts: [F160]}
+    - hotels_fast_rooms: {value: 1, facts: [F161]}
+    - hotels_adults: {value: 16, facts: [F162]}
+    - hotels_children: {value: 8, facts: [F163]}
+    - hotels_classes: {value: 5, facts: [F164]}
+    - hotels_nights: {value: 30, facts: [F165]}
+    - hotels_results: {value: 40, facts: [F166]}
+    - hotels_rooms: {value: 8, facts: [F167]}
+    - images_results: {value: 20, facts: [F168, F169]}
+    - images_queries: {value: 3, facts: [F170]}
+    - places_results: {value: 20, facts: [F171]}
+    - shopping_results: {value: 40, facts: [F173]}
+    - task_groups_runs_per_request: {value: 1000, facts: [F175, F176]}
+    - tasks_mcp_servers: {value: 10, facts: [F177]}
+    - tasks_tool_calls_lite_core: {value: 1, facts: [F178]}
+    - findall_entities: {value: "5-1000", facts: [F179]}
+    - findall_results: {value: "5-1000, default 100", facts: [F180]}
+    - findall_matches: {value: "5-1000", facts: [F181, F184, F185]}
+    - findall_preview_candidates: {value: 10, facts: [F182]}
+    - findall_exclude_list_entries: {value: 10000, facts: [F183]}

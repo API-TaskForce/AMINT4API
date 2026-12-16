@@ -1,0 +1,306 @@
+associated_saas: Lettermint
+type: full_saas  # hosted service sold through plans with prices; no fact states the type
+url: https://lettermint.co/pricing
+syntax_version: 0.3
+date: 2026-12-15
+currency: EUR  # F001, F002, F107, F136, F158
+consumption_units: [emails, messages, queries, requests]
+
+capacity:
+  quota_emails_free:
+    value: 300  # F174
+    unit: emails  # F174
+    period: {value: 1, unit: MONTH}  # F174
+  quota_emails_starter:
+    value: 10000  # F169, F184, F185 (chosen value, see conflicts)
+    unit: emails  # F169, F184, F185
+    period: {value: 1, unit: MONTH}  # F169, F184, F185
+    overage_cost: {price: 1.5, value: 1000}  # F133
+  quota_emails_growth:
+    value: 10000  # F176 (chosen value, see conflicts)
+    unit: emails  # F176
+    period: {value: 1, unit: MONTH}  # F176
+    overage_cost: {price: 1.15, value: 1000}  # F115
+  quota_emails_pro:
+    value: 10000  # F180 (chosen value, see conflicts)
+    unit: emails  # F180
+    period: {value: 1, unit: MONTH}  # F180
+    overage_cost: {price: 1.1, value: 1000}  # F124
+  quota_messages_resend:
+    value: 5  # F170
+    unit: messages  # F170
+    period: {value: 24, unit: HOUR}  # F170
+
+max_power:
+  rate_queries_pro:
+    value: 60  # F195, F199
+    unit: queries  # F195, F199
+    period: {value: 1, unit: MIN}  # F195, F199
+  rate_queries_custom:
+    value: 60  # F195
+    unit: queries  # F195
+    period: {value: 1, unit: MIN}  # F195
+  rate_queries_custom_enterprise:
+    value: 60  # F195
+    unit: queries  # F195
+    period: {value: 1, unit: MIN}  # F195
+  rate_requests_rotate_token:
+    value: 5  # F189
+    unit: requests  # F189
+    period: {value: 1, unit: MIN}  # F189
+  rate_requests_team_invites:
+    value: 20  # F190
+    unit: requests  # F190
+    period: {value: 1, unit: MIN}  # F190
+  rate_requests_webhook_retry:
+    value: 10  # F191
+    unit: requests  # F191
+    period: {value: 1, unit: MIN}  # F191
+  rate_requests_webhook_regenerate_secret:
+    value: 3  # F192
+    unit: requests  # F192
+    period: {value: 1, unit: MIN}  # F192
+  rate_requests_webhook_test:
+    value: 5  # F200
+    unit: requests  # F200
+    period: {value: 1, unit: MIN}  # F200
+
+plans:
+  Free:
+    price: 0  # F136, F137
+    period: {value: 1, unit: MONTH}  # F136
+    quota: quota_emails_free  # F174
+    endpoints:
+      "v1/send": {workload: {unit: emails, min: 1, max: 1, description: "one email per request, F082, F090"}}  # F082, F090
+      "v1/send/batch": {workload: {unit: emails, min: 1, max: 500, description: "up to 500 emails per request, F236, F237"}}  # F091, F236, F237
+      "messages/{messageId}/resend": {quota: quota_messages_resend, workload: {unit: emails, min: 1, max: 1, description: "one send per resend, F011, F087"}}  # F011, F087, F170
+      "projects/{projectId}/rotate-token": {rate: rate_requests_rotate_token}  # F035, F189
+      "v1/team/invites": {rate: rate_requests_team_invites}  # F055, F190
+      "v1/webhooks/{webhookId}/deliveries/{deliveryId}/retry": {rate: rate_requests_webhook_retry}  # F064, F191
+      "v1/webhooks/{webhookId}/regenerate-secret": {rate: rate_requests_webhook_regenerate_secret}  # F065, F192
+      "v1/webhooks/{webhookId}/test": {rate: rate_requests_webhook_test}  # F095, F200
+
+  Starter:
+    price: 10  # F158, F166
+    period: {value: 1, unit: MONTH}  # F158, F166
+    quota: quota_emails_starter  # F169, F184, F185
+    endpoints:
+      "v1/send": {workload: {unit: emails, min: 1, max: 1, description: "one email per request, F082, F090"}}  # F082, F090
+      "v1/send/batch": {workload: {unit: emails, min: 1, max: 500, description: "up to 500 emails per request, F236, F237"}}  # F091, F236, F237
+      "messages/{messageId}/resend": {quota: quota_messages_resend, workload: {unit: emails, min: 1, max: 1, description: "one send per resend, F011, F087"}}  # F011, F087, F170
+      "projects/{projectId}/rotate-token": {rate: rate_requests_rotate_token}  # F035, F189
+      "v1/team/invites": {rate: rate_requests_team_invites}  # F055, F190
+      "v1/webhooks/{webhookId}/deliveries/{deliveryId}/retry": {rate: rate_requests_webhook_retry}  # F064, F191
+      "v1/webhooks/{webhookId}/regenerate-secret": {rate: rate_requests_webhook_regenerate_secret}  # F065, F192
+      "v1/webhooks/{webhookId}/test": {rate: rate_requests_webhook_test}  # F095, F200
+
+  Growth:
+    price: 13  # F138, F146
+    period: {value: 1, unit: MONTH}  # F138, F146
+    quota: quota_emails_growth  # F176
+    endpoints:
+      "v1/send": {workload: {unit: emails, min: 1, max: 1, description: "one email per request, F082, F090"}}  # F082, F090
+      "v1/send/batch": {workload: {unit: emails, min: 1, max: 500, description: "up to 500 emails per request, F236, F237"}}  # F091, F236, F237
+      "messages/{messageId}/resend": {quota: quota_messages_resend, workload: {unit: emails, min: 1, max: 1, description: "one send per resend, F011, F087"}}  # F011, F087, F170
+      "projects/{projectId}/rotate-token": {rate: rate_requests_rotate_token}  # F035, F189
+      "v1/team/invites": {rate: rate_requests_team_invites}  # F055, F190
+      "v1/webhooks/{webhookId}/deliveries/{deliveryId}/retry": {rate: rate_requests_webhook_retry}  # F064, F191
+      "v1/webhooks/{webhookId}/regenerate-secret": {rate: rate_requests_webhook_regenerate_secret}  # F065, F192
+      "v1/webhooks/{webhookId}/test": {rate: rate_requests_webhook_test}  # F095, F200
+
+  Pro:
+    price: 15  # F148, F156
+    period: {value: 1, unit: MONTH}  # F148, F156
+    quota: quota_emails_pro  # F180
+    rate: rate_queries_pro  # F195
+    endpoints:
+      "v1/send": {workload: {unit: emails, min: 1, max: 1, description: "one email per request, F082, F090"}}  # F082, F090
+      "v1/send/batch": {workload: {unit: emails, min: 1, max: 500, description: "up to 500 emails per request, F236, F237"}}  # F091, F236, F237
+      "messages/{messageId}/resend": {quota: quota_messages_resend, workload: {unit: emails, min: 1, max: 1, description: "one send per resend, F011, F087"}}  # F011, F087, F170
+      "v1/analytics": {rate: rate_queries_pro, workload: {unit: queries, min: 1, max: 1, description: "one query per request, F206"}}  # F088, F103, F199, F206
+      "projects/{projectId}/rotate-token": {rate: rate_requests_rotate_token}  # F035, F189
+      "v1/team/invites": {rate: rate_requests_team_invites}  # F055, F190
+      "v1/webhooks/{webhookId}/deliveries/{deliveryId}/retry": {rate: rate_requests_webhook_retry}  # F064, F191
+      "v1/webhooks/{webhookId}/regenerate-secret": {rate: rate_requests_webhook_regenerate_secret}  # F065, F192
+      "v1/webhooks/{webhookId}/test": {rate: rate_requests_webhook_test}  # F095, F200
+
+  Custom:
+    price: custom  # F134
+    period: {value: 1, unit: MONTH}  # F134
+    rate: rate_queries_custom  # F195
+    endpoints:
+      "v1/send": {workload: {unit: emails, min: 1, max: 1, description: "one email per request, F082, F090"}}  # F082, F090
+      "v1/send/batch": {workload: {unit: emails, min: 1, max: 500, description: "up to 500 emails per request, F236, F237"}}  # F091, F236, F237
+      "messages/{messageId}/resend": {quota: quota_messages_resend, workload: {unit: emails, min: 1, max: 1, description: "one send per resend, F011, F087"}}  # F011, F087, F170
+      "v1/analytics": {rate: rate_queries_custom, workload: {unit: queries, min: 1, max: 1, description: "one query per request, F206"}}  # F088, F199, F206
+      "projects/{projectId}/rotate-token": {rate: rate_requests_rotate_token}  # F035, F189
+      "v1/team/invites": {rate: rate_requests_team_invites}  # F055, F190
+      "v1/webhooks/{webhookId}/deliveries/{deliveryId}/retry": {rate: rate_requests_webhook_retry}  # F064, F191
+      "v1/webhooks/{webhookId}/regenerate-secret": {rate: rate_requests_webhook_regenerate_secret}  # F065, F192
+      "v1/webhooks/{webhookId}/test": {rate: rate_requests_webhook_test}  # F095, F200
+
+  Custom Enterprise:
+    price: custom  # F135
+    rate: rate_queries_custom_enterprise  # F195
+    endpoints:
+      "v1/send": {workload: {unit: emails, min: 1, max: 1, description: "one email per request, F082, F090"}}  # F082, F090
+      "v1/send/batch": {workload: {unit: emails, min: 1, max: 500, description: "up to 500 emails per request, F236, F237"}}  # F091, F236, F237
+      "messages/{messageId}/resend": {quota: quota_messages_resend, workload: {unit: emails, min: 1, max: 1, description: "one send per resend, F011, F087"}}  # F011, F087, F170
+      "v1/analytics": {rate: rate_queries_custom_enterprise, workload: {unit: queries, min: 1, max: 1, description: "one query per request, F206"}}  # F088, F199, F206
+      "projects/{projectId}/rotate-token": {rate: rate_requests_rotate_token}  # F035, F189
+      "v1/team/invites": {rate: rate_requests_team_invites}  # F055, F190
+      "v1/webhooks/{webhookId}/deliveries/{deliveryId}/retry": {rate: rate_requests_webhook_retry}  # F064, F191
+      "v1/webhooks/{webhookId}/regenerate-secret": {rate: rate_requests_webhook_regenerate_secret}  # F065, F192
+      "v1/webhooks/{webhookId}/test": {rate: rate_requests_webhook_test}  # F095, F200
+
+conflicts:
+  - field: which emails count toward usage
+    values:
+      - {value: "not stated", facts: [F007]}
+      - {value: custom, facts: [F007]}
+  - field: monthly emails quota of Growth (chosen 10000)
+    values:
+      - {value: 10000, facts: [F176]}
+      - {value: unlimited, facts: [F176]}
+      - {value: 50000, facts: [F176]}
+      - {value: 125000, facts: [F176]}
+      - {value: 300000, facts: [F176]}
+      - {value: 500000, facts: [F176]}
+      - {value: 750000, facts: [F176]}
+      - {value: 1000000, facts: [F176]}
+      - {value: 1500000, facts: [F176]}
+  - field: monthly emails quota of Pro (chosen 10000)
+    values:
+      - {value: 10000, facts: [F180]}
+      - {value: unlimited, facts: [F180]}
+      - {value: 50000, facts: [F180]}
+      - {value: 125000, facts: [F180]}
+      - {value: 300000, facts: [F180]}
+      - {value: 500000, facts: [F180]}
+      - {value: 750000, facts: [F180]}
+      - {value: 1000000, facts: [F180]}
+      - {value: 1500000, facts: [F180]}
+  - field: monthly emails quota of Starter (chosen 10000)
+    values:
+      - {value: 10000, facts: [F185]}
+      - {value: unlimited, facts: [F185]}
+      - {value: 50000, facts: [F185]}
+      - {value: 125000, facts: [F185]}
+      - {value: 300000, facts: [F185]}
+      - {value: 500000, facts: [F185]}
+      - {value: 750000, facts: [F185]}
+      - {value: 1000000, facts: [F185]}
+      - {value: 1500000, facts: [F185]}
+
+extensions:
+  daily_limits:
+    - {text: "No daily limit on Free, Starter, Growth and Pro (emails, value unlimited, period DAY)", facts: [F168, F173, F175, F179, F183]}
+  plan_prices_by_volume:
+    - {plan: Starter, text: "10,000: EUR 10/mo (base plan)", facts: [F158]}
+    - {plan: Starter, text: "50,000: EUR 40/mo", facts: [F163]}
+    - {plan: Starter, text: "125,000: EUR 85/mo", facts: [F160]}
+    - {plan: Starter, text: "300,000: EUR 175/mo", facts: [F162]}
+    - {plan: Starter, text: "500,000: EUR 270/mo", facts: [F164]}
+    - {plan: Starter, text: "750,000: EUR 420/mo", facts: [F165]}
+    - {plan: Starter, text: "1,000,000: EUR 500/mo", facts: [F159]}
+    - {plan: Starter, text: "1,500,000: EUR 700/mo", facts: [F161]}
+    - {plan: Growth, text: "10,000: EUR 13/mo (base plan)", facts: [F138]}
+    - {plan: Growth, text: "50,000: EUR 45/mo", facts: [F143]}
+    - {plan: Growth, text: "125,000: EUR 100/mo", facts: [F140]}
+    - {plan: Growth, text: "300,000: EUR 200/mo", facts: [F142]}
+    - {plan: Growth, text: "500,000: EUR 320/mo", facts: [F144]}
+    - {plan: Growth, text: "750,000: EUR 520/mo", facts: [F145]}
+    - {plan: Growth, text: "1,000,000: EUR 600/mo", facts: [F139]}
+    - {plan: Growth, text: "1,500,000: EUR 720/mo", facts: [F141]}
+    - {plan: Pro, text: "10,000: EUR 15/mo (base plan)", facts: [F148]}
+    - {plan: Pro, text: "50,000: EUR 55/mo", facts: [F153]}
+    - {plan: Pro, text: "125,000: EUR 110/mo", facts: [F150]}
+    - {plan: Pro, text: "300,000: EUR 215/mo", facts: [F152]}
+    - {plan: Pro, text: "500,000: EUR 340/mo", facts: [F154]}
+    - {plan: Pro, text: "750,000: EUR 540/mo", facts: [F155]}
+    - {plan: Pro, text: "1,000,000: EUR 620/mo", facts: [F149]}
+    - {plan: Pro, text: "1,500,000: EUR 740/mo", facts: [F151]}
+  overage_prices_by_volume:
+    - {plan: Starter, text: "10,000 volume: EUR 1.50 per 1,000 emails", facts: [F125]}
+    - {plan: Starter, text: "50,000 volume: EUR 1.50 per 1,000 emails", facts: [F130]}
+    - {plan: Starter, text: "125,000 volume: EUR 1.30 per 1,000 emails", facts: [F127]}
+    - {plan: Starter, text: "300,000 volume: EUR 1.20 per 1,000 emails", facts: [F129]}
+    - {plan: Starter, text: "500,000 volume: EUR 1.15 per 1,000 emails", facts: [F131]}
+    - {plan: Starter, text: "750,000 volume: EUR 1.10 per 1,000 emails", facts: [F132]}
+    - {plan: Starter, text: "1,000,000 volume: EUR 1.10 per 1,000 emails", facts: [F126]}
+    - {plan: Starter, text: "1,500,000 volume: EUR 1.10 per 1,000 emails", facts: [F128]}
+    - {plan: Growth, text: "10,000 volume: EUR 1.15 per 1,000 emails", facts: [F107]}
+    - {plan: Growth, text: "50,000 volume: EUR 1.15 per 1,000 emails", facts: [F112]}
+    - {plan: Growth, text: "125,000 volume: EUR 1.05 per 1,000 emails", facts: [F109]}
+    - {plan: Growth, text: "300,000 volume: EUR 0.95 per 1,000 emails", facts: [F111]}
+    - {plan: Growth, text: "500,000 volume: EUR 0.90 per 1,000 emails", facts: [F113]}
+    - {plan: Growth, text: "750,000 volume: EUR 0.85 per 1,000 emails", facts: [F114]}
+    - {plan: Growth, text: "1,000,000 volume: EUR 0.85 per 1,000 emails", facts: [F108]}
+    - {plan: Growth, text: "1,500,000 volume: EUR 0.85 per 1,000 emails", facts: [F110]}
+    - {plan: Pro, text: "10,000 volume: EUR 1.10 per 1,000 emails", facts: [F116]}
+    - {plan: Pro, text: "50,000 volume: EUR 1.10 per 1,000 emails", facts: [F121]}
+    - {plan: Pro, text: "125,000 volume: EUR 0.95 per 1,000 emails", facts: [F118]}
+    - {plan: Pro, text: "300,000 volume: EUR 0.90 per 1,000 emails", facts: [F120]}
+    - {plan: Pro, text: "500,000 volume: EUR 0.85 per 1,000 emails", facts: [F122]}
+    - {plan: Pro, text: "750,000 volume: EUR 0.70 per 1,000 emails", facts: [F123]}
+    - {plan: Pro, text: "1,000,000 volume: EUR 0.65 per 1,000 emails", facts: [F117]}
+    - {plan: Pro, text: "1,500,000 volume: EUR 0.60 per 1,000 emails", facts: [F119]}
+  custom_volume:
+    - {plans: [Custom, Custom Enterprise], text: "for 1,500,000+ emails per month, tailored pricing (custom); maximum purchasable volume 1,500,000 emails per month (custom)", facts: [F134, F135, F171, F172]}
+  add_ons:
+    - {text: "Dedicated IP: EUR 50/mo, all plans", facts: [F001]}
+    - {plan: Pro, text: "Dedicated IP for Pro 300,000+ emails per month: EUR 50/mo", facts: [F002]}
+  discounts:
+    - {plans: [Starter, Growth, Pro], text: "startup discount: free for six months, with 10,000 emails per month", facts: [F147, F157, F167, F177, F181, F186]}
+    - {plans: [Starter, Growth, Pro], text: "student discount: free for six months, with 10,000 emails per month", facts: [F178, F182, F187]}
+  api_response_fields:
+    - {plan: Starter, text: "team.retrieve response field included_volume: 10000 per month", facts: [F188]}
+  consumption_rules:
+    - {text: "Each unique outbound recipient uses one unit when the mail server accepts it for sending", facts: [F005]}
+    - {text: "Paid plans share one monthly email volume across transactional, broadcast and inbound email", facts: [F006]}
+    - {text: "Pending outbound recipients, including scheduled emails, reserve capacity", facts: [F008]}
+    - {text: "Sandbox messages do not use the email quota or affect billable usage", facts: [F009]}
+    - {text: "Each inbound email accepted for a valid route uses one unit", facts: [F010]}
+  sandbox:
+    - {text: "Sandbox mode accepts up to 100 recipients per team per minute, across all projects", facts: [F198]}
+    - {text: "Each sandbox message can have up to 50 recipients across To, Cc and Bcc", facts: [F220]}
+  unlimited_sending:
+    - {text: "Sending has no rate limits; no cap on requests or emails per second on any plan", facts: [F193, F194, F196, F197, F205]}
+  method_rates:
+    - {text: "Read operations (GET endpoints): 300 requests per minute", facts: [F203]}
+    - {text: "Write operations (POST, PUT, DELETE endpoints): 60 requests per minute", facts: [F204]}
+  category_rates:
+    - {text: "DKIM changes: 5 per minute", facts: [F201]}
+    - {text: "DNS verification: 10 per minute", facts: [F202]}
+  concurrency:
+    - {text: "Queries shared by the MCP server and the API per team: 2 at the same time", facts: [F003]}
+    - {endpoint: "v1/analytics", text: "2 queries at the same time per team", facts: [F004]}
+  mcp:
+    - {text: "MCP server URL https://api.lettermint.co/mcp; shares the team query limits with the API", facts: [F003, F020]}
+  request_size:
+    - {text: "A request to the API can be at most 50 MB", facts: [F214]}
+    - {text: "The maximum message size is 50 MB including attachments", facts: [F216]}
+    - {endpoint: "v1/send", text: "request body at most 50 MB including base64 attachments", facts: [F231]}
+    - {endpoint: "v1/send/batch", text: "whole request body at most 50 MB including base64 attachments", facts: [F238]}
+  recipients_per_email:
+    - {text: "50 recipients at most per email, combined across to, cc and bcc", facts: [F215, F218]}
+    - {text: "One message can have no more than 10 unique recipients", facts: [F219]}
+  request_item_limits:
+    - {endpoint: "v1/send", text: "at most 20 name and value tag pairs; at most 20 canonical tags per message", facts: [F232, F233, F234]}
+    - {endpoint: "v1/send", text: "a request with the singular tag field can have at most 19 new pairs", facts: [F235]}
+    - {endpoint: "v1/send/batch", text: "at most 20 tags", facts: [F239]}
+    - {endpoint: "v1/messages", text: "at most 20 filter pairs", facts: [F208]}
+    - {endpoint: "messages/{messageId}/resend", text: "at most 150 unique recipients", facts: [F221]}
+    - {text: "at most 150 unique recipients (endpoint not named)", facts: [F217]}
+    - {endpoint: "routes/{routeId}/inbound-rules (v1 and per-rule)", text: "senders: minItems 1, maxItems 1000", facts: [F207, F209]}
+    - {endpoint: "v1/suppressions", text: "one email address or up to 1,000 addresses; one domain or up to 1,000 domains", facts: [F210, F211]}
+    - {endpoint: "v1/webhooks and v1/webhooks/{webhookId}", text: "project ids and route ids: maxItems 1000, unique", facts: [F212, F213, F240, F241]}
+  analytics_limits:
+    - {endpoint: "v1/analytics", text: "rows of one page multiplied by buckets must stay below 10,000 (include_trend)", facts: [F222]}
+    - {endpoint: "v1/analytics", text: "hourly interval: 31 days, 744 buckets", facts: [F223]}
+    - {endpoint: "v1/analytics", text: "time window: 90 days at most", facts: [F224]}
+    - {endpoint: "v1/analytics", text: "group_by: 3 dimensions at most", facts: [F225]}
+    - {endpoint: "v1/analytics", text: "filters: 20 at most, with 100 values each", facts: [F226, F229]}
+    - {endpoint: "v1/analytics", text: "metrics: 1 to 100", facts: [F227]}
+    - {endpoint: "v1/analytics", text: "limit (rows per page): 1 to 200", facts: [F228]}
+    - {endpoint: "v1/analytics", text: "at most 1,000 groups ranked (truncated)", facts: [F230]}

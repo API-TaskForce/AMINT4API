@@ -1,0 +1,178 @@
+associated_saas: Linkup
+type: api_first
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units: [usd_credits, queries, requests]
+
+capacity: {}   # no fact gives a quota with a period; the free allowance is in extensions (F023)
+
+max_power:
+  rate_queries_search_fetch:
+    value: 10                          # F024
+    unit: queries
+    period: {value: 1, unit: SECOND}   # F024
+  rate_requests_research_poll:
+    value: 1                           # F025
+    unit: requests
+    period: {value: 1, unit: SECOND}   # F025
+  rate_requests_tasks_poll:
+    value: 1                           # F026
+    unit: requests
+    period: {value: 1, unit: SECOND}   # F026
+
+plans:
+  pay_as_you_go:   # per-use prices with no fixed fee (F035-F052, F053, F070); no page gives a plan name
+    price: 0       # no plan fee stated (F037, F053, F070)
+    endpoints:
+      v1/search:
+        rate: rate_queries_search_fetch   # F024
+        workload:
+          unit: usd_credits
+          min: 0.005     # F066, F070
+          max: 0.055     # F064
+          description: "Price per call: $0.005 (flash/fast/standard, searchResults, F066) to $0.055 (deep, sourcedAnswer or structured, F064). Deep searchResults is $0.05 (F062). Stated range $0.005-$0.006 (F070). The x402 flat price of $0.01 (F071) is in extensions."
+      v1/fetch:
+        rate: rate_queries_search_fetch   # F024
+        workload:
+          unit: usd_credits
+          min: 0.001     # F036, F048, F037
+          max: 0.011     # F040
+          description: "Price per call: $0.001 (standard, no JS, F036, F048) to $0.011 (pro, JS, with schema, F040). Stated range $0.001-$0.006 (F037). Schema adds $0.001 (F050)."
+      v1/research:
+        workload:
+          unit: usd_credits
+          min: 0.25      # F053, F058, F084
+          max: 2.5       # F053, F060, F085
+          description: "Price per call by reasoning depth: S $0.25 (F058, F084), M $0.50 (F056, F083), L $1.50 (F054, F082), XL $2.50 (F060, F085). Stated range F053."
+      "v1/research/{id}":
+        rate: rate_requests_research_poll   # F025
+      v1/tasks:
+        workload:
+          unit: usd_credits
+          min: 0.001     # F047, F051
+          max: null      # total per request not stated; per-task price up to $2.50 (F061)
+          description: "Price per task by mode: $0.001 (F047, F051) to $2.50 (F061). Up to 100 tasks per request (F022, F033, F034). Total per request not stated, so max is null."
+      "v1/tasks/{id}":
+        rate: rate_requests_tasks_poll     # F026
+
+conflicts: []   # no fact is flagged as conflicting
+
+extensions:
+  free_allowance:
+    - quota: "4000 queries for free"
+      value: 4000
+      unit: queries
+      period: "not stated"
+      facts: [F023]
+  queries_rate_and_price_context:
+    - rate: "10 queries per second per organization for search and fetch"
+      facts: [F024]
+    - rate: "up to 1M queries per second for frontier-lab training runs"
+      value: 1000000
+      unit: queries
+      period: "1 SECOND"
+      facts: [F027]
+    - price: "$0.25 per 1,000 queries (generic)"
+      facts: [F078]
+    - price: "$0.25 CPM for rl_volumes"
+      facts: [F079]
+    - price_per_1000_queries:
+        deep_searchResults: 50
+        deep_sourcedAnswer_or_structured: 55
+        fast_searchResults: 5
+        fast_sourcedAnswer_or_structured: 6
+        flash_searchResults: 5
+        flash_sourcedAnswer_or_structured: 6
+        standard_searchResults: 5
+        standard_sourcedAnswer_or_structured: 6
+      facts: [F072, F073, F074, F075, F076, F077, F080, F081]
+  per_mode_call_prices:
+    - endpoint: v1/fetch
+      prices_per_call: "standard no JS $0.001 (F036, F048); standard JS $0.005 (F045); standard with schema $0.002 (F049) or $0.006 (F046); pro no JS $0.005 (F042); pro no JS with schema $0.006 (F043); pro JS $0.01 (F039); pro JS with schema $0.011 (F040)"
+      facts: [F035, F036, F039, F040, F042, F043, F045, F046, F048, F049]
+    - endpoint: v1/fetch
+      schema_surcharge: "$0.001 flat per call on top of markdown"
+      facts: [F050]
+    - endpoint: v1/research
+      prices_per_call_by_depth: "S 0.25, M 0.5, L 1.5, XL 2.5"
+      facts: [F054, F056, F058, F060]
+    - endpoint: v1/search
+      prices_per_call: "deep searchResults $0.05 (F062); deep sourcedAnswer/structured $0.055 (F064); flash/fast/standard searchResults $0.005 (F066); flash/fast/standard sourcedAnswer/structured $0.006 (F068)"
+      facts: [F062, F064, F066, F068]
+  per_task_prices:
+    - endpoint: v1/tasks
+      unit: usd_credits
+      prices_per_task: "fetch standard no JS $0.001 (F047); fetch standard JS $0.005 (F044); fetch pro no JS $0.005 (F041); fetch pro JS $0.01 (F038); fetch schema add-on $0.001 (F051); research S $0.25 (F059), M $0.50 (F057), L $1.50 (F055), XL $2.50 (F061); search deep searchResults $0.05 (F063), deep sourced/structured $0.055 (F065), flash/fast/standard searchResults $0.005 (F067), flash/fast/standard sourced/structured $0.006 (F069)"
+      facts: [F038, F041, F044, F047, F051, F055, F057, F059, F061, F063, F065, F067, F069]
+  x402_channel:
+    - endpoint: v1/fetch
+      channel: x402_pay_per_request
+      price: "$0.01 per request, flat"
+      facts: [F008, F052]
+    - endpoint: v1/search
+      channel: x402_pay_per_request
+      price: "$0.01 per request, flat"
+      facts: [F013, F071]
+  request_limits:
+    - endpoint: v1/fetch
+      limit: "HTML pages over 20 MB return a 400 error"
+      value: 20
+      unit: MB
+      facts: [F028]
+    - endpoint: v1/fetch
+      limit: "PDFs over 100 MB return a 400 error"
+      value: 100
+      unit: MB
+      facts: [F029]
+    - endpoint: v1/search
+      limit: "up to 100 domains"
+      value: 100
+      facts: [F031]
+    - endpoint: v1/search
+      limit: "results per request: default 10, capped at 20"
+      value: 20
+      facts: [F032]
+    - endpoint: v1/research
+      limit: "up to 100 trusted domains"
+      value: 100
+      facts: [F030]
+    - endpoint: v1/tasks
+      limit: "1 to 100 elements per request"
+      value: 100
+      facts: [F033]
+    - endpoint: POST v1/tasks
+      limit: "up to 100 tasks per submission across the three endpoints"
+      value: 100
+      facts: [F034]
+  extract_closed_beta:
+    - endpoint: v1/extract
+      context: closed_beta
+      note: "asynchronous extract task; consumes credits; not in any plan"
+      facts: [F002, F003, F005]
+    - endpoint: "v1/extract/{id}"
+      context: closed_beta
+      facts: [F006]
+    - endpoint: v1/extract
+      note: "API reference path, no plan price"
+      facts: [F004]
+  operations_not_tied_to_a_unit:
+    - endpoint: v1/credits/balance
+      facts: [F001]
+    - endpoint: v1/research
+      method: GET list
+      facts: [F016]
+    - endpoint: v1/tasks
+      method: GET list
+      facts: [F018]
+  endpoints_listed_for_reference:
+    - endpoint: v1/research
+      operation: "POST, returns pending job"
+      facts: [F009, F021]
+    - endpoint: "v1/research/{id}"
+      operation: "GET, status poll"
+      facts: [F010, F017]
+    - endpoint: "v1/tasks/{id}"
+      operation: "GET, task info"
+      facts: [F015, F019]

@@ -1,0 +1,67 @@
+associated_saas: Linkup
+type: api_first  # no fact states the type; api_first is the only value the API-only facts (endpoints, per-call prices, x402) support
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14  # snapshot label "2026-12-14b" (F-none); the "b" suffix is not interpreted
+currency: USD  # F048, F049, F081, F090 (USD)
+consumption_units: [usd_credits, queries, requests]
+
+capacity: {}  # F031 (free queries) has no period and no plan: see extensions
+
+max_power:
+  rate_queries_pay_as_you_go:
+    value: 10  # F032, F033
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F032, F033
+  rate_requests_polling_task_status_pay_as_you_go:
+    value: 1  # F034, F036
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F034, F036
+
+plans:
+  pay_as_you_go:  # no page names a plan; this is the use-only option with per-call prices (rule: price 0)
+    price: 0  # F048-F089 (per-call prices with no fixed fee)
+    endpoints:
+      v1/fetch: {rate: rate_queries_pay_as_you_go, workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "Price per call by mode, JS and schema options: lowest 0.001 (F049, F065, F066, F067), highest 0.011 (F053, F054). One URL per request (F040). Size limits in extensions."}}  # F032, F040, F048-F072
+      v1/search: {rate: rate_queries_pay_as_you_go, workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "Price per call by depth and output: deep with searchResults 0.05 (F083, F084); deep with sourcedAnswer or structured 0.055 (F081, F082); flash, fast or standard with searchResults 0.005 (F087, F088); flash, fast or standard with sourcedAnswer or structured 0.006 (F085, F086); x402 flat 0.01 (F089). Lowest 0.005, highest 0.055."}}  # F033, F081-F089
+      v1/research: {workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "Price per call by reasoning depth S, M, L, XL: 0.25 (F077, F078, F101), 0.5 (F075, F076, F100), 1.5 (F073, F074, F099), 2.5 (F079, F080, F102)."}}  # F073-F080, F099-F102
+      "v1/extract/{id}":
+        polling_task_status: {rate: rate_requests_polling_task_status_pay_as_you_go}  # F034, F036
+
+conflicts: []  # no fact has "conflict": true, no window_conflict, no plan_sizes, no metric_split
+
+extensions:
+  free_allowance:
+    - {quota: 4000, unit: queries, period: none, plan: none, facts: [F031]}  # no period, so not in capacity
+  rate_unlabelled_plan:
+    - {rate: 1000000, unit: queries, period: {value: 1, unit: SECOND}, plan: none stated, facts: [F035]}  # the plan is not named
+  request_size_limits:
+    - {endpoint: v1/fetch, metric: "html page MB", value: 20, facts: [F037]}
+    - {endpoint: v1/fetch, metric: "pdf document MB", value: 100, facts: [F038, F039]}
+    - {endpoint: v1/fetch, metric: "requests per call", value: 1, facts: [F040]}
+    - {endpoint: v1/research, metric: "includeDomains entries", value: 100, facts: [F041]}
+    - {endpoint: v1/search, metric: "excludeDomains entries", value: 100, facts: [F042]}
+    - {endpoint: v1/search, metric: "includeDomains entries", value: 100, facts: [F043]}
+    - {endpoint: v1/tasks, metric: "tasks in request body", value: 100, facts: [F044, F045, F047]}
+    - {endpoint: v1/tasks, context: tasks_submission, metric: "fetch calls per tasks submission", value: 100, facts: [F046]}
+  volume_prices_per_1000_queries:  # same prices as the per-call prices above, expressed per 1,000
+    - {context: "deep, searchResults", value: 50, facts: [F091]}
+    - {context: "deep, sourcedAnswer or structured", value: 55, facts: [F090]}
+    - {context: "fast, searchResults", value: 5, facts: [F093]}
+    - {context: "fast, sourcedAnswer or structured", value: 6, facts: [F092]}
+    - {context: "flash, sourcedAnswer or structured", value: 6, facts: [F094]}
+    - {context: "standard, searchResults", value: 5, facts: [F098]}
+    - {context: "standard, sourcedAnswer or structured", value: 6, facts: [F097]}
+    - {context: "no context stated", value: 0.25, facts: [F095]}
+    - {context: "rl_volumes", value: 0.25, facts: [F096]}
+  non_http_channel:
+    - {channel: x402 payment, description: "flat $0.01 per request on x402-enabled endpoints", facts: [F072, F089]}
+  operations_not_tied_to_a_unit:  # no quota counts requests; no fact ties them to a unit
+    - {paths: [pause, play, rewind], facts: [F001, F002, F003]}
+    - {paths: [v1/credits/balance], facts: [F004]}
+    - {paths: [v1/extract, "v1/extract/{id}"], context: closed_beta, facts: [F005, F007, F017, F019, F025, F026]}
+    - {paths: [v1/extract, "v1/extract/{id}", v1/research, "v1/research/{id}", v1/tasks, "v1/tasks/{id}"], facts: [F006, F008, F011, F012, F015, F016, F018, F020, F021, F022, F023, F024, F028, F030]}
+  operations_consuming_units_but_listed_in_pricing_only:  # cited in workload descriptions
+    - {paths: [v1/fetch], facts: [F009, F010, F027, F050, F051, F052, F053, F054, F055, F056, F057, F058, F059, F060, F061, F062, F063, F064, F065, F066, F067, F068, F069, F070, F071]}
+    - {paths: [v1/search], facts: [F013, F014, F029]}
+    - {paths: [v1/research], facts: [F073, F074, F075, F076, F077, F078, F079, F080, F099, F100, F101, F102]}
