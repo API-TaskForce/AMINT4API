@@ -57,9 +57,17 @@ class DiscoverySettings:
 
 
 @dataclass
+class GenerationSettings:
+    # D36: S6 writes this many Datasheets from the same registry and keeps the central one (the
+    # one that agrees most with the others), so that one divergent answer does not decide the run.
+    candidates: int = 3
+
+
+@dataclass
 class Settings:
     llm: LLMSettings = field(default_factory=LLMSettings)
     discovery: DiscoverySettings = field(default_factory=DiscoverySettings)
+    generation: GenerationSettings = field(default_factory=GenerationSettings)
 
     def as_dict(self) -> dict:
         return asdict(self)

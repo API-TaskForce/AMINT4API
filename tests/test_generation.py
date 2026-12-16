@@ -176,3 +176,50 @@ def test_limits_of_endpoints_not_generally_available_are_left_out():
         {"id": "F5", "kind": "rate", "endpoint": "/y", "context": "betaine_units"},
     ]}
     assert restricted_facts(reg) == ["F1", "F4"]
+
+
+def test_endpoints_that_only_spend_requests_are_pruned_when_the_plan_sells_another_unit():
+    from amint4api.generation import prune_endpoints
+    reg = {"facts": [{"id": "F1", "kind": "overage_price", "endpoint": "/v1/send", "context": None},
+                     {"id": "F2", "kind": "operation", "endpoint": "/v1/domains", "context": None}]}
+    ds = {"plans": {"pro": {"quota": "q_items", "endpoints": {
+        "/*": {"quota": "q_requests"},
+        "v1/send": {"quota": "q_items", "workload": {"unit": "items", "min": 1, "max": 1}},
+        "v1/domains": {"workload": {"unit": "requests", "min": 1, "max": 1}},
+        "v1/stats": {"rate": "rate_stats", "workload": {"unit": "requests", "min": 1, "max": 1}}}}}}
+    assert prune_endpoints(ds, reg) == ["pro: v1/domains"]
+    assert set(ds["plans"]["pro"]["endpoints"]) == {"/*", "v1/send", "v1/stats"}
+    only_requests = {"plans": {"free": {"endpoints": {
+        "v1/a": {"workload": {"unit": "requests", "min": 1, "max": 1}},
+        "v1/b": {"workload": {"unit": "calls", "min": 1, "max": 1}}}}}}
+    assert prune_endpoints(only_requests, {"facts": []}) == []
+
+
+def test_the_central_candidate_is_kept(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace as NS
+
+    import yaml
+
+    from amint4api import generation as gen
+
+    plan = lambda name: {name: {"price": 1}}  # noqa: E731
+    texts = iter([yaml.safe_dump({"plans": {**plan("a"), **plan("b")}}),
+                  yaml.safe_dump({"plans": {**plan("x"), **plan("y"), **plan("z")}}),
+                  yaml.safe_dump({"plans": {**plan("a"), **plan("b"), **plan("c")}})])
+
+    def one(*_, tag="", **__):
+        return {"valid": True, "errors": [], "warnings": [], "history": [], "fix_attempts": 0, "text": next(texts)}
+
+    class FakeRun:
+        dir = tmp_path
+
+        def write_json(self, name, obj):
+            (tmp_path / name).write_text(json.dumps(obj, default=str))
+
+        def stage(self, *_, **__):
+            pass
+
+    monkeypatch.setattr(gen, "_generate_one", one)
+    res = gen.generate({"facts": []}, {"name": "X"}, "d", NS(generation=NS(candidates=3)), FakeRun())
+    assert res["chosen"] in (1, 3) and [c["k"] for c in res["candidates"]] == [1, 2, 3]

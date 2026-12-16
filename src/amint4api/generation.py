@@ -359,7 +359,8 @@ def restricted_facts(registry: dict) -> list[str]:
             and not str(f["endpoint"]).startswith("ALL") and RESTRICTED.search(str(f.get("context") or ""))]
 
 
-def generate(registry: dict, api: dict, date: str, settings: Settings, run: Run, max_fixes: int = 5) -> dict:
+def _generate_one(registry: dict, api: dict, date: str, settings: Settings, run: Run, max_fixes: int = 5,
+                  tag: str = "") -> dict:
     left_out = set(restricted_facts(registry))
     if left_out:
         registry = {**registry, "facts": [f for f in registry["facts"] if f["id"] not in left_out]}
@@ -399,12 +400,102 @@ def generate(registry: dict, api: dict, date: str, settings: Settings, run: Run,
         if truncated:
             errors = ["answer cut at max_tokens"] + errors
         history.append({"attempt": max_fixes, "errors": errors, "warnings": warnings})
-    (run.dir / "datasheet.yaml").write_text(text + "\n", encoding="utf-8")
+    (run.dir / f"datasheet{tag}.yaml").write_text(text + "\n", encoding="utf-8")
     result = {"valid": ds is not None and not errors,
               "fix_attempts": sum(isinstance(h["attempt"], int) for h in history) - 1,
               "compact_retry": any(h["attempt"] == "cut" for h in history),
               "restricted_left_out": sorted(left_out),
               "errors": errors, "warnings": warnings, "history": history}
+    run.write_json(f"validation{tag}.json", result)
+    result["text"] = text
+    result["seconds"] = time.time() - t0
+    return result
+
+
+REQUEST_UNITS = {"request", "call", "api_call", "api_request", "query"}
+PRUNE_KINDS = {"request_consumption", "usage_price", "overage_price", "quota", "rate", "burst"}
+
+
+def _workload_units(ep) -> set[str]:
+    out = set()
+    if isinstance(ep, dict):
+        for x in [ep] + [y for y in ep.values() if isinstance(y, dict)]:
+            w = x.get("workload")
+            if isinstance(w, dict) and w.get("unit"):
+                out.add(norm_unit(w["unit"]))
+    return out
+
+
+def _own_limit(ep, plan_quota) -> bool:
+    if not isinstance(ep, dict):
+        return False
+    for x in [ep] + [y for y in ep.values() if isinstance(y, dict)]:
+        if x.get("rate") or (x.get("quota") and x.get("quota") != plan_quota):
+            return True
+    return False
+
+
+def prune_endpoints(ds: dict, registry: dict) -> list[str]:
+    """D36, convention C1 in code: in a plan that sells a unit other than requests, an endpoint
+    that only spends requests (no fact gives it a price, a consumption, a quota or a rate, and the
+    Datasheet gives it no workload in a sold unit and no limit of its own) is not listed: the
+    general request quota and rate stay under `/*`. Returns the removed `plan: path` pairs."""
+    tied = {norm_endpoint(f["endpoint"]) for f in registry["facts"]
+            if f.get("kind") in PRUNE_KINDS and f.get("endpoint")
+            and not str(f["endpoint"]).startswith(("ALL", "CHANNEL"))
+            and not RESTRICTED.search(str(f.get("context") or ""))}
+    removed = []
+    for name, plan in (ds.get("plans") or {}).items():
+        eps = plan.get("endpoints") if isinstance(plan, dict) else None
+        if not isinstance(eps, dict):
+            continue
+        sold = set().union(*[_workload_units(ep) for k, ep in eps.items() if norm_endpoint(k) in tied])
+        if not sold - REQUEST_UNITS:          # the plan sells requests: every operation spends them
+            continue
+        for k in list(eps):
+            if (norm_endpoint(k) == "*" or norm_endpoint(k) in tied or _workload_units(eps[k]) - REQUEST_UNITS
+                    or _own_limit(eps[k], plan.get("quota"))):
+                continue
+            del eps[k]
+            removed.append(f"{name}: {k}")
+    return removed
+
+
+def _agreement(a: dict, b: dict) -> float:
+    from .score import score  # late import: score imports nothing from here, but keep S6 light
+    return score(a, b)["overall"]["f1"] or 0.0
+
+
+def generate(registry: dict, api: dict, date: str, settings: Settings, run: Run, max_fixes: int = 5) -> dict:
+    """S6: `settings.generation.candidates` Datasheets from the same registry (D36), each pruned
+    (C1 in code), and the central one kept: valid candidates first, then the one with the highest
+    mean agreement (F1 of the scorer, one candidate against the other) with the rest."""
+    t0 = time.time()
+    n = max(1, getattr(getattr(settings, "generation", None), "candidates", 1))
+    cands = []
+    for k in range(1, n + 1):
+        res = _generate_one(registry, api, date, settings, run, max_fixes, tag=f".c{k}" if n > 1 else "")
+        try:
+            ds = yaml.safe_load(res["text"])
+        except yaml.YAMLError:
+            ds = None
+        removed = prune_endpoints(ds, registry) if isinstance(ds, dict) else []
+        cands.append({"k": k, "res": res, "ds": ds if isinstance(ds, dict) else None, "pruned": removed})
+    good = [c for c in cands if c["res"]["valid"] and c["ds"]] or [c for c in cands if c["ds"]] or cands
+    for c in good:
+        c["agreement"] = (sum(_agreement(c["ds"], o["ds"]) for o in good if o is not c and c["ds"] and o["ds"])
+                          / max(1, len(good) - 1)) if c["ds"] else 0.0
+    best = max(good, key=lambda c: (c.get("agreement", 0.0), -c["k"]))
+    text = best["res"]["text"]
+    if best["pruned"] and best["ds"]:
+        text = yaml.safe_dump(best["ds"], sort_keys=False, allow_unicode=True, width=200)
+    (run.dir / "datasheet.yaml").write_text(text + "\n", encoding="utf-8")
+    result = {k: v for k, v in best["res"].items() if k not in ("text", "seconds")}
+    result.update(chosen=best["k"], pruned=best["pruned"],
+                  candidates=[{"k": c["k"], "valid": c["res"]["valid"], "agreement": c.get("agreement"),
+                               "pruned": len(c["pruned"]), "compact_retry": c["res"].get("compact_retry")}
+                              for c in cands])
     run.write_json("validation.json", result)
-    run.stage("S6_generation", time.time() - t0, valid=result["valid"], fix_attempts=result["fix_attempts"])
+    run.stage("S6_generation", time.time() - t0, valid=result["valid"], fix_attempts=result["fix_attempts"],
+              candidates=n, chosen=best["k"])
     return result
