@@ -1,0 +1,128 @@
+associated_saas: Open-Meteo
+type: api_first                 # no fact states the type; inferred
+url: https://open-meteo.com/en/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: EUR                   # F023, F022
+consumption_units: [calls]
+
+capacity:
+  quota_calls_standard:
+    value: 1000000              # F026
+    unit: calls
+    period: {value: 1, unit: MONTH}   # F026
+  quota_calls_professional:
+    value: 5000000              # F025
+    unit: calls
+    period: {value: 1, unit: MONTH}   # F025
+  # API Enterprise quota: not written here, conflicting fact F024 (see conflicts)
+
+max_power: {}                   # all rate facts have value "unlimited" (not a number); see extensions
+
+plans:
+  API Standard:
+    price: 29                   # F023
+    period: {value: 1, unit: MONTH}   # F023
+    quota: quota_calls_standard       # F026
+    endpoints:
+      v1/air-quality: {workload: {unit: calls, min: 1, max: 1}}   # F004, F041
+      v1/bom: {workload: {unit: calls, min: 1, max: 1}}           # F005, F041
+      v1/climate: {workload: {unit: calls, min: 1, max: 1}, large_request: {rate: null, quota: null, workload: {unit: calls, min: 1844.5, max: 1844.5, description: "large request, see F038"}}}   # F006, F041, F038
+      v1/dwd-icon: {workload: {unit: calls, min: 1, max: 1}}      # F007, F041
+      v1/ecmwf: {workload: {unit: calls, min: 1, max: 1}}         # F008, F041
+      v1/elevation: {workload: {unit: calls, min: 1, max: 1, description: "up to 100 coordinates per request, see F042"}}   # F009, F041, F042
+      v1/ensemble: {workload: {unit: calls, min: 1, max: 1}, large_request: {workload: {unit: calls, min: 4.0, max: 4.0, description: "large request, equivalent to 4.0 calls"}}}   # F010, F041, F001, F039
+      v1/flood: {workload: {unit: calls, min: 1, max: 1}}         # F011, F041
+      v1/forecast: {workload: {unit: calls, min: 1, max: 1, description: "up to 16 forecast days and 92 past days, see F043, F044"}}   # F012, F041
+      v1/gem: {workload: {unit: calls, min: 1, max: 1}}           # F013, F041
+      v1/get: {workload: {unit: calls, min: 1, max: 1}}           # F014, F041
+      v1/gfs: {workload: {unit: calls, min: 1, max: 1}}           # F015, F041
+      v1/jma: {workload: {unit: calls, min: 1, max: 1}}           # F016, F041
+      v1/marine: {workload: {unit: calls, min: 1, max: 1}}        # F017, F041
+      v1/meteofrance: {workload: {unit: calls, min: 1, max: 1}}   # F018, F041
+      v1/metno: {workload: {unit: calls, min: 1, max: 1}}         # F019, F041
+      v1/search: {workload: {unit: calls, min: 1, max: 1}}        # F020, F041
+
+  "API Professional":
+    price: null                 # F022: conflicting values 99 and 160 EUR per month, no chosen value (see conflicts)
+    period: {value: 1, unit: MONTH}   # F022
+    quota: quota_calls_professional   # F025
+    endpoints:
+      v1/air-quality: {workload: {unit: calls, min: 1, max: 1}}   # F004, F041
+      v1/bom: {workload: {unit: calls, min: 1, max: 1}}           # F005, F041
+      v1/climate: {workload: {unit: calls, min: 1, max: 1}, large_request: {rate: null, quota: null, workload: {unit: calls, min: 1844.5, max: 1844.5, description: "large request, see F038"}}}   # F006, F041, F038
+      v1/dwd-icon: {workload: {unit: calls, min: 1, max: 1}}      # F007, F041
+      v1/ecmwf: {workload: {unit: calls, min: 1, max: 1}}         # F008, F041
+      v1/elevation: {workload: {unit: calls, min: 1, max: 1, description: "up to 100 coordinates per request, see F042"}}   # F009, F041, F042
+      v1/ensemble: {workload: {unit: calls, min: 1, max: 1}, large_request: {workload: {unit: calls, min: 4.0, max: 4.0, description: "large request, equivalent to 4.0 calls"}}}   # F010, F041, F001, F039
+      v1/flood: {workload: {unit: calls, min: 1, max: 1}}         # F011, F041
+      v1/forecast: {workload: {unit: calls, min: 1, max: 1, description: "up to 16 forecast days and 92 past days, see F043, F044"}}   # F012, F041
+      v1/gem: {workload: {unit: calls, min: 1, max: 1}}           # F013, F041
+      v1/get: {workload: {unit: calls, min: 1, max: 1}}           # F014, F041
+      v1/gfs: {workload: {unit: calls, min: 1, max: 1}}           # F015, F041
+      v1/jma: {workload: {unit: calls, min: 1, max: 1}}           # F016, F041
+      v1/marine: {workload: {unit: calls, min: 1, max: 1}}        # F017, F041
+      v1/meteofrance: {workload: {unit: calls, min: 1, max: 1}}   # F018, F041
+      v1/metno: {workload: {unit: calls, min: 1, max: 1}}         # F019, F041
+      v1/search: {workload: {unit: calls, min: 1, max: 1}}        # F020, F041
+
+  "API Enterprise (50 million API calls)":
+    price: custom               # F021
+    # period not stated; quota not written: conflicting values (F024), see conflicts
+    endpoints:
+      v1/air-quality: {workload: {unit: calls, min: 1, max: 1}}   # F004, F041
+      v1/bom: {workload: {unit: calls, min: 1, max: 1}}           # F005, F041
+      v1/climate: {workload: {unit: calls, min: 1, max: 1}, large_request: {rate: null, quota: null, workload: {unit: calls, min: 1844.5, max: 1844.5, description: "large request, see F038"}}}   # F006, F041, F038
+      v1/dwd-icon: {workload: {unit: calls, min: 1, max: 1}}      # F007, F041
+      v1/ecmwf: {workload: {unit: calls, min: 1, max: 1}}         # F008, F041
+      v1/elevation: {workload: {unit: calls, min: 1, max: 1, description: "up to 100 coordinates per request, see F042"}}   # F009, F041, F042
+      v1/ensemble: {workload: {unit: calls, min: 1, max: 1}, large_request: {workload: {unit: calls, min: 4.0, max: 4.0, description: "large request, equivalent to 4.0 calls"}}}   # F010, F041, F001, F039
+      v1/flood: {workload: {unit: calls, min: 1, max: 1}}         # F011, F041
+      v1/forecast: {workload: {unit: calls, min: 1, max: 1, description: "up to 16 forecast days and 92 past days, see F043, F044"}}   # F012, F041
+      v1/gem: {workload: {unit: calls, min: 1, max: 1}}           # F013, F041
+      v1/get: {workload: {unit: calls, min: 1, max: 1}}           # F014, F041
+      v1/gfs: {workload: {unit: calls, min: 1, max: 1}}           # F015, F041
+      v1/jma: {workload: {unit: calls, min: 1, max: 1}}           # F016, F041
+      v1/marine: {workload: {unit: calls, min: 1, max: 1}}        # F017, F041
+      v1/meteofrance: {workload: {unit: calls, min: 1, max: 1}}   # F018, F041
+      v1/metno: {workload: {unit: calls, min: 1, max: 1}}         # F019, F041
+      v1/search: {workload: {unit: calls, min: 1, max: 1}}        # F020, F041
+
+conflicts:
+  - field: API Professional price (EUR per month)
+    values:
+      - {value: 99.0, facts: [F022]}
+      - {value: 160.0, facts: [F022]}
+  - field: API Enterprise quota (calls per month)
+    values:
+      - {value: 50000000, facts: [F024]}
+  - field: calls per request, large_request (metric split, no chosen value)
+    values:
+      - {value: "custom", facts: [F002]}
+      - {value: 1.3, facts: [F002]}
+  - field: calls consumed by a large request (no chosen value)
+    values:
+      - {value: 1.5, facts: [F040]}
+      - {value: 3.0, facts: [F040]}
+      - {value: 1.3, facts: [F040]}
+
+extensions:
+  consumption_rules:
+    - {rule: "one API call corresponds to one HTTP API request", value: "custom", facts: [F003]}
+    - {rule: "one API call corresponds to one HTTP API request", value: 1.0, facts: [F041]}
+  request_limits:
+    - {endpoint: v1/elevation, metric: coordinates per request, value: 100, facts: [F042]}
+    - {endpoint: v1/forecast, metric: forecast days, value: 16, facts: [F043]}
+    - {endpoint: v1/forecast, metric: past days, value: 92, facts: [F044]}
+  unlimited_rates:    # rate values are "unlimited", which max_power cannot hold
+    - {plan: "API Standard", period: {value: 1, unit: DAY}, metric: calls, value: unlimited, facts: [F035]}
+    - {plan: "API Standard", period: {value: 1, unit: HOUR}, metric: calls, value: unlimited, facts: [F036]}
+    - {plan: "API Standard", period: {value: 1, unit: MINUTE}, metric: calls, value: unlimited, facts: [F037]}
+    - {plan: "API Professional", period: {value: 1, unit: DAY}, metric: calls, value: unlimited, facts: [F032]}
+    - {plan: "API Professional", period: {value: 1, unit: HOUR}, metric: calls, value: unlimited, facts: [F033]}
+    - {plan: "API Professional", period: {value: 1, unit: MINUTE}, metric: calls, value: unlimited, facts: [F034]}
+    - {plan: "API Enterprise (50 million API calls)", period: {value: 1, unit: DAY}, metric: calls, value: unlimited, facts: [F029]}
+    - {plan: "API Enterprise (50 million API calls)", period: {value: 1, unit: HOUR}, metric: calls, value: unlimited, facts: [F030]}
+    - {plan: "API Enterprise (50 million API calls)", period: {value: 1, unit: MINUTE}, metric: calls, value: unlimited, facts: [F031]}
+    - {plan: "api enterprise", period: {value: 1, unit: HOUR}, metric: calls, value: unlimited, facts: [F027], note: "plan name as written in the fact"}
+    - {plan: "api enterprise", period: {value: 1, unit: MINUTE}, metric: calls, value: unlimited, facts: [F028], note: "plan name as written in the fact"}

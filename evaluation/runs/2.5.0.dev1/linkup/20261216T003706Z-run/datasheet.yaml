@@ -1,0 +1,98 @@
+associated_saas: Linkup
+type: api_first  # F048-F083: pricing is per API request, with no subscription plans
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F048, F063, F082
+consumption_units: [queries, requests]  # requests: unit of the polling rates F033, F034
+
+capacity: {}  # the free 4,000 queries have no stated period (F032), see extensions
+
+max_power:
+  rate_queries_pay_as_you_go:
+    value: 10  # F037
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F037
+  rate_requests_polling_research_task:
+    value: 1  # F034
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F034
+  rate_requests_polling_research_task_recommended_defaults:
+    value: 1  # F033
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F033
+
+plans:
+  "pay as you go":
+    price: 0  # F082, F048-F083: usage-only option, no fixed fee stated
+    endpoints:
+      v1/search:
+        rate: rate_queries_pay_as_you_go  # F037
+        workload: {unit: queries, min: 1, max: 1, description: "one query per request, F014, F030"}
+      v1/fetch:
+        rate: rate_queries_pay_as_you_go  # F037
+        workload: {unit: queries, min: 1, max: 1, description: "one query per request, F009, F010, F028; one url per request (F041)"}
+      v1/research:
+        workload: {unit: queries, min: 1, max: 1, description: "one query per request, F012, F029"}
+        polling_research_task_recommended_defaults:
+          rate: rate_requests_polling_research_task_recommended_defaults  # F033
+      v1/research/{id}:
+        workload: {unit: queries, min: 1, max: 1, description: "one query per request, F013, F023"}
+        polling_research_task:
+          rate: rate_requests_polling_research_task  # F034
+      v1/tasks:
+        workload: {unit: queries, min: 1, max: null, description: "one task per item, up to 100 items per request (F031, F045, F046, F047); no total stated"}
+      v1/tasks/{id}:
+        workload: {unit: queries, min: 1, max: 1, description: "one query per request, F017, F025"}
+
+conflicts: []  # no fact has more than one value
+
+extensions:
+  free_allowance:
+    - {value: 4000, unit: queries, period: none stated, facts: [F032]}  # "Run 4,000 queries for free" under pay as you go
+  overage_prices:
+    - {price: 0.25, per: 1000, unit: queries, plan: pay as you go, facts: [F082]}
+  usage_prices_fetch:  # USD per call or task, by mode
+    - {mode: pro, js: true, markdown_only: 0.01, with_schema: 0.011, facts: [F048, F049, F050]}
+    - {mode: pro, js: false, markdown_only: 0.005, with_schema: 0.006, facts: [F051, F052, F053]}
+    - {mode: standard, js: true, markdown_only: 0.005, with_schema: 0.006, facts: [F054, F055, F056]}
+    - {mode: standard, js: false, markdown_only: 0.001, with_schema: 0.002, facts: [F057, F058, F059]}
+    - {schema_parameter_add_on_per_task: 0.001, facts: [F061]}
+    - {price_per_request_range: {min: 0.001, max: 0.006}, endpoint: v1/fetch, facts: [F060]}
+  usage_prices_research:  # USD per call and per task, by reasoning depth
+    - {depth: S, calls: 0.25, tasks: 0.25, facts: [F068, F069]}
+    - {depth: M, calls: 0.5, tasks: 0.5, facts: [F066, F067]}
+    - {depth: L, calls: 1.5, tasks: 1.5, facts: [F064, F065]}
+    - {depth: XL, calls: 2.5, tasks: 2.5, facts: [F070, F071]}
+    - {price_per_request_range: {min: 0.25, max: 2.5}, endpoint: v1/research, facts: [F063]}
+  usage_prices_search:  # USD per call and per task
+    - {depth: deep, output: searchResults, price: 0.05, facts: [F072, F073]}
+    - {depth: deep, output: sourcedAnswer_or_structured, price: 0.055, facts: [F074, F075]}
+    - {depth: flash_fast_standard, output: searchResults, price: 0.005, facts: [F076, F077]}
+    - {depth: flash_fast_standard, output: sourcedAnswer_or_structured, price: 0.006, facts: [F078, F079]}
+    - {price_per_request_range: {min: 0.005, max: 0.006}, endpoint: v1/search, facts: [F080]}
+  x402_payment:  # flat rate for x402-enabled endpoints
+    - {endpoint: v1/fetch, price_per_request: 0.01, facts: [F011, F062]}
+    - {endpoint: v1/search, price_per_request: 0.01, facts: [F015, F081]}
+    - {minimum_charge_per_request: 0.01, facts: [F083]}
+  request_limits:
+    - {endpoint: v1/fetch, html_max_mb: 20, facts: [F039]}
+    - {endpoint: v1/fetch, pdf_max_mb: 100, facts: [F040]}
+    - {endpoint: v1/fetch, urls_per_request: 1, facts: [F041]}
+    - {endpoint: v1/research, include_domains_max: 100, facts: [F042]}
+    - {endpoint: v1/search, depth_standard_urls_per_call: 1, facts: [F043]}
+    - {endpoint: v1/search, include_domains_max: 100, facts: [F044]}
+    - {endpoint: v1/tasks, calls_per_batch_max: 100, facts: [F045]}
+    - {endpoint: v1/tasks, tasks_per_request_max: 100, facts: [F046, F047]}
+  request_consumption:
+    - {endpoint: v1/tasks, failed_task_credits: 0, metric: credits, facts: [F038]}
+  platform_throughput:
+    - {metric: queries, per_second: 1000000, scope: not endpoint-specific, facts: [F035]}
+  polling_task_status:  # no endpoint given
+    - {rate: {value: 1, unit: requests, period: SECOND}, context: polling_task_status, facts: [F036]}
+  closed_beta_extract:  # credits-based, beta state
+    - {endpoint: v1/extract, state: closed_beta, operations: [list, create, get], credits_metric: credits, facts: [F005, F006, F018, F020, F026]}
+  operations_without_unit:  # no fact ties them to a unit or a price
+    - {paths: [pause, play, rewind], facts: [F001, F002, F003]}
+  credits_balance:
+    - {endpoint: v1/credits/balance, facts: [F004]}

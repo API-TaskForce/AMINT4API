@@ -1,0 +1,433 @@
+associated_saas: MailerSend
+type: full_saas  # F219 (in-app test messages); no fact states the type directly
+url: https://www.mailersend.com/pricing
+syntax_version: 0.3
+date: 2026-12-13
+currency: USD
+consumption_units: [emails, requests, sms, whatsapp_messages, email_verification_credits]  # emails: email objects sent; requests: API requests; sms: SMS billed per segment (F309); whatsapp_messages: WhatsApp messages created by one send request (F115); email_verification_credits: credits charged per verified email (F026)
+
+capacity:
+  quota_emails_daily_free:
+    value: 100  # F227
+    unit: emails
+    period: {value: 1, unit: DAY}  # F227
+  quota_emails_monthly_free:
+    value: 500  # F228 (chosen value), F186
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F228, F186
+  quota_emails_monthly_hobby:
+    value: 5000  # F234
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F234
+  quota_emails_monthly_starter:
+    value: 50000  # F261 (chosen value), F210
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F261
+  quota_emails_monthly_professional:
+    value: 50000  # F244 (chosen value), F204
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F244
+  quota_requests_daily_free:
+    value: 100  # F229, F231
+    unit: requests
+    period: {value: 1, unit: DAY}  # F229
+    window_type: fixed_utc_midnight  # F229
+  quota_requests_daily_hobby:
+    value: 1000  # F235, F237
+    unit: requests
+    period: {value: 1, unit: DAY}  # F235
+    window_type: fixed_utc_midnight  # F235
+  quota_requests_daily_starter:
+    value: 100000  # F262, F265
+    unit: requests
+    period: {value: 1, unit: DAY}  # F262
+    window_type: fixed_utc_midnight  # F262
+  quota_requests_daily_professional:
+    value: 500000  # F245, F255
+    unit: requests
+    period: {value: 1, unit: DAY}  # F245
+    window_type: fixed_utc_midnight  # F245
+  quota_requests_daily_enterprise:
+    value: 500000  # F224, F225
+    unit: requests
+    period: {value: 1, unit: DAY}  # F224
+    window_type: fixed_utc_midnight  # F224
+  quota_sms_monthly_starter:
+    value: 100  # F263
+    unit: sms
+    period: {value: 1, unit: MONTH}  # F263
+    overage_cost: {price: 1.4, value: 100}  # F183
+  quota_sms_monthly_professional:
+    value: 150  # F246
+    unit: sms
+    period: {value: 1, unit: MONTH}  # F246
+    overage_cost: {price: 1.4, value: 100}  # F173
+  quota_whatsapp_messages_small_bundle_addon:
+    value: 1000  # F239
+    unit: whatsapp_messages
+    period: {value: 1, unit: MONTH}  # F239
+    overage_cost: {price: 2.5, value: 1000}  # F163, F156
+  quota_whatsapp_messages_medium_bundle_addon:
+    value: 10000  # F240
+    unit: whatsapp_messages
+    period: {value: 1, unit: MONTH}  # F240
+    overage_cost: {price: 0.5, value: 1000}  # F162, F157
+  quota_whatsapp_messages_large_bundle_addon:
+    value: 50000  # F241
+    unit: whatsapp_messages
+    period: {value: 1, unit: MONTH}  # F241
+    overage_cost: {price: 0.2, value: 1000}  # F164, F158
+
+max_power:
+  rate_requests_general:
+    value: 60  # F273, F276, F283
+    unit: requests
+    period: {value: 1, unit: MIN}  # F273
+  rate_requests_general_domain_under_review:
+    value: 60  # F274
+    unit: requests
+    period: {value: 1, unit: MIN}  # F274
+  rate_requests_email:
+    value: 120  # F272, F288, F271, F289
+    unit: requests
+    period: {value: 1, unit: MIN}  # F272
+  rate_requests_email_domain_under_review:
+    value: 10  # F270, F282
+    unit: requests
+    period: {value: 1, unit: MIN}  # F270
+  rate_requests_bulk_email_domain_under_review:
+    value: 1  # F268
+    unit: requests
+    period: {value: 1, unit: MIN}  # F268
+  rate_requests_bulk_email_hobby:
+    value: 10  # F296, F294
+    unit: requests
+    period: {value: 1, unit: MIN}  # F296
+  rate_requests_bulk_email_starter:
+    value: 15  # F305, F303
+    unit: requests
+    period: {value: 1, unit: MIN}  # F305
+  rate_requests_bulk_email_professional:
+    value: 30  # F300, F297
+    unit: requests
+    period: {value: 1, unit: MIN}  # F300
+  rate_requests_bulk_email_enterprise:
+    value: 60  # F291, F290
+    unit: requests
+    period: {value: 1, unit: MIN}  # F291
+  rate_requests_activity_emails_shared:
+    value: 10  # F279, F280, F129, F130
+    unit: requests
+    period: {value: 1, unit: MIN}  # F279
+
+plans:
+  Free:
+    price: 0  # F188, F190
+    period: {value: 1, unit: MONTH}  # F188
+    quota: quota_requests_daily_free  # F229, F231
+    endpoints:
+      "/*":
+        rate: rate_requests_general  # F273, F276
+        domain_under_review: {rate: rate_requests_general_domain_under_review}  # F274
+      v1/email:
+        quota: [quota_emails_daily_free, quota_emails_monthly_free]  # F227, F228
+        rate: rate_requests_email  # F272, F288
+        workload: {unit: emails, min: 1, max: null, description: one email object per email; per-request limit for other plans not fixed}  # F069 not used; F342
+        domain_under_review: {rate: rate_requests_email_domain_under_review}  # F270, F282
+      v1/email-verification/verify: {workload: {unit: email_verification_credits, min: 1, max: 1, description: one credit per verified email}}  # F069, F306
+      v1/email-verification/verify-async: {workload: {unit: email_verification_credits, min: 1, max: 1, description: one credit per verified email}}  # F070, F307
+      v1/activity: {rate: rate_requests_activity_emails_shared, workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F039, F129, F279
+      v1/emails: {rate: rate_requests_activity_emails_shared, workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F076, F130, F280
+      v1/activities/{activity_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F038
+      v1/activity/{domain_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F040
+      analytics: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F035
+      recipients: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F036
+      templates: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F037
+      v1/analytics/country: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F041
+      v1/analytics/date: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F042
+      v1/analytics/ua-name: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F043
+      v1/analytics/ua-type: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F044
+      v1/blocklist-monitoring: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F046
+      v1/blocklist-monitoring/{monitor_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F047
+      v1/bulk-email/{bulk_email_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F051
+      v1/dmarc-monitoring: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F052
+      v1/dmarc-monitoring/{monitor_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F053
+      v1/dmarc-monitoring/{monitor_id}/favorite/{ip}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F054
+      v1/dmarc-monitoring/{monitor_id}/report: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F055
+      v1/dmarc-monitoring/{monitor_id}/report-sources: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F056
+      v1/dmarc-monitoring/{monitor_id}/report/{ip}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F057
+      v1/domains: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F058
+      v1/domains/{domain_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F059
+      v1/domains/{domain_id}/dns-records: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F060
+      v1/domains/{domain_id}/recipients: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F061
+      v1/domains/{domain_id}/settings: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F062
+      v1/domains/{domain_id}/smtp-users: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F063
+      v1/domains/{domain_id}/smtp-users/{smtp_user_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F064
+      v1/domains/{domain_id}/verify: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F065
+      v1/email-verification: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F068
+      v1/email-verification/verify-async/{email_verification_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F071
+      v1/email-verification/{email_verification_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F072
+      v1/email-verification/{email_verification_id}/results: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F073
+      v1/email-verification/{email_verification_id}/verify: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F074
+      v1/email/{email_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F075
+      v1/identities: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F077
+      v1/identities/email/{email}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F078
+      v1/identities/{identity_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F079
+      v1/identities/{identity_id}/resend: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F080
+      v1/inbound: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F081
+      v1/inbound/{inbound_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F082
+      v1/message-schedules: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F083
+      v1/message-schedules/{message_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F084
+      v1/messages: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F085
+      v1/messages/{message_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F086
+      v1/sms-activity: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F089
+      v1/sms-inbounds: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F090
+      v1/sms-inbounds/{sms_inbound_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F091
+      v1/sms-messages: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F092
+      v1/sms-messages/{sms_message_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F093
+      v1/sms-numbers: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F094
+      v1/sms-numbers/{sms_number_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F095
+      v1/sms-recipients: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F096
+      v1/sms-recipients/{sms_recipient_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F097
+      v1/sms-webhooks: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F098
+      v1/sms-webhooks/{sms_webhook_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F099
+      v1/token: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F100
+      v1/token/{token_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F101
+      v1/token/{token_id}/settings: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F102
+      v1/webhooks: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F103
+      v1/webhooks/{webhook_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F104
+      v1/whatsapp/activities: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F105
+      v1/whatsapp/inbound-messages: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F106
+      v1/whatsapp/inbound-messages/{inbound_message_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F107
+      v1/whatsapp/items: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F108
+      v1/whatsapp/items/{item_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F109
+      v1/whatsapp/messages: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F110
+      v1/whatsapp/messages/{message_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F111
+      v1/whatsapp/recipients: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F112
+      v1/whatsapp/recipients/{recipient_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F113
+      v1/whatsapp/templates: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F117
+      v1/whatsapp/templates/{template_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F118
+      v1/invites/{invite_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F119, F132
+      v1/invites: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F131
+      v1/invites/{invite_id}/resend: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F146
+      v1/recipients: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F133
+      v1/recipients/{recipient_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F120, F134
+      v1/suppressions/blocklist: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F121, F135, F147
+      v1/suppressions/hard-bounces: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F122, F136, F148
+      v1/suppressions/on-hold-list: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F123, F137
+      v1/suppressions/spam-complaints: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F124, F138, F149
+      v1/suppressions/unsubscribes: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F125, F139, F150
+      v1/templates: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F140, F151
+      v1/templates/{template_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F126, F141, F153
+      v1/users: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F142, F152
+      v1/users/{user_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F127, F143, F154
+      v1/account: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F128
+
+  Hobby:
+    price: 7  # F193, F199
+    period: {value: 1, unit: MONTH}  # F193, F199
+    quota: quota_requests_daily_hobby  # F235, F237
+    endpoints:
+      "/*":
+        rate: rate_requests_general  # F273, F276
+        domain_under_review: {rate: rate_requests_general_domain_under_review}  # F274
+      v1/email:
+        quota: quota_emails_monthly_hobby  # F234
+        rate: rate_requests_email  # F272, F288
+        workload: {unit: emails, min: 1, max: 35000, description: up to 500 email objects per request, 35000 emails in total}  # F350, F351
+        domain_under_review: {rate: rate_requests_email_domain_under_review}  # F270, F282
+      v1/bulk-email:
+        quota: quota_emails_monthly_hobby  # F234
+        rate: rate_requests_bulk_email_hobby  # F296, F294
+        workload: {unit: emails, min: 1, max: 500, description: up to 500 emails per bulk request}  # F317, F348
+        domain_under_review: {rate: rate_requests_bulk_email_domain_under_review}  # F268
+      v1/whatsapp/send:
+        quota: [quota_whatsapp_messages_small_bundle_addon, quota_whatsapp_messages_medium_bundle_addon, quota_whatsapp_messages_large_bundle_addon]  # F239, F240, F241
+        workload: {unit: whatsapp_messages, min: 1, max: 1, description: one message per request}  # F115, F114
+      v1/email-verification/verify: {workload: {unit: email_verification_credits, min: 1, max: 1, description: one credit per verified email}}  # F069, F306
+      v1/email-verification/verify-async: {workload: {unit: email_verification_credits, min: 1, max: 1, description: one credit per verified email}}  # F070, F307
+      v1/activity: {rate: rate_requests_activity_emails_shared, workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F039, F129, F279
+      v1/emails: {rate: rate_requests_activity_emails_shared, workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F076, F130, F280
+      v1/activities/{activity_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F038
+      v1/activity/{domain_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F040
+      analytics: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F035
+      recipients: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F036
+      templates: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F037
+      v1/analytics/country: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F041
+      v1/analytics/date: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F042
+      v1/analytics/ua-name: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F043
+      v1/analytics/ua-type: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F044
+      v1/blocklist-monitoring: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F046
+      v1/blocklist-monitoring/{monitor_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F047
+      v1/bulk-email/{bulk_email_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F051
+      v1/dmarc-monitoring: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F052
+      v1/dmarc-monitoring/{monitor_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F053
+      v1/dmarc-monitoring/{monitor_id}/favorite/{ip}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F054
+      v1/dmarc-monitoring/{monitor_id}/report: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F055
+      v1/dmarc-monitoring/{monitor_id}/report-sources: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F056
+      v1/dmarc-monitoring/{monitor_id}/report/{ip}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F057
+      v1/domains: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F058
+      v1/domains/{domain_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F059
+      v1/domains/{domain_id}/dns-records: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F060
+      v1/domains/{domain_id}/recipients: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F061
+      v1/domains/{domain_id}/settings: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F062
+      v1/domains/{domain_id}/smtp-users: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F063
+      v1/domains/{domain_id}/smtp-users/{smtp_user_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F064
+      v1/domains/{domain_id}/verify: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F065
+      v1/email-verification: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F068
+      v1/email-verification/verify-async/{email_verification_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F071
+      v1/email-verification/{email_verification_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F072
+      v1/email-verification/{email_verification_id}/results: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F073
+      v1/email-verification/{email_verification_id}/verify: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F074
+      v1/email/{email_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F075
+      v1/identities: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F077
+      v1/identities/email/{email}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F078
+      v1/identities/{identity_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F079
+      v1/identities/{identity_id}/resend: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F080
+      v1/inbound: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F081
+      v1/inbound/{inbound_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F082
+      v1/message-schedules: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F083
+      v1/message-schedules/{message_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F084
+      v1/messages: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F085
+      v1/messages/{message_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F086
+      v1/sms-activity: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F089
+      v1/sms-inbounds: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F090
+      v1/sms-inbounds/{sms_inbound_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F091
+      v1/sms-messages: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F092
+      v1/sms-messages/{sms_message_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F093
+      v1/sms-numbers: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F094
+      v1/sms-numbers/{sms_number_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F095
+      v1/sms-recipients: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F096
+      v1/sms-recipients/{sms_recipient_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F097
+      v1/sms-webhooks: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F098
+      v1/sms-webhooks/{sms_webhook_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F099
+      v1/token: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F100
+      v1/token/{token_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F101
+      v1/token/{token_id}/settings: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F102
+      v1/webhooks: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F103
+      v1/webhooks/{webhook_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F104
+      v1/whatsapp/activities: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F105
+      v1/whatsapp/inbound-messages: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F106
+      v1/whatsapp/inbound-messages/{inbound_message_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F107
+      v1/whatsapp/items: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F108
+      v1/whatsapp/items/{item_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F109
+      v1/whatsapp/messages: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F110
+      v1/whatsapp/messages/{message_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F111
+      v1/whatsapp/recipients: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F112
+      v1/whatsapp/recipients/{recipient_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F113
+      v1/whatsapp/templates: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F117
+      v1/whatsapp/templates/{template_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F118
+      v1/invites/{invite_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F119, F132
+      v1/invites: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F131
+      v1/invites/{invite_id}/resend: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F146
+      v1/recipients: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F133
+      v1/recipients/{recipient_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F120, F134
+      v1/suppressions/blocklist: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F121, F135, F147
+      v1/suppressions/hard-bounces: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F122, F136, F148
+      v1/suppressions/on-hold-list: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F123, F137
+      v1/suppressions/spam-complaints: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F124, F138, F149
+      v1/suppressions/unsubscribes: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F125, F139, F150
+      v1/templates: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F140, F151
+      v1/templates/{template_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F126, F141, F153
+      v1/users: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F142, F152
+      v1/users/{user_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F127, F143, F154
+      v1/account: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F128
+
+  Starter:
+    price: 35  # F210 (monthly allowance 50000 emails)
+    period: {value: 1, unit: MONTH}  # F210
+    quota: quota_requests_daily_starter  # F262, F265
+    endpoints:
+      "/*":
+        rate: rate_requests_general  # F273, F276
+        domain_under_review: {rate: rate_requests_general_domain_under_review}  # F274
+      v1/email:
+        quota: quota_emails_monthly_starter  # F261
+        rate: rate_requests_email  # F272, F288
+        workload: {unit: emails, min: 1, max: 35000, description: up to 500 email objects per request, 35000 emails in total}  # F362, F363
+        domain_under_review: {rate: rate_requests_email_domain_under_review}  # F270, F282
+      v1/bulk-email:
+        quota: quota_emails_monthly_starter  # F261
+        rate: rate_requests_bulk_email_starter  # F305, F303
+        workload: {unit: emails, min: 1, max: 500, description: up to 500 emails per bulk request}  # F317, F360
+        domain_under_review: {rate: rate_requests_bulk_email_domain_under_review}  # F268
+      v1/sms:
+        quota: quota_sms_monthly_starter  # F263
+        workload: {unit: sms, min: 1, max: null, description: billed per segment, 3 segments for 355 characters in GSM-7}  # F309, F308
+      v1/whatsapp/send:
+        quota: [quota_whatsapp_messages_small_bundle_addon, quota_whatsapp_messages_medium_bundle_addon, quota_whatsapp_messages_large_bundle_addon]  # F239, F240, F241
+        workload: {unit: whatsapp_messages, min: 1, max: 1, description: one message per request}  # F115, F114
+      v1/email-verification/verify: {workload: {unit: email_verification_credits, min: 1, max: 1, description: one credit per verified email}}  # F069, F306
+      v1/email-verification/verify-async: {workload: {unit: email_verification_credits, min: 1, max: 1, description: one credit per verified email}}  # F070, F307
+      v1/activity: {rate: rate_requests_activity_emails_shared, workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F039, F129, F279
+      v1/emails: {rate: rate_requests_activity_emails_shared, workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F076, F130, F280
+      v1/activities/{activity_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F038
+      v1/activity/{domain_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F040
+      analytics: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F035
+      recipients: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F036
+      templates: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F037
+      v1/analytics/country: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F041
+      v1/analytics/date: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F042
+      v1/analytics/ua-name: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F043
+      v1/analytics/ua-type: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F044
+      v1/blocklist-monitoring: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F046
+      v1/blocklist-monitoring/{monitor_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F047
+      v1/bulk-email/{bulk_email_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F051
+      v1/dmarc-monitoring: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F052
+      v1/dmarc-monitoring/{monitor_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F053
+      v1/dmarc-monitoring/{monitor_id}/favorite/{ip}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F054
+      v1/dmarc-monitoring/{monitor_id}/report: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F055
+      v1/dmarc-monitoring/{monitor_id}/report-sources: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F056
+      v1/dmarc-monitoring/{monitor_id}/report/{ip}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F057
+      v1/domains: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F058
+      v1/domains/{domain_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F059
+      v1/domains/{domain_id}/dns-records: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F060
+      v1/domains/{domain_id}/recipients: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F061
+      v1/domains/{domain_id}/settings: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F062
+      v1/domains/{domain_id}/smtp-users: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F063
+      v1/domains/{domain_id}/smtp-users/{smtp_user_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F064
+      v1/domains/{domain_id}/verify: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F065
+      v1/email-verification: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F068
+      v1/email-verification/verify-async/{email_verification_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F071
+      v1/email-verification/{email_verification_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F072
+      v1/email-verification/{email_verification_id}/results: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F073
+      v1/email-verification/{email_verification_id}/verify: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F074
+      v1/email/{email_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F075
+      v1/identities: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F077
+      v1/identities/email/{email}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F078
+      v1/identities/{identity_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F079
+      v1/identities/{identity_id}/resend: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F080
+      v1/inbound: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F081
+      v1/inbound/{inbound_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F082
+      v1/message-schedules: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F083
+      v1/message-schedules/{message_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F084
+      v1/messages: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F085
+      v1/messages/{message_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F086
+      v1/sms-activity: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F089
+      v1/sms-inbounds: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F090
+      v1/sms-inbounds/{sms_inbound_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F091
+      v1/sms-messages: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F092
+      v1/sms-messages/{sms_message_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F093
+      v1/sms-numbers: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F094
+      v1/sms-numbers/{sms_number_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F095
+      v1/sms-recipients: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F096
+      v1/sms-recipients/{sms_recipient_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F097
+      v1/sms-webhooks: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F098
+      v1/sms-webhooks/{sms_webhook_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F099
+      v1/token: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F100
+      v1/token/{token_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F101
+      v1/token/{token_id}/settings: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F102
+      v1/webhooks: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F103
+      v1/webhooks/{webhook_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F104
+      v1/whatsapp/activities: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F105
+      v1/whatsapp/inbound-messages: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F106
+      v1/whatsapp/inbound-messages/{inbound_message_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F107
+      v1/whatsapp/items: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F108
+      v1/whatsapp/items/{item_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F109
+      v1/whatsapp/messages: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F110
+      v1/whatsapp/messages/{message_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F111
+      v1/whatsapp/recipients: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F112
+      v1/whatsapp/recipients/{recipient_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F113
+      v1/whatsapp/templates: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F117
+      v1/whatsapp/templates/{template_id}: {workload: {unit: requests, min: 1, max: 1, description: API operation}}  # F118
+      v1/

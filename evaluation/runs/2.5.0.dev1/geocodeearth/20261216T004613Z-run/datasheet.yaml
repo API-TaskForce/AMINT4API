@@ -1,0 +1,93 @@
+associated_saas: Geocode Earth
+type: api_first                          # no fact states the type; chosen because every fact concerns API requests
+url: https://geocode.earth/              # pricing URL
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD                            # F009, F010, F012
+consumption_units: [requests]
+
+capacity:
+  quota_requests_advanced:
+    value: 2000000                       # F013
+    unit: requests
+    period: {value: 1, unit: MONTH}      # F013
+  quota_requests_basic:
+    value: 400000                        # F014
+    unit: requests
+    period: {value: 1, unit: MONTH}      # F014
+  quota_requests_lite:
+    value: 150000                        # F016
+    unit: requests
+    period: {value: 1, unit: MONTH}      # F016
+
+max_power:
+  rate_requests_advanced:
+    value: 20                            # F017
+    unit: requests
+    period: {value: 1, unit: SECOND}     # F017
+  rate_requests_basic:
+    value: 10                            # F018
+    unit: requests
+    period: {value: 1, unit: SECOND}     # F018
+  rate_requests_lite:
+    value: 10                            # F019
+    unit: requests
+    period: {value: 1, unit: SECOND}     # F019
+
+plans:
+  Advanced:
+    price: 500                           # F009
+    period: {value: 1, unit: MONTH}      # F009
+    quota: quota_requests_advanced       # F013
+    rate: rate_requests_advanced         # F017
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F004
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F008
+  Basic:
+    price: 200                           # F010
+    period: {value: 1, unit: MONTH}      # F010
+    quota: quota_requests_basic          # F014
+    rate: rate_requests_basic            # F018
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F004
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F008
+  Custom:
+    price: custom                        # F011
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F003, F015
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F004, F015
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F005, F015
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F006, F015
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F007, F015
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F008, F015
+  Lite:
+    price: 100                           # F012
+    period: {value: 1, unit: MONTH}      # F012
+    quota: quota_requests_lite           # F016
+    rate: rate_requests_lite             # F019
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F004
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "one request counts once"}}  # F008
+
+conflicts: []
+
+extensions:
+  consumption_rules:
+    - {rule: "requests to v1/geometry for a record with no geometry (HTTP 404) do not count towards request quotas", facts: [F001]}
+    - {rule: "OPTIONS (CORS preflight) requests are not billable and do not count towards plan limits", facts: [F002]}
+  request_limits:
+    - {endpoint: v1/reverse, rule: "size parameter allows up to 40 results per request", metric: results, value: 40, facts: [F020]}
+  quotas_not_allowances:
+    - {plan: Custom, quota: "maximum purchasable volume of requests per month", value: 50000000, period: {value: 1, unit: MONTH}, facts: [F015]}
