@@ -114,3 +114,20 @@ def test_an_api_segment_before_the_version_is_part_of_the_base_url():
 def test_query_and_format_are_not_part_of_the_endpoint():
     from amint4api.score import norm_endpoint
     assert norm_endpoint("search.json?engine=autozone") == norm_endpoint("/search") == "search"
+
+
+def test_rates_with_a_number_and_a_text_value_do_not_crash_the_scorer():
+    from amint4api.score import match_rates
+    g = {("pro", "send", "", 10.0, ("s", 60.0)), ("pro", "send", "", "custom", ("s", 60.0))}
+    r = {("pro", "send", "x", 10.0, ("s", 60.0))}
+    fps, fns = match_rates(g, r)
+    assert ("pro", "send", "", "custom", ("s", 60.0)) in fps
+
+
+def test_a_describing_parenthesis_is_not_part_of_the_plan_name():
+    from amint4api.score import align_plan_names
+    ref = {"plans": {"api_pro": {}, "api_pro_10_million_calls": {}, "api_enterprise": {}}}
+    gen = {"plans": {"API Pro": {}, "API Pro (10 million calls)": {}, "API Enterprise (50 million API calls)": {}}}
+    renamed, out = align_plan_names(gen, ref)
+    assert renamed == {"API Enterprise (50 million API calls)": "API Enterprise"}
+    assert "API Pro (10 million calls)" in out["plans"]

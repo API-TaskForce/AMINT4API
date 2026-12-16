@@ -223,3 +223,15 @@ def test_the_central_candidate_is_kept(tmp_path, monkeypatch):
     monkeypatch.setattr(gen, "_generate_one", one)
     res = gen.generate({"facts": []}, {"name": "X"}, "d", NS(generation=NS(candidates=3)), FakeRun())
     assert res["chosen"] in (1, 3) and [c["k"] for c in res["candidates"]] == [1, 2, 3]
+
+
+def test_one_plan_with_a_negotiated_price_is_kept():
+    from amint4api.generation import one_negotiated_plan
+    reg = {"facts": [
+        {"plan": "Contract", "evidence": [{"url": "https://x.com/pricing"}]},
+        {"plan": "Custom", "evidence": [{"url": "https://x.com/docs/plans"}]},
+        {"plan": "Custom", "evidence": [{"url": "https://x.com/docs/limits"}]}]}
+    ds = {"plans": {"Pro": {"price": 25}, "Contract": {"price": "custom"}, "Custom": {"price": "custom"}}}
+    assert one_negotiated_plan(ds, reg, "https://www.x.com/pricing/") == ["Custom"]
+    assert set(ds["plans"]) == {"Pro", "Contract"}
+    assert one_negotiated_plan({"plans": {"Ent": {"price": "custom"}}}, reg, None) == []

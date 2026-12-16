@@ -230,9 +230,19 @@ def match_rates(g: set, r: set) -> tuple[set, set]:
     that is not the reference's alias stays an error. Returns (false positives, false negatives)."""
     fps, fns = set(g - r), set(r - g)
     strip = lambda e: (e[0], e[1], e[3], e[4])  # noqa: E731
+
+    def ordered(xs):
+        """Sorted as before; when a value is a number in one element and text ("custom") in another,
+        by their text (2.6.0.dev0: the scorer crashed and the run counted as F1 0)."""
+        xs = list(xs)
+        try:
+            return sorted(xs)
+        except TypeError:
+            return sorted(xs, key=lambda t: tuple(str(i) for i in t))
+
     for wild_side, other_side in ((fps, fns), (fns, fps)):
-        for e in sorted(x for x in wild_side if x[2] == ""):
-            match = next((o for o in sorted(other_side) if strip(o) == strip(e)), None)
+        for e in ordered(x for x in wild_side if x[2] == ""):
+            match = next((o for o in ordered(other_side) if strip(o) == strip(e)), None)
             if match is not None:
                 wild_side.discard(e)
                 other_side.discard(match)
@@ -261,7 +271,31 @@ def align_aliases_by_content(g: dict[str, set], r: dict[str, set]) -> dict[str, 
     return mapping
 
 
+def align_plan_names(generated: dict, reference: dict) -> dict:
+    """D38: a final parenthesis that describes a plan ("Name (50 million calls)") is not part of its
+    name when the page also writes the name without it: a generated plan whose name, without that
+    parenthesis, is a reference plan that no generated plan already names takes that name. A
+    parenthesis that tells two plans apart ("Name" and "Name (10 million calls)") is kept, because
+    then the name without it is already taken. Returns the renamed plans."""
+    gp = (generated.get("plans") or {}) if isinstance(generated, dict) else {}
+    rp = {norm_plan(k) for k in ((reference.get("plans") or {}) if isinstance(reference, dict) else {})}
+    taken = {norm_plan(k) for k in gp}
+    renamed = {}
+    for k in list(gp):
+        if norm_plan(k) in rp:
+            continue
+        bare = re.sub(r"\s*\([^()]*\)\s*$", "", str(k)).strip()
+        if bare and bare != k and norm_plan(bare) in rp and norm_plan(bare) not in taken:
+            renamed[k] = bare
+            taken.add(norm_plan(bare))
+    if renamed:
+        generated = dict(generated)
+        generated["plans"] = {renamed.get(k, k): v for k, v in gp.items()}
+    return renamed, generated
+
+
 def score(generated: dict, reference: dict) -> dict:
+    plan_map, generated = align_plan_names(generated, reference)
     g, r = flatten(generated), flatten(reference)
     unit_map = align_units(g, r)
     alias_map = align_units(g, r, ALIAS_POS)
@@ -288,6 +322,7 @@ def score(generated: dict, reference: dict) -> dict:
             "excluded_as_disputed": removed,
             "units_aligned": unit_map,
             "aliases_aligned": alias_map,
+            "plans_aligned": plan_map,
             "not_scored": ["type", "extensions", "scoring.exclude"]}
 
 

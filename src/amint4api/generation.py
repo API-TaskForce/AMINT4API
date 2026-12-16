@@ -461,6 +461,34 @@ def prune_endpoints(ds: dict, registry: dict) -> list[str]:
     return removed
 
 
+def _url_key(u) -> str:
+    return re.sub(r"^https?://(www\.)?", "", str(u or "")).rstrip("/").lower()
+
+
+def one_negotiated_plan(ds: dict, registry: dict, seed_url: str | None) -> list[str]:
+    """D37: an API has one offer with a negotiated price; plans written with price `custom` under
+    several names (the pricing page and the documentation name it differently) are that offer. The
+    one named on the pricing page (the seed) is kept, then the one with more facts; the others are
+    removed. Returns their names."""
+    plans = ds.get("plans") or {}
+    names = [k for k, v in plans.items() if isinstance(v, dict) and str(v.get("price")).strip().lower() == "custom"]
+    if len(names) < 2:
+        return []
+    from .extraction import plan_key
+    seed = _url_key(seed_url)
+
+    def weight(k):
+        fs = [f for f in registry["facts"] if plan_key(f.get("plan")) == plan_key(k)]
+        on_seed = sum(any(_url_key(e.get("url")) == seed for e in f.get("evidence") or []) for f in fs)
+        return (on_seed, len(fs), -names.index(k))
+
+    keep = max(names, key=weight)
+    gone = [k for k in names if k != keep]
+    for k in gone:
+        del plans[k]
+    return gone
+
+
 def _agreement(a: dict, b: dict) -> float:
     from .score import score  # late import: score imports nothing from here, but keep S6 light
     return score(a, b)["overall"]["f1"] or 0.0
@@ -480,6 +508,8 @@ def generate(registry: dict, api: dict, date: str, settings: Settings, run: Run,
         except yaml.YAMLError:
             ds = None
         removed = prune_endpoints(ds, registry) if isinstance(ds, dict) else []
+        removed += [f"plan {k}" for k in (one_negotiated_plan(ds, registry, api.get("seed_url"))
+                                          if isinstance(ds, dict) else [])]
         cands.append({"k": k, "res": res, "ds": ds if isinstance(ds, dict) else None, "pruned": removed})
     good = [c for c in cands if c["res"]["valid"] and c["ds"]] or [c for c in cands if c["ds"]] or cands
     for c in good:
