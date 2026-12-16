@@ -64,4 +64,6 @@ def main(from_version: str, slugs: list[str]) -> None:
 
 
 if __name__ == "__main__":
+    from dotenv import load_dotenv
+    load_dotenv()                     # ANTHROPIC_API_KEY from .env, as the CLI does
     main(sys.argv[1], sys.argv[2:])
