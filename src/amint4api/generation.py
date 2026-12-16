@@ -346,7 +346,23 @@ COMPACT = ("\n\n## OUTPUT SIZE\n\nA previous answer to this request was cut at t
            "nothing that belongs in `capacity`, `max_power`, `plans` or `conflicts`.")
 
 
+# D35: a rate or quota of one endpoint whose context says the endpoint is not generally available
+# (beta, private, preview, waitlist, on request) is not a limit of the plans: it is left out of the
+# facts S6 models, in code, so that the prompt of S6 stays as in 2.5.0.dev1.
+RESTRICTED = re.compile(r"(?:^|[_\s-])(?:beta|private|preview|alpha|waitlist|invite(?:_only)?)(?:$|[_\s-])"
+                        r"|early[_\s-]access|on[_\s-]request|selected[_\s-]customers", re.I)
+
+
+def restricted_facts(registry: dict) -> list[str]:
+    return [f["id"] for f in registry["facts"]
+            if f.get("kind") in ("rate", "quota") and f.get("endpoint")
+            and not str(f["endpoint"]).startswith("ALL") and RESTRICTED.search(str(f.get("context") or ""))]
+
+
 def generate(registry: dict, api: dict, date: str, settings: Settings, run: Run, max_fixes: int = 5) -> dict:
+    left_out = set(restricted_facts(registry))
+    if left_out:
+        registry = {**registry, "facts": [f for f in registry["facts"] if f["id"] not in left_out]}
     template = (PROMPTS_DIR / "generation" / "datasheet.md").read_text(encoding="utf-8")
     version = hashlib.sha256(template.encode()).hexdigest()[:12]
     prompt = (template.replace("{api_name}", api["name"]).replace("{seed_url}", api.get("seed_url") or "")
@@ -387,6 +403,7 @@ def generate(registry: dict, api: dict, date: str, settings: Settings, run: Run,
     result = {"valid": ds is not None and not errors,
               "fix_attempts": sum(isinstance(h["attempt"], int) for h in history) - 1,
               "compact_retry": any(h["attempt"] == "cut" for h in history),
+              "restricted_left_out": sorted(left_out),
               "errors": errors, "warnings": warnings, "history": history}
     run.write_json("validation.json", result)
     run.stage("S6_generation", time.time() - t0, valid=result["valid"], fix_attempts=result["fix_attempts"])

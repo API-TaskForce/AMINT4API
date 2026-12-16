@@ -121,9 +121,7 @@ extensions:                    # facts the structure above cannot hold
   counts is listed, not only the ones with a fact about consumption. Only the quota goes to `extensions` then, not the endpoint. An endpoint
   whose requests consume nothing (not counted) is not added for that reason, but an endpoint with
   a rate or a quota of its own (a fact whose endpoint is that path) goes in `endpoints` of every
-  plan the fact applies to, with that rate or quota, whatever its requests consume. This does not
-  hold for an endpoint whose facts say it is not generally available (beta, private, preview, on
-  request, for selected customers): it goes to `extensions` with its limits.
+  plan the fact applies to, with that rate or quota, whatever its requests consume.
 - An `operation` fact is an operation of the API: put its path in `endpoints` of every plan
   that includes the unit its requests count towards. An operation is tied to a unit when any
   fact about its path gives that unit (a price, a consumption or a limit of its requests), or when

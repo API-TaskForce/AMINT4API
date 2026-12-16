@@ -163,3 +163,16 @@ def test_a_cut_answer_is_written_again_in_compact_form(tmp_path, monkeypatch):
     assert len(prompts) >= 2 and gen.COMPACT in prompts[1]
     assert res["compact_retry"] is True
     assert "answer cut at max_tokens" not in res["errors"]
+
+
+
+def test_limits_of_endpoints_not_generally_available_are_left_out():
+    from amint4api.generation import restricted_facts
+    reg = {"facts": [
+        {"id": "F1", "kind": "rate", "endpoint": "/agent/jobs", "context": "private_beta"},
+        {"id": "F2", "kind": "rate", "endpoint": "/search", "context": None},
+        {"id": "F3", "kind": "rate", "endpoint": "ALL", "context": "beta"},
+        {"id": "F4", "kind": "quota", "endpoint": "/x", "context": "available on request"},
+        {"id": "F5", "kind": "rate", "endpoint": "/y", "context": "betaine_units"},
+    ]}
+    assert restricted_facts(reg) == ["F1", "F4"]
