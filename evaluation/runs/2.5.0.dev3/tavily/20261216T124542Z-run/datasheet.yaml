@@ -1,0 +1,218 @@
+associated_saas: Tavily
+type: api_first  # no fact states the type; classification by the API shape
+url: https://www.tavily.com/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F060, F064, F066, F069, F059, F190
+consumption_units: [credits, calls]
+
+capacity:
+  quota_credits_default_researcher:   # Free plan "Researcher" (F063, F067, F081, F084)
+    value: 1000  # F081, F084
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F081, F084
+  quota_credits_default_project:
+    value: 4000  # F083
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F083
+  quota_credits_default_bootstrap:
+    value: 15000  # F076
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F076
+  quota_credits_default_startup:
+    value: 38000  # F085
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F085
+  quota_credits_default_growth:
+    value: 100000  # F082
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F082
+  quota_credits_default_enterprise:
+    value: custom  # F080, F078
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F080
+
+max_power:
+  rate_calls_default_researcher:
+    value: 100  # F104
+    unit: calls
+    period: {value: 1, unit: MIN}  # F104
+  rate_calls_default_project:
+    value: 1000  # F107, F101
+    unit: calls
+    period: {value: 1, unit: MIN}  # F107, F101
+  rate_calls_default_bootstrap:
+    value: 1000  # F101
+    unit: calls
+    period: {value: 1, unit: MIN}  # F101
+  rate_calls_default_startup:
+    value: 1000  # F109, F101
+    unit: calls
+    period: {value: 1, unit: MIN}  # F109, F101
+  rate_calls_default_growth:
+    value: 1500  # F105
+    unit: calls
+    period: {value: 1, unit: MIN}  # F105
+  rate_calls_default_enterprise:
+    value: custom  # F103, F102
+    unit: calls
+    period: {value: 1, unit: MIN}  # F103
+  rate_calls_default_pay_as_you_go:
+    value: 1000  # F106
+    unit: calls
+    period: {value: 1, unit: MIN}  # F106
+  rate_calls_crawl_all:
+    value: 100  # F089, F088, F090
+    unit: calls
+    period: {value: 1, unit: MIN}  # F089
+  rate_calls_map_all:
+    value: 100  # F092
+    unit: calls
+    period: {value: 1, unit: MIN}  # F092
+  rate_calls_research_all:
+    value: 20  # F093
+    unit: calls
+    period: {value: 1, unit: MIN}  # F093
+  rate_calls_usage_all:
+    value: 10  # F094
+    unit: calls
+    period: {value: 10, unit: MIN}  # F094
+  rate_calls_extract_snapshot_all:
+    value: 10  # F091
+    unit: calls
+    period: {value: 1, unit: MIN}  # F091
+  rate_calls_search_snapshot_all:
+    value: 10  # F098
+    unit: calls
+    period: {value: 1, unit: MIN}  # F098
+
+plans:
+  Researcher:
+    price: 0  # F063, F067, F068
+    period: {value: 1, unit: MONTH}  # F063, F067
+    quota: quota_credits_default_researcher
+    rate: rate_calls_default_researcher
+    endpoints: &credit_endpoints
+      search:
+        workload: {unit: credits, min: 1, max: 2, description: "basic, fast, ultra-fast: 1 credit per request; advanced or auto-advanced: 2 credits per request"}  # F020, F021, F022, F128, F129, F130, F131, F132, F133, F185, F186, F187, F188, F189
+        snapshot_search:
+          rate: rate_calls_search_snapshot_all  # F098
+      extract:
+        workload: {unit: credits, min: 0, max: null, description: "basic 1 or advanced 2 credits per 5 successful URL extractions; failed extractions not charged"}  # F005-F009, F114, F115, F181, F182
+        snapshot_extract:
+          rate: rate_calls_extract_snapshot_all  # F091
+      crawl:
+        rate: rate_calls_crawl_all  # F088, F089, F090
+        workload: {unit: credits, min: 0, max: null, description: "extraction basic 1 or advanced 2 credits per 5 successful extractions (F177, F178); mapping 1 credit per 10 successful pages, 2 when instructions are provided (F179, F180, F112, F113)"}  # F001-F003, F110, F111, F177-F180
+      map:
+        rate: rate_calls_map_all  # F092
+        workload: {unit: credits, min: 0, max: null, description: "1 credit per 10 successful pages returned, 2 when instructions are provided; failed requests not charged"}  # F010-F014, F117-F120, F183, F184
+      research:
+        rate: rate_calls_research_all  # F093
+        model_mini:
+          workload: {unit: credits, min: 4, max: 110, description: "per request, model_mini"}  # F015, F121
+        model_pro:
+          workload: {unit: credits, min: 15, max: 250, description: "per request, model_pro"}  # F016, F122
+      "research/{request_id}":
+        workload: {unit: credits, min: 0, max: null, description: "counted in credits; no separate amount stated"}  # F046, F047
+      usage:
+        rate: rate_calls_usage_all  # F094
+  Project:
+    price: 30  # F065, F066
+    period: {value: 1, unit: MONTH}  # F065, F066
+    quota: quota_credits_default_project  # F083
+    rate: rate_calls_default_project  # F107
+    endpoints: *credit_endpoints
+  Bootstrap:
+    price: 100  # F060
+    period: {value: 1, unit: MONTH}  # F060
+    quota: quota_credits_default_bootstrap  # F076
+    rate: rate_calls_default_bootstrap  # F101
+    endpoints: *credit_endpoints
+  Startup:
+    price: 220  # F069
+    period: {value: 1, unit: MONTH}  # F069
+    quota: quota_credits_default_startup  # F085
+    rate: rate_calls_default_startup  # F109
+    endpoints: *credit_endpoints
+  Growth:
+    price: 500  # F064
+    period: {value: 1, unit: MONTH}  # F064
+    quota: quota_credits_default_growth  # F082
+    rate: rate_calls_default_growth  # F105
+    endpoints: *credit_endpoints
+  Enterprise:
+    price: custom  # F061, F062, F078
+    period: {value: 1, unit: MONTH}  # F061
+    quota: quota_credits_default_enterprise  # F080
+    rate: rate_calls_default_enterprise  # F103, F102
+    endpoints:
+      <<: *credit_endpoints
+      generate-keys:
+        workload: {unit: credits, min: 1, max: 100000, description: "credits given to each generated key; generated keys count against the Default workspace"}  # F077, F157, F023
+  Pay as you go:
+    price: 0  # F057, F191, F192 (pay per credit, no fixed fee)
+    rate: rate_calls_default_pay_as_you_go  # F106
+    endpoints: *credit_endpoints
+
+conflicts:
+  - field: crawl credits per request (mapping plus extraction)
+    values:
+      - {value: 3.0, facts: [F004]}  # metric "credit"
+      - {value: custom, facts: [F004]}  # metric "api credit"
+  - field: feedback item limit of urls_scores
+    values:
+      - {value: 100, facts: [F152]}  # items in urls_scores
+      - {value: 20, facts: [F152]}  # items in scores of urls_scores
+  - field: search domain limits (include and exclude lists)
+    values:
+      - {value: 300, facts: [F171, F172]}  # include
+      - {value: 150, facts: [F171, F172]}  # exclude
+
+extensions:
+  account_states_without_plan:
+    free_api_key: {value: 1000 credits per month, facts: [F070]}
+    new_account: {value: 1000 credits per month, facts: [F071]}
+    general_free_credits: {value: 1000 credits per month, facts: [F072], note: "no plan stated; not written in each plan"}
+    startups_program_not_accepted: {value: 10000 credits, facts: [F075]}
+    startups_program_approved: {value: up to 100000 credits per 6 months, facts: [F074]}
+    startups_program_eligible_startup: {value: 100000 credits per 6 months, facts: [F087]}
+    startup_plan_100k_credits: {value: 100000 credits, facts: [F086], note: "no period stated"}
+    credit_threshold_12_months: {value: 30000000 credits per 12 months before additional charges and terms, facts: [F073]}
+  window_types_not_in_window_type:
+    researcher_quota_window: {type: fixed_calendar, facts: [F081, F084]}
+    project_quota_window: {type: fixed_calendar, facts: [F083]}
+  prices:
+    pay_as_you_go_per_credit: {price: 0.008, currency: USD, facts: [F191, F192]}
+    monthly_plans_overage_per_credit: {min: 0.005, max: 0.0075, currency: USD, facts: [F059]}
+    effective_price_per_credit: {Bootstrap: 0.0067, Project: 0.0075, Growth: 0.005, Startup: 0.0058, facts: [F060, F066, F064, F069]}
+  plans_and_rates_without_price:
+    scale_plan_rate: {value: 1500, unit: calls per 1 MIN, facts: [F108], note: "no price stated for Scale; not a plan"}
+  rates_by_key_type:
+    development_key: {value: 100, unit: requests per minute, facts: [F095]}
+    production_key: {value: 1000, unit: requests per minute, facts: [F096]}
+    read_endpoints: {value: 1000, unit: requests per minute per organization, endpoints: "status, results, events, list, cancel, delete", facts: [F100]}
+    web_agents_reads: {value: 1000, unit: reads per minute per organization, facts: [F097]}
+  enterprise:
+    calls_quota: {value: custom, metric: calls, note: "no period stated", facts: [F079]}
+    generated_keys_count: {min: 1, max: 200, facts: [F158]}
+    generated_keys_count_against_default_workspace: {facts: [F023]}
+    moved_key_keeps_spent_credits: {facts: [F024]}
+    deleted_workspace_usage_kept: {facts: [F025]}
+    operations: {generate_keys: [F054], deactivate_keys: [F053], org_usage: [F055]}
+  non_http_channels:
+    x402_search_advanced: {price: 0.01, currency: USD, per: call, facts: [F190, F052]}
+  operations_not_tied_to_a_unit:
+    agent_jobs_private_beta: {facts: [F026, F027, F028, F029, F030, F031, F032, F033, F034, F035], note: "private beta, returns 404 until enabled; no credit fact"}
+    agent_request_limits: {facts: [F136, F137, F138, F139, F140, F141, F142, F143]}
+    keyless_access: {facts: [F038, F049]}
+    feedback: {note: "free, no credits", facts: [F041, F116]}
+    logs_access: {note: "requires paid plan or PAYGO", facts: [F056, F057, F058]}
+  request_limits:
+    search: {chunks_per_source_max: 3, results_max: 20, queries_max: 5, websites_max: 20, domains_include_max: 300, domains_exclude_max: 150, facts: [F170, F173, F174, F175, F176, F171, F172]}
+    extract: {urls_max: 20, chunks_per_source_max: 5, facts: [F146, F147, F148, F149, F150, F168]}
+    crawl: {chunks_per_source_max: 5, links_per_level_range: "1-500", facts: [F144, F145]}
+    map: {links_default: 50, links_per_page_default: 20, links_per_level_range: "1-500", links_per_page_max: 500, facts: [F159, F160, F161, F162]}
+    research: {domains_max: 20, files_max: 5, words_per_file_max: 80000, words_across_files_max: 80000, facts: [F163, F164, F165, F166, F167]}
+    feedback: {extra_scores_max: 50, used_citations_max: 100, used_ids_max: 100, used_urls_max: 100, body_max_kb: 256, facts: [F151, F153, F154, F155, F156]}
+    request_body: {max_mb: 10, facts: [F169]}

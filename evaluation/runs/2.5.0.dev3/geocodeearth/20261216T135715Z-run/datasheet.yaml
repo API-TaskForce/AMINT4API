@@ -1,0 +1,99 @@
+associated_saas: Geocode Earth
+type: api_first  # no fact states the type; api_first chosen because the product is sold as an API
+url: https://geocode.earth/
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F009, F010, F012 (prices written with "$")
+consumption_units: [requests]
+
+capacity:
+  quota_requests_advanced:
+    value: 2000000  # F013
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F013
+  quota_requests_basic:
+    value: 400000  # F014
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F014
+  quota_requests_custom:
+    value: 50000000  # F015 (stated as "50+ million")
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F015
+  quota_requests_lite:
+    value: 150000  # F016
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F016
+
+max_power:
+  rate_requests_advanced:
+    value: 20  # F017
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F017
+  rate_requests_basic:
+    value: 10  # F018
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F018
+  rate_requests_lite:
+    value: 10  # F019
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F019
+
+plans:
+  Advanced:
+    price: 500  # F009
+    period: {value: 1, unit: MONTH}  # F009
+    quota: quota_requests_advanced
+    rate: rate_requests_advanced
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "One request per call, counted against the plan quota (F003)"}}
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F004); HTTP 404 for a record with no geometry is not counted (F001)"}}
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F005)"}}
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F006)"}}
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F007)"}}
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F008)"}}
+  Basic:
+    price: 200  # F010
+    period: {value: 1, unit: MONTH}  # F010
+    quota: quota_requests_basic
+    rate: rate_requests_basic
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "One request per call, counted against the plan quota (F003)"}}
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F004); HTTP 404 for a record with no geometry is not counted (F001)"}}
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F005)"}}
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F006)"}}
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F007)"}}
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F008)"}}
+  Custom:
+    price: custom  # F011
+    quota: quota_requests_custom
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "One request per call, counted against the plan quota (F003)"}}
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F004); HTTP 404 for a record with no geometry is not counted (F001)"}}
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F005)"}}
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F006)"}}
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F007)"}}
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F008)"}}
+  Lite:
+    price: 100  # F012
+    period: {value: 1, unit: MONTH}  # F012
+    quota: quota_requests_lite
+    rate: rate_requests_lite
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "One request per call, counted against the plan quota (F003)"}}
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F004); HTTP 404 for a record with no geometry is not counted (F001)"}}
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F005)"}}
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F006)"}}
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F007)"}}
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "One request per call (F008)"}}
+
+conflicts: []
+
+extensions:
+  consumption_rules:
+    - {rule: "HTTP 404 for a geometry request on a record with no geometry does not count towards request quotas", endpoint: v1/geometry, facts: [F001]}
+    - {rule: "OPTIONS requests are not billable and do not count towards plan limits", endpoint: options, facts: [F002, F020]}
+  request_limits:
+    - {endpoint: v1/autocomplete, metric: results, max: 40, facts: [F021]}
+    - {endpoint: v1/reverse, metric: results, max: 40, facts: [F022]}
+  notes:
+    - {custom_quota_is_minimum: "Custom plan quota is stated as 50+ million requests per month, so 50000000 is a floor", facts: [F015]}

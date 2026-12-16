@@ -1,0 +1,105 @@
+associated_saas: Linkup
+type: api_first  # F-none: no fact states the type; the pricing page describes an API only
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F037
+consumption_units: [usd, queries, requests]
+
+capacity: {}  # no quota has a stated period; see extensions (F023)
+
+max_power:
+  rate_queries_pay_as_you_go:
+    value: 10  # F024
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F024
+  rate_requests_pay_as_you_go:
+    value: 1  # F025, F026
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F025, F026
+
+plans:
+  pay_as_you_go:  # placeholder name: no fact names this option; it is bought only by use (F037, F053, F070)
+    price: 0  # no fixed fee stated; usage prices only (F037, F053, F070)
+    endpoints:
+      "v1/fetch": {rate: rate_queries_pay_as_you_go, workload: {unit: usd, min: 0.001, max: 0.006, description: "Per request, $0.001 to $0.006 (F037); prices by mode in extensions"}}  # F024, F037
+      "v1/search": {rate: rate_queries_pay_as_you_go, workload: {unit: usd, min: 0.005, max: 0.006, description: "Per request, $0.005 to $0.006 (F070); prices by depth in extensions"}}  # F024, F070
+      "v1/research": {workload: {unit: usd, min: 0.25, max: 2.5, description: "Per request, $0.25 to $2.50 (F053); prices by depth in extensions"}}  # F053
+      "v1/research/{id}": {rate: rate_requests_pay_as_you_go}  # F025
+      "v1/tasks/{id}": {rate: rate_requests_pay_as_you_go}  # F026
+
+conflicts: []
+
+extensions:
+  free_allowance:
+    - {metric: queries, value: 4000, period: "not stated", facts: [F023]}  # "Run 4,000 queries for free."
+  rate_by_context_without_endpoint:
+    - {context: frontier_lab_training, metric: queries, value: 1000000, period: "1 SECOND", endpoint: "not stated", facts: [F027]}  # F027
+  x402_pay_per_request:
+    - {endpoint: v1/fetch, usd_per_request: 0.01, facts: [F008, F052]}  # flat $0.01 per request
+    - {endpoint: v1/search, usd_per_request: 0.01, facts: [F013, F071]}  # flat $0.01 per request
+  fetch_prices_per_request_by_mode:
+    - {context: js_rendering, usd: 0.005, facts: [F035]}
+    - {context: no_js_rendering, usd: 0.001, facts: [F036]}
+    - {context: pro_js_markdown_only, usd: 0.01, facts: [F039]}
+    - {context: pro_js_with_schema, usd: 0.011, facts: [F040]}
+    - {context: pro_no_js_markdown_only, usd: 0.005, facts: [F042]}
+    - {context: pro_no_js_with_schema, usd: 0.006, facts: [F043]}
+    - {context: standard_js_markdown_only, usd: 0.005, facts: [F045]}
+    - {context: standard_js_with_schema, usd: 0.006, facts: [F046]}
+    - {context: standard_no_js_markdown_only, usd: 0.001, facts: [F048]}
+    - {context: standard_no_js_with_schema, usd: 0.002, facts: [F049]}
+    - {context: schema_surcharge, usd: 0.001, facts: [F050]}
+  fetch_prices_per_task:
+    - {context: pro_js, usd: 0.01, facts: [F038]}
+    - {context: pro_no_js, usd: 0.005, facts: [F041]}
+    - {context: standard_js, usd: 0.005, facts: [F044]}
+    - {context: standard_no_js, usd: 0.001, facts: [F047]}
+    - {context: schema_surcharge, usd: 0.001, facts: [F051]}
+  research_prices_per_request_by_depth:
+    - {context: L, usd: 1.5, facts: [F054, F082]}
+    - {context: M, usd: 0.5, facts: [F056, F083]}
+    - {context: S, usd: 0.25, facts: [F058, F084]}
+    - {context: XL, usd: 2.5, facts: [F060, F085]}
+  research_prices_per_task_by_depth:
+    - {context: L, usd: 1.5, facts: [F055]}
+    - {context: M, usd: 0.5, facts: [F057]}
+    - {context: S, usd: 0.25, facts: [F059]}
+    - {context: XL, usd: 2.5, facts: [F061]}
+  search_prices_per_request:
+    - {context: deep_search_results, usd: 0.05, facts: [F062]}
+    - {context: deep_sourced_or_structured, usd: 0.055, facts: [F064]}
+    - {context: flash_fast_or_standard_search_results, usd: 0.005, facts: [F066]}
+    - {context: flash_fast_or_standard_sourced_or_structured, usd: 0.006, facts: [F068]}
+  search_prices_per_task:
+    - {context: deep_search_results, usd: 0.05, facts: [F063]}
+    - {context: deep_sourced_or_structured, usd: 0.055, facts: [F065]}
+    - {context: flash_fast_or_standard_search_results, usd: 0.005, facts: [F067]}
+    - {context: flash_fast_or_standard_sourced_or_structured, usd: 0.006, facts: [F069]}
+  search_prices_per_1000_queries:
+    - {context: deep_search_results, usd: 50, facts: [F072]}
+    - {context: deep_sourced_or_structured, usd: 55, facts: [F073]}
+    - {context: fast_search_results, usd: 5, facts: [F074]}
+    - {context: fast_sourced_or_structured, usd: 6, facts: [F075]}
+    - {context: flash_search_results, usd: 5, facts: [F076]}
+    - {context: flash_sourced_or_structured, usd: 6, facts: [F077]}
+    - {context: standard_search_results, usd: 5, facts: [F080]}
+    - {context: standard_sourced_or_structured, usd: 6, facts: [F081]}
+    - {context: "not stated", usd: 0.25, facts: [F078]}
+    - {context: rl_volumes, usd: 0.25, unit_as_written: CPM, facts: [F079]}
+  request_limits:
+    - {endpoint: v1/fetch, metric: "HTML page size, MB", value: 20, facts: [F028]}
+    - {endpoint: v1/fetch, metric: "PDF size, MB", value: 100, facts: [F029]}
+    - {endpoint: v1/research, metric: "trusted domains per request", value: 100, facts: [F030]}
+    - {endpoint: v1/search, metric: "domains per request", value: 100, facts: [F031]}
+    - {endpoint: v1/search, metric: "results per request, cap", value: 20, facts: [F032]}
+    - {endpoint: v1/tasks, metric: "tasks per request, array length", value: 100, facts: [F033]}
+    - {endpoint: "POST v1/tasks", metric: "tasks per submission", value: 100, facts: [F034]}
+  batch_tasks_not_in_endpoints:
+    - {endpoint: v1/tasks, note: "consumes per-task prices of fetch, search and research; no single min or max is stated", facts: [F014, F022, F038, F041, F044, F047, F051, F055, F057, F059, F061, F063, F065, F067, F069]}
+  operations_not_tied_to_a_unit:
+    - {operation: "GET v1/credits/balance", facts: [F001]}
+    - {operation: "v1/extract (closed beta, async create and fetch)", facts: [F002, F003, F004, F005, F006]}
+    - {operation: "v1/tasks (batch wrapper, list and get)", facts: [F014, F015, F016, F018, F019, F022]}
+    - {operation: "v1/research list", facts: [F016]}
+    - {operation: "no endpoint stated", facts: [F020]}

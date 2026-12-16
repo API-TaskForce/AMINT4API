@@ -1,0 +1,88 @@
+associated_saas: Geocode Earth
+type: api_first  # no fact states the type; the pages sell API requests (F003-F008, F013-F019)
+url: https://geocode.earth/
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F009, F010, F012
+consumption_units: [requests]
+
+capacity:
+  quota_requests_advanced:
+    value: 2000000  # F013
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F013
+  quota_requests_basic:
+    value: 400000  # F014
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F014
+  quota_requests_lite:
+    value: 150000  # F016
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F016
+
+max_power:
+  rate_requests_advanced:
+    value: 20  # F017
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F017
+  rate_requests_basic:
+    value: 10  # F018
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F018
+  rate_requests_lite:
+    value: 10  # F019
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F019
+
+plans:
+  Advanced:
+    price: 500  # F009
+    period: {value: 1, unit: MONTH}  # F009
+    quota: quota_requests_advanced  # F013
+    rate: rate_requests_advanced  # F017
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota"}}  # F003, F013
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota; no-geometry 404 responses are not counted"}}  # F004, F013, F021
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota"}}  # F005, F013
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota"}}  # F006, F013
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota"}}  # F007, F013
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota"}}  # F008, F013
+  Basic:
+    price: 200  # F010
+    period: {value: 1, unit: MONTH}  # F010
+    quota: quota_requests_basic  # F014
+    rate: rate_requests_basic  # F018
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota"}}  # F003, F014
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota; no-geometry 404 responses are not counted"}}  # F004, F014, F021
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota"}}  # F005, F014
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota"}}  # F006, F014
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota"}}  # F007, F014
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota"}}  # F008, F014
+  Lite:
+    price: 100  # F012
+    period: {value: 1, unit: MONTH}  # F012
+    quota: quota_requests_lite  # F016
+    rate: rate_requests_lite  # F019
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota"}}  # F003, F016
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota; no-geometry 404 responses are not counted"}}  # F004, F016, F021
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota"}}  # F005, F016
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota"}}  # F006, F016
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota"}}  # F007, F016
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "each request consumes one request of the quota"}}  # F008, F016
+  Custom:
+    price: custom  # F011
+    # no allowance of the plan in capacity; the maximum purchasable volume is in extensions (F015)
+
+conflicts: []
+
+extensions:
+  request_consumption:
+    - v1/geometry: requests for a record with no geometry (HTTP 404) are not counted  # F001, F021
+    - v1/autocomplete: OPTIONS (CORS preflight) requests are not billable and not counted  # F002, F020
+  custom_plan_volume:
+    - Custom plan, maximum purchasable volume: 50000000 requests per month, stated as "50+ million"  # F015
+  result_limits:
+    - v1/autocomplete: maximum 40 results per request, set with the size parameter  # F022
+    - v1/reverse: maximum 40 results per request, set with the size parameter  # F023
