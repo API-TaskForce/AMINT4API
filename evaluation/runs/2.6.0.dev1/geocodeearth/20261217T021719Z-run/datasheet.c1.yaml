@@ -1,0 +1,107 @@
+associated_saas: Geocode Earth  # API section
+type: api_first  # no fact states the type; all facts describe API operations (F003-F008)
+url: https://geocode.earth/  # API section
+syntax_version: 0.3
+date: 2026-12-14  # API section
+currency: USD  # the prices are written with "$" (F009, F010, F012); the ISO code is inferred from that symbol
+consumption_units: [requests]
+
+capacity:
+  quota_requests_advanced:
+    value: 2000000  # F013
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F013
+  quota_requests_basic:
+    value: 400000  # F014
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F014
+  quota_requests_lite:
+    value: 150000  # F016
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F016
+
+max_power:
+  rate_requests_advanced:
+    value: 20  # F017
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F017
+  rate_requests_basic:
+    value: 10  # F019
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F019
+  rate_requests_lite:
+    value: 10  # F020
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F020
+
+plans:
+  Advanced:
+    price: 500  # F009
+    period: {value: 1, unit: MONTH}  # F009
+    quota: quota_requests_advanced  # F013
+    rate: rate_requests_advanced  # F017
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API; up to 40 results per request (F022); OPTIONS requests not counted (F021)"}}  # F003, F022, F021
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API; 404 responses for records without geometry are not counted (F001)"}}  # F004, F001
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API"}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API"}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API"}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API"}}  # F008
+  Basic:
+    price: 200  # F010
+    period: {value: 1, unit: MONTH}  # F010
+    quota: quota_requests_basic  # F014
+    rate: rate_requests_basic  # F019
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API; up to 40 results per request (F022); OPTIONS requests not counted (F021)"}}  # F003, F022, F021
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API; 404 responses for records without geometry are not counted (F001)"}}  # F004, F001
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API"}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API"}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API"}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API"}}  # F008
+  Custom:
+    price: custom  # F011
+  Lite:
+    price: 100  # F012
+    period: {value: 1, unit: MONTH}  # F012
+    quota: quota_requests_lite  # F016
+    rate: rate_requests_lite  # F020
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API; up to 40 results per request (F022); OPTIONS requests not counted (F021)"}}  # F003, F022, F021
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API; 404 responses for records without geometry are not counted (F001)"}}  # F004, F001
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API"}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API"}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API"}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "Operation of the API"}}  # F008
+
+conflicts: []
+
+extensions:
+  currency_as_written:
+    value: "$"  # F009, F010, F012
+  maximum_purchasable_volume:
+    plan: Custom
+    value: 50000000  # F015
+    min: 50000000  # F015
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F015
+  rate_as_example_in_queries:
+    plan: Basic
+    value: 10  # F018
+    metric_as_written: queries
+    period: {value: 1, unit: SECOND}  # F018
+  consumption_rules:
+    - endpoint: v1/geometry  # F001
+      context: no_geometry
+      rule: "Requests for a record with no geometry (HTTP 404) do not count towards any request quota; value custom"
+    - endpoint: options  # F002
+      context: cors_preflight
+      rule: "OPTIONS requests are not billable and do not count towards plan limits"
+    - endpoint: v1/autocomplete  # F021
+      context: cors_preflight
+      rule: "OPTIONS requests consume 0 requests"
+  request_limits:
+    - endpoint: v1/autocomplete  # F022
+      metric_as_written: results
+      value: 40
+      rule: "Maximum results per request, changed with the size parameter"

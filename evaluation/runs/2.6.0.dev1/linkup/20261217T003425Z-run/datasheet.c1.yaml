@@ -1,0 +1,101 @@
+associated_saas: Linkup
+type: api_first
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units: [usd_credits, queries, requests]   # usd_credits: USD spent by requests; queries and requests: counted rate units
+
+capacity: {}   # no quota with a stated period and a plan (see extensions: F029, F030)
+
+max_power:
+  rate_queries_non_payment_access:
+    value: 10                       # F031
+    unit: queries
+    period: {value: 1, unit: SECOND}
+  rate_requests_polling:
+    value: 1                        # F032, F033
+    unit: requests
+    period: {value: 1, unit: SECOND}
+
+plans:
+  pay_as_you_go:
+    price: 0                        # no fixed fee, priced per use; F053, F064, F065, F074
+    endpoints:
+      v1/extract:
+        workload: {unit: usd_credits, min: null, max: null, description: "Credits are deducted per task; no price fact states the amount (F002, F006). Failed tasks cost nothing (F002)."}  # F002, F006
+      "v1/extract/:id":
+        polling:
+          rate: rate_requests_polling   # F032, F033
+      v1/fetch:
+        workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "Lowest per-call price is no-JS markdown, highest is pro with JS and schema. Per-mode prices in extensions: F054, F062, F053, F055, F056, F057, F058, F060, F061, F063. Schema add-on F059 is already included in the schema prices (F056), not added again. One URL per request (F036)."}  # F054, F062, F056, F059, F036
+        non_payment_access:
+          rate: rate_queries_non_payment_access   # F031
+      v1/research:
+        workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "Price per call by reasoning level: S 0.25 (F067, F093), M 0.50 (F066, F092), L 1.50 (F065, F091), XL 2.50 (F068, F094). Failed or empty tasks cost nothing (F034)."}  # F067, F093, F066, F092, F065, F091, F068, F094, F034
+      v1/search:
+        workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "Price per query by mode: fast searchResults 0.005 (F071, F088 per 1,000), fast sourced or structured 0.006 (F072, F089 per 1,000), deep searchResults 0.05 (F069, F086 per 1,000), deep sourced or structured 0.055 (F070, F087 per 1,000)."}  # F071, F088, F072, F089, F069, F086, F070, F087
+        non_payment_access:
+          rate: rate_queries_non_payment_access   # F031
+      v1/tasks:
+        workload: {unit: usd_credits, min: 0.001, max: 2.5, description: "Price per task: standard no-JS fetch 0.001 (F085), research XL 2.5 (F083). Full set F074 to F085."}  # F085, F083
+
+conflicts:
+  - field: search exclude domains limit (/v1/search)
+    values:
+      - {value: 100, facts: [F045]}
+      - {value: unlimited, facts: [F045]}
+
+extensions:
+  usage_prices_fetch_by_mode:
+    - "F053 js rendering 0.005 per call; F054 no-JS 0.001 per call"
+    - "F055 pro JS markdown 0.01; F056 pro JS schema 0.011; F057 pro no-JS markdown 0.005; F058 pro no-JS schema 0.006"
+    - "F060 standard JS markdown 0.005; F061 standard JS schema 0.006; F062 standard no-JS markdown 0.001; F063 standard no-JS schema 0.002"
+  fetch_schema_addon:
+    - "F059: schema adds a flat 0.001 per call on top of markdown price"
+  x402_payment_channel:
+    - "F064: fetch, flat 0.01 per request (x402); F073: search, flat 0.01 per request; F096: minimum charge 0.01 per request"
+    - "F012, F017: x402 operations of fetch and search, paid by x402 channel, not in plan endpoints"
+  usage_prices_search:
+    - "F069 deep searchResults 0.05; F070 deep sourced or structured 0.055; F071 fast searchResults 0.005; F072 fast sourced or structured 0.006 (per query)"
+    - "F086 deep searchResults 50 per 1,000 queries; F087 deep sourced or structured 55 per 1,000; F088 fast searchResults 5 per 1,000; F089 fast sourced or structured 6 per 1,000"
+    - "F090: 0.25 per 1,000 queries (no mode given, not used as min: would give a lower per-query price than the modes above); F095: 0.25 CPM for RL volumes"
+  usage_prices_research:
+    - "F065 L 1.50; F066 M 0.50; F067 S 0.25; F068 XL 2.50 per call"
+    - "F091 L 1.50 per call (5-10 min); F092 M 0.50 per call (3-7 min); F093 S 0.25 per call (2-5 min); F094 XL 2.50 per call (10-20 min)"
+  usage_prices_tasks:
+    - "F074 search deep searchResults 0.05; F075 search deep sourced or structured 0.055; F076 search fast searchResults 0.005; F077 search fast sourced or structured 0.006"
+    - "F078 fetch pro JS 0.01; F079 fetch pro no-JS 0.005; F084 fetch standard JS 0.005; F085 fetch standard no-JS 0.001"
+    - "F080 research L 1.50; F081 research M 0.50; F082 research S 0.25; F083 research XL 2.50"
+  addon_prices:
+    - "F001: tasks schema add-on, 0.001 USD per row"
+  quotas_not_in_capacity:
+    - "F029: credits top-up to 20 USD each month for eligible accounts (period 1 MONTH; eligibility is a condition, no plan)"
+    - "F030: 4,000 queries free; no period, no plan"
+  polling_limit_unscoped:
+    - "F033: maximum poll rate 1 request per second (no endpoint stated; same as F032)"
+  request_limits:
+    - "F035: fetch HTML pages over 20 MB return 400; F037: fetch PDFs over 100 MB return 400"
+    - "F036: fetch accepts one url per request"
+    - "F038: fetch through tasks, up to 100 per submission"
+    - "F039: research include domains up to 100; F051: POST research include domains up to 100 trusted domains"
+    - "F040: search deep mode up to 10 iterations; F041, F042: search standard accepts one URL"
+    - "F046, F047: search include domains up to 100"
+    - "F048: search results default 10, capped at 20"
+    - "F049: tasks request body 1 to 100 elements; F050: tasks batch up to 100 search, fetch or research calls; F052: up to 100 tasks per POST tasks call"
+  max_results_dated:
+    - "F043: unset maxResults returns up to 20 results before 2026-12-01"
+    - "F044: unset maxResults returns up to 10 results from 2026-12-01 (snapshot 2026-12-14)"
+  consumption_rules:
+    - "F002: no credit deducted for failed extract tasks"
+    - "F003: no credit subtracted when a request errors (missing parameter, internal error, no result)"
+    - "F034: research: no credit for failed tasks or tasks with no result"
+  closed_beta_extract:
+    - "F005, F006, F008, F020, F021, F026: extract operations are in closed beta; availability is not a plan"
+  operations_documented:
+    - "F004: credits balance operation (no unit tied; not in endpoints)"
+    - "F007, F009: extract list and poll operations"
+    - "F010, F011: fetch operations (structured output on POST fetch)"
+    - "F013, F014, F022, F023: research list and retrieve operations"
+    - "F015, F016: search operations (ranked sources, answer or structured output)"
+    - "F018, F019, F024, F025, F027, F028: tasks, research create and tasks retrieve operations"

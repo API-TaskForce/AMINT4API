@@ -1,0 +1,287 @@
+associated_saas: Weatherbit
+type: api_first  # no fact states the type; api_first is the only option consistent with the facts, which describe API endpoints and request quotas only
+url: https://www.weatherbit.io/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: EUR  # plan prices F101-F104, F106 (EUR is the main currency)
+consumption_units: [requests]
+
+capacity:
+  quota_requests_free:
+    value: 50  # F113
+    unit: requests
+    period: {value: 1, unit: DAY}  # F113
+  quota_requests_standard:
+    value: 25000  # F116
+    unit: requests
+    period: {value: 1, unit: DAY}  # F116
+  quota_requests_plus:
+    value: 250000  # F114
+    unit: requests
+    period: {value: 1, unit: DAY}  # F114
+  quota_requests_business:
+    value: 2000000  # F108
+    unit: requests
+    period: {value: 1, unit: DAY}  # F108
+  quota_requests_enterprise:
+    value: 2000000  # F111
+    unit: requests
+    period: {value: 1, unit: DAY}  # F111
+  quota_requests_historical_weather_plus:
+    value: 10000  # F115
+    unit: requests
+    period: {value: 1, unit: DAY}  # F115
+  quota_requests_historical_weather_business:
+    value: 100000  # F110
+    unit: requests
+    period: {value: 1, unit: DAY}  # F110
+  quota_requests_historical_weather_enterprise:
+    value: custom  # F112 (minimum 100000 per day)
+    unit: requests
+    period: {value: 1, unit: DAY}  # F112
+
+max_power: {}  # no rate has a chosen value (see conflicts); Enterprise custom rate in extensions
+
+plans:
+  Free:
+    price: 0  # F103
+    period: {value: 1, unit: MONTH}  # F103
+    quota: quota_requests_free  # F113
+    endpoints:
+      v2.0/alerts: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F022, F122
+      v2.0/current:
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call"}  # F023, F024
+        include_addon:
+          workload: {unit: requests, min: 2, max: 2, description: "include add-on, estimated 2 requests"}  # F006, F123
+      v2.0/current/airquality: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F025
+      v2.0/current/lightning: {workload: {unit: requests, min: 10, max: 10, description: "10 requests per actual request; radius max 75 km, minutes max 45"}}  # F007, F124, F149, F150
+      v2.0/forecast/agweather: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F028, F125
+      v2.0/forecast/daily: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; up to 16 days"}}  # F030, F126, F151
+      v2.0/forecast/energy: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F031, F127
+      v2.0/forecast/hourly: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; up to 240 hours where plan access allows"}}  # F033, F128, F152
+      v2.0/forecast/minutely: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F035, F129
+      v2.0/history/hourly: {workload: {unit: requests, min: 1, max: null, description: "ranges over 10 days count as several requests; item limits in extensions"}}  # F013, F036, F136
+      v2.0/history/lightning: {workload: {unit: requests, min: 10, max: 10, description: "fixed 10 requests per request, even with no lightning"}}  # F014, F037, F137
+      v2.0/subscription/usage: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F039, F140
+      "{source}/{field}/{time}/{z}/{x}/{y}.png": {workload: {unit: requests, min: 1, max: 1, description: "one request per tile"}}  # F040
+
+  Standard:
+    price: 45  # F106
+    period: {value: 1, unit: MONTH}  # F106
+    quota: quota_requests_standard  # F116
+    endpoints:
+      v2.0/alerts: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F022, F122
+      v2.0/current:
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call"}  # F023, F024
+        include_addon:
+          workload: {unit: requests, min: 2, max: 2, description: "include add-on, estimated 2 requests"}  # F006, F123
+      v2.0/current/airquality: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F025
+      v2.0/current/lightning: {workload: {unit: requests, min: 10, max: 10, description: "10 requests per actual request; radius max 75 km, minutes max 45"}}  # F007, F124, F149, F150
+      v2.0/forecast/agweather: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F028, F125
+      v2.0/forecast/daily: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; up to 16 days"}}  # F030, F126, F151
+      v2.0/forecast/energy: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F031, F127
+      v2.0/forecast/hourly: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; up to 240 hours where plan access allows"}}  # F033, F128, F152
+      v2.0/forecast/minutely: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F035, F129
+      v2.0/history/hourly: {workload: {unit: requests, min: 1, max: null, description: "ranges over 10 days count as several requests; item limits in extensions"}}  # F013, F036, F136
+      v2.0/history/lightning: {workload: {unit: requests, min: 10, max: 10, description: "fixed 10 requests per request, even with no lightning"}}  # F014, F037, F137
+      v2.0/subscription/usage: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F039, F140
+      "{source}/{field}/{time}/{z}/{x}/{y}.png": {workload: {unit: requests, min: 1, max: 1, description: "one request per tile"}}  # F040
+
+  Plus:
+    price: 195  # F104
+    period: {value: 1, unit: MONTH}  # F104
+    quota: quota_requests_plus  # F114
+    endpoints:
+      v2.0/alerts: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F022, F122
+      v2.0/current:
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call"}  # F023, F024
+        include_addon:
+          workload: {unit: requests, min: 2, max: 2, description: "include add-on, estimated 2 requests"}  # F006, F123
+      v2.0/current/airquality: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F025
+      v2.0/current/lightning: {workload: {unit: requests, min: 10, max: 10, description: "10 requests per actual request; radius max 75 km, minutes max 45"}}  # F007, F124, F149, F150
+      v2.0/forecast/agweather: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F028, F125
+      v2.0/forecast/daily: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; up to 16 days"}}  # F030, F126, F151
+      v2.0/forecast/energy: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F031, F127
+      v2.0/forecast/hourly: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; up to 240 hours where plan access allows"}}  # F033, F128, F152
+      v2.0/forecast/minutely: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F035, F129
+      v2.0/history/hourly: {workload: {unit: requests, min: 1, max: null, description: "ranges over 10 days count as several requests; 10 days per request; conflicting examples F147"}}  # F013, F021, F036, F092, F093, F136, F147, F183
+      v2.0/history/lightning: {workload: {unit: requests, min: 10, max: 10, description: "fixed 10 requests per request, even with no lightning"}}  # F014, F037, F094, F137
+      v2.0/subscription/usage: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F039, F140
+      "{source}/{field}/{time}/{z}/{x}/{y}.png": {workload: {unit: requests, min: 1, max: 1, description: "one request per tile"}}  # F040
+      v2.0/history/daily: {workload: {unit: requests, min: 1, max: null, description: "ranges over 15 days count as several requests; 15 days per request"}}  # F011, F090, F091, F132, F133, F181
+      v2.0/history/subhourly: {workload: {unit: requests, min: 1, max: null, description: "ranges over 5 days count as several requests; 5 days per request"}}  # F015, F016, F095, F096, F138, F148, F185
+      v2.0/normals: {workload: {unit: requests, min: 1, max: null, description: "one request per 5-day period; 5 days per request"}}  # F017, F097, F098, F139, F187
+      historical weather api:
+        quota: quota_requests_historical_weather_plus  # F115
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call"}  # F099
+
+  Business:
+    price: 450  # F101
+    period: {value: 1, unit: MONTH}  # F101
+    quota: quota_requests_business  # F108
+    endpoints:
+      v2.0/alerts: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F022, F122
+      v2.0/current:
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call"}  # F023, F024
+        include_addon:
+          workload: {unit: requests, min: 2, max: 2, description: "include add-on, estimated 2 requests"}  # F006, F123
+      v2.0/current/airquality: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F025, F048
+      v2.0/current/lightning: {workload: {unit: requests, min: 10, max: 10, description: "10 requests per actual request; radius max 75 km, minutes max 45"}}  # F007, F124, F149, F150
+      v2.0/forecast/agweather: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F028, F049, F125
+      v2.0/forecast/daily: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; up to 16 days"}}  # F030, F126, F151
+      v2.0/forecast/energy: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F031, F050, F127
+      v2.0/forecast/hourly: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; up to 240 hours where plan access allows"}}  # F033, F128, F152
+      v2.0/forecast/minutely: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F035, F129
+      v2.0/history/agweather: {workload: {unit: requests, min: 1, max: null, description: "ranges over 7 days count as several requests; 7 days per request"}}  # F009, F010, F051, F052, F130, F131, F141, F161, F162
+      v2.0/history/daily: {workload: {unit: requests, min: 1, max: null, description: "ranges over 15 days count as several requests; 15 days per request"}}  # F011, F053, F054, F132, F133, F163, F164
+      v2.0/history/energy: {workload: {unit: requests, min: 1, max: null, description: "ranges over 5 days count as several requests; 5 days per request"}}  # F012, F055, F134, F135, F165
+      v2.0/history/hourly: {workload: {unit: requests, min: 1, max: null, description: "ranges over 10 days count as several requests; 10 days per request; conflicting examples F142"}}  # F013, F019, F056, F057, F136, F142, F166
+      v2.0/history/lightning: {workload: {unit: requests, min: 10, max: 10, description: "fixed 10 requests per request, even with no lightning"}}  # F014, F037, F058, F137
+      v2.0/history/subhourly: {workload: {unit: requests, min: 1, max: null, description: "ranges over 5 days count as several requests; 5 days per request"}}  # F015, F016, F059, F060, F138, F143, F168, F169
+      v2.0/normals: {workload: {unit: requests, min: 1, max: null, description: "one request per 5-day period; 5 days per request"}}  # F017, F061, F062, F139, F170
+      v2.0/subscription/usage: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F039, F140
+      "{source}/{field}/{time}/{z}/{x}/{y}.png": {workload: {unit: requests, min: 1, max: 1, description: "one request per tile"}}  # F040
+      historical weather api:
+        quota: quota_requests_historical_weather_business  # F110
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call"}  # F068
+
+  Enterprise:
+    price: 950  # F102 ("starting at")
+    period: {value: 1, unit: MONTH}  # F102
+    quota: quota_requests_enterprise  # F111
+    endpoints:
+      v2.0/alerts: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F022, F122
+      v2.0/current:
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call"}  # F023, F024
+        include_addon:
+          workload: {unit: requests, min: 2, max: 2, description: "include add-on, estimated 2 requests"}  # F006, F123
+      v2.0/current/airquality: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F025, F069
+      v2.0/current/lightning: {workload: {unit: requests, min: 10, max: 10, description: "10 requests per actual request; radius max 75 km, minutes max 45"}}  # F007, F124, F149, F150
+      v2.0/forecast/agweather: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F028, F070, F125
+      v2.0/forecast/daily: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; up to 16 days"}}  # F030, F126, F151
+      v2.0/forecast/energy: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F031, F071, F127
+      v2.0/forecast/hourly: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; up to 240 hours where plan access allows"}}  # F033, F128, F152
+      v2.0/forecast/minutely: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F035, F129
+      v2.0/history/agweather: {workload: {unit: requests, min: 1, max: null, description: "ranges over 7 days count as several requests; 7 days per request"}}  # F009, F010, F072, F073, F130, F144, F171, F172
+      v2.0/history/daily: {workload: {unit: requests, min: 1, max: null, description: "ranges over 15 days count as several requests; 15 days per request"}}  # F011, F074, F075, F132, F133, F173, F174
+      v2.0/history/energy: {workload: {unit: requests, min: 1, max: null, description: "ranges over 5 days count as several requests; 5 days per request"}}  # F012, F076, F134, F135, F175
+      v2.0/history/hourly: {workload: {unit: requests, min: 1, max: null, description: "ranges over 10 days count as several requests; 10 days per request; conflicting examples F145"}}  # F013, F020, F077, F078, F136, F145, F176
+      v2.0/history/lightning: {workload: {unit: requests, min: 10, max: 10, description: "fixed 10 requests per request, even with no lightning"}}  # F014, F079, F137
+      v2.0/history/subhourly: {workload: {unit: requests, min: 1, max: null, description: "ranges over 5 days count as several requests; 5 days per request"}}  # F015, F016, F080, F081, F138, F146, F178, F179
+      v2.0/normals: {workload: {unit: requests, min: 1, max: null, description: "one request per 5-day period; 5 days per request"}}  # F017, F082, F083, F139, F180
+      v2.0/subscription/usage: {workload: {unit: requests, min: 1, max: 1, description: "one request per call"}}  # F039, F140
+      "{source}/{field}/{time}/{z}/{x}/{y}.png": {workload: {unit: requests, min: 1, max: 1, description: "one request per tile"}}  # F040
+      historical weather api:
+        quota: quota_requests_historical_weather_enterprise  # F112
+        workload: {unit: requests, min: 1, max: 1, description: "one request per call"}  # F089
+
+conflicts:
+  - field: rate per second (requests), Free plan
+    values:
+      - {value: 1, facts: [F119]}
+      - {value: 0, facts: [F119]}
+  - field: rate per second (requests), Standard plan
+    values:
+      - {value: 25, facts: [F121]}
+      - {value: 0, facts: [F121]}
+  - field: rate per second (requests), Plus plan
+    values:
+      - {value: 50, facts: [F120]}
+      - {value: 25, facts: [F120]}
+  - field: rate per second (requests), Business plan
+    values:
+      - {value: 150, facts: [F117]}
+      - {value: 50, facts: [F117]}
+  - field: requests per call, history/agweather (no plan named, ranges over 7 days)
+    values:
+      - {value: 2, facts: [F131]}
+      - {value: 5, facts: [F131]}
+      - {value: 1, facts: [F131]}
+  - field: requests per call, history/agweather, Business plan (ranges over 7 days)
+    values:
+      - {value: 2, facts: [F141]}
+      - {value: 5, facts: [F141]}
+  - field: requests per call, history/agweather, Enterprise plan (ranges over 7 days)
+    values:
+      - {value: 2, facts: [F144]}
+      - {value: 5, facts: [F144]}
+  - field: requests per call, history/daily (ranges over 15 days)
+    values:
+      - {value: 25, facts: [F133]}
+      - {value: 2, facts: [F133]}
+  - field: requests per call, history/energy (ranges over 5 days)
+    values:
+      - {value: 73, facts: [F135]}
+      - {value: 6, facts: [F135]}
+  - field: requests per call, history/subhourly (ranges over 5 days)
+    values:
+      - {value: 6, facts: [F138]}
+      - {value: 3, facts: [F138]}
+  - field: requests per call, history/hourly, Business plan (ranges over 10 days)
+    values:
+      - {value: 3, facts: [F142]}
+      - {value: 2, facts: [F142]}
+  - field: requests per call, history/hourly, Enterprise plan (ranges over 10 days)
+    values:
+      - {value: 3, facts: [F145]}
+      - {value: 2, facts: [F145]}
+  - field: requests per call, history/hourly, Plus plan (ranges over 10 days)
+    values:
+      - {value: 3, facts: [F147]}
+      - {value: 2, facts: [F147]}
+
+extensions:
+  addon_prices:
+    - {addon: non_standard_support_no_plan, price: "200-350 USD per hour, billed in full hours", facts: [F001]}
+    - {addon: premium_support, price: "500 EUR per month", facts: [F002]}
+    - {addon: premium_support, price: "500 USD per month, billed separately", facts: [F003]}
+    - {addon: priority_support, price: "100 EUR per month", facts: [F004]}
+    - {addon: priority_support, price: "100 USD per month, billed separately", facts: [F005]}
+  plan_in_other_currency:
+    - {plan: Premium, price: "45 USD per month, starting at", facts: [F105]}
+  account_states_not_plans:
+    - {state: trial, business_quota: "1500 requests per day", facts: [F109]}
+    - {state: trial, endpoint: v2.0/history/energy, operation: true, facts: [F100]}
+    - {state: trial, endpoint: v2.0/history/energy, limit: "1 day of data per request", facts: [F188]}
+  maximum_purchasable_volume:
+    - {quota: requests, value: 10000000, period: "per day", note: "scalable up to this volume in the account dashboard", facts: [F107]}
+  rates_custom:
+    - {plan: Enterprise, metric: requests, period: "per second", value: custom, facts: [F118]}
+  consumption_rules:
+    - {endpoint: v2.0/current, context: include_addon, rule: "consumes additional request quota based on the include values (custom)", facts: [F006]}
+    - {endpoint: v2.0/history/agweather, rule: "requests over 7 days count as multiple requests against the daily quota", facts: [F009, F010]}
+    - {endpoint: v2.0/history/daily, rule: "requests over 15 days count as multiple requests against the daily quota", facts: [F011]}
+    - {endpoint: v2.0/history/energy, rule: "requests over 5 days count as multiple requests against the daily quota", facts: [F012]}
+    - {endpoint: v2.0/history/hourly, rule: "requests over 10 days count as multiple requests against the daily quota", facts: [F013, F019, F020, F021]}
+    - {endpoint: v2.0/history/subhourly, rule: "requests over 5 days count as multiple requests against the daily quota", facts: [F015, F016, F143, F146, F148]}
+    - {endpoint: v2.0/normals, rule: "one request consumed per 5-day period between start and end", facts: [F017, F139]}
+    - {endpoint: v2.0/forecast/hourly, rule: "estimate for a plan-less context: 1 request", facts: [F008]}
+  request_limits:
+    - {endpoint: v2.0/current/lightning, radius_km_default_max: "20 default, 75 max", minutes: "30 default, 45 max", facts: [F149, F150]}
+    - {endpoint: v2.0/forecast/daily, days_max: 16, facts: [F151]}
+    - {endpoint: v2.0/forecast/hourly, hours_max: 240, condition: "where plan access allows", facts: [F152]}
+    - {endpoint: v2.0/history/agweather, months_per_request: 1, facts: [F153, F162, F172]}
+    - {endpoint: v2.0/history/agweather, days_per_request: 7, plans: [Business, Enterprise], facts: [F161, F171]}
+    - {endpoint: v2.0/history/daily, years_per_request: 1, facts: [F154]}
+    - {endpoint: v2.0/history/daily, days_per_request: 15, plans: [Plus, Business, Enterprise], facts: [F090, F163, F164, F173, F174, F181, F182]}
+    - {endpoint: v2.0/history/energy, years_per_request: 1, facts: [F155]}
+    - {endpoint: v2.0/history/energy, days_per_request: 5, plans: [Business, Enterprise], facts: [F165, F175]}
+    - {endpoint: v2.0/history/hourly, months_per_call: 1, facts: [F156, F157, F167, F177, F184]}
+    - {endpoint: v2.0/history/hourly, days_per_request: 10, plans: [Plus, Business, Enterprise], facts: [F166, F176, F183]}
+    - {endpoint: v2.0/history/lightning, radius_km_default_max: "20 default, 75 max", results: "1500 default, 2500 max", facts: [F158, F159]}
+    - {endpoint: v2.0/history/subhourly, months_per_request: 1, facts: [F160]}
+    - {endpoint: v2.0/history/subhourly, days_per_request: 5, plans: [Plus, Business, Enterprise], facts: [F168, F169, F178, F179, F185, F186]}
+    - {endpoint: v2.0/normals, days_per_request: 5, plans: [Plus, Business, Enterprise], facts: [F170, F180, F187]}
+  non_path_operations:
+    - {product: condition codes, facts: [F041]}
+    - {product: forecast api, facts: [F042]}
+    - {product: geocoding api, facts: [F043]}
+    - {product: historical forecasts, facts: [F044]}
+    - {product: historical revision version api, facts: [F045]}
+    - {product: historical weather data, facts: [F046]}
+    - {product: metadata, facts: [F047]}
+    - {product: ag-weather api, plans: [Business, Enterprise], facts: [F063, F084]}
+    - {product: air quality api, plans: [Business, Enterprise], facts: [F064, F085]}
+    - {product: air quality forecast api, plans: [Business, Enterprise], facts: [F065, F086]}
+    - {product: energy api (degree day api), plans: [Business, Enterprise], facts: [F066, F087]}
+    - {product: historical air quality api, plans: [Business, Enterprise], facts: [F067, F088]}

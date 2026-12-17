@@ -1,0 +1,290 @@
+associated_saas: Tavily
+type: api_first  # no fact states the type; api_first chosen because every fact describes API endpoints
+url: https://www.tavily.com/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F057, F062, F063, F066, F168, F169
+consumption_units: [credits, calls]
+
+capacity:
+  quota_credits_researcher:
+    value: 1000  # F065, F074, F075, F078
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F065, F075
+  quota_credits_bootstrap:
+    value: 15000  # F071
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F071
+  quota_credits_project:
+    value: 4000  # F077
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F077
+  quota_credits_startup:
+    value: 38000  # F079
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F079
+  quota_credits_growth:
+    value: 100000  # F076
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F076
+  quota_credits_enterprise:
+    value: custom  # F073
+    unit: credits
+    period: {value: 1, unit: MONTH}  # F073
+
+max_power:
+  rate_calls_crawl:
+    value: 100  # F083, F082, F084 (development and production keys)
+    unit: calls
+    period: {value: 1, unit: MIN}  # F083
+  rate_calls_extract:
+    value: 10  # F085 (default, may be raised by contacting Tavily)
+    unit: calls
+    period: {value: 1, unit: MIN}  # F085
+  rate_calls_map:
+    value: 100  # F086
+    unit: calls
+    period: {value: 1, unit: MIN}  # F086
+  rate_calls_research:
+    value: 20  # F087
+    unit: calls
+    period: {value: 1, unit: MIN}  # F087
+  rate_calls_search:
+    value: 10  # F094 (default, may be raised by contacting Tavily)
+    unit: calls
+    period: {value: 1, unit: MIN}  # F094
+  rate_calls_usage:
+    value: 10  # F088
+    unit: calls
+    period: {value: 10, unit: MIN}  # F088
+  rate_calls_researcher:
+    value: 100  # F098
+    unit: calls
+    period: {value: 1, unit: MIN}  # F098
+  rate_calls_bootstrap:
+    value: 1000  # F095
+    unit: calls
+    period: {value: 1, unit: MIN}  # F095
+  rate_calls_project:
+    value: 1000  # F101
+    unit: calls
+    period: {value: 1, unit: MIN}  # F101
+  rate_calls_startup:
+    value: 1000  # F103
+    unit: calls
+    period: {value: 1, unit: MIN}  # F103
+  rate_calls_growth:
+    value: 1500  # F099
+    unit: calls
+    period: {value: 1, unit: MIN}  # F099
+  rate_calls_pay_as_you_go:
+    value: 1000  # F100
+    unit: calls
+    period: {value: 1, unit: MIN}  # F100
+
+plans:
+  Researcher:
+    price: 0  # F060, F064, F065
+    period: {value: 1, unit: MONTH}  # F060, F064
+    quota: quota_credits_researcher  # F075, F078
+    rate: rate_calls_researcher  # F098
+    endpoints:
+      crawl: &ep_crawl {rate: rate_calls_crawl, workload: {unit: credits, min: null, max: null, description: "Crawl = mapping + extraction (F002). Mapping 1 credit per 10 pages, 2 with instructions (F108, F109). Extraction 1 credit per 5 basic, 2 per 5 advanced (F104, F106). No per-request total stated; limits in extensions (F132 to F134)"}}  # F002, F024, F025, F083, F104, F106, F108, F109
+      extract: &ep_extract {rate: rate_calls_extract, workload: {unit: credits, min: null, max: null, description: "2 credits per 5 successful URL extractions advanced, 1 credit per 5 basic (F003, F004, F116, F118). Failed extraction charge conflicts (F005). Batch up to 20 URLs (F135)"}}  # F003, F004, F028, F085, F110, F111
+      map: &ep_map {rate: rate_calls_map, workload: {unit: credits, min: null, max: null, description: "1 credit per 10 successful pages returned, 2 with instructions (F008, F113, F167, F007, F112, F166). Failed map charge conflicts (F006)"}}  # F007, F008, F032, F033, F086, F112, F113, F166, F167
+      research: &ep_research {rate: rate_calls_research, workload: {unit: credits, min: 4, max: 250, description: "Per request: model_mini 4 to 110 credits (F009, F114); model_pro 15 to 250 credits (F010, F115)"}}  # F009, F010, F034, F035, F087, F114, F115
+      "research/{request_id}": &ep_status {workload: {unit: credits, min: null, max: null, description: "Status and results of a research task; no own amount stated (F036)"}}  # F036
+      search: &ep_search {rate: rate_calls_search, workload: {unit: credits, min: 1, max: 2, description: "Basic 1 credit per request (F017, F122, F123). Advanced 2 credits per request (F015, F120). auto_parameters advanced 2 credits (F117, F121)"}}  # F015, F017, F049, F050, F094, F120, F122, F123
+      usage: &ep_usage {rate: rate_calls_usage}  # F037, F088
+
+  Free for students:
+    price: 0  # F061, no period stated
+    endpoints:
+      usage: *ep_usage  # F088
+
+  Bootstrap:
+    price: 100  # F057
+    period: {value: 1, unit: MONTH}  # F057
+    quota: quota_credits_bootstrap  # F071
+    rate: rate_calls_bootstrap  # F095, F101, F103
+    endpoints:
+      crawl: *ep_crawl  # F002, F083
+      extract: *ep_extract  # F003, F004, F085
+      map: *ep_map  # F007, F008, F086
+      research: *ep_research  # F009, F010, F087
+      "research/{request_id}": *ep_status  # F036
+      search: *ep_search  # F015, F017, F094
+      usage: *ep_usage  # F088
+
+  Project:
+    price: 30  # F063
+    period: {value: 1, unit: MONTH}  # F063
+    quota: quota_credits_project  # F077
+    rate: rate_calls_project  # F101
+    endpoints:
+      crawl: *ep_crawl  # F002, F083
+      extract: *ep_extract  # F003, F004, F085
+      map: *ep_map  # F007, F008, F086
+      research: *ep_research  # F009, F010, F087
+      "research/{request_id}": *ep_status  # F036
+      search: *ep_search  # F015, F017, F094
+      usage: *ep_usage  # F088
+
+  Startup:
+    price: 220  # F066
+    period: {value: 1, unit: MONTH}  # F066
+    quota: quota_credits_startup  # F079
+    rate: rate_calls_startup  # F103
+    endpoints:
+      crawl: *ep_crawl  # F002, F083
+      extract: *ep_extract  # F003, F004, F085
+      map: *ep_map  # F007, F008, F086
+      research: *ep_research  # F009, F010, F087
+      "research/{request_id}": *ep_status  # F036
+      search: *ep_search  # F015, F017, F094
+      usage: *ep_usage  # F088
+
+  Growth:
+    price: 500  # F062
+    period: {value: 1, unit: MONTH}  # F062
+    quota: quota_credits_growth  # F076
+    rate: rate_calls_growth  # F099
+    endpoints:
+      crawl: *ep_crawl  # F002, F083
+      extract: *ep_extract  # F003, F004, F085
+      map: *ep_map  # F007, F008, F086
+      research: *ep_research  # F009, F010, F087
+      "research/{request_id}": *ep_status  # F036
+      search: *ep_search  # F015, F017, F094
+      usage: *ep_usage  # F088
+
+  Enterprise:
+    price: custom  # F058, F059
+    period: {value: 1, unit: MONTH}  # F058
+    quota: quota_credits_enterprise  # F073
+    endpoints:
+      crawl: *ep_crawl  # F002, F083
+      extract: *ep_extract  # F003, F004, F085
+      map: *ep_map  # F007, F008, F086
+      research: *ep_research  # F009, F010, F087
+      "research/{request_id}": *ep_status  # F036
+      search: *ep_search  # F015, F017, F094
+      usage: {rate: rate_calls_usage, workload: {unit: calls, min: 1, max: 1, description: "One call per request (F119)"}}  # F088, F119
+      agent/jobs: &calls_one {workload: {unit: calls, min: 1, max: 1, description: "One call per request (F119)"}}  # F046, F119
+      agent/jobs/{job_id}: *calls_one  # F038, F039, F119
+      "agent/jobs/{job_id}/events": *calls_one  # F040, F041, F119
+      "agent/jobs/{job_id}/evidence": *calls_one  # F042, F043, F119
+      "agent/jobs/{job_id}/result": *calls_one  # F044, F045, F119
+      "agent/jobs/{job_id}/cancel": *calls_one  # F047, F119
+      feedback: *calls_one  # F029, F119
+      logs: *calls_one  # F030, F031, F119
+      org-usage: *calls_one  # F053, F119
+      deactivate-keys: *calls_one  # F052, F119
+      generate-keys: *calls_one  # F054, F119
+
+  Pay as you go:
+    price: 0  # no fixed fee, pay per credit (F169, F170)
+    rate: rate_calls_pay_as_you_go  # F100
+    endpoints:
+      crawl: *ep_crawl  # F002, F083
+      extract: *ep_extract  # F003, F004, F085
+      map: *ep_map  # F007, F008, F086
+      research: *ep_research  # F009, F010, F087
+      "research/{request_id}": *ep_status  # F036
+      search: *ep_search  # F015, F017, F094
+      usage: *ep_usage  # F088
+
+conflicts:
+  - field: charge for failed URL extraction (credits)
+    values:
+      - {value: 0, facts: [F005]}
+      - {value: custom, facts: [F005]}
+  - field: charge for failed map request (credits)
+    values:
+      - {value: 0, facts: [F006]}
+      - {value: custom, facts: [F006]}
+  - field: extract advanced cost per 5 extractions (metric split, credits per block)
+    values:
+      - {value: 2, facts: [F110]}
+      - {value: 0.4, facts: [F110]}
+  - field: extract basic cost per 5 extractions (metric split, credits per block)
+    values:
+      - {value: 1, facts: [F111]}
+      - {value: 0.2, facts: [F111]}
+  - field: extract URLs per request
+    values:
+      - {value: 20, facts: [F135]}
+  - field: extract chunks per source with query
+    values:
+      - {value: 5, facts: [F137]}
+  - field: feedback scores limit (metric split)
+    values:
+      - {value: 100, facts: [F142]}
+      - {value: 20, facts: [F142]}
+  - field: search domains limit
+    values:
+      - {value: 300, facts: [F158]}
+      - {value: 150, facts: [F158]}
+  - field: search results limit
+    values:
+      - {value: 20, facts: [F159]}
+
+extensions:
+  concurrency:
+    - {facts: [F001], text: "Tasks in one shared session run one at a time, in order"}
+  consumption_rules:
+    - {facts: [F013], text: "Valid Bearer key takes precedence over keyless mode; request uses the account limit"}
+    - {facts: [F019, F022], text: "Enterprise: generated keys count against the Default workspace credit limit"}
+    - {facts: [F020], text: "Enterprise: moving a key keeps its spent credits in the workspace it left"}
+    - {facts: [F021], text: "Enterprise: credits spent by a deleted workspace stay in organization usage"}
+    - {facts: [F014], text: "Credits are consumed according to the request type (search, extract, crawl)"}
+    - {facts: [F119], text: "Every request counts once, regardless of parameters"}
+  prices:
+    - {facts: [F170, F169], text: "Pay as you go: USD 0.008 per credit (F170); same price when the credit limit is reached (F169)"}
+    - {facts: [F168, F051], text: "x402 without API key: POST /search at USD 0.01 per call, paid in USDC on Base; plan label 'advanced' as written"}
+    - {facts: [F069], text: "More than 30,000,000 credits in any 12-month period may trigger additional charges and terms (threshold, not an allowance)"}
+  quota_details:
+    - {facts: [F074, F078], text: "Researcher quota resets on a fixed calendar window (not an allowed window_type)"}
+    - {facts: [F077], text: "Project quota resets on a fixed calendar window (not an allowed window_type)"}
+    - {facts: [F072], text: "Enterprise: custom API calls, no period stated (not in capacity); calls endpoints consume it"}
+    - {facts: [F067, F068], text: "Account state: free API key and new accounts get 1000 credits per month, no credit card"}
+    - {facts: [F070], text: "Startups program not accepted: 10,000 free credits"}
+    - {facts: [F080], text: "Startup: 100,000 free credits, no period stated"}
+    - {facts: [F081], text: "Startups program accepted: 100,000 credits for 6 MONTH"}
+  plans_and_rates:
+    - {facts: [F061], text: "Free for students: price 0, no allowance stated"}
+    - {facts: [F096, F097], text: "Enterprise: custom rate limit (calls per MIN), no numeric value"}
+    - {facts: [F102], text: "Scale: 1500 calls per MIN; no price stated, so not a plan"}
+    - {facts: [F090, F091], text: "Key-level RPM: development key 100, production key 1000 (not per endpoint)"}
+    - {facts: [F092], text: "Read rate limit: 1000 reads per MIN per organization"}
+  access_and_state:
+    - {facts: [F026, F048], text: "Keyless access available for extract and search"}
+    - {facts: [F031, F055, F056], text: "Logs require a paid plan or PAYGO enabled"}
+    - {facts: [F052, F053, F054], text: "Enterprise-only operations: deactivate-keys, org-usage, generate-keys"}
+    - {facts: [F023, F039, F043, F045], text: "private_beta paths under agent/jobs: job list, job, evidence CSV, result CSV"}
+    - {facts: [F040, F041], text: "agent/jobs/{job_id}/events is a Server-Sent Events stream; Web Agents tasks when web_agents_enabled"}
+  request_limits:
+    - {facts: [F126, F130, F154], text: "agent/jobs: 30 fields per task"}
+    - {facts: [F127, F129, F156], text: "agent/jobs: 10,000 rows or entities per task"}
+    - {facts: [F155, F131], text: "agent/jobs: lists of up to about 1,000 rows or items supported today"}
+    - {facts: [F128], text: "agent/jobs CSV upload metadata: up to 16 string key/value pairs"}
+    - {facts: [F132, F133], text: "crawl: chunks per source between 1 and 5"}
+    - {facts: [F134], text: "crawl: links per level up to 500"}
+    - {facts: [F135], chosen: 20, text: "extract: up to 20 URLs per request (chosen value; see conflicts)"}
+    - {facts: [F136], text: "extract with query: chunks 5"}
+    - {facts: [F137], chosen: 5, text: "extract chunks per source with query: 5 (chosen value; see conflicts)"}
+    - {facts: [F138, F139, F140, F141, F143], text: "feedback: 100 citations, 50 extra scores, 100 ids, body 256 KB, 100 URLs"}
+    - {facts: [F142], text: "feedback scores: 100 items in urls_scores; 20 items per result in scores (see conflicts)"}
+    - {facts: [F144, F145, F146], text: "map: levels 1 to 5, links per level up to 500, links per page up to 500"}
+    - {facts: [F147], text: "research: up to 20 domains"}
+    - {facts: [F148], text: "research: up to 5 files per request"}
+    - {facts: [F149, F150], text: "research: 80,000 words per text file and combined across files"}
+    - {facts: [F151], text: "All requests: body up to 10 MB"}
+    - {facts: [F152], text: "All requests: results default 10, maximum 20"}
+    - {facts: [F153], text: "All requests: up to 20 URLs"}
+    - {facts: [F157, F161, F162], text: "search: chunks per source between 1 and 3"}
+    - {facts: [F158], text: "search: domains limit 300 or 150 (see conflicts)"}
+    - {facts: [F159], chosen: 20, text: "search: results between 0 and 20 (chosen value; see conflicts)"}
+    - {facts: [F163], text: "search snapshot: up to 20 results"}
+    - {facts: [F160], text: "search: aggregates up to 20 websites per call"}
+    - {facts: [F164, F165], text: "generate-keys (Enterprise): up to 100,000 credits and 200 keys"}

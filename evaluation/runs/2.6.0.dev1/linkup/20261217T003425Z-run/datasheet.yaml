@@ -1,0 +1,105 @@
+associated_saas: Linkup
+type: api_first
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units: [usd_credits, queries, requests]
+
+capacity:
+  quota_usd_credits_monthly_topup_pay_as_you_go:
+    value: 20.0  # F029
+    unit: usd_credits
+    period: {value: 1, unit: MONTH}  # F029
+
+max_power:
+  rate_queries_api_key_access_pay_as_you_go:
+    value: 10  # F031
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F031
+  rate_requests_polling_pay_as_you_go:
+    value: 1  # F032, F033
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F032, F033
+
+plans:
+  pay_as_you_go:
+    price: 0  # F053, F054, F065-F068 (per-call prices that any account pays without a plan fee)
+    endpoints:
+      "v1/fetch":
+        quota: quota_usd_credits_monthly_topup_pay_as_you_go  # F029
+        workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "USD per call; price depends on mode, JS rendering and schema (F053-F063); mode aliases below"}  # F010, F011, F053-F063
+        api_key_access: {rate: rate_queries_api_key_access_pay_as_you_go}  # F031
+        pro_js: {workload: {unit: usd_credits, min: 0.01, max: 0.011, description: "pro mode with JS: $0.01 per call as markdown, $0.011 with schema"}}  # F055, F056
+        pro_no_js: {workload: {unit: usd_credits, min: 0.005, max: 0.006, description: "pro mode without JS: $0.005 per call as markdown, $0.006 with schema"}}  # F057, F058
+        standard_js: {workload: {unit: usd_credits, min: 0.005, max: 0.006, description: "standard mode with JS: $0.005 per call as markdown, $0.006 with schema"}}  # F060, F061
+        standard_no_js: {workload: {unit: usd_credits, min: 0.001, max: 0.002, description: "standard mode without JS: $0.001 per call as markdown, $0.002 with schema"}}  # F062, F063
+      "v1/search":
+        workload: {unit: queries, min: 1, max: 1, description: "one query per request"}  # F015, F016
+        api_key_access: {rate: rate_queries_api_key_access_pay_as_you_go}  # F031
+      "v1/research":
+        quota: quota_usd_credits_monthly_topup_pay_as_you_go  # F029
+        workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "USD per call by reasoning mode S, M, L, XL; mode aliases below"}  # F013, F014, F027, F065-F068, F091-F094
+        reasoning_s: {workload: {unit: usd_credits, min: 0.25, max: 0.25, description: "mode S: $0.25 per call"}}  # F067, F093
+        reasoning_m: {workload: {unit: usd_credits, min: 0.5, max: 0.5, description: "mode M: $0.50 per call"}}  # F066, F092
+        reasoning_l: {workload: {unit: usd_credits, min: 1.5, max: 1.5, description: "mode L: $1.50 per call"}}  # F065, F091
+        reasoning_xl: {workload: {unit: usd_credits, min: 2.5, max: 2.5, description: "mode XL: $2.50 per call"}}  # F068, F094
+      "v1/tasks":
+        quota: quota_usd_credits_monthly_topup_pay_as_you_go  # F029
+        workload: {unit: usd_credits, min: 0.001, max: 2.5, description: "USD per task by type and mode (F074-F085); up to 100 tasks per POST (F052)"}  # F018, F024, F028, F052, F074-F085
+        search_deep: {workload: {unit: usd_credits, min: 0.05, max: 0.055, description: "search, deep mode: $0.05 for searchResults, $0.055 for sourcedAnswer or structured"}}  # F074, F075
+        search_fast: {workload: {unit: usd_credits, min: 0.005, max: 0.006, description: "search, fast/standard mode: $0.005 for searchResults, $0.006 for sourcedAnswer or structured"}}  # F076, F077
+        fetch_pro: {workload: {unit: usd_credits, min: 0.005, max: 0.01, description: "fetch, pro mode: $0.005 without JS, $0.01 with JS"}}  # F078, F079
+        fetch_standard: {workload: {unit: usd_credits, min: 0.001, max: 0.005, description: "fetch, standard mode: $0.001 without JS, $0.005 with JS"}}  # F084, F085
+        research: {workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "research mode S, M, L, XL: $0.25, $0.50, $1.50, $2.50 per task"}}  # F080, F081, F082, F083
+      "v1/extract/:id":
+        polling: {rate: rate_requests_polling_pay_as_you_go}  # F032, F033
+
+conflicts:
+  - field: exclude domains limit on v1/search
+    values:
+      - {value: 100, facts: [F045]}
+      - {value: unlimited, facts: [F045]}
+
+extensions:
+  free_allowance:
+    - {quota: 4000, unit: queries, period: not stated, plan: not stated, facts: [F030]}  # no period stated, so not in capacity
+  topup_scope:
+    - {note: "monthly top-up of $20 applies to eligible accounts; the plan it belongs to is not stated, so it is placed under pay_as_you_go", facts: [F029]}
+  addon_prices:
+    - {endpoint: v1/tasks, context: schema_addon, price: 0.001, per: 1 task, facts: [F001]}
+    - {endpoint: v1/fetch, context: schema_addon, price: 0.001, per: 1 call, on top of markdown price, facts: [F059]}
+  search_prices_per_query:
+    - {mode: deep, output: searchResults, price_per_1000_queries: 50, facts: [F086, F069]}
+    - {mode: deep, output: sourcedAnswer or structured, price_per_1000_queries: 55, facts: [F087, F070]}
+    - {mode: flash, fast or standard, output: searchResults, price_per_1000_queries: 5, facts: [F088, F071]}
+    - {mode: flash, fast or standard, output: sourcedAnswer or structured, price_per_1000_queries: 6, facts: [F089, F072]}
+    - {price_per_1000_queries: 0.25, no context stated, facts: [F090]}
+    - {context: rl_volumes, price_per_1000_queries: 0.25, facts: [F095]}
+  x402_channel:
+    - {endpoints: [v1/fetch, v1/search], flat_price_per_request: 0.01, facts: [F064, F073, F096, F012, F017]}
+  extract_task:
+    - {endpoint: v1/extract, consumes: usd_credits, price: not stated, closed_beta: true, facts: [F006, F026, F005, F020, F007, F008, F009, F021]}
+    - {rule: "no credit deducted for failed extract tasks", facts: [F002]}
+  operations_without_unit:
+    - {endpoint: v1/credits/balance, note: "retrieves the credits balance; no fact ties its requests to a unit", facts: [F004]}
+  consumption_rules:
+    - {rule: "no credit subtracted when a request errors", facts: [F003]}
+    - {endpoint: v1/research, rule: "no credit deducted for failed or empty tasks", facts: [F034]}
+  request_limits:
+    - {endpoint: v1/fetch, rule: "HTML pages over 20 MB return 400", value: 20, unit: MB, facts: [F035]}
+    - {endpoint: v1/fetch, rule: "PDFs over 100 MB return 400", value: 100, unit: MB, facts: [F037]}
+    - {endpoint: v1/fetch, rule: "one url per request", value: 1, facts: [F036]}
+    - {endpoint: v1/fetch, rule: "up to 100 calls per submission through tasks", value: 100, facts: [F038]}
+    - {endpoint: v1/search, rule: "deep: up to 10 iterations", value: 10, facts: [F040]}
+    - {endpoint: v1/search, rule: "standard: one url scraped or accepted", value: 1, facts: [F041, F042]}
+    - {endpoint: v1/search, rule: "maximum results, capped at 20", value: 20, facts: [F048]}
+    - {endpoint: v1/search, rule: "default results 20 before December 1, 2026", value: 20, facts: [F043]}
+    - {endpoint: v1/search, rule: "default results 10 from December 1, 2026", value: 10, facts: [F044]}
+    - {endpoint: v1/search, rule: "up to 100 include or exclude domains", value: 100, facts: [F046, F047]}
+    - {endpoint: v1/research, rule: "up to 100 domains", value: 100, facts: [F039, F051]}
+    - {endpoint: v1/tasks, rule: "request body array of 1 to 100 elements", value: 100, facts: [F049]}
+    - {endpoint: v1/tasks, rule: "up to 100 Search, Fetch or Research calls per batch", value: 100, facts: [F050]}
+    - {endpoint: POST v1/tasks, rule: "up to 100 tasks per call", value: 100, facts: [F052]}
+  polling_note:
+    - {endpoint: v1/extract/:id, rule: "poll at 30 seconds for long-running tasks", facts: [F032]}

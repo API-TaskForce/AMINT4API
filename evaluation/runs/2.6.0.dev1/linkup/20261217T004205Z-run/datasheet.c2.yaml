@@ -1,0 +1,98 @@
+associated_saas: Linkup
+type: api_first  # F013, F033 (the product is documented as an API)
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F001, F056, F067
+consumption_units: [usd_credits, queries, requests]  # usd_credits: USD spent per call (F056-F090); queries: search queries (F035); requests: HTTP calls counted for polling rates (F036, F037)
+
+capacity: {}  # no quota with a stated period; the 4,000 free queries (F034) are in extensions
+
+max_power:
+  rate_queries:
+    value: 10  # F035
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F035
+  rate_requests:
+    value: 1  # F036, F037
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F036, F037
+
+plans:
+  pay_as_you_go:
+    price: 0  # no fixed fee; every endpoint is paid per call (F056-F090)
+    endpoints:
+      v1/search:
+        rate: rate_queries  # F035
+        workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "USD per request by mode and output type: lowest and highest per-request prices"}  # F072, F073, F074, F075
+      v1/fetch:
+        rate: rate_queries  # F035
+        workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "USD per call by mode, render_js and schema: lowest and highest per-call prices"}  # F056-F059, F060, F061-F066
+        mode_pro_render_js_false_with_schema:
+          workload: {unit: usd_credits, min: 0.006, max: 0.006, description: "USD per call: mode pro, render_js false, with schema"}  # F057
+        mode_pro_render_js_true_no_schema:
+          workload: {unit: usd_credits, min: 0.01, max: 0.01, description: "USD per call: mode pro, render_js true, without schema"}  # F058
+        mode_standard_render_js_false_with_schema:
+          workload: {unit: usd_credits, min: 0.002, max: 0.002, description: "USD per call: mode standard, render_js false, with schema"}  # F062
+        mode_standard_render_js_true_no_schema:
+          workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "USD per call: mode standard, render_js true, without schema"}  # F063
+        mode_standard_render_js_true_with_schema:
+          workload: {unit: usd_credits, min: 0.006, max: 0.006, description: "USD per call: mode standard, render_js true, with schema"}  # F064
+        render_js_false:
+          workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "USD per call when render_js is false (no-JS rate)"}  # F065
+      v1/research:
+        workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "USD per call by reasoning depth S, M, L, XL"}  # F067, F068, F069, F070, F071, F087, F088, F089, F090
+      tasks:
+        rate: rate_requests  # F036
+      tasks/:id:
+        rate: rate_requests  # F036
+      v1/extract/:id:
+        rate: rate_requests  # F037
+
+conflicts: []  # no fact carries a conflict flag
+
+extensions:
+  free_allowance:
+    - {metric: queries, value: 4000, note: "no period and no plan stated", facts: [F034]}
+  rate_detail:
+    - {scope: "context frontier_lab_training", value: 1000000, unit: queries, period: "1 SECOND", note: "no price or plan stated", facts: [F038]}
+    - {scope: "no endpoint stated", value: 1, unit: requests, period: "1 SECOND", note: "same wording as the polling limit of GET /v1/extract/:id", facts: [F039]}
+  add_on_prices:
+    - {endpoint: v1/fetch, context: with_schema, price: 0.001, currency: USD, per: "1 request", facts: [F001]}
+  per_call_prices_detail:
+    - {endpoint: v1/fetch, note: "stated range 0.001-0.006 per call, differs from the per-call values", facts: [F060]}
+    - {endpoint: v1/search, note: "stated range 0.005-0.006 per request, differs from the per-request values of deep mode", facts: [F076]}
+    - {endpoint: v1/search, note: "per 1,000 queries prices, same figures as per-request prices x1000", facts: [F077, F078, F079, F080, F081, F082, F083, F084, F085, F086]}
+  non_http_channels:
+    - {channel: x402_pay_per_request, endpoints: [v1/fetch, v1/search], metric: requests, facts: [F019, F025]}
+  request_limits:
+    - {endpoint: v1/fetch, limit: "one url per request", value: 1, facts: [F045]}
+    - {endpoint: v1/fetch, limit: "HTML pages up to 20 MB", value: 20, unit: MB, facts: [F044, F047]}
+    - {endpoint: v1/fetch, limit: "PDF documents up to 100 MB", value: 100, unit: MB, facts: [F046, F047]}
+    - {endpoint: v1/search, limit: "includeDomains items", value: 100, facts: [F052]}
+    - {endpoint: v1/search, limit: "excludeDomains items", value: 100, facts: [F051]}
+    - {endpoint: v1/research, limit: "includeDomains items", value: 100, facts: [F048]}
+    - {endpoint: v1/search, context: "before 2026-12-01", limit: "default results without maxResults", value: 20, facts: [F049]}
+    - {endpoint: v1/search, context: "on or after 2026-12-01", limit: "default results without maxResults", value: 10, facts: [F050]}
+    - {endpoint: v1/search, context: search_depth_deep, limit: "iterations", value: 10, facts: [F053]}
+    - {endpoint: v1/search, context: search_depth_standard, limit: "URLs scraped per call", value: 1, facts: [F054]}
+  batch_submission:
+    - {endpoint: tasks, limit: "elements in request body array, 1-100", value: 100, facts: [F040]}
+    - {endpoint: tasks, limit: "requests per batch (Search, Fetch, Research calls)", value: 100, facts: [F041, F042, F055]}
+    - {endpoint: tasks, limit: "tasks per POST call", value: 100, facts: [F043]}
+    - {endpoint: tasks, note: "batch of up to 100 Search/Fetch/Research calls; no unit is fixed for the batch", facts: [F006]}
+  closed_beta_extract:
+    - {endpoint: v1/extract, context: closed_beta, note: "account state not approved for general use; no price or per-call consumption stated", facts: [F010, F011, F012, F013, F029, F032]}
+    - {endpoint: v1/extract/:id, context: closed_beta, facts: [F014, F030]}
+  operations_without_unit:
+    - {endpoint: "pause", note: "snapshot results, no unit stated", facts: [F002]}
+    - {endpoint: "play", note: "live results, no unit stated", facts: [F003]}
+    - {endpoint: "rewind", note: "past results, no unit stated", facts: [F005]}
+    - {endpoint: "research/:id", note: "research task lookup, no unit stated", facts: [F004, F026]}
+    - {endpoint: "v1/research", note: "list and create research tasks, no unit or price beyond per-call prices in usage", facts: [F020, F021, F031, F033]}
+    - {endpoint: "v1/credits/balance", note: "credits balance lookup, no unit stated", facts: [F009]}
+    - {endpoint: "v1/search", note: "operation facts and headings without consumption detail", facts: [F022, F023, F024]}
+    - {endpoint: "v1/fetch", note: "operation facts and headings without consumption detail", facts: [F016, F017, F018]}
+    - {endpoint: "tasks", note: "operation facts for POST and GET tasks list", facts: [F007, F027]}
+    - {endpoint: "tasks/:id", note: "operation fact", facts: [F008, F028]}
+    - {endpoint: "v1/extract", note: "create extract task, not priced in facts", facts: [F015]}

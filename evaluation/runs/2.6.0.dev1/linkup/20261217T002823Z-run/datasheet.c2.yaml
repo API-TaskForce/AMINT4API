@@ -1,0 +1,93 @@
+associated_saas: Linkup
+type: api_first  # no fact states the type; the offering is an API priced per call
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units: [usd_credits, queries, requests]
+
+capacity: {}  # no fact gives a period-bound allowance (F035 has no period, see extensions)
+
+max_power:
+  rate_queries_pay_as_you_go:
+    value: 10  # F036
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F036
+  rate_requests_polling_pay_as_you_go:
+    value: 1  # F037, F039
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F037, F039
+
+plans:
+  pay_as_you_go:
+    price: 0  # F060-F108: usage prices apply to any account with no plan fee; no fact names this option
+    endpoints:
+      "v1/search": {rate: rate_queries_pay_as_you_go, workload: {unit: usd_credits, min: 0.005, max: 0.006, description: "Per call: $0.005 to $0.006 (F081). Result count capped at 20 (F053). Domain lists up to 100 in includeDomains and excludeDomains (F050, F051, F052, F059). Deep mode up to 10 iterations (F048). Standard mode scrapes at most one URL (F049). Prices by mode in extensions (F077-F080). Rate of 10 queries per second shared with v1/fetch (F036)."}}  # F036, F048, F049, F050, F051, F052, F053, F059, F081
+      "v1/fetch": {rate: rate_queries_pay_as_you_go, workload: {unit: usd_credits, min: 0.001, max: 0.006, description: "Per call: $0.001 to $0.006 (F062). One url per request (F043). HTML pages up to 20 MB, PDFs up to 100 MB; larger returns 400 (F041, F042, F044, F045, F046). Prices by JS rendering, mode and schema in extensions (F060-F071). Rate of 10 queries per second shared with v1/search (F036)."}}  # F036, F041, F042, F043, F044, F045, F046, F062
+      "v1/research": {workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "Per call: $0.25 to $2.50 (F072), by reasoning depth in extensions (F073-F076, F105-F108). Domain list up to 100 in includeDomains (F047, F058)."}}  # F047, F058, F072, F073, F074, F075, F076, F105, F106, F107, F108
+      "v1/research/{id}": {polling: {rate: rate_requests_polling_pay_as_you_go}}  # F037, F039
+      "v1/tasks": {workload: {unit: usd_credits, min: 0.001, max: 2.5, description: "Per task, lowest price $0.001 (F095) to highest $2.50 (F092), by task type in extensions (F083-F095). Batch of 1 to 100 calls per submission (F054, F055, F056, F057)."}}  # F054, F055, F056, F057, F083, F084, F085, F086, F087, F088, F089, F090, F091, F092, F093, F094, F095
+
+conflicts: []
+
+extensions:
+  free_allowance:
+    - {queries: 4000, period: none stated, plan: none stated, facts: [F035]}  # "Run 4,000 queries for free."
+  add_on_prices:
+    - {feature: "schema on fetch", price: 0.001, currency: USD, per: request, facts: [F001]}  # flat add-on on top of the call price
+  usage_prices_fetch:
+    - {context: "js_rendering", price: 0.005, per: request, facts: [F060]}
+    - {context: "no_js_rendering", price: 0.001, per: request, facts: [F061]}
+    - {context: "pro, js, markdown", price: 0.01, per: request, facts: [F063]}
+    - {context: "pro, js, schema", price: 0.011, per: request, facts: [F064]}
+    - {context: "pro, no js, markdown", price: 0.005, per: request, facts: [F065]}
+    - {context: "pro, no js, schema", price: 0.006, per: request, facts: [F066]}
+    - {context: "standard, js, markdown", price: 0.005, per: request, facts: [F067]}
+    - {context: "standard, js, schema", price: 0.006, per: request, facts: [F068]}
+    - {context: "standard, no js, markdown", price: 0.001, per: request, facts: [F069]}
+    - {context: "standard, no js, schema", price: 0.002, per: request, facts: [F070]}
+  usage_prices_search:
+    - {context: "deep, search results", price: 0.05, per: request, facts: [F077]}
+    - {context: "deep, sourced answer or structured", price: 0.055, per: request, facts: [F078]}
+    - {context: "flash, fast or standard, search results", price: 0.005, per: request, facts: [F079]}
+    - {context: "flash, fast or standard, sourced answer or structured", price: 0.006, per: request, facts: [F080]}
+  usage_prices_search_per_thousand_queries:
+    - {context: "deep, search results", price: 50, per: 1000 queries, facts: [F096]}
+    - {context: "deep, sourced answer or structured", price: 55, per: 1000 queries, facts: [F097]}
+    - {context: "fast, search results", price: 5, per: 1000 queries, facts: [F098]}
+    - {context: "fast, sourced answer or structured", price: 6, per: 1000 queries, facts: [F099]}
+    - {context: "flash, search results", price: 5, per: 1000 queries, facts: [F100]}
+    - {context: "flash, sourced answer or structured", price: 6, per: 1000 queries, facts: [F101]}
+    - {context: "RL volumes", price: 0.25, per: 1000 queries, facts: [F102]}
+    - {context: "standard, search results", price: 5, per: 1000 queries, facts: [F103]}
+    - {context: "standard, sourced answer or structured", price: 6, per: 1000 queries, facts: [F104]}
+  usage_prices_research_depth:
+    - {context: "L", price: 1.5, per: request, facts: [F073, F105]}
+    - {context: "M", price: 0.5, per: request, facts: [F074, F106]}
+    - {context: "S", price: 0.25, per: request, facts: [F075, F107]}
+    - {context: "XL", price: 2.5, per: request, facts: [F076, F108]}
+  usage_prices_tasks:
+    - {context: "search, deep, search results", price: 0.05, facts: [F083]}
+    - {context: "search, deep, sourced answer or structured", price: 0.055, facts: [F084]}
+    - {context: "search, flash, fast or standard, search results", price: 0.005, facts: [F085]}
+    - {context: "search, flash, fast or standard, sourced answer or structured", price: 0.006, facts: [F086]}
+    - {context: "fetch, pro, with JS", price: 0.01, facts: [F087]}
+    - {context: "fetch, pro, no JS", price: 0.005, facts: [F088]}
+    - {context: "research, L", price: 1.5, facts: [F089]}
+    - {context: "research, M", price: 0.5, facts: [F090]}
+    - {context: "research, S", price: 0.25, facts: [F091]}
+    - {context: "research, XL", price: 2.5, facts: [F092]}
+    - {context: "fetch with schema, added to matching row", price: 0.001, facts: [F093]}
+    - {context: "fetch, standard, with JS", price: 0.005, facts: [F094]}
+    - {context: "fetch, standard, no JS", price: 0.001, facts: [F095]}
+  x402_payment:
+    - {endpoints: ["v1/fetch", "v1/search"], price: 0.01, per: request, description: "Flat rate for x402-enabled endpoints", facts: [F015, F021, F071, F082]}
+  consumption_rules:
+    - {rule: "No credit subtracted when an error occurs", facts: [F002]}
+    - {rule: "No credit deducted for failed tasks (POST v1/tasks)", value: 0, unit: usd_credits, facts: [F040]}
+  global_rate:
+    - {rate: "Up to 1M queries per second", value: 1000000, unit: queries, period: SECOND, facts: [F038]}
+  closed_beta_operations:
+    - {paths: ["v1/extract", "v1/extract/{id}"], status: "closed beta, no price stated", facts: [F007, F008, F010, F011, F012, F024, F025, F030]}
+  operations_without_unit:
+    - {paths: ["v1/tasks/{id}", "v1/credits/balance"], note: "no price or consumption fact ties them to a unit", facts: [F006, F023, F028, F029]}

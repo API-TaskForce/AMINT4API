@@ -1,0 +1,69 @@
+associated_saas: Linkup
+type: api_first  # no fact states the type; all prices are per API call
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units: [usd_credits, queries, requests]
+
+capacity: {}  # no allowance with a period is stated; the free queries are in extensions (F035)
+
+max_power:
+  rate_queries_pay_as_you_go:
+    value: 10  # F036
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F036, "per organization"
+  rate_requests_pay_as_you_go:
+    value: 1  # F037, F039
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F037, F039 (context: polling)
+
+plans:
+  pay_as_you_go:  # plan label; prices are paid per use with no fixed fee (F060, F072, F079, F083)
+    price: 0  # no fixed fee stated; pay per call (F060, F061, F062, F072)
+    endpoints:
+      v1/fetch: {rate: rate_queries_pay_as_you_go, workload: {unit: usd_credits, min: 0.001, max: 0.006, description: "Price per call from 0.001 to 0.006 USD by mode, JS and schema (F062, F060-F070). One URL per request (F043). Size caps in extensions (F041-F046)."}}  # F036, F043, F062
+      v1/search: {rate: rate_queries_pay_as_you_go, workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "Price per call from 0.005 (flash/fast/standard) to 0.055 (deep, sourced answer or structured) (F079, F078). Results per call up to 20 (F053). Domains up to 100 (F050-F052)."}}  # F036, F078, F079, F053
+      v1/research: {workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "Price per call by reasoning depth: S 0.25, M 0.5, L 1.5, XL 2.5 (F072-F076, F105-F108). Domains in includeDomains up to 100 (F047)."}}  # F072, F073, F074, F075, F076
+      v1/tasks: {workload: {unit: usd_credits, min: 0.001, max: 2.5, description: "Price per task from 0.001 (fetch, no JS, standard) to 2.5 (research XL) (F095, F092, F083-F095). Up to 100 requests per submission and 1 to 100 tasks (F054, F055). No deduction for failed tasks (F040)."}}  # F040, F054, F055, F092, F095
+      v1/research/{id}:
+        alias_polling: {rate: rate_requests_pay_as_you_go}  # F037, F039 (polling above 1 request per second is rate-limited)
+
+conflicts: []
+
+extensions:
+  free_allowance:
+    - {item: "Run 4,000 queries for free (no period, no plan stated)", value: 4000, unit: queries, facts: [F035]}
+  throughput_ceiling:
+    - {item: "Up to 1M queries per second", value: 1000000, unit: queries, period: SECOND, facts: [F038]}
+  request_limits:
+    - {endpoint: v1/fetch, item: "HTML pages over 20 MB return a 400 error", facts: [F041, F042]}
+    - {endpoint: v1/fetch, item: "PDF documents over 100 MB return a 400 error", facts: [F044, F045, F046]}
+    - {endpoint: v1/search, item: "standard mode scrapes at most one URL per call", facts: [F049]}
+    - {endpoint: v1/search, item: "deep mode up to 10 iterations", facts: [F048]}
+    - {endpoint: v1/search, item: "includeDomains / excludeDomains up to 100 domains", facts: [F050, F051, F052, F058, F059]}
+    - {endpoint: v1/search, item: "results default 10, capped at 20", facts: [F053]}
+    - {endpoint: v1/research, item: "includeDomains up to 100 trusted domains", facts: [F047, F058]}
+    - {endpoint: v1/tasks, item: "up to 100 requests per submission", facts: [F054]}
+    - {endpoint: v1/tasks, item: "1 to 100 tasks per submission", facts: [F055, F056, F057]}
+  addon_prices:
+    - {endpoint: v1/fetch, item: "schema adds a flat 0.001 USD per request", facts: [F001]}
+    - {endpoint: v1/tasks, item: "fetch with schema adds 0.001 USD", facts: [F093]}
+  prices_by_configuration:
+    - {endpoint: v1/fetch, item: "per call: standard/pro, JS, markdown or schema (standard no JS 0.001, standard no JS schema 0.002, standard JS 0.005, standard JS schema 0.006, pro no JS 0.005, pro no JS schema 0.006, pro JS 0.01, pro JS schema 0.011)", facts: [F060, F061, F063, F064, F065, F066, F067, F068, F069, F070]}
+    - {endpoint: v1/search, item: "per 1,000 queries: deep 50 (results) / 55 (sourced answer or structured); standard 5 / 6; fast 5 / 6; flash 5 / 6; RL volumes 0.25 CPM", facts: [F096, F097, F098, F099, F100, F101, F102, F103, F104]}
+    - {endpoint: v1/tasks, item: "per call: search deep 0.05 / 0.055; search flash, fast, standard 0.005 / 0.006; fetch pro JS 0.01, pro no JS 0.005, standard JS 0.005, standard no JS 0.001; research S 0.25, M 0.5, L 1.5, XL 2.5", facts: [F083, F084, F085, F086, F087, F088, F089, F090, F091, F092, F094, F095]}
+    - {endpoint: v1/search, item: "per call: deep search results 0.05; deep sourced answer or structured 0.055; flash/fast/standard search results 0.005; flash/fast/standard sourced answer or structured 0.006", facts: [F077, F078, F079, F080, F081]}
+    - {endpoint: v1/research, item: "per call by reasoning depth: S 0.25, M 0.5, L 1.5, XL 2.5", facts: [F073, F074, F075, F076, F105, F106, F107, F108]}
+  non_http_channel:
+    - {channel: x402_payment, item: "all x402-enabled endpoints billed at a flat 0.01 USD per request (applies to fetch and search)", facts: [F015, F021, F071, F082]}
+  consumption_rules:
+    - {item: "no credit is subtracted when an error occurs", facts: [F002]}
+    - {endpoint: v1/tasks, item: "no credit is deducted for failed tasks", facts: [F040]}
+  unresolved_units:
+    - {item: "pages use the word 'credits' without a defined value or USD mapping; not mapped to a unit", endpoint: v1/extract, facts: [F008, F010, F017]}
+  operations_not_tied_to_a_unit:
+    - {endpoint: v1/extract, item: "extract task operations (closed beta, metric credits, no value)", facts: [F007, F008, F009, F010, F011, F012, F024, F025, F030]}
+    - {endpoint: v1/credits/balance, item: "retrieves the credits balance", facts: [F006]}
+    - {endpoint: "/pause, /play, /rewind", item: "operations listed without a unit", facts: [F003, F004, F005]}
+    - {endpoint: "GET v1/research, GET v1/research/{id}, GET v1/tasks, GET v1/tasks/{id}, POST v1/tasks, POST v1/fetch, POST v1/research, POST v1/search", item: "reference operations; the consumption of their requests is given by the plan's endpoints above", facts: [F014, F016, F018, F020, F022, F023, F026, F027, F028, F029, F031, F032, F033, F034]}

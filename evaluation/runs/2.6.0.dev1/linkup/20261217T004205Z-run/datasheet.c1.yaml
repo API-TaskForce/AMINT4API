@@ -1,0 +1,90 @@
+associated_saas: Linkup
+type: api_first
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units: [queries, requests, usd_credits]
+
+capacity: {}   # no quota has a stated period; the free allowance is in extensions (F034)
+
+max_power:
+  rate_queries:
+    value: 10                  # F035
+    unit: queries
+    period: {value: 1, unit: SECOND}
+  rate_requests:
+    value: 1                   # F036, F037, F039
+    unit: requests
+    period: {value: 1, unit: SECOND}
+
+plans:
+  pay_as_you_go:
+    price: 0                   # F056-F067, F072-F076: per-call prices with no fixed fee stated
+    endpoints:
+      v1/fetch: {rate: rate_queries, workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "One url per request (F045). Price per call from 0.001 without JS and schema (F061, F065) to 0.011 with JS, pro mode and schema (F059). Schema adds 0.001 (F001)."}}  # F035, F045, F059, F061, F065, F001
+      v1/search: {rate: rate_queries, workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "Per call: 0.005 fast/standard searchResults (F075), 0.006 fast/standard sourcedAnswer or structured (F074), 0.05 deep searchResults (F073), 0.055 deep sourcedAnswer or structured (F072). F076 gives a range of 0.005 to 0.006, see conflicts."}}  # F035, F072-F076
+      v1/research: {workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "Per call by reasoning depth: S 0.25 (F070, F089), M 0.5 (F069, F088), L 1.5 (F068, F087), XL 2.5 (F071, F090). Range stated in F067."}}  # F067-F071, F087-F090
+      tasks: {rate: rate_requests}  # F036 (rate of GET tasks); POST tasks priced per call it makes (F007, F041), no usd workload stated
+      tasks/:id: {rate: rate_requests}  # F036
+      v1/extract/:id: {rate: rate_requests}  # F037
+
+conflicts:
+  - field: search price per call, maximum
+    values:
+      - {value: 0.055, facts: [F072]}
+      - {value: 0.05, facts: [F073]}
+      - {value: 0.006, facts: [F076]}   # F076 range (fast, standard or deep) ends at 0.006, below the deep prices in F072 and F073
+  - field: fetch price per call, maximum
+    values:
+      - {value: 0.011, facts: [F059]}
+      - {value: 0.006, facts: [F060]}   # F060 range ends at 0.006, below the pro/JS price in F059
+
+extensions:
+  free_allowance:
+    - {value: 4000, unit: queries, period: none stated, facts: [F034]}   # no period, so not in capacity
+  add_on_prices:
+    - {endpoint: v1/fetch, context: with_schema, price: 0.001, per: 1 request, facts: [F001]}
+  fetch_prices_by_configuration:
+    - {mode: pro, renderjs: false, no_schema: 0.005, with_schema: 0.006, facts: [F056, F057]}
+    - {mode: pro, renderjs: true, no_schema: 0.01, with_schema: 0.011, facts: [F058, F059]}
+    - {mode: standard, renderjs: false, no_schema: 0.001, with_schema: 0.002, facts: [F061, F062]}
+    - {mode: standard, renderjs: true, no_schema: 0.005, with_schema: 0.006, facts: [F063, F064]}
+    - {renderjs: false, price: 0.001, facts: [F065]}
+    - {renderjs: true, price: 0.005, facts: [F066]}
+  search_prices_by_output:
+    - {depth: deep, output: sourcedAnswer or structured, price: 0.055, facts: [F072]}
+    - {depth: deep, output: searchResults, price: 0.05, facts: [F073]}
+    - {depth: flash, fast or standard, output: sourcedAnswer or structured, price: 0.006, facts: [F074]}
+    - {depth: flash, fast or standard, output: searchResults, price: 0.005, facts: [F075]}
+  research_prices_by_depth:
+    - {reasoning_depth: S, price: 0.25, facts: [F070, F089]}
+    - {reasoning_depth: M, price: 0.5, facts: [F069, F088]}
+    - {reasoning_depth: L, price: 1.5, facts: [F068, F087]}
+    - {reasoning_depth: XL, price: 2.5, facts: [F071, F090]}
+  prices_per_1000_queries:
+    - {unit: queries, per: 1000, price: 0.25, facts: [F077, F078]}   # F078 context rl_volumes, same value
+    - {endpoint: v1/search, depth: deep, sourcedAnswer or structured: 55, searchResults: 50, facts: [F079, F080]}
+    - {endpoint: v1/search, depth: fast, sourcedAnswer or structured: 6, searchResults: 5, facts: [F081, F082]}
+    - {endpoint: v1/search, depth: flash, sourcedAnswer or structured: 6, searchResults: 5, facts: [F083, F084]}
+    - {endpoint: v1/search, depth: standard, sourcedAnswer or structured: 6, searchResults: 5, facts: [F085, F086]}
+  rates_without_plan_or_endpoint:
+    - {unit: queries, value: 1000000, period: {value: 1, unit: SECOND}, context: frontier_lab_training, note: "no price or plan given", facts: [F038]}
+    - {unit: requests, value: 1, period: {value: 1, unit: SECOND}, endpoint: none stated, facts: [F039]}
+  request_limits:
+    - {endpoint: v1/fetch, html_max_mb: 20, pdf_max_mb: 100, facts: [F044, F046, F047]}
+    - {endpoint: v1/fetch, urls_per_request: 1, facts: [F045]}
+    - {endpoint: tasks, elements_in_body_array: {min: 1, max: 100}, requests_per_batch: 100, facts: [F040, F041, F042, F043, F055]}
+    - {endpoint: v1/research, includeDomains_max: 100, facts: [F048]}
+    - {endpoint: v1/search, excludeDomains_max: 100, includeDomains_max: 100, facts: [F051, F052]}
+    - {endpoint: v1/search, default_results_before_2026_12_01: 20, default_results_on_or_after_2026_12_01: 10, facts: [F049, F050]}
+    - {endpoint: v1/search, search_depth_deep_max_iterations: 10, facts: [F053]}
+    - {endpoint: v1/search, search_depth_standard_max_urls: 1, facts: [F054]}
+  alternative_channels:
+    - {endpoint: v1/fetch, context: x402_pay_per_request, metric: requests, facts: [F019]}
+    - {endpoint: v1/search, context: x402_pay_per_request, metric: requests, facts: [F025]}
+  operations_without_stated_consumption:
+    - {paths: [v1/extract, research/:id, v1/research GET, tasks GET], note: "listed as operations; no price, workload or quota stated", facts: [F004, F013, F020, F026, F027, F031, F033, F007, F012]}
+    - {paths: [v1/extract closed_beta, v1/extract/:id closed_beta], note: "closed beta operations; no limits stated", facts: [F010, F011, F014, F029, F030, F032]}
+    - {paths: [pause, play, rewind], note: "operations; no limits stated", facts: [F002, F003, F005]}
+    - {paths: [v1/credits/balance], note: "operation; no limits stated", facts: [F009]}
