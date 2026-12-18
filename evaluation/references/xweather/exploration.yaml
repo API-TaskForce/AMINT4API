@@ -1,0 +1,131 @@
+# Independent exploration of Xweather (decision D12), done before any pipeline run on this API.
+# Xweather (Vaisala) is the weather API of the v2.6.0 evaluation set (D40); not looked at before v2.6.0
+# was frozen. No S1 run, pool, snapshot or pipeline output exists for this API at the time of writing.
+# Tier and essential are a first judgement, to be confirmed in sources.yaml. Facts read as the rendered
+# page shows them, or as text of the HTML served without JavaScript.
+api: xweather
+checked: 2026-12-18
+built_by: Claude (built-in browser of the Claude desktop app, from Spain), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as WeatherAPI.com and Weatherbit)
+coverage:
+  pricing_page: >
+    The seed https://www.xweather.com/pricing/weather-api-subscription rendered and read; its HTML served
+    without JavaScript holds the same cards and comparison table (Next.js server render). The page has a
+    region selector, "US & Canada" / "Outside the US and Canada"; the first is a link to
+    /pricing/weather-api-pay-as-you-go, which redirects back to the seed for a visitor in Spain (also
+    for a fetch without credentials). So the US and Canada offer (pay-as-you-go per metered access, with
+    multipliers, after a shared free tier) cannot be read from Spain; by D26 the reference is the page
+    as rendered from Spain. https://www.xweather.com/pricing (custom pricing of the software products,
+    with a link to API pricing) read.
+  site: >
+    https://www.xweather.com/sitemap.xml - 342 URLs (blog 211, webinars 27, customers 28, campaigns,
+    products, industries, translations under /es and /fr - excluded by path or as marketing pages
+    without capacity facts; /pricing (3), /developer/quickstart, /support, /terms-of-use and /legal
+    kept as candidates). The documentation has its own sitemap, https://www.xweather.com/docs/sitemap.xml
+    -> /docs/sitemap-0.xml, 540 URLs (SDK examples, map styling, Weather API endpoints and actions,
+    Maps, MapsGL, Phrases API, MCP server). The 233 pages under /docs/weather-api, /docs/maps,
+    /docs/mapsgl, /docs/phrases-api and /docs/mcp-server fetched (HTML without JavaScript, credentials
+    omitted) and screened for multipliers, accesses, map units, sessions, rate limits and add-ons; 84
+    matched (most of them MapsGL code samples with an access token); the capacity pages are listed
+    below. SDK pages (iOS, Android, JavaScript, Maps UI, WeatherBlox) not screened one by one - client
+    libraries, no plan facts expected [Suposición]; /docs/llms.txt is 404.
+  path_check: >
+    Operations - GET https://data.api.xweather.com/<endpoint>/... (about 60 endpoint pages: conditions,
+    forecasts, observations, airquality, lightning, hail, roadweather, maritime, renewables, impacts,
+    batch, ...), Phrases API at https://phrases.api.xweather.com, Raster Maps at maps.aerisapi.com (an
+    older host, not an official domain of the rule), MapsGL. URL paths are in the text of the docs HTML
+    served without JavaScript [Probable that S2 sees them].
+  note: No sign-in was used.
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false   # [Probable] - see description
+  plan_names_shared_across_products: false
+  description: >
+    Weather API and Maps share one pool of accesses (Developer free, API and Maps subscription) - one
+    plan ladder per account for the developer products, with enterprise volumes on request. The rest of
+    xweather.com sells enterprise software and data services (Protect, Optimize, Observe, RoadAI, ...)
+    only on custom quotes, with no published plans or capacity; they are not a second plan ladder of
+    this API. Add-ons sold on request (Lightning Enterprise, Lightning Strike Density, Lightning Turbine
+    Risk, webhooks as "a separate subscription not included in our standard Xweather plans") have no
+    published price.
+pricing_page_variants: >
+  As rendered from Spain (outside the US and Canada), same in the HTML without JavaScript. Developer -
+  EUR 0 per month, no credit card, no expiry, 15,000 accesses per month, all standard API endpoints,
+  MapsGL SDK, community support, usage resets monthly on the account creation date, service pauses if
+  the limit is reached. API and Maps subscription - EUR 300 per month, billed monthly ("Currency based on
+  your region. Charged currency set at registration."), 1,000,000 accesses per month, priority email
+  support, replaces the developer tier, optional overages beyond 1M accesses (no overage price shown).
+  Enterprise - 2M to 1B+ accesses, contact sales. Comparison table repeats these values. US and Canada
+  variant (pay-as-you-go) not readable from Spain (see coverage). Read on 2026-12-18.
+scope: >
+  Xweather Weather API (data.api.xweather.com), Phrases API and Maps (raster map units, MapsGL sessions)
+  as sold from Spain - plans, monthly price, monthly accesses and their reset, the per-endpoint access
+  multipliers (workload), minutely and period rate limits (no figures published), batch limits.
+not_included_on_purpose: >
+  The enterprise software products, SDK and styling docs, map layer parameters, data coverage and update
+  intervals, the blog, webinars, customer stories, translations.
+
+urls:
+  # ---- Tier A ----
+  - url: https://www.xweather.com/pricing/weather-api-subscription
+    tier: A
+    essential: true
+    facts: Plans, price, monthly accesses, reset on the account creation date, pause at the limit, optional overages (see pricing_page_variants).
+  - url: https://www.xweather.com/docs/weather-api/getting-started/cost-headers
+    tier: A
+    essential: true
+    facts: Cost of a request = endpoint x temporal x spatial multipliers (X-Cost-Tokens); 4xx and 5xx responses do not count.
+  - url: https://www.xweather.com/docs/weather-api/getting-started/rate-limiting
+    tier: A
+    essential: true
+    facts: A period limit (accesses per billing period) and a minutely limit per subscription; HTTP 429 above them; no figures ("reach out to support").
+  - url: https://www.xweather.com/docs/weather-api/getting-started/batch
+    tier: A
+    essential: true
+    facts: Each request inside a /batch call counts as a separate API access; at most 31 endpoint requests per batch query.
+  - url: https://www.xweather.com/docs/weather-api/endpoints/lightning
+    tier: A
+    essential: true
+    facts: Multiplier 10x; data beyond the past 5 minutes requires the Lightning Enterprise add-on, which decreases the multiplier to 1x.
+  - url: https://www.xweather.com/docs/weather-api/endpoints/conditions
+    tier: A
+    essential: true
+    facts: Minutely data - each hour (partial hours included) counts as one API access; up to 24 hours per query.
+  - url: https://www.xweather.com/docs/weather-api/endpoints/renewables-irradiance-summary
+    tier: A
+    essential: true
+    facts: Multiplier 10x; filter=fullyears adds a temporal multiplier of 1x per calendar month (10 years = 120x).
+  - url: https://www.xweather.com/docs/maps/getting-started/accesses
+    tier: A
+    essential: true
+    facts: Raster maps measured in map units - one 256x256 tile with one layer = one map unit; tiles x layers; "Your Maps subscription will determine the number of daily map units".
+  - url: https://www.xweather.com/docs/mapsgl/getting-started/sessions
+    tier: A
+    essential: false
+    facts: MapsGL usage counted in sessions (definition of a session; the access count of a session is not on this page).
+  # Endpoint pages with a stated multiplier, tier A for C1 and workload (list in the pool):
+  #   airquality, airquality/archive, airquality/forecasts 5x; hail/threats 12x; impacts 25x;
+  #   lightning/analytics 12x (1x with Lightning Enterprise); lightning/threats 10x (1x with the add-on);
+  #   maritime/archive 5x; roadweather/alerts 12x; roadweather/analytics 10x; roadweather/conditions 5x;
+  #   renewables/irradiance/archive (filter multipliers); Phrases API alerts, conditions, forecasts,
+  #   impacts 50x. lightning/density and lightning/turbinerisk require their own add-ons. Endpoint pages
+  #   with no multiplier line are standard endpoints (1x) [Probable].
+
+  # ---- Tier B ----
+  - url: https://www.xweather.com/docs/weather-api/getting-started/responses
+    tier: B
+    facts: Cost and multiplier headers with examples (endpoint=10; spatial=3 -> 30 tokens).
+  - url: https://www.xweather.com/docs/weather-api/reference/webhooks-pushed-data
+    tier: B
+    facts: Webhooks are a premium feature with a separate subscription not included in the standard plans.
+  - url: https://www.xweather.com/docs/mcp-server/agents/chatgpt
+    tier: B
+    facts: Rate limits apply per API key (MCP server).
+
+conflicts_seen:   # recorded for the reference; not resolved here
+  - Maps - the docs speak of a "Maps subscription" with daily map units, while the pricing page sells one "API and Maps subscription" counted in monthly accesses; how map units convert to accesses is not on the Spanish pricing page (the US pay-as-you-go page, read in search snippets only, gives Raster Maps 150x and MapsGL 150 accesses per 5-minute session - not readable from Spain).
+  - Rate limits - a blog post says the minutely limit is the "accesses/minute max" of the pricing plans page; the current pricing page shows no per-minute figure.
+
+issues_for_daniel:   # decisions not taken here
+  - The offer depends on the visitor's region; D26 fixes the reference to the page as rendered from Spain, but S1 and S2 also run from Spain, so both see the same page. Declare in the paper that the US offer is another pricing of the same API that neither side saw.
+  - About 60 endpoints, most 1x - C1 lists every endpoint that consumes the sold unit, so the reference will be large and dominated by endpoints (as Open-Meteo and Geoapify); decide whether endpoints without a multiplier line are written with workload 1 or left without workload.
+  - Temporal and spatial multipliers depend on the request (range of a variable); D26 writes workload ranges only when a page states them.

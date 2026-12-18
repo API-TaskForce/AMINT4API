@@ -1,0 +1,90 @@
+# Independent exploration of WebSearchAPI.ai (decision D12), done before any pipeline run on this API.
+# WebSearchAPI.ai is the web search API of the v2.6.0 evaluation set (D40), in place of SERPHouse
+# (criterion 6); not looked at before v2.6.0 was frozen. No S1 run, pool, snapshot or pipeline output
+# exists for this API at the time of writing. Tier and essential are a first judgement, to be confirmed
+# in sources.yaml. Facts read as the rendered page shows them, or as text of the HTML served without
+# JavaScript.
+api: websearchapi
+checked: 2026-12-18
+built_by: Claude (built-in browser of the Claude desktop app), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as Tavily and Linkup)
+coverage:
+  pricing_page: >
+    The seed https://websearchapi.ai/pricing rendered (three cards, no switch, no slider, USD) and its
+    five FAQ answers opened (<details>); the HTML served without JavaScript holds the same cards and
+    answers (Next.js server render).
+  site: >
+    https://websearchapi.ai/sitemap.xml - 55 URLs; /blog (33), /authors (2), /compare (3, comparison
+    pages), /careers and the legal pages excluded by path or read and found without limits; the other
+    pages fetched (HTML without JavaScript, credentials omitted) and screened with a credit/limit
+    pattern. The documentation (/docs, /docs/quick-start, /docs/search-api, /docs/scraper-api) is not
+    in the sitemap; it is linked from the header of every page and was read in full. /llms.txt exists
+    (a copy for agents, not read as a source).
+  path_check: >
+    Operations - POST https://api.websearchapi.ai/ai-search and POST https://api.websearchapi.ai/scrape.
+    Paths are in the text of the HTML served without JavaScript of /docs/quick-start, /docs/search-api
+    and /docs/scraper-api [Probable that S2 sees them].
+  s2_risk: >
+    [Certeza, from the HTML and src/amint4api/snapshot.py line 68] The pricing page has no <main> and
+    three <article> elements, one per plan card. clean_html keeps the first <main>, else the first
+    <article>: the snapshot of the pricing page will hold only the Free card (about 170 characters) and
+    lose Pro, Expert and the FAQ. The docs pages have one <main> and are not affected. Recorded before
+    any S1 run; v2.6.0 is frozen, so it is not fixed (as the S2 fault of SerpApi in v2.4.0), and it is
+    reported as an S2 loss in sources.yaml and in the paper. It is not a reason to change the evaluation
+    API (that would select APIs by what the pipeline handles).
+  note: No sign-in was used.
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One plan ladder - Free, Pro, Expert - of monthly search credits shared by the search API and the
+    scraper API (the docs of both point to the same pricing page and credit policy). Free tools
+    (company lookup, skills generator) are free pages, not a second ladder.
+pricing_page_variants: >
+  Same in both variants. Free $0/month, 2,000 search credits each month, content extraction, country
+  and language targeting; Pro $189/month, 50,000 search credits each month; Expert $1,250/month, 500,000
+  search credits each month, custom rate limits, volume discounts, SLAs and MSAs (contact sales).
+  "Credit usage varies by retrieval depth and enabled processing." FAQ - the Free plan includes monthly
+  credits; credit usage depends on the request and enabled processing; more than 500,000 credits -
+  contact sales for higher volumes and custom rate limits. Read on 2026-12-18.
+scope: >
+  WebSearchAPI.ai search and scraper APIs - plans and monthly prices, monthly search credits, and the
+  credits each operation spends (workload by option).
+not_included_on_purpose: >
+  Localization controls and SLAs (plan content), the free tools, the blog, comparison pages, response
+  formats and parameters without a credit cost.
+
+urls:
+  # ---- Tier A ----
+  - url: https://websearchapi.ai/pricing
+    tier: A
+    essential: true
+    facts: Plans, prices and monthly credits (see pricing_page_variants). S2 risk - only the Free card reaches the snapshot.
+  - url: https://websearchapi.ai/docs/search-api
+    tier: A
+    essential: true
+    facts: >
+      POST /ai-search. Credits - basic search without content 1 credit; search with content extraction
+      2 credits; search with answer generation +1 credit. Credit policy and allowance on the pricing page.
+  - url: https://websearchapi.ai/docs/scraper-api
+    tier: A
+    essential: true
+    facts: >
+      POST /scrape. Credits - basic scraping (direct engine) 1 credit; browser rendering 2 credits; with
+      link/image summaries +1 credit; with AI-generated alt text +1 credit; screenshot/pageshot 2
+      credits. Headers X-Credits-Consumed and X-Credits-Remaining; HTTP 429 when rate limited (no figure).
+  - url: https://websearchapi.ai/docs/quick-start
+    tier: A
+    essential: false
+    facts: The two operation paths (POST /ai-search, POST /scrape); the API key grants access to the account's quotas.
+
+  # ---- Tier B ----
+  - url: https://websearchapi.ai/docs
+    tier: B
+    facts: Free monthly credits, no credit card; points to the pricing page for the allowance.
+
+conflicts_seen: []   # none found; no rate limit figure is published anywhere (Expert - "custom rate limits")
+
+issues_for_daniel:   # decisions not taken here
+  - The workload of each operation is a range by option (1-3 credits for search, 1-4 or more for scrape); D26 writes it as a range. Whether "+1 credit" options combine (search with content and answer = 3) is not stated - the reference must not compute it (C2).
+  - Expert is a self-serve card with a price but "Contact sales" as its button; it is a plan with a price (not negotiated).

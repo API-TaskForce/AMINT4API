@@ -1,0 +1,115 @@
+# Independent exploration of SendLayer (decision D12), done before any pipeline run on this API.
+# SendLayer is the email API of the v2.6.0 evaluation set (D40); not looked at before v2.6.0 was frozen.
+# No S1 run, pool, snapshot or pipeline output exists for this API at the time of writing. Tier and
+# essential are a first judgement, to be confirmed in sources.yaml. Facts read as the rendered page
+# shows them, or as text of the HTML served without JavaScript.
+api: sendlayer
+checked: 2026-12-18
+built_by: Claude (built-in browser of the Claude desktop app), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as Lettermint and Emailit)
+coverage:
+  pricing_page: >
+    The seed https://sendlayer.com/pricing/ rendered (four cards, a comparison table, three FAQ answers;
+    no switch, no slider, USD only) and read as text; no tooltip with facts (the only title attributes are
+    navigation). Same plans and figures in the comparison table and in the cards.
+  site: >
+    https://sendlayer.com/sitemap.xml (index, All in One SEO) - page-sitemap (16), sl_doc-sitemap (186),
+    sl_feature-sitemap (6), sl_competitor-sitemap (15, comparison pages, excluded), post-sitemap (134,
+    blog, excluded), post-archive (1). The 208 pages, docs and features fetched (HTML without
+    JavaScript, credentials omitted; /api-docs/ and /docs/sendlayer-api-reference/ did not answer the
+    fetch - links to the developer site) and screened with a numeric/limit pattern after dropping lines
+    repeated on more than four pages; matches read, and the candidates below read in full. Most docs
+    are generic articles (SMTP errors of other providers, DNS records, hosting set-ups) with no
+    SendLayer limit.
+    https://developers.sendlayer.com/sitemap.xml - 31 URLs (changelog excluded by path); all fetched and
+    screened the same way. /llms.txt exists (a copy for agents, not read as a source).
+  path_check: >
+    Operations - POST https://console.sendlayer.com/api/v1/email, GET /api/v1/events, GET and POST
+    /api/v1/webhooks, DELETE /api/v1/webhooks/{id}. Paths are in the text of the HTML served without
+    JavaScript of the developer site's endpoint pages and of the home page [Probable that S2 sees them].
+  note: No sign-in was used.
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One plan ladder - Starter, Business, Growth, Scale (on request, from 20,000 emails per month) - for
+    API and SMTP relay together, all billed annually; a free trial outside the ladder. No second product
+    sold on sendlayer.com (the "email detective" page is a free tool).
+pricing_page_variants: >
+  No switch. Starter $5/mo (billed annually) 1,000 Emails / month; Business $15/mo (billed annually,
+  "$240 savings*") 5,000 Emails / month; Growth $25/mo (billed annually, "$300 savings*") 10,000 Emails
+  / month; Scale "Submit your Request" / "Contact us for Details", 20,000+ Emails / month. Free trial
+  "send up to 200 emails". 14-day money-back guarantee. "All pricing is in USD." FAQ - "All of our plans
+  are billed annually, and your sending limit is reset each month (excluding the free trial). If you
+  reach the limit on your plan, or you run out of emails on your trial, we'll upgrade you automatically".
+  Read on 2026-12-18.
+scope: >
+  SendLayer email sending through the API (console.sendlayer.com/api/v1) and SMTP relay - plans and
+  prices, monthly email quota and its reset, per-minute, per-hour and per-day email limits per plan
+  (Trial, Starter, Business, Growth, Scale 20,000), recipients per request, email size.
+not_included_on_purpose: >
+  Sender domains and log retention (provisioning and retention), support levels and features (plan
+  content), acceptable-use thresholds (bounce, complaint and unsubscribe rates - not capacity), refund
+  conditions (legal), the blog, comparison pages, and the generic help articles about other providers.
+
+urls:
+  # ---- Tier A ----
+  - url: https://sendlayer.com/pricing/
+    tier: A
+    essential: true
+    facts: Plans, prices, monthly emails, free trial, annual billing, monthly reset and automatic upgrade at the limit (see pricing_page_variants).
+  - url: https://sendlayer.com/docs/understanding-sendlayer-rate-limiting/
+    tier: A
+    essential: true
+    facts: >
+      Per account (all domains share the limit) - Emails/minute, /hour, /day: Trial 10/25/50, Starter
+      50/300/500, Business 120/500/1000, Growth 200/1000/2500; Scale 20,000 emails/month starts at
+      500/3000/6000 ("relaxed more as you go higher"); above a limit sending pauses until the next
+      minute, hour or day and an email alert is sent. Recipients per email - To 10, CC 10, BCC 5.
+  - url: https://developers.sendlayer.com/api-reference/rate-limit
+    tier: A
+    essential: false
+    facts: >
+      Limits applied to the API key; the same per-plan table without Scale; recipients To 10, CC 10,
+      BCC 5; maximum 10 MB per email, content and attachments.
+  - url: https://developers.sendlayer.com/api-reference/endpoint/email
+    tier: A
+    essential: true
+    facts: POST /api/v1/email (the operation that spends emails). The other endpoint pages (events, webhooks get/post/delete) are listed in the pool for C1 judgement; they spend no sold metric [Probable].
+  - url: https://sendlayer.com/scale-plan-request/
+    tier: A
+    essential: false
+    facts: Scale plans start with 20.000 emails per month; below 10.000 emails per month, choose a plan on the pricing page.
+  - url: https://sendlayer.com/docs/creating-your-account/
+    tier: A
+    essential: false
+    facts: Free trial - send up to 200 emails (the same figure as the pricing page).
+  - url: https://sendlayer.com/docs/error-email-sending-limit/
+    tier: A
+    essential: false
+    facts: Starter up to 1000 emails monthly, Business up to 5000 (the same figures as the pricing page).
+  - url: https://sendlayer.com/docs/upgrading-your-account/
+    tier: A
+    essential: false
+    facts: An upgrade charges the difference between plans; the new price applies at renewal. (/docs/downgrading-your-account/ - a downgrade takes effect at the renewal date; no prorated refund.)
+
+  # ---- Tier B ----
+  - url: https://developers.sendlayer.com/guides/send-email-to-multiple-recipients
+    tier: B
+    facts: Each request up to 10 To, 10 CC and 5 BCC addresses.
+  - url: https://developers.sendlayer.com/integrations/ai-tools/mcp-server
+    tier: B
+    facts: At most 10 attachments, 10 MB in total, per email (MCP server).
+  - url: https://sendlayer.com/features/email-api/
+    tier: B
+    facts: No limit on the number of API keys or API requests, but "Excessive API request frequency will be prevented by API rate limiting"; 200 free emails.
+
+conflicts_seen:   # recorded for the reference; not resolved here
+  - Free trial - 200 emails on the pricing page, /docs/creating-your-account/ and /features/email-api/; 500 emails on /features/email-analytics/ ("You can send up to 500 emails with a free account").
+  - Email size - 10 MB for API and SMTP on the developer site and /docs/getting-started-with-the-sendlayer-api/; /docs/connecting-your-site-with-smtp/ says the API allows up to 25 MB.
+  - Scale - the request page says plans start at 20.000 emails per month and also refers to "less than 10.000" (the Growth size); not a contradiction of a value [Probable].
+
+issues_for_daniel:   # decisions not taken here
+  - Prices are given per month but billed only annually; by D26 the plan carries the monthly price when one is sold - here no monthly-billed price exists, so decide whether the plan price is $5/month (as shown) with the annual billing as the period, or $60/year.
+  - The automatic upgrade at the quota limit is a consequence of exhausting the quota (as Geocode Earth's stepped soft limit); how the reference states it (extension) to be fixed before writing it.
+  - Recipients per request (10/10/5) is a per-request limit of the send operation, not a workload of a sold unit; C2 decides whether it is a workload max.

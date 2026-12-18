@@ -1,0 +1,86 @@
+# Independent exploration of Geocodify (decision D12), done before any pipeline run on this API.
+# Geocodify is the geocoding API of the v2.6.0 evaluation set (D40), reserve of the seeded draw, in
+# place of Maps.co (criterion 3). Not looked at before v2.6.0 was frozen. No S1 run, pool, snapshot or
+# pipeline output exists for this API at the time of writing. Tier and essential are a first judgement,
+# to be confirmed in sources.yaml. Facts read as the rendered page shows them, or as text of the HTML
+# served without JavaScript (checked against the rendered page for the pricing page).
+api: geocodify
+checked: 2026-12-18
+built_by: Claude (built-in browser of the Claude desktop app), before any S1 run for this API, to be reviewed by Daniel Ruiz López
+procedure: evaluation/references/README.md (same criterion as Geocode Earth and Geoapify)
+coverage:
+  pricing_page: >
+    The seed https://geocodify.com/pricing rendered with its Yearly/Monthly switch in both positions
+    (Yearly is the default), the eight FAQ answers read (collapsed in the page, present in the HTML),
+    and its HTML fetched without JavaScript: both switch positions are in the HTML (see
+    pricing_page_variants).
+  site: >
+    https://geocodify.com/sitemap.xml - 13 URLs; /login, /register and /password/reset excluded by path
+    (account forms); the other ten fetched (HTML without JavaScript, credentials omitted) and screened
+    with a request/limit pattern: /, /api-documentation, /about, /cookies, /privacy, /pricing,
+    /what-county-am-i-in, /what-is-my-elevation, /code-samples, /terms. /api-documentation read in
+    full. The footer links /blog (not in the sitemap; dated posts, excluded by the criterion) and an
+    external status page (geocodify.statuspal.io, not an official domain of the rule).
+  path_check: >
+    Operations - GET https://api.geocodify.com/v2/geocode, /v2/reverse, /v2/autocomplete, /v2/geoparse,
+    /v2/parse, /v2/elevation, and /status (listed in the endpoint table). Paths are in the text of the
+    HTML served without JavaScript of /api-documentation and /code-samples [Probable that S2 sees them].
+  note: No sign-in was used.
+product_structure:   # recorded before any S1 output, for the analysis of multi-product providers
+  multi_product_on_seed_domain: false
+  plan_names_shared_across_products: false
+  description: >
+    One plan ladder - Free, Starter, Business, Enterprise - shared by every operation, with a yearly
+    and a monthly price; custom enterprise plans on request ("Book a demo"). "Bulk Geocoding" and the
+    two tools pages (what county am I in, what is my elevation) are entry points to the same account
+    (the bulk link goes to /register), not a second plan ladder. The company (HATCHSQUARE) runs other
+    APIs on other domains, outside the rule of apis.yaml.
+pricing_page_variants: >
+  Same in both variants (both switch positions are in the HTML without JavaScript). Yearly (default) -
+  Free $0.00/Year; Starter $500.00/Year ("SAVE $88.00 ON YEARLY PLAN"); Business $1,500.00/Year (save
+  $300.00); Enterprise $4,000.00/Year (save $800.00). Monthly - Free $0.00/Month; Starter $49.00/Month;
+  Business $150.00/Month; Enterprise "Unavailable on Monthly Plans". Every card - Free 30,000
+  Calls/month, 1 requests per/second, attribution required; Starter 300,000 Calls/month, 10 requests
+  per/second; Business 700,000 Calls/month, 100 requests per/second; Enterprise 20,000,000
+  Calls/month, Unlimited req/second. USD only. Read on 2026-12-18.
+scope: >
+  Geocodify API v2 (api.geocodify.com/v2) - plans, yearly and monthly prices, calls per month, requests
+  per second, and the operations that consume calls.
+not_included_on_purpose: >
+  Attribution, support levels, SLA and account manager (plan content); results per request (limit,
+  default 10 - pagination); CORS; data sources and licences; the blog; the external status page.
+
+urls:
+  # ---- Tier A ----
+  - url: https://geocodify.com/pricing
+    tier: A
+    essential: true
+    facts: Plans, yearly and monthly prices, calls per month and requests per second (see pricing_page_variants); FAQ - the free subscription has a limited number of API requests per month; payments through Stripe; no refunds.
+  - url: https://geocodify.com/api-documentation
+    tier: A
+    essential: true
+    facts: >
+      Operations (geocode, reverse, autocomplete, geoparse, parse, elevation, status) under
+      https://api.geocodify.com/v2; Rate Limits - "Free Trial: Limited to 1 request per second",
+      "Paid Plans: 10-25+ requests per second depending on your tier"; HTTP 429 above them; a 200 may be
+      returned when usage limits are reached, with details in the JSON meta field; error 603
+      "Authorized Subscription level required" (which operations need which plan is not stated).
+  - url: https://geocodify.com/
+    tier: A
+    essential: false
+    facts: The footer of every page says "Start free - 30,000 requests / month".
+  - url: https://geocodify.com/code-samples
+    tier: A
+    essential: false
+    facts: The same six operation paths, as requests in several languages; no limit figure.
+
+conflicts_seen:   # recorded for the reference; not resolved here
+  - >
+    Requests per second of the paid plans - the pricing cards give Starter 10, Business 100 and
+    Enterprise unlimited; the documentation gives "10-25+ requests per second depending on your tier".
+    Business 100 is outside 10-25+ unless "+" covers it.
+  - Free plan - the card says "Free" with a $0.00 price; the documentation calls it "Free Trial".
+
+issues_for_daniel:   # decisions not taken here
+  - Enterprise is sold only yearly ($4,000/year); by D26 the plan carries the monthly price when one is sold, so Enterprise needs a decision (yearly price on the plan, or the plan with no monthly price).
+  - Error 603 hints that some operations need a paid plan, but no page says which; the reference cannot state it.
