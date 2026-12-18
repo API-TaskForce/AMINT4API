@@ -29,6 +29,28 @@
 # 2026-12-15 (D27): the eight evaluation APIs of v2.4.0 become development APIs of v2.5.0;
 # geocoding is no longer held out. A new evaluation set is chosen for the frozen v2.5.0.
 #
+# 2026-12-18 (D40): evaluation set of the frozen v2.6.0, one API per domain, never run by any
+# version, chosen after the freeze (risk of selection bias declared in D27). Criteria 1-6
+# unchanged; checked on the pricing page and a documentation page of each provider on
+# 2026-12-18, before any exploration or S1 run. Screened and left out:
+#   - Email: MailChannels (its Email API is priced apart from its other products), UniOne
+#     (no limits page), SendPulse and Bird (multi-product).
+#   - Web search: SERPHouse (every plan card states "60 Concurrency": criterion 6), Serpent API
+#     (concurrent requests per balance bracket: criterion 6), Kagi (consumer search subscriptions
+#     on the seed domain: criterion 2), Serper (no documentation of limits, /pricing 404:
+#     criterion 3).
+#   - Weather: Pirate Weather (paid tiers are GitHub Sponsors donations, off the seed domain:
+#     criteria 1 and 5), Meteoblue (separate API packages), Weatherstack (criterion 5).
+#   - Geocoding: two candidates passed (Geocodify, Maps.co Geocoding); seeded draw, Python 3.13,
+#     random.Random(20261218).sample(['Geocodify', 'Maps.co Geocoding'], 2) ->
+#     ['Maps.co Geocoding', 'Geocodify']: Maps.co is the evaluation API, Geocodify the reserve if
+#     its exploration finds a criterion it fails. The same evening the exploration of Maps.co
+#     (five pages, no sitemap) found no limit figure outside its plans page and home page (its
+#     docs say only that a plan's rate limit returns HTTP 429): criterion 3 fails, so Geocodify
+#     takes its place, before any S1 run of either.
+#   - New image domain considered (Unsplash, Pexels) and dropped by the author: free APIs with no
+#     price (criterion 1).
+#
 # Excluded, checked on the providers' pages on 2026-12-13 unless stated:
 #   - Multi-product: Geocodio (self-serve and Enterprise ladders; D26, 2026-12-15), Mailgun (Send, Optimize, Inspect), Resend (transactional and marketing
 #     ladders), SendGrid (Email API and Marketing Campaigns), Mailtrap (Live Sending,
@@ -161,3 +183,34 @@ apis:
     seed_url: https://geocode.earth/
     domains: [geocode.earth]
     split: development        # Evaluation set until 2026-12-15 (test set of v2.4.0); its 2.4.0 runs have been seen, so it is development from v2.5.0 (D27)
+
+  # --- evaluation set of v2.6.0 (D40, 2026-12-18): one API per domain, never run by any version ---
+  - slug: sendlayer
+    name: SendLayer
+    seed_url: https://sendlayer.com/pricing/
+    domains: [sendlayer.com]
+    split: evaluation         # email; Starter/Business/Growth (billed annually) and Scale on request; limits per plan in developers.sendlayer.com and sendlayer.com/docs
+
+  - slug: websearchapi
+    name: WebSearchAPI.ai
+    seed_url: https://websearchapi.ai/pricing
+    domains: [websearchapi.ai]
+    split: evaluation         # web search; Free/Pro/Expert, monthly search credits; credits per operation in /docs/search-api and /docs/scraper-api
+
+  - slug: xweather
+    name: Xweather
+    seed_url: https://www.xweather.com/pricing/weather-api-subscription
+    domains: [xweather.com]
+    split: evaluation         # weather; offer depends on the visitor's region: from Spain Developer (free) and API and Maps subscription; /pricing/weather-api-pay-as-you-go (US and Canada) redirects here; accesses with endpoint multipliers
+
+  - slug: geocodify
+    name: Geocodify
+    seed_url: https://geocodify.com/pricing
+    domains: [geocodify.com]
+    split: evaluation         # geocoding; Free/Starter/Business/Enterprise with yearly and monthly prices; rate limits also in /api-documentation; reserve of the draw, in place of Maps.co (criterion 3)
+
+  - slug: mapsco
+    name: Maps.co Geocoding
+    seed_url: https://geocode.maps.co/plans/
+    domains: [geocode.maps.co]
+    split: excluded           # D40 (2026-12-18): drawn first, then failed criterion 3 in its exploration (no limit figure outside the plans and home pages); never run
