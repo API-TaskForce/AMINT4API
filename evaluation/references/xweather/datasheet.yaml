@@ -1,0 +1,234 @@
+# Reference Datasheet of Xweather (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-20), before any S3-S6 run on this API. Xweather is an EVALUATION API of v2.6.0
+#   (D40, weather); pipeline frozen at v2.6.0. D13 binds it once a run exists: only factual errors are corrected
+#   afterwards, with a dated note and an adjudication file.
+# Sources: the pages of evaluation/references/xweather/sources.yaml (pool 2026-12-18). Rendered-page rule (README,
+#   2026-12-13); D26 for endpoints and variants. Page ids as [Sxx].
+# Region: the offer depends on the visitor's region. As rendered from Spain (D26; S1 and S2 also ran from Spain) the
+#   pricing page sells Developer and the API and Maps subscription in EUR [S02]; /pricing/weather-api-pay-as-you-go
+#   redirects to the same page [S05]. The US and Canada pay-as-you-go offer is not in the pool.
+# Plans: Developer (free) and API and Maps subscription [S02]. "Enterprise & high-volume solutions ... From 2M to 1B+
+#   accesses, Talk to sales" is a banner without a plan of its own in the cards or the comparison table: extensions.
+# Unit: accesses ("15,000 accesses per month" [S02]); a request costs endpoint x temporal x spatial multipliers in
+#   accesses ("tokens, or hits") [S40][S08].
+# Endpoints (C1, every endpoint that spends accesses): the 59 Weather API endpoints of the endpoint index [S12],
+#   /batch [S01] and the four Phrases API endpoints [S19]. Paths without the host or leading slash; the Phrases API
+#   paths are written phrases/... (as S11 names them) because its host phrases.api.xweather.com reuses alerts,
+#   conditions and forecasts. Path parameters (:activity, :type, :model) as the docs write them.
+# Workload (D26, C2): min = the endpoint multiplier of S12/S19 (1 when none is listed); max null - temporal and
+#   spatial multipliers raise the cost and no page states a total.
+# Both plans list every endpoint: Developer "All standard API endpoints" [S02], the free tier "full access to every
+#   endpoint" [S09]. Add-ons (Lightning Enterprise) only change multipliers here (descriptions, extensions).
+# Rates: a minutely limit and a daily limit exist per subscription (HTTP 429, maxhits_min, maxhits_daily) with no
+#   figure on any page [S04][S08]; no max_power.
+# Window: Developer "Usage resets monthly on your account creation date" [S02]; the period limit is "your accesses per
+#   billing period" [S04] - fixed_billing_cycle for both.
+# Overage: "Optional overages beyond 1M accesses" with no price [S02] - extensions, no overage block.
+# Add-ons: Lightning Enterprise has no published price; it only changes the lightning multiplier (description and
+#   extensions), not a plan alias. Which endpoints need add-ons is not named in the pool (conflicts).
+# Revisions:
+#   2026-12-20, before any S3-S6 run: independent check by ChatGPT (20 findings), triaged in
+#     references/xweather/review_2026-12-20.md (original answer kept next to it). Lightning add-on note kept
+#     only on lightning; workload descriptions, extensions and conflicts completed; no scored value changed.
+
+associated_saas: Xweather
+type: api_first            # not scored (D11)
+url: https://www.xweather.com/pricing/weather-api-subscription
+syntax_version: 0.3
+date: 2026-12-18
+currency: EUR
+consumption_units:
+  - accesses
+
+capacity:
+  quota_accesses_developer:
+    value: 15000                                 # [S02] "15,000 accesses per month"; [S09]
+    unit: accesses
+    period: {value: 1, unit: MONTH}
+    window_type: fixed_billing_cycle             # [S02] "Usage resets monthly on your account creation date"
+  quota_accesses_subscription:
+    value: 1000000                               # [S02] "1,000,000 accesses per month"
+    unit: accesses
+    period: {value: 1, unit: MONTH}
+    window_type: fixed_billing_cycle             # [S04] "accesses per billing period"; billed monthly [S02]
+
+plans:
+  developer:
+    price: 0.0                                   # [S02] "EUR 0 per month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_accesses_developer
+    endpoints:
+      airquality: {quota: quota_accesses_developer, workload: {unit: accesses, min: 5, max: null, description: "5x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      airquality/archive: {quota: quota_accesses_developer, workload: {unit: accesses, min: 5, max: null, description: "5x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      airquality/forecasts: {quota: quota_accesses_developer, workload: {unit: accesses, min: 5, max: null, description: "5x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      airquality/index: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      alerts: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      alerts/summary: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      conditions: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "hourly data - each day, partial days included, costs one access (60 hours = 3); minutely data - each hour costs one access (90 minutes = 2); up to 1 month of hourly or 24 hours of minutely data per query [S06]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S06][S12]
+      conditions/summary: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      convective/outlook: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      countries: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      droughts/monitor: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      earthquakes: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      fires: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      fires/outlook: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      forecasts: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      hail/archive: {quota: quota_accesses_developer, workload: {unit: accesses, min: 12, max: null, description: "12x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      hail/threats: {quota: quota_accesses_developer, workload: {unit: accesses, min: 12, max: null, description: "12x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      "impacts/:activity": {quota: quota_accesses_developer, workload: {unit: accesses, min: 25, max: null, description: "25x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      "indices/:type": {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      lightning: {quota: quota_accesses_developer, workload: {unit: accesses, min: 10, max: null, description: "10x multiplier [S12]; 1x with the Lightning Enterprise add-on [S35]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      lightning/analytics: {quota: quota_accesses_developer, workload: {unit: accesses, min: 12, max: null, description: "12x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      lightning/density: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      lightning/flash: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      lightning/summary: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      lightning/threats: {quota: quota_accesses_developer, workload: {unit: accesses, min: 10, max: null, description: "10x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      lightning/turbinerisk: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      maritime: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      maritime/archive: {quota: quota_accesses_developer, workload: {unit: accesses, min: 5, max: null, description: "5x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      "models/:model": {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      models/catalog: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      normals: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      normals/stations: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      observations: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      observations/archive: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      observations/summary: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      places: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      places/airports: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      places/postalcodes: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      renewables/irradiance/archive: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      renewables/irradiance/monitoring: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      renewables/irradiance/summary: {quota: quota_accesses_developer, workload: {unit: accesses, min: 10, max: null, description: "10x multiplier [S12]; filter=fullyears adds 1x per calendar month covered [S88]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      renewables/irradiance/tmy: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      rivers: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      rivers/gauges: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      roadweather: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      roadweather/alerts: {quota: quota_accesses_developer, workload: {unit: accesses, min: 12, max: null, description: "12x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      roadweather/analytics: {quota: quota_accesses_developer, workload: {unit: accesses, min: 10, max: null, description: "10x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      roadweather/conditions: {quota: quota_accesses_developer, workload: {unit: accesses, min: 5, max: null, description: "5x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      stormcells: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      stormcells/summary: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      stormreports: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      stormreports/summary: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      sunmoon: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      sunmoon/moonphases: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      tides: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      tides/stations: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      tropicalcyclones: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      tropicalcyclones/archive: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      xcast/forecasts: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      batch: {quota: quota_accesses_developer, workload: {unit: accesses, min: 1, max: null, description: "each request inside a batch counts as a separate API access; at most 31 requests per batch [S01]; total not stated (C2)"}}  # [S01]
+      phrases/alerts: {quota: quota_accesses_developer, workload: {unit: accesses, min: 50, max: null, description: "50x multiplier [S19]; spatial and temporal multipliers [S48]; total not stated (C2)"}}  # [S19]
+      phrases/conditions: {quota: quota_accesses_developer, workload: {unit: accesses, min: 50, max: null, description: "50x multiplier [S19]; spatial and temporal multipliers [S48]; total not stated (C2)"}}  # [S19]
+      phrases/forecasts: {quota: quota_accesses_developer, workload: {unit: accesses, min: 50, max: null, description: "50x multiplier [S19]; spatial and temporal multipliers [S48]; total not stated (C2)"}}  # [S19]
+      "phrases/impacts/:activity": {quota: quota_accesses_developer, workload: {unit: accesses, min: 50, max: null, description: "50x multiplier [S19]; spatial and temporal multipliers [S48]; total not stated (C2)"}}  # [S19]
+  api_and_maps_subscription:
+    price: 300.0                                 # [S02] "EUR 300 per month, billed monthly"
+    period: {value: 1, unit: MONTH}
+    quota: quota_accesses_subscription
+    endpoints:
+      airquality: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 5, max: null, description: "5x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      airquality/archive: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 5, max: null, description: "5x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      airquality/forecasts: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 5, max: null, description: "5x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      airquality/index: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      alerts: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      alerts/summary: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      conditions: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "hourly data - each day, partial days included, costs one access (60 hours = 3); minutely data - each hour costs one access (90 minutes = 2); up to 1 month of hourly or 24 hours of minutely data per query [S06]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S06][S12]
+      conditions/summary: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      convective/outlook: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      countries: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      droughts/monitor: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      earthquakes: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      fires: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      fires/outlook: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      forecasts: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      hail/archive: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 12, max: null, description: "12x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      hail/threats: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 12, max: null, description: "12x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      "impacts/:activity": {quota: quota_accesses_subscription, workload: {unit: accesses, min: 25, max: null, description: "25x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      "indices/:type": {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      lightning: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 10, max: null, description: "10x multiplier [S12]; 1x with the Lightning Enterprise add-on [S35]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      lightning/analytics: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 12, max: null, description: "12x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      lightning/density: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      lightning/flash: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      lightning/summary: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      lightning/threats: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 10, max: null, description: "10x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      lightning/turbinerisk: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      maritime: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      maritime/archive: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 5, max: null, description: "5x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      "models/:model": {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      models/catalog: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      normals: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      normals/stations: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      observations: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      observations/archive: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      observations/summary: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      places: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      places/airports: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      places/postalcodes: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      renewables/irradiance/archive: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      renewables/irradiance/monitoring: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      renewables/irradiance/summary: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 10, max: null, description: "10x multiplier [S12]; filter=fullyears adds 1x per calendar month covered [S88]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      renewables/irradiance/tmy: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      rivers: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      rivers/gauges: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      roadweather: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      roadweather/alerts: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 12, max: null, description: "12x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      roadweather/analytics: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 10, max: null, description: "10x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      roadweather/conditions: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 5, max: null, description: "5x multiplier [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      stormcells: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      stormcells/summary: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      stormreports: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      stormreports/summary: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      sunmoon: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      sunmoon/moonphases: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      tides: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      tides/stations: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      tropicalcyclones: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      tropicalcyclones/archive: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      xcast/forecasts: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "no multiplier listed [S12]; spatial and temporal multipliers [S08][S40]; total not stated (C2)"}}  # [S12]
+      batch: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 1, max: null, description: "each request inside a batch counts as a separate API access; at most 31 requests per batch [S01]; total not stated (C2)"}}  # [S01]
+      phrases/alerts: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 50, max: null, description: "50x multiplier [S19]; spatial and temporal multipliers [S48]; total not stated (C2)"}}  # [S19]
+      phrases/conditions: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 50, max: null, description: "50x multiplier [S19]; spatial and temporal multipliers [S48]; total not stated (C2)"}}  # [S19]
+      phrases/forecasts: {quota: quota_accesses_subscription, workload: {unit: accesses, min: 50, max: null, description: "50x multiplier [S19]; spatial and temporal multipliers [S48]; total not stated (C2)"}}  # [S19]
+      "phrases/impacts/:activity": {quota: quota_accesses_subscription, workload: {unit: accesses, min: 50, max: null, description: "50x multiplier [S19]; spatial and temporal multipliers [S48]; total not stated (C2)"}}  # [S19]
+
+extensions:
+  enterprise: {rule: "Enterprise & high-volume solutions - from 2M to 1B+ accesses, predictable pricing, dedicated support, custom SLA; talk to sales", source: S02}
+  overage: {rule: "optional overages beyond 1M accesses on the API and Maps subscription (no price shown)", source: S02}
+  developer: {rule: "no credit card, no expiry; service pauses if the limit is reached; community support; replaced by the subscription when upgrading", source: S02}
+  currency: {rule: "subscription pricing in the local currency at registration; EUR as rendered from Spain", source: S02}
+  us_canada: {rule: "in the US and Canada a payment method can be added to pay as you go beyond 15,000 accesses; outside them, contact sales to increase the limit", source: S09}
+  rules:
+    - {rule: "a minutely rate limit and a period limit (accesses per billing period) per subscription; HTTP 429 above them; figures not published", source: S04}
+    - {rule: "maxhits_daily - a maximum daily access limit for the account, reset at 00 UTC (no figure)", source: S08}
+    - {rule: "request cost = endpoint x temporal x spatial multipliers (X-Cost-Tokens); 4xx and 5xx responses do not count", source: [S40, S08]}
+    - {rule: "lightning endpoint - standard access with a maximum radius of 100 km and data of the past 5 minutes; the Lightning Enterprise add-on (no published price) decreases its multiplier to 1x, allows radius up to 500 km, up to 24 hours of data per query and up to 50,000 strikes per query", source: S35}
+    - {rule: "route requests count once per point, and some endpoints that return a range of days count once per day", source: S23}
+    - {rule: "some endpoints are only available as part of add-ons and may incur additional costs (which ones is not stated on the index)", source: S12}
+    - {rule: "raster maps are measured in map units, a metric of their own (one 256x256 tile with one layer = one map unit; tiles x layers); the Maps subscription determines the daily map units - no figure, and no page ties map units to the two plans or to accesses", source: S89}
+    - {rule: "MapsGL usage is counted in sessions of up to 5 minutes aligned with clock intervals divisible by 5 minutes; at least one session per MapsGL data request (8:03 to 8:07 = two sessions)", source: S90}
+    - {rule: "webhooks are a premium feature with a separate subscription not included in the standard plans", source: S91}
+
+conflicts:
+  - field: price and currency of the subscription
+    values:
+      - {value: "EUR 300 per month (as rendered from Spain; local currency set at registration)", source: S02}
+      - {value: "Paid subscriptions start at $300 per month for 1 million accesses", source: [S11, S79]}
+    chosen: EUR 300 (S02, the pricing page as rendered for the reference)
+  - field: free tier duration
+    values:
+      - {value: "Developer - no expiry", source: [S02, S09]}
+      - {value: "a free 30-day developer trial provides access to all endpoints", source: [S11, S79]}
+    chosen: no expiry (S02)
+  - field: Phrases API endpoints
+    values:
+      - {value: "alerts, conditions, forecasts, impacts/:activity at phrases.api.xweather.com", source: S19}
+      - {value: "documentation links for /phrases/conditions, /phrases/alerts, /phrases/forecasts and /phrases/impacts", source: [S11, S79]}
+      - {value: "FAQ - three endpoints: /phrases/conditions, /phrases/alerts, /phrases/impacts/:activity", source: [S11, S79]}
+    chosen: the four of S19 (the endpoint index), written phrases/...
+  - field: endpoints included in the plans
+    values:
+      - {value: "the free tier includes full access to every endpoint", source: S09}
+      - {value: "some endpoints are only available as part of add-ons and may incur additional costs (not named)", source: S12}
+    chosen: none - every endpoint of the index stays in both plans (no page names the add-on endpoints); kept here

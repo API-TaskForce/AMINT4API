@@ -1,0 +1,139 @@
+# Reference Datasheet of Geocodify (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-20), before any S3-S6 run on this API. Geocodify is an EVALUATION API
+#   of v2.6.0 (D40, geocoding); pipeline frozen at v2.6.0. D13 binds it once a run exists: only factual
+#   errors are corrected afterwards, with a dated note and an adjudication file.
+# Sources: the pages of evaluation/references/geocodify/sources.yaml (pool 2026-12-18). Rendered-page rule
+#   (README, 2026-12-13); D26 for endpoints and variants. Page ids as [Sxx].
+# Scope: Geocodify API v2 (https://api.geocodify.com/v2) - geocode, reverse, autocomplete, geoparse, parse,
+#   elevation [S01]; paths as the docs write them under the base URL, without the host. USD (only currency).
+# Plans: Free, Starter, Business, Enterprise [S02]. The "Enterprise-Ready ... custom quotes" banner below the
+#   cards has no name, price or limits of its own: it is not a plan (extensions).
+# Unit: calls - the cards count "Calls/month" and the rate "requests per/second" [S02]; one call is one
+#   request (every operation, C1 min 1 max 1), so one unit is used for quota and rate (as Open-Meteo).
+# Price: D26 - the monthly price goes on the plan when one is sold (Free $0.00/Month, Starter $49.00/Month,
+#   Business $150.00/Month); the yearly prices go to extensions. Enterprise is "Unavailable on Monthly Plans":
+#   its only price, $4,000.00/Year, is on the plan with a yearly period.
+# Rates: from the cards (1, 10, 100 requests per second); Enterprise "Unlimited req/second" has no rate (no
+#   figure). The docs give "Paid Plans: 10-25+ requests per second depending on your tier" [S01] - conflict.
+# Window: no page states when the monthly calls reset; no window_type.
+# Status endpoint: /status "Returns the current status of the API services" [S01]; no page says whether it
+#   counts as a call; left out of the plans (C1 lists endpoints that consume the sold unit), noted in extensions.
+# Revisions:
+#   2026-12-20, before any S3-S6 run: independent check by ChatGPT (5 findings), triaged in
+#     references/geocodify/review_2026-12-20.md (original answer kept next to it). Enterprise removed from
+#     extensions.yearly_prices (its yearly price is the plan price); no scored value changed.
+
+associated_saas: Geocodify
+type: api_first            # not scored (D11)
+url: https://geocodify.com/pricing
+syntax_version: 0.3
+date: 2026-12-18
+currency: USD
+consumption_units:
+  - calls
+
+capacity:
+  quota_calls_free:
+    value: 30000                                 # [S02] "30,000 Calls/month"
+    unit: calls
+    period: {value: 1, unit: MONTH}
+  quota_calls_starter:
+    value: 300000                                # [S02] "300,000 Calls/month"
+    unit: calls
+    period: {value: 1, unit: MONTH}
+  quota_calls_business:
+    value: 700000                                # [S02] "700,000 Calls/month"
+    unit: calls
+    period: {value: 1, unit: MONTH}
+  quota_calls_enterprise:
+    value: 20000000                              # [S02] "20,000,000 Calls/month"
+    unit: calls
+    period: {value: 1, unit: MONTH}
+
+max_power:
+  rate_calls_free:     {value: 1, unit: calls, period: {value: 1, unit: SECOND}}     # [S02] "1 requests per/second"; [S01] "Free Trial: Limited to 1 request per second"
+  rate_calls_starter:  {value: 10, unit: calls, period: {value: 1, unit: SECOND}}    # [S02] "10 requests per/second"
+  rate_calls_business: {value: 100, unit: calls, period: {value: 1, unit: SECOND}}   # [S02] "100 requests per/second" (conflict with S01)
+
+plans:
+  free:
+    price: 0.0                                   # [S02] "$0.00 /Month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_calls_free
+    rate: rate_calls_free
+    endpoints:
+      v2/geocode:      {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/reverse:      {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/autocomplete: {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/geoparse:     {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/parse:        {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/elevation:    {quota: quota_calls_free, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+
+  starter:
+    price: 49.0                                  # [S02] "$49.00 /Month" (Monthly switch)
+    period: {value: 1, unit: MONTH}
+    quota: quota_calls_starter
+    rate: rate_calls_starter
+    endpoints:
+      v2/geocode:      {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/reverse:      {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/autocomplete: {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/geoparse:     {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/parse:        {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/elevation:    {quota: quota_calls_starter, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+
+  business:
+    price: 150.0                                 # [S02] "$150.00 /Month" (Monthly switch)
+    period: {value: 1, unit: MONTH}
+    quota: quota_calls_business
+    rate: rate_calls_business
+    endpoints:
+      v2/geocode:      {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/reverse:      {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/autocomplete: {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/geoparse:     {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/parse:        {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/elevation:    {quota: quota_calls_business, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+
+  enterprise:
+    price: 4000.0                                # [S02] "$4,000.00 /Year"; "Unavailable on Monthly Plans"
+    period: {value: 1, unit: YEAR}
+    quota: quota_calls_enterprise
+    endpoints:
+      v2/geocode:      {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/reverse:      {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/autocomplete: {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/geoparse:     {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/parse:        {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+      v2/elevation:    {quota: quota_calls_enterprise, workload: {unit: calls, min: 1, max: 1}}   # [S01]
+
+extensions:
+  yearly_prices:
+    free: {price: 0.0, saving: 0.0, source: S02}
+    starter: {price: 500.0, saving: "$88.00 on yearly plan", source: S02}
+    business: {price: 1500.0, saving: "$300.00 on yearly plan", source: S02}
+  enterprise_yearly_saving: {rule: "SAVE $800.00 ON YEARLY PLAN (Enterprise is sold only yearly; its price is on the plan)", source: S02}
+  enterprise_rate: {rule: "Unlimited req/second", source: S02}
+  custom_plans: {rule: "custom premium plans with bespoke pricing, invoicing and dedicated technical account support - book a demo", source: S02}
+  rules:
+    - {rule: "above the rate limit the API answers HTTP 429 Too Many Requests", source: S01}
+    - {rule: "a 200 OK may be returned when usage limits are reached, with details in the JSON meta field", source: S01}
+    - {rule: "error 603 - Authorized Subscription level required (which operations or plans is not stated)", source: S01}
+    - {rule: "the free subscription has a limited number of API requests per month", source: S02}
+    - {rule: "/status returns the current status of the API services; whether it counts as a call is not stated", source: S01}
+  billing:
+    payments: {rule: "subscriptions paid through Stripe", source: S02}
+    refunds: {rule: "no refunds for premium subscription payments", source: S02}
+
+conflicts:
+  - field: requests per second of the paid plans
+    values:
+      - {value: "Starter 10, Business 100, Enterprise unlimited", source: S02}
+      - {value: "Paid Plans 10-25+ requests per second depending on your tier", source: S01}
+    chosen: S02 (the card of each plan; the docs give a range without plan names)
+  - field: name of the free plan
+    values:
+      - {value: "Free ($0.00)", source: S02}
+      - {value: "Free Trial", source: S01}
+    chosen: free (S02)

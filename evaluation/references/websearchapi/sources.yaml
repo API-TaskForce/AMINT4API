@@ -1,0 +1,63 @@
+api: websearchapi
+checked: 2026-12-20
+pool: evaluation/snapshots/websearchapi/2026-12-18 (21 URLs - 3 S1 runs of v2.6.0 and the exploration; 3 only from
+  the exploration - S19, S20, S21, the API reference pages; 21 downloaded and rendered, none failed)
+built_by: Claude, judged from the snapshot Markdown, checked against the pages rendered in the built-in browser
+  on 2026-12-18 (exploration); review by Daniel Ruiz López
+procedure: evaluation/references/README.md (rendered page wins); decisions D12, D15, D26 and D40
+exploration: references/websearchapi/exploration.yaml (commit 8c04f72, before the S1 runs)
+split: evaluation (pipeline frozen at v2.6.0)
+judgement: 'Every page of the pool was screened for prices, credits, rates, limits and operation paths; blog posts
+  (dated), comparison pages, sign-in and sign-up forms, the free tool and the legal terms were dropped; the rest
+  were read in full.
+
+  '
+scope: WebSearchAPI.ai search (POST /ai-search) and scraper (POST /scrape) APIs with the plans, monthly prices,
+  monthly credits and the credits each operation spends. English pages, USD.
+rules_added_in_this_judgement: 'D26 applied (workload as a range by option, from the costs a page states; "+1 credit"
+  options are not added to a total - C2 - and go to extensions). The home page repeats the plan cards: tier A, not
+  essential, because the pricing page states every fact it holds.
+
+  '
+s2_losses: 'S01 (pricing page) - the page has no <main> and one <article> per plan card; clean_html keeps the first
+  <article>, so the snapshot holds only the Free card (188 characters) and loses Pro, Expert and the FAQ (recorded in
+  the exploration before any S1 run; v2.6.0 is frozen and the fault is not fixed). The home page (S02) keeps the
+  three cards with prices and credits, so the plans can still be read from the pool.
+
+  '
+reviewed: '2026-12-20: independent check by ChatGPT (14 findings), triaged in references/websearchapi/review_2026-12-20.md;
+  original answer in review_2026-12-20_chatgpt_original.md; changes applied before any S3-S6 run'
+
+sources:
+  # ---- Tier A ----
+  - {id: S01, url: 'https://websearchapi.ai/pricing', tier: A, essential: true, in_snapshot: partial, categories: [pricing, quotas, scope], facts: 'Free $0/month, 2,000 search credits each month; Pro $189/month, 50,000 search credits each month; Expert $1,250/month, 500,000 search credits each month, custom rate limits, volume discounts, SLAs and MSAs (contact sales); credit usage varies by retrieval depth and enabled processing; FAQ - more than 500,000 credits, contact sales. Read on the rendered page in the exploration; the snapshot keeps only the Free card (s2_losses). Essential for the consumption rule (credit usage varies by retrieval depth and enabled processing), which no other page states.'}
+  - {id: S19, url: 'https://websearchapi.ai/docs/search-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints, workload], facts: 'POST https://api.websearchapi.ai/ai-search; credits - basic search without content 1, search with content extraction 2, search with answer generation +1; allowance on the pricing page.'}
+  - {id: S20, url: 'https://websearchapi.ai/docs/scraper-api', tier: A, essential: true, in_snapshot: true, categories: [endpoints, workload], facts: 'POST https://api.websearchapi.ai/scrape; credits - basic scraping (direct engine) 1, browser rendering 2, link/image summaries +1, AI-generated alt text +1, screenshot/pageshot 2; credit usage varies based on features used; code examples read X-Credits-Consumed and X-Credits-Remaining and retry on HTTP 429.'}
+  - {id: S02, url: 'https://websearchapi.ai/', tier: A, essential: false, in_snapshot: true, categories: [pricing, quotas], facts: 'Pricing section - Free $0/month 2,000 credits/month; Pro $189/month 50,000 credits/month; Expert $1,250/month 500,000 credits/month; free monthly credits, no credit card.'}
+  - {id: S21, url: 'https://websearchapi.ai/docs/quick-start', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'POST https://api.websearchapi.ai/ai-search and POST https://api.websearchapi.ai/scrape (the paths of S19 and S20).'}
+  - {id: S05, url: 'https://websearchapi.ai/api-playground', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'Example request POST https://api.websearchapi.ai/ai-search.'}
+
+  # ---- Tier B ----
+  - {id: S08, url: 'https://websearchapi.ai/docs', tier: B, in_snapshot: true, categories: [scope], facts: 'Free monthly credits, no credit card; allowance and usage policy on the pricing page.'}
+
+excluded_after_reading:
+  - {id: S03, reason: 'AI search API landing page - features and engines, no price, credit or limit'}
+  - {id: S04, reason: 'web scraping landing page - features, no price, credit or limit'}
+  - {id: S10, reason: 'features page, no capacity fact'}
+  - {id: S06, reason: 'blog post (agent skills) - dated announcement'}
+  - {id: S07, reason: 'blog post (search API alternatives) - dated announcement, prices of other providers'}
+  - {id: S09, reason: 'blog post (what is a web search API) - dated announcement'}
+  - {id: S11, reason: 'blog post (Tavily alternatives) - dated announcement'}
+  - {id: S12, reason: 'comparison page (Firecrawl), excluded by the README'}
+  - {id: S13, reason: 'comparison index, excluded by the README'}
+  - {id: S14, reason: 'app sign-in form, excluded by the README'}
+  - {id: S15, reason: 'app sign-up form, excluded by the README'}
+  - {id: S16, reason: 'app sign-in form, excluded by the README'}
+  - {id: S17, reason: 'free tool page (reverse domain lookup) - free web tool, "may be subject to separate service limits" without a figure; not the API'}
+  - {id: S18, reason: 'terms of service - legal page; "call volume limits" without a figure'}
+
+conflicts: []
+notes:
+  - 'Recall of each S1 run (RQ1a) - essential pages (3: S01, S19, S20) 1/3 for each run (only S01; the two API reference pages were found only by the exploration); tier A (6: adding S02, S21, S05) 3/6 for each run (S01, S02, S05).'
+  - 'Consequence for the runs - the pipeline reads only the pages its S1 found, so it has the plans (from S02) but no credit cost of any operation; endpoints and workload can come only from the playground example (S05).'
+  - 'Small reference - 18 scored elements (plans 3, capacity 3, endpoints 6, workload 6).'

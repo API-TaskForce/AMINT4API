@@ -1,0 +1,120 @@
+# Reference Datasheet of SendLayer (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-20), before any S3-S6 run on this API. SendLayer is an EVALUATION API of
+#   v2.6.0 (D40, email); pipeline frozen at v2.6.0. D13 binds it once a run exists: only factual errors are
+#   corrected afterwards, with a dated note and an adjudication file.
+# Sources: the pages of evaluation/references/sendlayer/sources.yaml (pool 2026-12-18). Rendered-page rule
+#   (README, 2026-12-13); D26 for endpoints and variants. Page ids as [Sxx].
+# Scope: SendLayer email sending (API https://console.sendlayer.com/api/v1 and SMTP relay share the plan
+#   limits). USD (the only currency).
+# Plans: Starter, Business, Growth, Scale [S01]. The free trial ("send up to 200 emails", not reset each
+#   month, own rate row "Trial") has no periodic quota, so it is not a plan: extensions.trial.
+# Price: as the cards write it - "$5/ mo (billed annually)" [S01]; every plan is billed annually only, and the
+#   checkout charges $60.00 / $180.00 / $300.00 per year (forms, excluded; noted in extensions). Scale "Submit
+#   your Request" - price custom; D26 smallest size, 20,000 emails per month, with the starting limits [S04][S19].
+# Unit: emails (quotas "Emails / month" [S01], limits "Emails/minute, /hour, /day" [S04][S03]).
+# Limits per plan: the monthly emails and the per-day limit are quotas (as MailerSend and Emailit); the
+#   per-minute and per-hour limits are rates [S04][S03].
+# Endpoints (C1): only POST /api/v1/email spends emails [S10]; events and webhooks spend no sold unit.
+#   Workload - one email per message; up to 10 To, 10 CC and 5 BCC recipients per request [S03][S08]; no page
+#   states the total a request can spend, so max is null (C2).
+# Window: "your sending limit is reset each month" [S01] - the page does not say on which day; no window_type.
+# Revisions:
+#   2026-12-20, before any S3-S6 run: independent check by ChatGPT (14 findings), triaged in
+#     references/sendlayer/review_2026-12-20.md (original answer kept next to it). Rate periods written MIN;
+#     conflicts and extensions corrected (scope, attachments, refund condition, VAT); no scored value changed
+#     except the period unit spelling.
+
+associated_saas: SendLayer
+type: api_first            # not scored (D11)
+url: https://sendlayer.com/pricing/
+syntax_version: 0.3
+date: 2026-12-18
+currency: USD
+consumption_units:
+  - emails
+
+capacity:
+  quota_emails_starter:      {value: 1000,  unit: emails, period: {value: 1, unit: MONTH}}   # [S01] "1,000 Emails / month"
+  quota_emails_business:     {value: 5000,  unit: emails, period: {value: 1, unit: MONTH}}   # [S01] "5,000 Emails / month"
+  quota_emails_growth:       {value: 10000, unit: emails, period: {value: 1, unit: MONTH}}   # [S01] "10,000 Emails / month"
+  quota_emails_scale:        {value: 20000, unit: emails, period: {value: 1, unit: MONTH}}   # [S01] "20,000+ Emails / month"; [S19] "Scale plans start with 20.000 emails per month"
+  quota_emails_daily_starter:  {value: 500,  unit: emails, period: {value: 1, unit: DAY}}    # [S04][S03] Emails/day
+  quota_emails_daily_business: {value: 1000, unit: emails, period: {value: 1, unit: DAY}}    # [S04][S03]
+  quota_emails_daily_growth:   {value: 2500, unit: emails, period: {value: 1, unit: DAY}}    # [S04][S03]
+  quota_emails_daily_scale:    {value: 6000, unit: emails, period: {value: 1, unit: DAY}}    # [S04] starting limit of the 20,000 Scale plan
+
+max_power:
+  rate_emails_minute_starter:  {value: 50,   unit: emails, period: {value: 1, unit: MIN}}   # [S04][S03]
+  rate_emails_hour_starter:    {value: 300,  unit: emails, period: {value: 1, unit: HOUR}}     # [S04][S03]
+  rate_emails_minute_business: {value: 120,  unit: emails, period: {value: 1, unit: MIN}}   # [S04][S03]
+  rate_emails_hour_business:   {value: 500,  unit: emails, period: {value: 1, unit: HOUR}}     # [S04][S03]
+  rate_emails_minute_growth:   {value: 200,  unit: emails, period: {value: 1, unit: MIN}}   # [S04][S03]
+  rate_emails_hour_growth:     {value: 1000, unit: emails, period: {value: 1, unit: HOUR}}     # [S04][S03]
+  rate_emails_minute_scale:    {value: 500,  unit: emails, period: {value: 1, unit: MIN}}   # [S04] starting limit, "relaxed more as you go higher"
+  rate_emails_hour_scale:      {value: 3000, unit: emails, period: {value: 1, unit: HOUR}}     # [S04]
+
+plans:
+  starter:
+    price: 5.0                                   # [S01] "$5/ mo" (billed annually)
+    period: {value: 1, unit: MONTH}
+    quota: [quota_emails_starter, quota_emails_daily_starter]
+    rate: [rate_emails_minute_starter, rate_emails_hour_starter]
+    endpoints:
+      api/v1/email: {quota: [quota_emails_starter, quota_emails_daily_starter], workload: {unit: emails, min: 1, max: null, description: "up to 10 To, 10 CC and 5 BCC recipients per request [S03][S08]; the total a request spends is not stated (C2)"}}   # [S10]
+
+  business:
+    price: 15.0                                  # [S01] "$15/ mo" (billed annually)
+    period: {value: 1, unit: MONTH}
+    quota: [quota_emails_business, quota_emails_daily_business]
+    rate: [rate_emails_minute_business, rate_emails_hour_business]
+    endpoints:
+      api/v1/email: {quota: [quota_emails_business, quota_emails_daily_business], workload: {unit: emails, min: 1, max: null, description: "up to 10 To, 10 CC and 5 BCC recipients per request [S03][S08]; the total a request spends is not stated (C2)"}}   # [S10]
+
+  growth:
+    price: 25.0                                  # [S01] "$25/ mo" (billed annually)
+    period: {value: 1, unit: MONTH}
+    quota: [quota_emails_growth, quota_emails_daily_growth]
+    rate: [rate_emails_minute_growth, rate_emails_hour_growth]
+    endpoints:
+      api/v1/email: {quota: [quota_emails_growth, quota_emails_daily_growth], workload: {unit: emails, min: 1, max: null, description: "up to 10 To, 10 CC and 5 BCC recipients per request [S03][S08]; the total a request spends is not stated (C2)"}}   # [S10]
+
+  scale:
+    price: custom                                # [S01] "Submit your Request"; [S19] request a quote
+    quota: [quota_emails_scale, quota_emails_daily_scale]
+    rate: [rate_emails_minute_scale, rate_emails_hour_scale]
+    endpoints:
+      api/v1/email: {quota: [quota_emails_scale, quota_emails_daily_scale], workload: {unit: emails, min: 1, max: null, description: "up to 10 To, 10 CC and 5 BCC recipients per request [S03][S08]; the total a request spends is not stated (C2)"}}   # [S10]
+
+extensions:
+  trial:
+    rule: "free trial - send up to 200 emails, not reset each month; limits 10 emails/minute, 25/hour, 50/day; when the trial emails run out the account is upgraded automatically"
+    source: [S01, S04, S03, S39]
+  billing:
+    annual_only: {rule: "all plans are billed annually; the cards show the price per month", source: S01}
+    checkout_yearly_totals: {rule: "the checkout forms (from Spain) charge Starter $60.00 / year, Business $180.00 / year, Growth $300.00 / year, Free $0.00 / year before VAT; with VAT the recurring totals are $72.60 / $217.80 / $363.00 (forms, excluded from the sources)", source: checkout pages S22-S25}
+    money_back: {rule: "14-day money-back guarantee - refund of 100% within the first 14 days", source: S01}
+    refund_condition: {rule: "to qualify for a refund, the account must not exceed 20% of the month's email sending limit", source: checkout pages S22-S25}
+    upgrade: {rule: "an upgrade charges the difference between plans; the new price applies at renewal", source: S41}
+  scale_sizes: {rule: "Scale plans start with 20,000 emails per month; the rate limits are relaxed more as you go higher (no figures)", source: [S19, S04]}
+  rules:
+    - {rule: "the sending limit is reset each month (excluding the free trial); when the plan's limit is reached the account is upgraded automatically", source: S01}
+    - {rule: "above a per-minute, hourly or daily limit sending pauses until the next minute, hour or day, and an email alert is sent", source: S04}
+    - {rule: "the limits apply to the account: all its sender domains share them", source: S04}
+    - {rule: "API rate limits are applied to the API key used to make the request", source: S03}
+    - {rule: "maximum 10 MB per email, content and attachments, for API and SMTP; no specific limit on the number of files", source: [S03, S09, S35]}
+    - {rule: "through the MCP server an email takes at most 10 attachments, 10 MB in total", source: S42}
+    - {rule: "no limit on the number of API keys or API requests, but excessive request frequency is prevented by rate limiting", source: S18}
+    - {rule: "no limit on the number of SMTP users or SMTP requests, but excessive request frequency is prevented by SMTP rate limiting", source: S26}
+
+conflicts:
+  - field: scope of the sending limits
+    values:
+      - {value: "per account - all sender domains share the limit", source: S04}
+      - {value: "applied to the API key used to make the request", source: S03}
+    chosen: none - both scopes are kept in extensions (the figures are the same; limits per account and per key may coexist)
+  - field: number of attachments per email
+    values:
+      - {value: "no specific limit on the number of files, only the total size limit (10 MB)", source: S35}
+      - {value: "at most 10 attachments, 10 MB in total (MCP server)", source: S42}
+    chosen: none - extensions only (the MCP limit may be specific to that channel)

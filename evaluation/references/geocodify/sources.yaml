@@ -1,0 +1,58 @@
+api: geocodify
+checked: 2026-12-20
+pool: evaluation/snapshots/geocodify/2026-12-18 (16 URLs - 3 S1 runs of v2.6.0 and the exploration, none only
+  from the exploration; 15 downloaded and rendered, 1 failed - S15, HTTP 404 - and retry_failed.py did not recover it)
+built_by: Claude, judged from the snapshot Markdown, checked against the pages rendered in the built-in browser
+  on 2026-12-18 (exploration); review by Daniel Ruiz López
+procedure: evaluation/references/README.md (rendered page wins); decisions D12, D15, D26 and D40
+exploration: references/geocodify/exploration.yaml (commit 8c04f72, before the S1 runs)
+split: evaluation (pipeline frozen at v2.6.0)
+judgement: 'Every page of the pool was read in full (16 pages); checkout and registration forms, a 404 blog post,
+  legal terms and the two tool pages without capacity facts were dropped.
+
+  '
+scope: Geocodify API v2 (api.geocodify.com/v2 - geocode, reverse, autocomplete, geoparse, parse, elevation) with
+  its plans, monthly and yearly prices, calls per month and requests per second. One locale and currency - English
+  pages, USD (the only currency shown).
+rules_added_in_this_judgement: 'D26 applied (monthly price on the plan, yearly to extensions; endpoint = path). A plan
+  sold only yearly (Enterprise, "Unavailable on Monthly Plans") keeps its yearly price on the plan with a yearly
+  period - the only price it has. A call to action without a plan name, price or limits ("Enterprise-Ready ... custom
+  quotes") is not a plan.
+
+  '
+s2_losses: 'S03 (home) - the snapshot keeps only the first block of the page (143 characters); the footer line
+  "Start free - 30,000 requests / month" of the rendered page is lost. Not essential (S02 states it). The pricing
+  page keeps both positions of the Yearly/Monthly switch (both are in the HTML), and the docs keep the rate limits
+  and the operation paths.
+
+  '
+reviewed: '2026-12-20: independent check by ChatGPT (5 findings), triaged in references/geocodify/review_2026-12-20.md;
+  original answer in review_2026-12-20_chatgpt_original.md; changes applied before any S3-S6 run'
+
+sources:
+  # ---- Tier A ----
+  - {id: S02, url: 'https://geocodify.com/pricing', tier: A, essential: true, in_snapshot: true, categories: [pricing, quotas, rates], facts: 'Yearly (default) / Monthly switch. Free $0.00/Year and $0.00/Month, 30,000 Calls/month, 1 requests per/second, attribution required; Starter $500.00/Year (save $88.00) or $49.00/Month, 300,000 Calls/month, 10 requests per/second; Business $1,500.00/Year (save $300.00) or $150.00/Month, 700,000 Calls/month, 100 requests per/second; Enterprise $4,000.00/Year (save $800.00), "Unavailable on Monthly Plans", 20,000,000 Calls/month, Unlimited req/second; custom premium plans on request (book a demo). FAQ - the free subscription has a limited number of API requests per month; payments through Stripe; no refunds.'}
+  - {id: S01, url: 'https://geocodify.com/api-documentation', tier: A, essential: true, in_snapshot: true, categories: [endpoints, rates, scope], facts: 'Base URL https://api.geocodify.com/v2; operations /geocode, /reverse, /geoparse, /autocomplete, /parse, /elevation, /status; Rate Limits - "Free Trial: Limited to 1 request per second", "Paid Plans: 10-25+ requests per second depending on your tier"; 429 above them; a 200 OK may be returned when usage limits are reached, with details in the JSON meta field; error 603 "Authorized Subscription level required".'}
+  - {id: S04, url: 'https://geocodify.com/code-samples', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'Requests to https://api.geocodify.com/v2/geocode, reverse, autocomplete, geoparse, parse and elevation (the paths of S01).'}
+  - {id: S12, url: 'https://geocodify.com/client-libraries', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'Same content as S04 (identical snapshot Markdown).'}
+  - {id: S03, url: 'https://geocodify.com/', tier: A, essential: false, in_snapshot: partial, categories: [quotas], facts: 'Rendered page, read in the browser during the exploration (2026-12-18) - "Start free - 30,000 requests / month" (also in S02); the snapshot keeps only a short block without it (s2_losses).'}
+
+excluded_after_reading:
+  - {id: S05, reason: 'terms of service - legal page; no refunds, renewal terms; no price, quota or period'}
+  - {id: S06, reason: 'checkout form (plan_id=1) - sign-up/payment form, excluded by the README; the snapshot holds only a sign-in prompt'}
+  - {id: S07, reason: 'checkout form (plan_id=2), same as S06'}
+  - {id: S08, reason: 'checkout form (plan_id=3), same as S06'}
+  - {id: S09, reason: 'checkout form (plan_id=4), same as S06'}
+  - {id: S10, reason: 'checkout form (plan_id=6), same as S06'}
+  - {id: S11, reason: 'checkout form (plan_id=8), same as S06'}
+  - {id: S13, reason: 'tool page (what county am I in) - a search box and marketing text, no capacity fact'}
+  - {id: S14, reason: 'tool page (what is my elevation), same as S13'}
+  - {id: S15, reason: 'no text - the download got HTTP 404 (recorded in the snapshot index.json); nothing to judge'}
+  - {id: S16, reason: 'registration form, excluded by the README'}
+
+conflicts:
+  - 'Requests per second of the paid plans - S02 cards (Starter 10, Business 100, Enterprise unlimited) and S01 ("Paid Plans: 10-25+ requests per second depending on your tier"); the reference keeps the cards.'
+  - 'Name of the free plan - "Free" in S02, "Free Trial" in S01.'
+notes:
+  - 'Recall of each S1 run (RQ1a) - essential pages (2: S02, S01) 2/2 for each run; tier A (5: adding S04, S12, S03) 5/5 for each run.'
+  - 'Small reference - 59 scored elements (plans 4, capacity 4, max_power 3, endpoints 24, workload 24); one page error weighs a lot.'

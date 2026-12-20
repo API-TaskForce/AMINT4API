@@ -1,0 +1,86 @@
+api: sendlayer
+checked: 2026-12-20
+pool: evaluation/snapshots/sendlayer/2026-12-18 (42 URLs - 3 S1 runs of v2.6.0 and the exploration; 4 only from the
+  exploration - S39, S40, S41, S42; 41 downloaded and rendered, 1 failed - S07, openapi.json, HTTP 404 - and
+  retry_failed.py did not recover it)
+built_by: Claude, judged from the snapshot Markdown, checked against the pages rendered in the built-in browser
+  on 2026-12-18 (exploration); review by Daniel Ruiz López
+procedure: evaluation/references/README.md (rendered page wins); decisions D12, D15, D26 and D40
+exploration: references/sendlayer/exploration.yaml (commit 8c04f72, before the S1 runs)
+split: evaluation (pipeline frozen at v2.6.0)
+judgement: 'Every page of the pool was screened for prices, quotas, rates, recipients, sizes, trial and operation
+  paths; copies for agents (llms.txt, llms-full.txt, *.md, the OpenAPI JSON), checkout forms, generic help articles
+  about SMTP errors of other providers, the acceptable-use policy and marketing pages without figures were dropped;
+  the rest were read in full.
+
+  '
+scope: SendLayer email sending (API console.sendlayer.com/api/v1 and SMTP relay) with the plans, prices billed
+  annually, monthly emails, per-minute, per-hour and per-day limits per plan, recipients and size per email. English
+  pages, USD.
+rules_added_in_this_judgement: 'A price is written in the period the card writes it ("$5/ mo", billed annually); the
+  yearly total of the checkout goes to extensions. A trial without a periodic quota is not a plan (as Geocode
+  Earth). Checkout pages are forms (README) even when they show a price.
+
+  '
+s2_losses: 'None found - the pricing cards, the FAQ, the rate-limit tables and the endpoint paths are text of the
+  snapshot Markdown.
+
+  '
+reviewed: '2026-12-20: independent check by ChatGPT (14 findings), triaged in references/sendlayer/review_2026-12-20.md;
+  original answer in review_2026-12-20_chatgpt_original.md; changes applied before any S3-S6 run'
+
+sources:
+  # ---- Tier A ----
+  - {id: S01, url: 'https://sendlayer.com/pricing', tier: A, essential: true, in_snapshot: true, categories: [pricing, quotas, billing], facts: 'Starter $5/mo, Business $15/mo, Growth $25/mo (billed annually); 1,000 / 5,000 / 10,000 Emails / month; Scale on request, 20,000+ Emails / month; free trial up to 200 emails; 14-day money-back guarantee; USD; FAQ - all plans billed annually, sending limit reset each month (excluding the free trial), automatic upgrade at the limit.'}
+  - {id: S04, url: 'https://sendlayer.com/docs/understanding-sendlayer-rate-limiting', tier: A, essential: true, in_snapshot: true, categories: [rates, quotas, scope], facts: 'Per account, all domains share the limit; Emails/minute, /hour, /day - Trial 10/25/50, Starter 50/300/500, Business 120/500/1000, Growth 200/1000/2500; Scale 20,000 starts at 500/3000/6000, relaxed more higher; sending pauses until the next minute, hour or day; email alert; recipients To 10, CC 10, BCC 5.'}
+  - {id: S03, url: 'https://developers.sendlayer.com/api-reference/rate-limit', tier: A, essential: false, in_snapshot: true, categories: [rates, quotas, workload], facts: 'Limits applied to the API key; the per-plan table without Scale; recipients To 10, CC 10, BCC 5; 10 MB per email.'}
+  - {id: S10, url: 'https://developers.sendlayer.com/api-reference/endpoint/email', tier: A, essential: false, in_snapshot: true, categories: [endpoints], facts: 'POST https://console.sendlayer.com/api/v1/email.'}
+  - {id: S19, url: 'https://sendlayer.com/scale-plan-request', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: 'Scale plans start with 20.000 emails per month; below 10.000 per month, choose a plan on the pricing page.'}
+  - {id: S08, url: 'https://developers.sendlayer.com/guides/send-email-to-multiple-recipients', tier: A, essential: false, in_snapshot: true, categories: [workload], facts: 'Each request up to 10 To, 10 CC and 5 BCC addresses.'}
+  - {id: S09, url: 'https://sendlayer.com/docs/getting-started-with-the-sendlayer-api', tier: A, essential: false, in_snapshot: true, categories: [endpoints, workload], facts: 'POST /api/v1/email; 10 MB per email for API and SMTP; recipients To 10, CC 10, BCC 5; HTTP 429 too many requests.'}
+  - {id: S32, url: 'https://sendlayer.com/', tier: A, essential: false, in_snapshot: true, categories: [billing], facts: 'FAQ - all plans billed annually, sending limit reset each month (excluding the free trial), automatic upgrade at the limit (as S01); hundreds of free emails on sign-up.'}
+  - {id: S39, url: 'https://sendlayer.com/docs/creating-your-account/', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: 'Free trial - send up to 200 emails (as S01).'}
+  - {id: S40, url: 'https://sendlayer.com/docs/error-email-sending-limit/', tier: A, essential: false, in_snapshot: true, categories: [quotas], facts: 'Starter up to 1000 emails monthly, Business up to 5000 (as S01).'}
+  - {id: S41, url: 'https://sendlayer.com/docs/upgrading-your-account/', tier: A, essential: false, in_snapshot: true, categories: [billing], facts: 'An upgrade charges the difference between plans; the new price applies at renewal.'}
+
+  # ---- Tier B ----
+  - {id: S18, url: 'https://sendlayer.com/features/email-api', tier: B, in_snapshot: true, categories: [scope], facts: 'No limit on API keys or API requests; excessive request frequency prevented by rate limiting; 200 free emails.'}
+  - {id: S35, url: 'https://developers.sendlayer.com/guides/send-email-with-attachments', tier: B, in_snapshot: true, categories: [workload], facts: '10 MB per email, content and all attachments combined; no specific limit on the number of files.'}
+  - {id: S26, url: 'https://sendlayer.com/features/smtp', tier: B, in_snapshot: true, categories: [scope], facts: 'No limit on SMTP users or SMTP requests; excessive SMTP request frequency prevented by SMTP rate limiting (as S18 for the API).'}
+  - {id: S42, url: 'https://developers.sendlayer.com/integrations/ai-tools/mcp-server', tier: B, in_snapshot: true, categories: [workload], facts: 'At most 10 attachments, 10 MB in total, per email (MCP server).'}
+
+excluded_after_reading:
+  - {id: S02, reason: 'API introduction - base URL and authentication, no capacity fact'}
+  - {id: S05, reason: 'developer site home, no capacity fact'}
+  - {id: S06, reason: 'llms-full.txt - copy for agents (README)'}
+  - {id: S07, reason: 'openapi.json - HTTP 404; a copy for agents anyway'}
+  - {id: S11, reason: 'GET /api/v1/events - spends no sold unit (C1); no limit'}
+  - {id: S12, reason: 'docs index, no capacity fact'}
+  - {id: S13, reason: 'GET /api/v1/webhooks - spends no sold unit (C1); no limit'}
+  - {id: S14, reason: 'DELETE /api/v1/webhooks/{id} - spends no sold unit (C1); no limit'}
+  - {id: S15, reason: 'POST /api/v1/webhooks - spends no sold unit (C1); no limit'}
+  - {id: S16, reason: 'sendlayer.json - OpenAPI description, a copy for agents (README)'}
+  - {id: S17, reason: 'guide to retrieve events (pagination parameters), no capacity fact'}
+  - {id: S20, reason: 'error-codes.md - copy for agents (README)'}
+  - {id: S21, reason: 'error codes, no capacity fact beyond HTTP 429'}
+  - {id: S22, reason: 'checkout form (Free, $0.00 / year) - form, excluded by the README; yearly total noted in extensions'}
+  - {id: S23, reason: 'checkout form (Starter, $60.00 / year), as S22'}
+  - {id: S24, reason: 'checkout form (Business, $180.00 / year), as S22'}
+  - {id: S25, reason: 'checkout form (Growth, $300.00 / year), as S22'}
+  - {id: S27, reason: 'llms.txt - copy for agents (README)'}
+  - {id: S28, reason: 'Ruby SDK guide - 10 MB per email and a rate-limit error class; nothing beyond S03'}
+  - {id: S29, reason: 'what is rate limiting - generic article, no SendLayer figure'}
+  - {id: S30, reason: 'features index, no capacity fact'}
+  - {id: S31, reason: 'SMTP error 421 of other providers - generic help article'}
+  - {id: S33, reason: 'coupon page - "hundreds of emails for free", no figure'}
+  - {id: S34, reason: 'rate-limit.md - copy for agents (README)'}
+  - {id: S36, reason: 'introduction.md - copy for agents (README)'}
+  - {id: S37, reason: 'SMTP error 421 (same article as S31, other URL)'}
+  - {id: S38, reason: 'acceptable use policy - bounce, unsubscribe and complaint thresholds, not capacity (exploration)'}
+
+conflicts:
+  - 'Scope of the limits - per account, all sender domains share them (S04); applied to the API key (S03).'
+  - 'Number of attachments - no specific limit on the number of files (S35); at most 10 attachments through the MCP server (S42).'
+notes:
+  - 'Recall of each S1 run (RQ1a) - essential pages (2: S01, S04; S10 is not essential because S09 also gives POST /api/v1/email) 2/2 for each run; tier A (11) - run 1 8/11, run 2 8/11, run 3 7/11 (S39, S40, S41 only from the exploration; S32 missed by run 3).'
+  - 'Scored elements - 24 (plans 4, capacity 8, max_power 8, endpoints 4; workload has max null, not scored).'

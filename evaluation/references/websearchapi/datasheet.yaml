@@ -1,0 +1,88 @@
+# Reference Datasheet of WebSearchAPI.ai (ACM2YAML 0.3), written by hand.
+#
+# Status: draft by Claude (2026-12-20), before any S3-S6 run on this API. WebSearchAPI.ai is an EVALUATION API
+#   of v2.6.0 (D40, web search); pipeline frozen at v2.6.0. D13 binds it once a run exists: only factual errors
+#   are corrected afterwards, with a dated note and an adjudication file.
+# Sources: the pages of evaluation/references/websearchapi/sources.yaml (pool 2026-12-18). Rendered-page rule
+#   (README, 2026-12-13); D26 for endpoints and variants. Page ids as [Sxx].
+# Scope: WebSearchAPI.ai search and scraper APIs (https://api.websearchapi.ai) - POST /ai-search [S19] and
+#   POST /scrape [S20]; paths without the host or leading slash. Prices are written with "$" and no currency code
+#   [S01][S02]; USD is assumed (no other currency or switch on the site).
+# Plans: Free, Pro, Expert [S01][S02]; monthly prices. Expert has a price and "Contact sales" as its button: a
+#   plan with a price, not a negotiated one.
+# Unit: credits ("2,000 search credits each month" [S01], "2,000 credits / month" [S02]); the search and scraper
+#   APIs spend the same credits (both docs refer to the pricing page's allowance [S19][S20]).
+# Workload (D26, ranges by option; C2 - no total computed from several facts): search 1 credit without content,
+#   2 with content extraction [S19] -> min 1 max 2; answer generation "+1 credit" goes to extensions. Scrape 1
+#   credit direct engine, 2 browser rendering, 2 screenshot/pageshot [S20] -> min 1 max 2; "+1 credit" options go
+#   to extensions.
+# Rates: none published (HTTP 429 exists [S20]; Expert "Custom rate limits" [S01]).
+# Window: no page states when the monthly credits reset; no window_type.
+# Rendered-page rule: Pro, Expert, the Expert conditions and the FAQ of S01 were read on the rendered page in the
+#   exploration (exploration.yaml, committed before S1); the snapshot keeps only the Free card (s2_losses). Every
+#   plan value is also on S02.
+# Revisions:
+#   2026-12-20, before any S3-S6 run: independent check by ChatGPT (14 findings), triaged in
+#     references/websearchapi/review_2026-12-20.md (original answer kept next to it). Currency note, two
+#     extension rules reworded; no scored value changed.
+
+associated_saas: WebSearchAPI.ai
+type: api_first            # not scored (D11)
+url: https://websearchapi.ai/pricing
+syntax_version: 0.3
+date: 2026-12-18
+currency: USD
+consumption_units:
+  - credits
+
+capacity:
+  quota_credits_free:
+    value: 2000                                  # [S01] "2,000 search credits each month"; [S02]
+    unit: credits
+    period: {value: 1, unit: MONTH}
+  quota_credits_pro:
+    value: 50000                                 # [S01] "50,000 search credits each month"; [S02]
+    unit: credits
+    period: {value: 1, unit: MONTH}
+  quota_credits_expert:
+    value: 500000                                # [S01] "500,000 search credits each month"; [S02]
+    unit: credits
+    period: {value: 1, unit: MONTH}
+
+plans:
+  free:
+    price: 0.0                                   # [S01] "$0 /month"
+    period: {value: 1, unit: MONTH}
+    quota: quota_credits_free
+    endpoints:
+      ai-search: {quota: quota_credits_free, workload: {unit: credits, min: 1, max: 2}}   # [S19]
+      scrape:    {quota: quota_credits_free, workload: {unit: credits, min: 1, max: 2}}   # [S20]
+
+  pro:
+    price: 189.0                                 # [S01] "$189 /month"; [S02]
+    period: {value: 1, unit: MONTH}
+    quota: quota_credits_pro
+    endpoints:
+      ai-search: {quota: quota_credits_pro, workload: {unit: credits, min: 1, max: 2}}    # [S19]
+      scrape:    {quota: quota_credits_pro, workload: {unit: credits, min: 1, max: 2}}    # [S20]
+
+  expert:
+    price: 1250.0                                # [S01] "$1,250 /month"; [S02]
+    period: {value: 1, unit: MONTH}
+    quota: quota_credits_expert
+    endpoints:
+      ai-search: {quota: quota_credits_expert, workload: {unit: credits, min: 1, max: 2}} # [S19]
+      scrape:    {quota: quota_credits_expert, workload: {unit: credits, min: 1, max: 2}} # [S20]
+
+extensions:
+  credit_costs:
+    ai-search: {basic_search_without_content: 1, search_with_content_extraction: 2, answer_generation: "+1 credit", source: S19}
+    scrape: {basic_scraping_direct_engine: 1, browser_rendering: 2, link_image_summaries: "+1 credit", ai_generated_alt_text: "+1 credit", screenshot_pageshot: 2, source: S20}
+  expert: {rule: "custom rate limits, volume discounts, SLAs and MSAs available; contact sales", source: S01}
+  more_volume: {rule: "more than 500,000 credits - contact sales for higher volumes, custom rate limits and volume discounts", source: S01}
+  rules:
+    - {rule: "credit usage varies by retrieval depth and enabled processing (pricing page, rendered); scraper credit usage varies based on the features used", source: [S01, S20]}
+    - {rule: "the docs' code examples read the X-Credits-Consumed and X-Credits-Remaining headers and retry on HTTP 429 (rate limited, no figure)", source: S20}
+    - {rule: "the Free plan needs no credit card", source: [S02, S08]}
+
+conflicts: []
