@@ -666,3 +666,56 @@ Decision (14 Dec, by the author): the code of 2.4.0.dev3 is frozen as v2.4.0 wit
 version string changes); these 27 runs are the development results of v2.4.0. Limitation reported: web
 search APIs without a plan ladder and priced per operation in credits (Linkup, Parallel).
 
+
+## Evaluation of the frozen v2.6.0 (D40, 18-20 Dec)
+
+Note: the sections of the v2.4.0 held-out evaluation (8 APIs, 15 Dec), of the v2.5.0 rounds (dev0-dev3) and of the
+v2.6.0 rounds (targeted S6 test, 2.6.0.dev1) are not written here yet; their numbers are in decisions D27-D39 of
+`docs/architecture.md` and in `evaluation/scores/`.
+
+Evaluation APIs (D40): one per domain, never run by any version - SendLayer (email), WebSearchAPI.ai (web search;
+SERPHouse failed criterion 6), Xweather (weather), Geocodify (geocoding; reserve of the seeded draw after Maps.co
+failed criterion 3). Code of the tag v2.6.0 (467ca81), no change. Protocol D12/D15: explorations 8c04f72 (before any
+S1) -> S1 x3 and pools 2026-12-18 (a31839d; 17 min for the four, about 0.08 USD per S1 run) -> judgement and
+references, each reviewed by ChatGPT and triaged (`references/<api>/review_2026-12-20.md`) -> ea9f160 -> three runs
+per API in series with `--discovery-from` the three S1 runs of the pool (57bf092) -> score -> adjudication
+(9fa18a6; no factual error of any reference, no change). Cost and time below are the run plus its three reused S1
+runs (the score files); the runs ran in series, so their times are comparable.
+
+| API | Run | Valid | P | R | F1 | Cost | Time |
+|---|---|---|---|---|---|---|---|
+| SendLayer | 20261220T194756Z | yes | 0.67 | 0.67 | 0.67 | $0.33 | 4.4 min |
+| SendLayer | 20261220T195143Z | yes | 0.72 | 0.75 | 0.73 | $0.33 | 4.9 min |
+| SendLayer | 20261220T195559Z | yes | 0.70 | 0.96 | 0.81 | $0.33 | 4.7 min |
+| WebSearchAPI.ai | 20261220T200002Z | yes | 1.00 | 0.33 | 0.50 | $0.36 | 1.8 min |
+| WebSearchAPI.ai | 20261220T200115Z | yes | 1.00 | 0.33 | 0.50 | $0.36 | 1.9 min |
+| WebSearchAPI.ai | 20261220T200232Z | yes | 1.00 | 0.33 | 0.50 | $0.36 | 1.8 min |
+| Xweather | 20261220T200346Z | yes | 0.26 | 0.99 | 0.42 | $0.49 | 9.8 min |
+| Xweather | 20261220T201152Z | yes | 0.38 | 0.96 | 0.54 | $0.49 | 9.6 min |
+| Xweather | 20261220T201943Z | yes | 0.13 | 0.46 | 0.21 | $0.48 | 9.0 min |
+| Geocodify | 20261220T202659Z | yes | 0.88 | 1.00 | 0.94 | $0.25 | 3.2 min |
+| Geocodify | 20261220T202948Z | yes | 0.88 | 1.00 | 0.94 | $0.24 | 3.0 min |
+| Geocodify | 20261220T203220Z | yes | 0.88 | 1.00 | 0.94 | $0.24 | 2.5 min |
+
+Per API (F1 mean +- sd): SendLayer 0.74 +- 0.06, WebSearchAPI.ai 0.50 +- 0.00, Xweather 0.39 +- 0.14, Geocodify
+0.94 +- 0.00; mean of the API means 0.64 (development of v2.6.0: 0.74; held-out v2.4.0: 0.53). One API per domain,
+so no domain mean (D40). Validity 12/12. Cost of a whole API (S1 x3 + one run) 0.24-0.49 USD.
+
+Discovery recall (RQ1a, essential pages per S1 run): SendLayer 2/2 in each run; Geocodify 2/2; Xweather 10/12, 9/12,
+9/12; WebSearchAPI.ai 1/3 in each run (the two API reference pages came only from the exploration).
+
+Causes, from the adjudication (`references/<api>/adjudication_2026-12-20.md`):
+- WebSearchAPI.ai - every plan and credit right (precision 1.00); every endpoint and workload missed, because no S1 run
+  found the API reference pages (S1 loss). S2 also kept only the Free card of the pricing page (no `<main>`, one
+  `<article>` per card), seen before any S1 and not fixed; the plans came from the home page.
+- Xweather - recall high, precision low: every run writes a workload max (the endpoint multiplier) where the reference
+  has max null (C2: temporal and spatial multipliers raise the cost and no page states a total), so 166-237 generated
+  workloads per run count as false positives; actions written as separate endpoints (observations/closest, /route,
+  /search, /within, /{id}); the "Enterprise & high-volume solutions" banner made a plan in runs 1 and 3; in run 3 the
+  subscription took the name of S11 ("Weather API and Maps subscription") and did not align, and alerts, conditions
+  and forecasts took the Phrases API multiplier (the Phrases host reuses those paths). No run wrote the billing-cycle
+  window. Diagnosis only (not a result, the scorer is not changed after the runs): without the workload block the
+  Xweather F1 would be 0.61.
+- SendLayer - values right, modelled differently in some runs: hourly limits as quotas, rates on the send endpoint
+  instead of the plan; Scale (20,000 emails) missed in two runs.
+- Geocodify - /status added to every plan (the reference leaves it out: no page says it counts as a call).
