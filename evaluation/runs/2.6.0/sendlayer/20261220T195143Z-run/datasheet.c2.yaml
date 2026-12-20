@@ -1,0 +1,149 @@
+associated_saas: SendLayer
+type: api_first  # no fact states the type; a value from the allowed set is required
+url: https://sendlayer.com/pricing/
+syntax_version: 0.3
+date: 2026-12-18
+currency: USD  # F011, F012, F015, F016
+consumption_units: [emails]
+
+capacity:
+  quota_emails_month_business:
+    value: 5000  # F019
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F019
+  quota_emails_day_business:
+    value: 1000  # F017
+    unit: emails
+    period: {value: 1, unit: DAY}  # F017
+  quota_emails_hour_business:
+    value: 500  # F018
+    unit: emails
+    period: {value: 1, unit: HOUR}  # F018
+  quota_emails_month_growth:
+    value: 10000  # F022
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F022
+  quota_emails_day_growth:
+    value: 2500  # F020
+    unit: emails
+    period: {value: 1, unit: DAY}  # F020
+  quota_emails_hour_growth:
+    value: 1000  # F021
+    unit: emails
+    period: {value: 1, unit: HOUR}  # F021
+  quota_emails_month_starter:
+    value: 1000  # F026
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F026
+  quota_emails_day_starter:
+    value: 500  # F024
+    unit: emails
+    period: {value: 1, unit: DAY}  # F024
+  quota_emails_hour_starter:
+    value: 300  # F025
+    unit: emails
+    period: {value: 1, unit: HOUR}  # F025
+
+max_power:
+  rate_emails_min_business:
+    value: 120  # F031
+    unit: emails
+    period: {value: 1, unit: MIN}  # F031
+  rate_emails_hour_business:
+    value: 500  # F030
+    unit: emails
+    period: {value: 1, unit: HOUR}  # F030
+  rate_emails_min_growth:
+    value: 200  # F034
+    unit: emails
+    period: {value: 1, unit: MIN}  # F034
+  rate_emails_hour_growth:
+    value: 1000  # F033
+    unit: emails
+    period: {value: 1, unit: HOUR}  # F033
+  rate_emails_min_starter:
+    value: 50  # F039
+    unit: emails
+    period: {value: 1, unit: MIN}  # F039
+  rate_emails_hour_starter:
+    value: 300  # F038
+    unit: emails
+    period: {value: 1, unit: HOUR}  # F038
+  rate_emails_min_scale:
+    value: 500  # F036
+    unit: emails
+    period: {value: 1, unit: MIN}  # F036
+  rate_emails_hour_scale:
+    value: 3000  # F035
+    unit: emails
+    period: {value: 1, unit: HOUR}  # F035
+
+plans:
+  Business:
+    price: 15  # F011
+    period: {value: 1, unit: MONTH}  # F011
+    quota: quota_emails_month_business  # F019
+    endpoints:
+      api/v1/email: {quota: [quota_emails_day_business, quota_emails_hour_business], rate: [rate_emails_min_business, rate_emails_hour_business], workload: {unit: emails, min: null, max: null, description: "Up to 10 To and 10 CC addresses and 5 BCC addresses per request (F046; F043, F045, F048 give the same per-field limits). No fact gives a total per request. No fact gives a minimum."}}  # F002, F009, F017, F018, F030, F031, F043, F045, F046, F048
+  Growth:
+    price: 25  # F012
+    period: {value: 1, unit: MONTH}  # F012
+    quota: quota_emails_month_growth  # F022
+    endpoints:
+      api/v1/email: {quota: [quota_emails_day_growth, quota_emails_hour_growth], rate: [rate_emails_min_growth, rate_emails_hour_growth], workload: {unit: emails, min: null, max: null, description: "Up to 10 To and 10 CC addresses and 5 BCC addresses per request (F046; F043, F045, F048 give the same per-field limits). No fact gives a total per request. No fact gives a minimum."}}  # F002, F009, F020, F021, F032, F033, F034, F043, F045, F046, F048
+  Scale:
+    price: custom  # F013, F014
+    endpoints:
+      api/v1/email: {rate: [rate_emails_min_scale, rate_emails_hour_scale], workload: {unit: emails, min: null, max: null, description: "Up to 10 To and 10 CC addresses and 5 BCC addresses per request (F046; F043, F045, F048 give the same per-field limits). No fact gives a total per request. No fact gives a minimum."}}  # F002, F009, F035, F036, F043, F045, F046, F048
+  Starter:
+    price: 5  # F016
+    period: {value: 1, unit: MONTH}  # F016
+    quota: quota_emails_month_starter  # F026
+    endpoints:
+      api/v1/email: {quota: [quota_emails_day_starter, quota_emails_hour_starter], rate: [rate_emails_min_starter, rate_emails_hour_starter], workload: {unit: emails, min: null, max: null, description: "Up to 10 To and 10 CC addresses and 5 BCC addresses per request (F046; F043, F045, F048 give the same per-field limits). No fact gives a total per request. No fact gives a minimum."}}  # F002, F009, F024, F025, F037, F038, F039, F043, F045, F046, F048
+
+conflicts:
+  - field: Scale plan monthly email quota
+    values:
+      - {value: "custom", facts: [F023]}
+      - {value: 20000, facts: [F023]}
+  - field: Addresses per request in To and CC (email endpoint)
+    values:
+      - {value: 10, facts: [F043]}
+      - {value: 10, facts: [F045]}
+      - {value: 10, facts: [F046]}
+      - {value: 10, facts: [F048]}
+  - field: Addresses per request in BCC (email endpoint)
+    values:
+      - {value: 5, facts: [F043]}
+      - {value: 5, facts: [F045]}
+      - {value: 5, facts: [F046]}
+      - {value: 5, facts: [F048]}
+
+extensions:
+  account_states_not_plans:
+    trial:
+      quotas:
+        - {value: 50, unit: emails, period: {value: 1, unit: DAY}, facts: [F027]}
+        - {value: 25, unit: emails, period: {value: 1, unit: HOUR}, facts: [F028]}
+      rates:
+        - {value: 50, unit: emails, period: {value: 1, unit: DAY}, facts: [F040]}
+        - {value: 25, unit: emails, period: {value: 1, unit: HOUR}, facts: [F041]}
+        - {value: 10, unit: emails, period: {value: 1, unit: MIN}, facts: [F042]}
+  daily_rates_not_in_max_power:
+    - {plan: Business, value: 1000, unit: emails, period: {value: 1, unit: DAY}, facts: [F029]}
+    - {plan: Growth, value: 2500, unit: emails, period: {value: 1, unit: DAY}, facts: [F032]}
+    - {plan: Starter, value: 500, unit: emails, period: {value: 1, unit: DAY}, facts: [F037]}
+  other_prices:
+    - {plan: "SendLayer - Business", value: 180, currency: USD, period: {value: 1, unit: YEAR}, facts: [F015]}
+  consumption_rules:
+    - {metric: emails, value: custom, rule: "A limit reached on one domain applies to the other domains of the account", facts: [F001]}
+  request_limits:
+    - {endpoint: "api/v1/email", metric: "email size", value: 10, unit: MB, facts: [F044]}
+    - {endpoint: "all", metric: "email size", value: 10, unit: MB, facts: [F047]}
+    - {endpoint: "POST api/v1/email", metric: "email size", value: 10, unit: MB, facts: [F049]}
+  operations_not_tied_to_emails:
+    - {operation: "GET api/v1/events", facts: [F003, F007]}
+    - {operation: "GET api/v1/webhooks", facts: [F004, F008]}
+    - {operation: "POST api/v1/webhooks", facts: [F010]}
+    - {operation: "DELETE api/v1/webhooks/{id}", facts: [F005, F006]}

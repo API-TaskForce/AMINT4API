@@ -1,0 +1,242 @@
+associated_saas: Xweather
+type: api_first                  # no fact states the type  # F110, F117
+url: https://www.xweather.com/pricing/weather-api-subscription
+syntax_version: 0.3
+date: 2026-12-18
+currency: USD                    # F110
+consumption_units: [accesses]    # F007, F110
+
+capacity:
+  quota_accesses_developer:
+    value: 15000                 # F114
+    unit: accesses
+    period: {value: 1, unit: MONTH}   # F114
+  quota_accesses_weather_api_maps_subscription:
+    value: 1000000               # F113, F118
+    unit: accesses
+    period: {value: 1, unit: MONTH}   # F113, F118
+
+max_power: {}                    # no rate fact
+
+plans:
+  "Weather API and Maps subscription":
+    price: 300                   # F110, F111
+    period: {value: 1, unit: MONTH}   # F110
+    quota: quota_accesses_weather_api_maps_subscription   # F113, F118
+    endpoints: &weather_ep
+      advisories: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F011
+      airquality: {workload: {unit: accesses, min: 5, max: 5, description: "5x multiplier"}}   # F012, F119
+      airquality/archive: {workload: {unit: accesses, min: 5, max: 5, description: "5x multiplier"}}   # F013, F120
+      airquality/forecasts: {workload: {unit: accesses, min: 5, max: 5, description: "5x multiplier"}}   # F014, F121
+      airquality/index: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F015
+      alerts: {workload: {unit: accesses, min: 50, max: 50, description: "50x multiplier"}}   # F016, F122
+      "alerts/:id": {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F017
+      alerts/route: {workload: {unit: accesses, min: 1, max: null, description: "one access per point of the route"}}   # F018, F142
+      alerts/summary: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F019
+      batch: {workload: {unit: accesses, min: 1, max: null, description: "each sub-request counts separately, up to 31 per query"}}   # F001, F020, F143
+      conditions: {workload: {unit: accesses, min: 50, max: 50, description: "50x multiplier; hourly and minutely modes in extensions"}}   # F021, F022, F125
+      conditions/summary: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F023
+      convective/outlook: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F024
+      countries: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F025
+      droughts/monitor: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F026
+      earthquakes: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F027
+      fires: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F028
+      fires/closest: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F029
+      fires/outlook: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F030
+      forecasts: {workload: {unit: accesses, min: 50, max: 50, description: "50x multiplier"}}   # F031, F126
+      "forecasts/:id": {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F032
+      forecasts/route: {workload: {unit: accesses, min: 1, max: null, description: "one access per point of the route"}}   # F033, F142
+      hail/archive: {workload: {unit: accesses, min: 12, max: 12, description: "12x multiplier"}}   # F034, F127
+      hail/threats: {workload: {unit: accesses, min: 12, max: 12, description: "12x multiplier"}}   # F035, F128
+      hail/threats/search: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F036
+      impacts: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F037
+      "impacts/:activity": {workload: {unit: accesses, min: 25, max: 25, description: "25x multiplier (chosen value; see conflicts)"}}   # F004, F038, F129
+      "indices/:type": {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F039
+      lightning: {workload: {unit: accesses, min: 10, max: 10, description: "10x multiplier"}}   # F040, F130, F141
+      "lightning/:id": {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F041
+      lightning/analytics: {workload: {unit: accesses, min: 12, max: 12, description: "12x multiplier"}}   # F042, F131
+      lightning/closest: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F043
+      lightning/density: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F044
+      lightning/flash: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F045
+      lightning/route: {workload: {unit: accesses, min: 1, max: null, description: "one access per point of the route"}}   # F046, F142
+      lightning/summary: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F047
+      lightning/threats: {workload: {unit: accesses, min: 10, max: 10, description: "10x multiplier"}}   # F048, F132
+      lightning/turbinerisk: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F049
+      maritime: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F051
+      maritime/archive: {workload: {unit: accesses, min: 5, max: 5, description: "5x multiplier"}}   # F052, F133
+      "models/:model": {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F053
+      models/catalog: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F054
+      normals: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F055
+      normals/stations: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F056
+      observations: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F057
+      "observations/:id": {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F058
+      observations/archive: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F059
+      observations/closest: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F060
+      observations/route: {workload: {unit: accesses, min: 1, max: null, description: "one access per point of the route"}}   # F061, F142
+      observations/search: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F062
+      observations/summary: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F063
+      observations/within: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F064
+      places: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F065
+      places/airports: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F066
+      places/postalcodes: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F067
+      renewables/irradiance/archive: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F068
+      renewables/irradiance/monitoring: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F069
+      renewables/irradiance/summary: {workload: {unit: accesses, min: 10, max: 10, description: "10x multiplier"}}   # F070, F134
+      renewables/irradiance/tmy: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F071
+      rivers: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F072
+      rivers/gauges: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F073
+      roadweather: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F074, F103
+      roadweather/alerts: {workload: {unit: accesses, min: 12, max: 12, description: "12x multiplier"}}   # F075, F104, F135
+      roadweather/analytics: {workload: {unit: accesses, min: 10, max: 10, description: "10x multiplier"}}   # F076, F105, F136
+      roadweather/conditions: {workload: {unit: accesses, min: 5, max: 5, description: "5x multiplier"}}   # F077, F106, F137
+      stormcells: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F078
+      stormcells/summary: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F079
+      stormreports: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F080
+      stormreports/summary: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F081
+      sunmoon: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F082
+      sunmoon/moonphases: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F083
+      threats: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F084
+      tides: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F085
+      tides/stations: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F086
+      tropicalcyclones: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F087
+      tropicalcyclones/archive: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F088
+      xcast/forecasts: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F089
+      "xcast/forecasts/{action}": {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F090
+      phrases/alerts: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F099
+      phrases/conditions: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F100
+      phrases/forecasts: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F101
+      "phrases/impacts/:activity": {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F102
+
+  Developer:
+    price: 0                     # F108 (EUR 0 per month)
+    period: {value: 1, unit: MONTH}   # F108
+    quota: quota_accesses_developer   # F114
+    endpoints:
+      advisories: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F011, F117
+      airquality: {workload: {unit: accesses, min: 5, max: 5, description: "5x multiplier"}}   # F012, F119
+      airquality/archive: {workload: {unit: accesses, min: 5, max: 5, description: "5x multiplier"}}   # F013, F120
+      airquality/forecasts: {workload: {unit: accesses, min: 5, max: 5, description: "5x multiplier"}}   # F014, F121
+      airquality/index: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F015
+      alerts: {workload: {unit: accesses, min: 50, max: 50, description: "50x multiplier"}}   # F016, F122
+      "alerts/:id": {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F017
+      alerts/route: {workload: {unit: accesses, min: 1, max: null, description: "one access per point of the route"}}   # F018, F142
+      alerts/summary: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F019
+      batch: {workload: {unit: accesses, min: 1, max: null, description: "each sub-request counts separately, up to 31 per query"}}   # F001, F020, F143
+      conditions: {workload: {unit: accesses, min: 50, max: 50, description: "50x multiplier; hourly and minutely modes in extensions"}}   # F021, F022, F125
+      conditions/summary: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F023
+      convective/outlook: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F024
+      countries: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F025
+      droughts/monitor: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F026
+      earthquakes: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F027
+      fires: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F028
+      fires/closest: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F029
+      fires/outlook: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F030
+      forecasts: {workload: {unit: accesses, min: 50, max: 50, description: "50x multiplier"}}   # F031, F126
+      "forecasts/:id": {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F032
+      forecasts/route: {workload: {unit: accesses, min: 1, max: null, description: "one access per point of the route"}}   # F033, F142
+      hail/archive: {workload: {unit: accesses, min: 12, max: 12, description: "12x multiplier"}}   # F034, F127
+      hail/threats: {workload: {unit: accesses, min: 12, max: 12, description: "12x multiplier"}}   # F035, F128
+      hail/threats/search: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F036
+      impacts: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F037
+      "impacts/:activity": {workload: {unit: accesses, min: 25, max: 25, description: "25x multiplier (chosen value; see conflicts)"}}   # F004, F038, F129
+      "indices/:type": {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F039
+      lightning: {workload: {unit: accesses, min: 10, max: 10, description: "10x multiplier"}}   # F040, F130, F141
+      "lightning/:id": {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F041
+      lightning/analytics: {workload: {unit: accesses, min: 12, max: 12, description: "12x multiplier"}}   # F042, F131
+      lightning/closest: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F043
+      lightning/density: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F044
+      lightning/flash: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F045
+      lightning/route: {workload: {unit: accesses, min: 1, max: null, description: "one access per point of the route"}}   # F046, F142
+      lightning/summary: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F047
+      lightning/threats: {workload: {unit: accesses, min: 10, max: 10, description: "10x multiplier"}}   # F048, F132
+      lightning/turbinerisk: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F049
+      maritime: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F051
+      maritime/archive: {workload: {unit: accesses, min: 5, max: 5, description: "5x multiplier"}}   # F052, F133
+      "models/:model": {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F053
+      models/catalog: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F054
+      normals: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F055
+      normals/stations: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F056
+      observations: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F057
+      "observations/:id": {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F058
+      observations/archive: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F059
+      observations/closest: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F060
+      observations/route: {workload: {unit: accesses, min: 1, max: null, description: "one access per point of the route"}}   # F061, F142
+      observations/search: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F062
+      observations/summary: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F063
+      observations/within: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F064
+      places: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F065
+      places/airports: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F066
+      places/postalcodes: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F067
+      renewables/irradiance/archive: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F068
+      renewables/irradiance/monitoring: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F069
+      renewables/irradiance/summary: {workload: {unit: accesses, min: 10, max: 10, description: "10x multiplier"}}   # F070, F134
+      renewables/irradiance/tmy: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F071
+      rivers: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F072
+      rivers/gauges: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F073
+      roadweather: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F074, F103
+      roadweather/alerts: {workload: {unit: accesses, min: 12, max: 12, description: "12x multiplier"}}   # F075, F104, F135
+      roadweather/analytics: {workload: {unit: accesses, min: 10, max: 10, description: "10x multiplier"}}   # F076, F105, F136
+      roadweather/conditions: {workload: {unit: accesses, min: 5, max: 5, description: "5x multiplier"}}   # F077, F106, F137
+      stormcells: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F078
+      stormcells/summary: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F079
+      stormreports: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F080
+      stormreports/summary: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F081
+      sunmoon: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F082
+      sunmoon/moonphases: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F083
+      threats: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F084
+      tides: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F085
+      tides/stations: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F086
+      tropicalcyclones: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F087
+      tropicalcyclones/archive: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F088
+      xcast/forecasts: {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F089
+      "xcast/forecasts/{action}": {workload: {unit: accesses, min: 1, max: 1, description: "default: 1 access per request"}}   # F090
+
+  "Enterprise & high-volume solutions":
+    price: custom                # F109
+    endpoints: *weather_ep       # same endpoints as the subscription plan that includes accesses  # F115
+
+conflicts:
+  - field: impacts/:activity accesses per request (multiplier)
+    values:
+      - {value: 25, facts: [F129, F004]}
+      - {value: 50, facts: [F129]}
+  - field: accesses per weather view (general consumption)
+    values:
+      - {value: "1 to 3", facts: [F138]}
+      - {value: 1, facts: [F138]}
+
+extensions:
+  prices_by_currency:
+    - {plan: "Weather API and Maps subscription", price: 300, currency: EUR, period: "1 MONTH", facts: [F107]}
+    - {plan: Developer, price: 0, currency: EUR, facts: [F108]}
+  enterprise:
+    - {plan: "Enterprise & high-volume solutions", quota: "custom, from 2000000 to 1B+ accesses, no period stated", facts: [F115]}
+  free_access:
+    - {tier: "free tier", quota: "15000 accesses per month, full access to every endpoint", facts: [F117]}
+    - {tier: "free pay as you go tier", quota: "15000 accesses per month, United States and Canada only", facts: [F116]}
+    - {tier: "get started", quota: "15000 free monthly accesses", facts: [F112]}
+  quota_reset:
+    - {plan: Developer, note: "usage resets monthly on account creation date; window_type fixed_calendar is not a listed type", facts: [F114]}
+  modes_consumption:
+    - {endpoint: conditions, mode: hourly_conditions, consumption: "1 access per day, including partial days", facts: [F002, F123]}
+    - {endpoint: conditions, mode: minutely_data, consumption: "1 access per hour of minutely data, including partial hours", facts: [F003, F124]}
+    - {endpoint: observations view options, consumption: "1 to 3 accesses per page view depending on options", facts: [F139]}
+    - {endpoint: "endpoints that return a range of days", consumption: "1 access per day", facts: [F140]}
+    - {endpoint: client side integration (WeatherBlox), consumption: "additional API calls per page view, custom", facts: [F005]}
+  tokens:
+    - {rule: "5xx and 4xx responses do not count towards token usage", facts: [F006]}
+    - {rule: "successful 2xx responses carry X-Cost-Tokens headers used for calculations", facts: [F009]}
+    - {rule: "token usage is determined by three factors multiplied into X-Cost-Tokens", facts: [F008]}
+  request_limits:
+    - {endpoint: batch, limit: "31 endpoint requests per API query", facts: [F143]}
+    - {endpoint: conditions hourly_conditions, limit: "1 month of hourly data per query", facts: [F144]}
+    - {endpoint: conditions minutely_data, limit: "24 hours per query", facts: [F145]}
+    - {endpoint: observations/summary, limit: "one month per query, up to 30 days of historical data", facts: [F153, F154]}
+    - {endpoint: lightning, context: within_100km_past_5_min, limit: "1000 events", facts: [F146]}
+    - {endpoint: lightning/flash, limit: "up to 24 hours and 50000 events", facts: [F147]}
+    - {endpoint: "lightning/{action}", context: standard_lightning_access, limit: "radius max 100 km; 1000 strikes per query", facts: [F151, F152]}
+  lightning_enterprise_addon:
+    - {endpoint: "lightning/within", note: "unavailable with standard lightning access; enterprise addon", facts: [F050]}
+    - {endpoint: "lightning/{action}", limits: "24 hours per query; 50000 strikes per query; within and closest circles up to 500 km", facts: [F148, F149, F150]}
+  route_requests:
+    - {endpoint: "route requests", consumption: "1 access per point", facts: [F142]}

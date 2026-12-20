@@ -1,0 +1,149 @@
+associated_saas: SendLayer
+type: full_saas                                # no fact states the type; placeholder, verify before use
+url: https://sendlayer.com/pricing/
+syntax_version: 0.3
+date: 2026-12-18
+currency: USD                                  # F006, F007, F010, F011, F012
+consumption_units: [emails]
+
+capacity:
+  quota_emails_month_business:
+    value: 5000                                # F015
+    unit: emails
+    period: {value: 1, unit: MONTH}
+  quota_emails_day_business:
+    value: 1000                                # F013, F025
+    unit: emails
+    period: {value: 1, unit: DAY}
+  quota_emails_hour_business:
+    value: 500                                 # F014, F026
+    unit: emails
+    period: {value: 1, unit: HOUR}
+  quota_emails_month_growth:
+    value: 10000                               # F018
+    unit: emails
+    period: {value: 1, unit: MONTH}
+  quota_emails_day_growth:
+    value: 2500                                # F016, F030
+    unit: emails
+    period: {value: 1, unit: DAY}
+  quota_emails_hour_growth:
+    value: 1000                                # F017, F031
+    unit: emails
+    period: {value: 1, unit: HOUR}
+  quota_emails_day_scale:
+    value: 6000                                # F019, F035
+    unit: emails
+    period: {value: 1, unit: DAY}
+  quota_emails_hour_scale:
+    value: 3000                                # F020, F036
+    unit: emails
+    period: {value: 1, unit: HOUR}
+  quota_emails_month_starter:
+    value: 1000                                # F024
+    unit: emails
+    period: {value: 1, unit: MONTH}
+  quota_emails_day_starter:
+    value: 500                                 # F022, F038
+    unit: emails
+    period: {value: 1, unit: DAY}
+  quota_emails_hour_starter:
+    value: 300                                 # F023, F039
+    unit: emails
+    period: {value: 1, unit: HOUR}
+
+max_power:
+  rate_emails_minute_business:
+    value: 120                                 # F027, F029
+    unit: emails
+    period: {value: 1, unit: MIN}
+  rate_emails_hour_business:
+    value: 500                                 # F026, F028
+    unit: emails
+    period: {value: 1, unit: HOUR}
+  rate_emails_minute_growth:
+    value: 200                                 # F032, F034
+    unit: emails
+    period: {value: 1, unit: MIN}
+  rate_emails_hour_growth:
+    value: 1000                                # F031, F033
+    unit: emails
+    period: {value: 1, unit: HOUR}
+  rate_emails_minute_scale:
+    value: 500                                 # F037
+    unit: emails
+    period: {value: 1, unit: MIN}
+  rate_emails_hour_scale:
+    value: 3000                                # F036
+    unit: emails
+    period: {value: 1, unit: HOUR}
+  rate_emails_minute_starter:
+    value: 50                                  # F040, F042
+    unit: emails
+    period: {value: 1, unit: MIN}
+  rate_emails_hour_starter:
+    value: 300                                 # F039, F041
+    unit: emails
+    period: {value: 1, unit: HOUR}
+
+plans:
+  Business:
+    price: 15                                  # F006 ("$15/ mo", billed yearly)
+    period: {value: 1, unit: MONTH}            # F006
+    quota: quota_emails_month_business         # F015
+    rate: rate_emails_minute_business          # F027, F029
+    endpoints:
+      api/v1/email: {quota: [quota_emails_day_business, quota_emails_hour_business], rate: rate_emails_hour_business, workload: {unit: emails, min: 1, max: null, description: "One request sends one email (F002). Recipient limits per request are not summed here: 10 addresses in cc/to and 5 in bcc (F048, F050, F051). Maximum not stated in emails."}}  # quota F013, F014; rate F028; min F002
+  Growth:
+    price: 25                                  # F007 ("$25/ mo", billed yearly)
+    period: {value: 1, unit: MONTH}            # F007
+    quota: quota_emails_month_growth           # F018
+    rate: rate_emails_minute_growth            # F032, F034
+    endpoints:
+      api/v1/email: {quota: [quota_emails_day_growth, quota_emails_hour_growth], rate: rate_emails_hour_growth, workload: {unit: emails, min: 1, max: null, description: "One request sends one email (F002). Recipient limits per request are not summed here: 10 addresses in cc/to and 5 in bcc (F048, F050, F051). Maximum not stated in emails."}}  # quota F016, F017; rate F033; min F002
+  Scale:
+    price: custom                              # F008, F009
+    rate: rate_emails_minute_scale             # F037
+    endpoints:
+      api/v1/email: {quota: [quota_emails_day_scale, quota_emails_hour_scale], rate: rate_emails_hour_scale, workload: {unit: emails, min: 1, max: null, description: "One request sends one email (F002). Recipient limits per request are not summed here: 10 addresses in cc/to and 5 in bcc (F048, F050, F051). Maximum not stated in emails."}}  # quota F019, F020; rate F036; min F002
+  Starter:
+    price: 5                                   # F011 ("$5/ mo", billed yearly)
+    period: {value: 1, unit: MONTH}            # F011
+    quota: quota_emails_month_starter          # F024
+    rate: rate_emails_minute_starter           # F040, F042
+    endpoints:
+      api/v1/email: {quota: [quota_emails_day_starter, quota_emails_hour_starter], rate: rate_emails_hour_starter, workload: {unit: emails, min: 1, max: null, description: "One request sends one email (F002). Recipient limits per request are not summed here: 10 addresses in cc/to and 5 in bcc (F048, F050, F051). Maximum not stated in emails."}}  # quota F022, F023; rate F041; min F002
+
+conflicts:
+  - field: monthly email quota of Scale (not written in capacity)
+    values:
+      - {value: "custom, min 20000", facts: [F021]}
+      - {value: 20000, facts: [F021]}
+      - {value: "20000, min 20000", facts: [F021]}
+  - field: recipients per request on api/v1/email, split by metric (cc/to vs bcc)
+    values:
+      - {value: 10, facts: [F048]}             # recipients in cc and to
+      - {value: 5, facts: [F048]}              # recipients in bcc
+  - field: email addresses per request in multiple_recipients context
+    values:
+      - {value: 10, facts: [F050]}             # addresses in cc and send to
+      - {value: 5, facts: [F050]}              # addresses in bcc
+  - field: addresses or items per request (mixed wording), split by metric
+    values:
+      - {value: 10, facts: [F051]}             # addresses in cc and to
+      - {value: 5, facts: [F051]}              # addresses in bcc
+
+extensions:
+  yearly_prices:
+    - {plan: Business, price: 180, period: YEAR, facts: [F010]}
+    - {plan: Starter, price: 60, period: YEAR, facts: [F012]}
+  trial_limits:                                # account state without price, not a plan
+    emails_per_day: {value: 50, facts: [F043]}
+    emails_per_hour: {value: 25, facts: [F044, F046]}     # F046 for endpoint email sending
+    emails_per_minute: {value: 10, facts: [F045, F047]}   # F047 for endpoint email sending
+  request_size:
+    max_email_size_mb: {value: 10, facts: [F001, F049, F052, F053]}  # F053 names endpoint emails.send
+  operations_without_unit:                     # quotas count emails, not these requests
+    - {path: "api/v1/events", facts: [F003]}
+    - {path: "api/v1/webhooks", facts: [F004]}
+    - {path: "api/v1/webhooks/{id}", facts: [F005]}
