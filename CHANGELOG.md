@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.7.0] - 2026-12-28
+
+Semantic check of the extracted facts (D42). Versions 2.5.0 and 2.6.0 are described in D27-D41.
+
+- S4b (new, `verification.py`, `prompts/verification/check.md`): one LLM call per page says which facts the
+  page does not support.
+- S4b, in code: prices per unit that only restate the price of the plan are left out.
+- S5 leaves out the rejected facts and counts them (`unsupported`, `derived_price`).
+
 ## [2.4.0] - 2026-12-14
 
 Frozen with the code of 2.4.0.dev3 (only the version string changes): the multi-domain, domain-agnostic

@@ -30,7 +30,8 @@ CANON_SCHEMA = {
 
 
 def load_facts(extract_dir: Path) -> tuple[list[dict], dict]:
-    facts, dropped = [], {"call_errors": 0, "unverified": 0, "wrong_kind": 0}
+    facts, dropped = [], {"call_errors": 0, "unverified": 0, "wrong_kind": 0, "unsupported": 0,
+                            "derived_price": 0}
     for name in EXTRACTORS:
         for f in json.loads((extract_dir / "facts" / f"{name}.json").read_text(encoding="utf-8")):
             if "error" in f:
@@ -39,6 +40,10 @@ def load_facts(extract_dir: Path) -> tuple[list[dict], dict]:
                 dropped["unverified"] += 1
             elif not f["kind_ok"]:
                 dropped["wrong_kind"] += 1
+            elif f.get("supported") is False:                    # S4b (v2.7.0)
+                dropped["unsupported"] += 1
+            elif f.get("derived_price"):
+                dropped["derived_price"] += 1
             else:
                 if f.get("endpoint"):
                     f["endpoint"] = bare_path(f["endpoint"])

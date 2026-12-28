@@ -1,7 +1,7 @@
 import json
 from types import SimpleNamespace as NS
 
-from amint4api import extraction
+from amint4api import extraction, verification
 from amint4api.config import Settings
 from amint4api.runlog import Run
 
@@ -26,6 +26,8 @@ def test_extract_runs_e1_first_and_checks_facts(tmp_path, monkeypatch):
 
     def answer(prompt):
         seen_prompts.append(prompt)
+        if "# Fact Checker" in prompt:
+            return {"checks": []}
         if "# Pricing Extractor" in prompt:
             return {"facts": [
                 {"kind": "plan_price", "plan": "Basic plan", "value": 10, "currency": "USD",
@@ -50,6 +52,7 @@ def test_extract_runs_e1_first_and_checks_facts(tmp_path, monkeypatch):
             return NS(text=json.dumps(answer(prompt)), record=rec)
 
     monkeypatch.setattr(extraction, "LLMClient", FakeLLM)
+    monkeypatch.setattr(verification, "LLMClient", FakeLLM)
     run = Run("x", Settings(), runs_dir=tmp_path / "runs")
     summary = extraction.extract(routing, snap, Settings(), run, workers=2)
     assert summary["plans"] == ["Basic plan", "Pro"]

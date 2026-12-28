@@ -3,6 +3,7 @@
 E1 (pricing) runs first; the plan names it finds are passed to E2, E3 and E4 as a vocabulary.
 Each call reads one page, so no call gets near the long-prompt price tier. Code checks every
 fact: schema, kind allowed for the extractor, quote present in the page, plan in vocabulary.
+Then the semantic check (verification.py, v2.7.0) says which facts their page does not support.
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ from .discovery import _parse_with_repair
 from .llm import LLMClient
 from .routing import quote_in_page
 from .runlog import Run
+from .verification import verify
 
 EXTRACTORS = {
     "pricing": ["plan_price", "overage_price", "usage_price", "addon_price"],
@@ -145,6 +147,8 @@ def extract(routing: dict, snapshot_dir: Path, settings: Settings, run: Run, wor
     results.update(others)
     run.stage("S4_E2_E4", time.time() - t1)
 
+    check = verify(results, pages, text_of, settings, run, workers)     # S4b (v2.7.0)
+
     for name, facts in results.items():
         run.write_json(f"facts/{name}.json", facts)
     stats = {
@@ -158,6 +162,6 @@ def extract(routing: dict, snapshot_dir: Path, settings: Settings, run: Run, wor
         }
         for name, facts in results.items()
     }
-    summary = {"plans": vocabulary, "stats": stats}
+    summary = {"plans": vocabulary, "stats": stats, "check": check}
     run.write_json("facts/summary.json", summary)
     return summary
