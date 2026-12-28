@@ -1,0 +1,161 @@
+associated_saas: Weatherbit
+type: api_first  # no fact states the SaaS type
+url: https://www.weatherbit.io/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: EUR  # F101, F102, F103, F104, F106
+consumption_units: [requests]
+
+capacity:
+  quota_requests_free:
+    value: 50  # F111
+    unit: requests  # F111
+    period: {value: 1, unit: DAY}  # F111
+  quota_requests_standard:
+    value: 25000  # F113
+    unit: requests  # F113
+    period: {value: 1, unit: DAY}  # F113
+
+max_power: {}  # every rate value is in conflicts (F114, F116, F117, F118); Enterprise custom rate in extensions (F115)
+
+plans:
+  Free:
+    price: 0  # F103
+    period: {value: 1, unit: MONTH}  # F103
+    quota: quota_requests_free  # F111
+    endpoints: &core_endpoints
+      /v2.0/alerts: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes 1 request (F119)."}}  # F119, F020, F021
+      /v2.0/current: {workload: {unit: requests, min: 1, max: null, description: "Base call consumes 1 request; include_addons consumes 2 requests (F120), with custom additional quota by include values (F006). Limits: none stated."}}  # F006, F120, F022, F023
+      /v2.0/current/airquality: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes 1 request (F121)."}}  # F121, F024
+      /v2.0/current/lightning: {workload: {unit: requests, min: 10, max: 10, description: "Each actual API request consumes 10 requests (F007, F122)."}}  # F007, F122, F025, F026
+      /v2.0/forecast/agweather: {workload: {unit: requests, min: 1, max: 1, description: "No consumption fact; one request counts as one request."}}  # F027, F047, F069
+      /v2.0/forecast/daily: {workload: {unit: requests, min: 1, max: 1, description: "Estimated 1 request (F123). Up to 16 days of data (F148)."}}  # F123, F028, F029
+      /v2.0/forecast/energy: {workload: {unit: requests, min: 1, max: 1, description: "Estimated 1 request (F124)."}}  # F124, F030
+      /v2.0/forecast/hourly: {workload: {unit: requests, min: 1, max: 1, description: "Estimated 1 request (F125). Up to 240 hours where plan access allows (F149)."}}  # F125, F031
+      /v2.0/forecast/minutely: {workload: {unit: requests, min: 1, max: 1, description: "Estimated 1 request (F126)."}}  # F126, F032, F033
+      /v2.0/history/agweather: {workload: {unit: requests, min: 1, max: null, description: "Up to 7 days per request on Business/Enterprise (F156, F165); longer ranges count as multiple requests (F008). Example values conflict: 2 and 5 requests (F127, F128)."}}  # F008, F127, F128, F050, F072
+      /v2.0/history/daily: {workload: {unit: requests, min: 1, max: null, description: "Requests over 15 days count as multiple requests per 15-day block (F009, F010, F130). Example values conflict: 2 and 25 requests (F129). Up to 15 days per request on Plus/Business/Enterprise (F158, F167, F174)."}}  # F009, F010, F129, F130, F052, F074, F091
+      /v2.0/history/energy: {workload: {unit: requests, min: 1, max: null, description: "Requests over 5 days count as multiple requests (F011); up to 5 days per request on Business/Enterprise (F159, F168); example 364 days = 73 requests (F135, F139)."}}  # F011, F054, F076, F100
+      /v2.0/history/hourly: {workload: {unit: requests, min: 1, max: null, description: "Requests over 10 days count as multiple requests (F131 conflict: 2 and 3; F136, F140, F143). Up to 10 days per request (F056, F078, F093, F161, F170, F176); up to 1 month per request (F153, F160, F169, F175)."}}  # F012, F131, F034, F055, F077, F092
+      /v2.0/history/lightning: {workload: {unit: requests, min: 10, max: 10, description: "Each request consumes 10 historical requests, even if no lightning occurred (F013, F132)."}}  # F013, F132, F035, F057, F079, F094
+      /v2.0/history/subhourly: {workload: {unit: requests, min: 1, max: null, description: "Up to 5 days per request (F058, F080, F163, F172, F178); requests over 5 days count per 5-day block (F014, F015, F137, F141, F144). Example values conflict: 3 and 6 requests (F138, F142, F145)."}}  # F014, F015, F059, F081, F095, F096
+      /v2.0/normals: {workload: {unit: requests, min: 1, max: null, description: "One request per 5-day block of the requested period (F016, F133). Up to 5 days per request on Plus/Business/Enterprise (F164, F173, F179)."}}  # F016, F133, F061, F083, F098
+      /v2.0/subscription/usage: {workload: {unit: requests, min: 1, max: 1, description: "Estimated 1 request (F017, F134)."}}  # F017, F134, F036, F037
+
+  Standard:
+    price: 45  # F106
+    period: {value: 1, unit: MONTH}  # F106
+    quota: quota_requests_standard  # F113
+    endpoints: *core_endpoints  # F106, F113 and the endpoint facts listed under Free
+
+  Plus:
+    price: 195  # F104
+    period: {value: 1, unit: MONTH}  # F104
+    endpoints: *core_endpoints  # F104; requests quota conflicts (F112), so no quota key
+
+  Business:
+    price: 450  # F101
+    period: {value: 1, unit: MONTH}  # F101
+    endpoints: *core_endpoints  # F101; requests quota conflicts (F108), so no quota key
+
+  Enterprise:
+    price: 950  # F102, stated as "starting at"
+    period: {value: 1, unit: MONTH}  # F102
+    endpoints: *core_endpoints  # F102; requests quota conflicts (F110), so no quota key
+
+conflicts:
+  - field: requests per day, Business
+    values:
+      - {value: 2000000, facts: [F108]}
+      - {value: 100000, facts: [F108]}
+  - field: requests per day, Enterprise (custom, minimum values)
+    values:
+      - {value: "custom, min 2000000", facts: [F110]}
+      - {value: "custom, min 100000", facts: [F110]}
+  - field: requests per day, Plus
+    values:
+      - {value: 250000, facts: [F112]}
+      - {value: 10000, facts: [F112]}
+  - field: requests per second, Business
+    values:
+      - {value: 150, facts: [F114]}
+      - {value: 50, facts: [F114]}
+  - field: requests per second, Free
+    values:
+      - {value: 1, facts: [F116]}
+      - {value: 0, facts: [F116]}
+  - field: requests per second, Plus
+    values:
+      - {value: 50, facts: [F117]}
+      - {value: 25, facts: [F117]}
+  - field: requests per second, Standard
+    values:
+      - {value: 25, facts: [F118]}
+      - {value: 0, facts: [F118]}
+  - field: requests per day, /v2.0/history/agweather (example per 1 day)
+    values:
+      - {value: 5, facts: [F127]}
+      - {value: 2, facts: [F127]}
+  - field: requests, /v2.0/history/agweather (example values)
+    values:
+      - {value: 2, facts: [F128]}
+      - {value: 5, facts: [F128]}
+  - field: requests, /v2.0/history/daily (example values, 15-day rule)
+    values:
+      - {value: 2, facts: [F129]}
+      - {value: 25, facts: [F129]}
+  - field: requests, /v2.0/history/hourly (over 10 days)
+    values:
+      - {value: 3, facts: [F131]}
+      - {value: 2, facts: [F131]}
+  - field: requests, /v2.0/history/subhourly, Business
+    values:
+      - {value: 6, facts: [F138]}
+      - {value: 3, facts: [F138]}
+  - field: requests, /v2.0/history/subhourly, Enterprise
+    values:
+      - {value: 6, facts: [F142]}
+      - {value: 3, facts: [F142]}
+  - field: requests, /v2.0/history/subhourly, Plus
+    values:
+      - {value: 6, facts: [F145]}
+      - {value: 3, facts: [F145]}
+
+extensions:
+  plan_prices_other_terms:
+    - {plan: "Premium Weather API", price: 45, currency: USD, period: {value: 1, unit: MONTH}, facts: [F105]}  # plan with price in another currency
+    - {plan: Enterprise, note: "Price is stated as starting at 950 EUR per month", facts: [F102]}
+  addon_prices:
+    - {addon: premium_support, price: 500, currency: EUR, period: {value: 1, unit: MONTH}, facts: [F002]}
+    - {addon: premium_support, price: 500, currency: USD, period: {value: 1, unit: MONTH}, facts: [F003]}
+    - {addon: priority_support, price: 100, currency: EUR, period: {value: 1, unit: MONTH}, facts: [F004]}
+    - {addon: priority_support, price: 100, currency: USD, period: {value: 1, unit: MONTH}, facts: [F005]}
+    - {addon: non_standard_support_request, price: "200-350", currency: USD, per: "1 hour", note: "charged when the user has no enhanced support plan", facts: [F001]}
+  restricted_states:
+    - {state: "Business trial", limit: "1500 requests per DAY", facts: [F107, F109]}
+    - {state: "trial plan, /v2.0/history/energy", limit: "1 day of data per request", facts: [F180, F100]}
+  rate_enterprise:
+    - {plan: Enterprise, rate: "custom requests per SECOND", facts: [F115]}
+  request_limits:
+    - {endpoint: /v2.0/current/lightning, limits: "radial search max 75 km (default 20 km)", facts: [F146]}
+    - {endpoint: /v2.0/current/lightning, limits: "search time max 45 minutes backwards (default 30)", facts: [F147]}
+    - {endpoint: /v2.0/forecast/daily, limits: "up to 16 days", facts: [F148]}
+    - {endpoint: /v2.0/forecast/hourly, limits: "up to 240 hours where plan access allows", facts: [F149]}
+    - {endpoint: /v2.0/history/agweather, limits: "up to 7 days per request (Business/Enterprise); up to 1 month per request", facts: [F150, F151, F156, F157, F165, F166]}
+    - {endpoint: /v2.0/history/daily, limits: "up to 15 days per request (Plus/Business/Enterprise); up to 1 year per request", facts: [F152, F158, F167, F174]}
+    - {endpoint: /v2.0/history/energy, limits: "up to 5 days per request (Business/Enterprise)", facts: [F159, F168]}
+    - {endpoint: /v2.0/history/hourly, limits: "up to 10 days per request (Plus/Business/Enterprise); up to 1 month per request", facts: [F153, F154, F160, F161, F169, F170, F175, F176]}
+    - {endpoint: /v2.0/history/lightning, limits: "max 2500 results (default 1500)", facts: [F155]}
+    - {endpoint: /v2.0/history/subhourly, limits: "up to 5 days per request (Plus/Business/Enterprise); up to 1 month per request", facts: [F162, F163, F171, F172, F177, F178]}
+    - {endpoint: /v2.0/normals, limits: "up to 5 days per request (Plus/Business/Enterprise)", facts: [F164, F173, F179]}
+  operations_without_path:
+    - {operation: "Condition Codes", facts: [F039]}
+    - {operation: "Forecast API", facts: [F040]}
+    - {operation: "Geocoding API", facts: [F041]}
+    - {operation: "Historical Forecasts", facts: [F042]}
+    - {operation: "Historical Revision Version API", facts: [F043]}
+    - {operation: "Historical Weather Data", facts: [F044]}
+    - {operation: "Metadata", facts: [F045]}
+    - {operation: "Business/Enterprise/Plus named operations (Air Quality, Ag-Weather, Energy, Historical Weather APIs)", facts: [F062, F063, F064, F065, F066, F067, F084, F085, F086, F087, F088, F089, F099]}
+  map_tile_operation:
+    - {endpoint: "/v2.0/{source}/{field}/{time}/{z}/{x}/{y}.png", host: "maps.weatherbit.io", note: "no request consumption fact; not listed in endpoints", facts: [F038]}

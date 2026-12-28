@@ -1,0 +1,127 @@
+associated_saas: World Weather Online
+type: full_saas  # not stated in the facts; reviewer to confirm
+url: https://www.worldweatheronline.com/weather-api/pricing/
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F028, F036
+consumption_units: [requests]
+
+capacity:
+  quota_requests_free_plan_month:
+    value: 500  # F041, F044
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F041, F044
+  quota_requests_free_plan_day:
+    value: 500  # F043 (chosen), F042, F003, F034
+    unit: requests
+    period: {value: 1, unit: DAY}  # F043, F042
+  quota_requests_pro_day:
+    value: custom  # F046 (chosen; minimum 500)
+    unit: requests
+    period: {value: 1, unit: DAY}  # F046
+  quota_requests_enterprise_day:
+    value: custom  # F039, F040
+    unit: requests
+    period: {value: 1, unit: DAY}  # F039
+
+max_power: {}  # rates stated per DAY cannot be written in SECOND | MIN | HOUR; see extensions
+
+plans:
+  free plan:
+    price: 0  # F032, F033, F034
+    period: {value: 1, unit: MONTH}  # F032, F033
+    quota: quota_requests_free_plan_month  # F041
+    endpoints:
+      premium/v1/astronomy.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F007, F041
+      premium/v1/marine.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F008, F009, F041
+      premium/v1/past-marine.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F010, F041
+      premium/v1/past-weather.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F011, F012, F041
+      premium/v1/search.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F013, F041
+      premium/v1/ski.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; ski forecasts included in free plan"}}  # F014, F015, F019, F041
+      premium/v1/tz.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F016, F041
+      premium/v1/weather.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; weather included in free plan"}}  # F017, F018, F020, F041
+
+  Custom Plan:
+    price: 4  # F028
+    period: {value: 1, unit: MONTH}  # F028
+
+  Pro:
+    price: 1  # F036, F037, F038
+    period: {value: 1, unit: MONTH}  # F036, F037, F038
+    quota: quota_requests_pro_day  # F046
+    endpoints:
+      premium/v1/astronomy.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F007, F046
+      premium/v1/marine.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F008, F009, F046
+      premium/v1/past-marine.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F010, F046
+      premium/v1/past-weather.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F011, F012, F046
+      premium/v1/search.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F013, F046
+      premium/v1/ski.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F014, F015, F046
+      premium/v1/tz.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F016, F046
+      premium/v1/weather.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F017, F018, F046
+
+  Enterprise:
+    price: custom  # F030
+    quota: quota_requests_enterprise_day  # F039, F040
+    endpoints:
+      premium/v1/astronomy.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F007, F039
+      premium/v1/marine.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F008, F009, F039
+      premium/v1/past-marine.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F010, F039
+      premium/v1/past-weather.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F011, F012, F039
+      premium/v1/search.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F013, F039
+      premium/v1/ski.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F014, F015, F039
+      premium/v1/tz.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F016, F039
+      premium/v1/weather.ashx: {workload: {unit: requests, min: 1, max: 1, description: "one request per call; counts toward the plan quota"}}  # F017, F018, F039
+
+conflicts:
+  - field: free plan daily request quota
+    values:
+      - {value: 500, facts: [F043]}
+      - {value: 100, facts: [F043]}
+  - field: Pro daily request quota
+    values:
+      - {value: custom, facts: [F046]}  # minimum 500
+      - {value: 500, facts: [F046]}  # minimum 500
+  - field: cached repeat query consumption rule
+    values:
+      - {value: no value stated, facts: [F001]}
+      - {value: custom, facts: [F001]}
+  - field: "free plan search results per request (metric split: results vs num_of_results)"
+    values:
+      - {value: 3, facts: [F057]}
+      - {value: 200, facts: [F057]}
+
+extensions:
+  cached_repeat_query:
+    rule: "same location queried within a 15-minute window returns the cached result without using additional quota"  # F001
+  free_plan_rates:
+    rate_requests_free_plan_day: {value: 100, unit: requests, period: DAY, facts: [F048]}  # period not expressible in max_power
+    conflicting_daily_statement: {value: 100, unit: requests, period: DAY, facts: [F033]}
+  free_plan_non_commercial:
+    price: 0 for non-commercial use, free for life  # F031
+    quota: {value: 500, unit: requests, period: DAY, facts: [F042]}  # same as quota_requests_free_plan_day
+  pro_plan_rate:
+    rate_requests_pro_day: {value: 500, unit: requests, period: DAY, minimum: 500, customisable: true, facts: [F049]}
+  enterprise_rate:
+    rate_requests_enterprise: {value: custom, unit: requests, period: not stated, facts: [F047]}
+  custom_plan_yearly_price:
+    price: 43.20  # F029
+    period: {value: 1, unit: YEAR}  # F029
+    currency: USD  # F029
+    window_type: fixed_billing_cycle  # F029, F028
+    facts: [F028, F029]
+  premium_local_weather_api:
+    free_for_personal_weather_station_owners: {price: 0, facts: [F035]}
+    quota_requests_station_owner_day: {value: 5000, unit: requests, period: DAY, facts: [F045]}
+    bulk_quota_per_day: {value: 1, unit: requests per location, period: DAY, facts: [F005]}
+    bulk_quota_custom: {value: custom, unit: requests, facts: [F006]}
+    bulk_consumption: {value: 1 per location, facts: [F053, F054]}
+    bulk_max_locations: {value: 10, facts: [F061]}
+    bulk_endpoint: "POST premium/v1/weather.ashx counts one request per location, deducted from daily allocation (F002)"
+  premium_bulk_access:
+    description: "bulk requests (up to 10 locations per HTTP POST) for weather and marine, 1 request per location"  # F021, F022, F025, F026, F027, F050, F051, F052, F058, F059, F060
+  request_size_limits:
+    ski_max_days: {value: 7, metric: days, facts: [F055]}
+    weather_max_days: {value: 14, metric: days, facts: [F056]}
+    free_plan_search_results: {value: 3, metric: results, facts: [F057]}
+  operation_notes:
+    search_method: "premium/v1/search.ashx supports GET requests"  # F024

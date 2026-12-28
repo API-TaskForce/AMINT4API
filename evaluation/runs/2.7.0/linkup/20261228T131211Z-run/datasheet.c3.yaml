@@ -1,0 +1,107 @@
+associated_saas: Linkup
+type: api_first                # no fact states the type; api_first chosen because the facts list only API operations
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units: [usd_credits, queries, requests]
+
+capacity:
+  quota_usd_credits_eligible_accounts_pay_as_you_go:
+    value: 20                                   # F034
+    unit: usd_credits                           # F034
+    period: {value: 1, unit: MONTH}             # F034
+
+max_power:
+  rate_queries_non_payment_pay_as_you_go:
+    value: 10                                   # F037, F038
+    unit: queries                               # F037, F038
+    period: {value: 1, unit: SECOND}            # F037, F038
+  rate_queries_pay_as_you_go:
+    value: 1000000                              # F042
+    unit: queries                               # F042
+    period: {value: 1, unit: SECOND}            # F042
+  rate_requests_pay_as_you_go:
+    value: 1                                    # F040
+    unit: requests                              # F040
+    period: {value: 1, unit: SECOND}            # F040
+  rate_requests_poll_task_status_pay_as_you_go:
+    value: 1                                    # F039, F041
+    unit: requests                              # F039, F041
+    period: {value: 1, unit: SECOND}            # F039, F041
+
+plans:
+  Pay as you go:
+    price: 0                                    # no fixed fee stated; priced per request (F125, F126, F127)
+    quota: quota_usd_credits_eligible_accounts_pay_as_you_go   # F034
+    rate: rate_queries_pay_as_you_go            # F042
+    endpoints:
+      v1/fetch: {workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "one request; min standard markdown without JS, max pro with JS and schema; F070, F071, F072, F073"}, non_x402_requests: {rate: rate_queries_non_payment_pay_as_you_go}}  # F037, F063-F080, F108-F111
+      v1/search: {workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "one request; min flash/fast/standard searchResults, max deep sourcedAnswer or structured; F086-F093, F098-F107"}, non_x402_requests: {rate: rate_queries_non_payment_pay_as_you_go}}  # F038, F086-F093, F098-F107, F121-F124
+      v1/research: {workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "one request; min depth S, max depth XL; F082-F085, F126"}}  # F032, F082-F085, F113-F120, F126
+      v1/research/:id: {rate: rate_requests_pay_as_you_go, poll_task_status: {rate: rate_requests_poll_task_status_pay_as_you_go}}  # F016, F027, F040, F041
+      v1/extract: {workload: {unit: usd_credits, min: null, max: null, description: "closed beta; POST counted in credits, no price stated; F008, F010, F030"}}  # F008, F010, F030
+      v1/extract/:id: {poll_task_status: {rate: rate_requests_poll_task_status_pay_as_you_go}}  # F011, F025, F039
+
+conflicts:
+  - field: maximum domains per search request
+    values:
+      - {value: 100, facts: [F054, F061]}
+      - {value: unlimited, facts: [F054]}
+  - field: maximum price per request of v1/fetch
+    values:
+      - {value: 0.006, facts: [F125]}
+      - {value: 0.011, facts: [F070, F071]}
+  - field: maximum price per request of v1/search
+    values:
+      - {value: 0.006, facts: [F127]}
+      - {value: 0.055, facts: [F088, F089, F096, F097, F122]}
+
+extensions:
+  credit_grants:
+    - {description: "credit of 20 USD when signing up with a professional email; no period stated", plan: "Pay as you go", unit: usd_credits, value: 20, facts: [F036]}
+  free_allowances:
+    - {description: "4,000 queries free; no period stated", plan: "Pay as you go", unit: queries, value: 4000, facts: [F035]}
+  consumption_rules:
+    - {description: "no credit subtracted when a request errors", plan: "Pay as you go", facts: [F002]}
+  add_on_prices:
+    - {description: "adding schema to v1/fetch costs flat 0.001 USD per call", endpoint: v1/fetch, unit: usd_credits, value: 0.001, facts: [F001, F112]}
+  x402_payment_channel:
+    - {description: "x402-enabled endpoints billed at flat 0.01 USD per request", endpoints: [v1/fetch, v1/search], unit: usd_credits, value: 0.01, facts: [F081, F094, F014, F019]}
+  volume_prices:
+    - {description: "RL volumes: 0.25 USD per 1,000 queries (CPM)", unit: usd_credits, value: 0.25, per: 1000, facts: [F104]}
+  usage_prices_v1_fetch_per_request_usd:
+    - {mode: "standard, no JS, markdown only", value: 0.001, facts: [F063, F072, F073, F110]}
+    - {mode: "standard, no JS, with schema", value: 0.002, facts: [F074, F075]}
+    - {mode: "standard, with JS, markdown only", value: 0.005, facts: [F076, F077, F080, F111]}
+    - {mode: "standard, with JS, with schema", value: 0.006, facts: [F078, F079]}
+    - {mode: "pro, no JS, markdown only", value: 0.005, facts: [F064, F065, F108]}
+    - {mode: "pro, no JS, with schema", value: 0.006, facts: [F066, F067]}
+    - {mode: "pro, with JS, markdown only", value: 0.01, facts: [F068, F069, F109]}
+    - {mode: "pro, with JS, with schema", value: 0.011, facts: [F070, F071]}
+  usage_prices_v1_research_per_request_usd:
+    - {reasoning_depth: L, value: 1.5, facts: [F082, F113, F114]}
+    - {reasoning_depth: M, value: 0.5, facts: [F083, F115, F116]}
+    - {reasoning_depth: S, value: 0.25, facts: [F084, F117, F118]}
+    - {reasoning_depth: XL, value: 2.5, facts: [F085, F119, F120]}
+  usage_prices_v1_search_per_request_usd:
+    - {mode: "deep, searchResults", value: 0.05, facts: [F086, F087, F095, F121]}
+    - {mode: "deep, sourcedAnswer or structured", value: 0.055, facts: [F088, F089, F096, F097, F122]}
+    - {mode: "flash, fast or standard, searchResults", value: 0.005, facts: [F090, F091, F098, F101, F105, F123]}
+    - {mode: "flash, fast or standard, sourcedAnswer or structured", value: 0.006, facts: [F092, F093, F099, F100, F102, F103, F106, F107, F124]}
+  request_limits:
+    - {endpoint: v1/fetch, description: "HTML up to 20 MB, PDF up to 100 MB; larger returns a 400 error", facts: [F044, F045, F046, F047, F049, F050]}
+    - {endpoint: v1/fetch, description: "one url per request", value: 1, facts: [F048]}
+    - {endpoint: v1/search, description: "standard depth: at most one url per call", value: 1, facts: [F055]}
+    - {endpoint: v1/search, description: "domains to search: up to 100 (chosen value; conflict listed)", value: 100, facts: [F054, F061]}
+    - {endpoint: v1/search, description: "results when max_results is not set: 10; 20 before 2026-12-01; snapshot is 2026-12-14", value: 10, facts: [F052, F053]}
+    - {endpoint: v1/research, description: "domains: up to 100", value: 100, facts: [F051, F060]}
+    - {endpoint: v1/tasks, description: "calls per batch: up to 100; tasks per submission: 1 to 100", value: 100, facts: [F056, F057, F058, F062]}
+    - {description: "fetch calls per batch submission: up to 100", value: 100, facts: [F059]}
+  rates_without_endpoint:
+    - {description: "poll rate of 1 request per second for task polling; no endpoint stated", unit: requests, value: 1, facts: [F043]}
+  features:
+    - {description: "structured output live on v1/fetch", endpoint: v1/fetch, facts: [F013]}
+    - {description: "extract endpoints in closed beta", endpoints: [v1/extract, GET v1/extract, GET v1/extract/:id], facts: [F007, F008, F024, F025, F030]}
+  operations_not_placed:
+    - {description: "no unit, price, rate or quota stated for these paths; left out of endpoints", endpoints: [pause, play, rewind, v1/tasks, GET v1/tasks, GET v1/tasks/:id, POST v1/tasks, v1/tasks/:id, v1/credits/balance, GET v1/extract, GET v1/research], facts: [F003, F004, F005, F006, F009, F020, F021, F022, F023, F024, F026, F028, F029, F033]}

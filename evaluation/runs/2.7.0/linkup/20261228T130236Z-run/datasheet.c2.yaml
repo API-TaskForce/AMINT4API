@@ -1,0 +1,98 @@
+associated_saas: Linkup
+type: api_first
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units: [usd_credits, queries, requests]   # usd_credits: USD spent per request; queries and requests: rate units
+
+capacity: {}   # no fact states a quota or allowance
+
+max_power:
+  rate_queries_org_pay_as_you_go:
+    value: 10  # F038, F039
+    unit: queries
+    period: {value: 1, unit: SECOND}
+  rate_queries_org_enterprise:
+    value: 10  # F038, F039
+    unit: queries
+    period: {value: 1, unit: SECOND}
+  rate_queries_global_pay_as_you_go:
+    value: 1000000  # F036
+    unit: queries
+    period: {value: 1, unit: SECOND}
+  rate_queries_global_enterprise:
+    value: 1000000  # F036
+    unit: queries
+    period: {value: 1, unit: SECOND}
+  rate_requests_task_polling_pay_as_you_go:
+    value: 1  # F034, F035, F037, F040
+    unit: requests
+    period: {value: 1, unit: SECOND}
+  rate_requests_task_polling_enterprise:
+    value: 1  # F034, F035, F037, F040
+    unit: requests
+    period: {value: 1, unit: SECOND}
+
+plans:
+  pay_as_you_go:   # plan name not written on the pages; the option is bought by use only (usage prices without a fee: F060-F106)
+    price: 0
+    rate: rate_queries_global_pay_as_you_go   # F036
+    endpoints:
+      "v1/fetch": {rate: rate_queries_org_pay_as_you_go, workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "Price of one fetch call in USD by mode, JS and output. Standard, no JS, markdown 0.001 (F099, F071, F081); standard, no JS, schema 0.002 (F100, F082); standard, JS, markdown 0.005 (F097, F078); standard, JS, schema 0.006 (F098, F079); pro, no JS, markdown 0.005 (F095, F075); pro, no JS, schema 0.006 (F096, F076); pro, JS, markdown 0.01 (F093, F072); pro, JS, schema 0.011 (F094, F073). JS rendering costs 0.005 per call against 0.001 without JS (F070). Schema adds 0.001 (F001, F084). Fetch calls submitted as tasks: 0.001 standard no JS (F083), 0.005 standard JS (F080), 0.005 pro no JS (F077), 0.01 pro JS (F074)."}}  # F038, F071, F073, F074, F075, F076, F077, F078, F079, F080, F081, F082, F083, F093, F094, F095, F096, F097, F098, F099, F100
+      "v1/search": {rate: rate_queries_org_pay_as_you_go, workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "Price of one search query in USD by mode and output. Flash/fast/standard with searchResults 0.005 (F066, F089; task form F090); with sourcedAnswer or structured 0.006 (F067, F091; task form F092); deep with searchResults 0.05 (F064, F085; task form F086); deep with sourcedAnswer or structured 0.055 (F065, F087; task form F088)."}}  # F039, F064, F065, F066, F067, F085, F086, F087, F088, F089, F090, F091, F092
+      "v1/research": {workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "Price of one research request in USD by reasoning level: S 0.25 (F062, F105); M 0.5 (F061, F104); L 1.5 (F060, F103); XL 2.5 (F063, F106)."}}  # F060, F061, F062, F063, F103, F104, F105, F106
+      "v1/extract/:id": {rate: rate_requests_task_polling_pay_as_you_go}  # F034
+      "v1/research/:id": {rate: rate_requests_task_polling_pay_as_you_go}  # F035
+      "v1/tasks/:id": {rate: rate_requests_task_polling_pay_as_you_go}  # F040
+  Enterprise:
+    price: custom  # F033
+    rate: rate_queries_global_enterprise   # F036
+    endpoints:
+      "v1/fetch": {rate: rate_queries_org_enterprise, workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "Same per-call prices as pay_as_you_go, applied because the usage prices carry no plan (F070 to F084, F093 to F100, F001)."}}  # F038, F001, F070, F071, F072, F073, F074, F075, F076, F077, F078, F079, F080, F081, F082, F083, F084, F093, F094, F095, F096, F097, F098, F099, F100
+      "v1/search": {rate: rate_queries_org_enterprise, workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "Same per-query prices as pay_as_you_go, applied because the usage prices carry no plan (F064 to F067, F085 to F092)."}}  # F039, F064, F065, F066, F067, F085, F086, F087, F088, F089, F090, F091, F092
+      "v1/research": {workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "Same per-request prices as pay_as_you_go, applied because the usage prices carry no plan (F060 to F063, F103 to F106)."}}  # F060, F061, F062, F063, F103, F104, F105, F106
+      "v1/extract/:id": {rate: rate_requests_task_polling_enterprise}  # F034
+      "v1/research/:id": {rate: rate_requests_task_polling_enterprise}  # F035
+      "v1/tasks/:id": {rate: rate_requests_task_polling_enterprise}  # F040
+
+conflicts:
+  - field: "POST /search exclude domains per request"
+    values:
+      - {value: 100, facts: [F047]}
+      - {value: unlimited, facts: [F047]}
+
+extensions:
+  request_limits:
+    - "POST /search: include and exclude up to 100 domains (F048, F047 conflict above)"
+    - "POST /search: standard depth accepts one query URL; deep accepts several (F049)"
+    - "POST /search: results capped at 20, default 10 (v1/search: F056)"
+    - "v1/search: up to 100 include domains (F055)"
+    - "/research: up to 100 trusted include domains (F041)"
+    - "v1/research: up to 100 include domains (F043)"
+    - "POST /fetch: 20 MB HTML and 100 MB PDF caps (F045, F046)"
+    - "v1/fetch: HTML over 20 MB and PDF over 100 MB return 400 (F051, F053, F054)"
+    - "v1/fetch: one url per request (F052)"
+  tasks:
+    - "tasks: up to 100 tasks per submission, any mix of search, fetch and research (F027, F042, F050, F057, F059)"
+    - "tasks: up to 100 fetch calls per submission (F058)"
+    - "v1/tasks: request body array of 1 to 100 elements (F044)"
+    - "tasks: batch of search, fetch and research calls with results for each (F012, F008)"
+  concurrency_and_polling:
+    - "Polling above 1 request per second is rate-limited (F034, F035, F037, F040)"
+    - "Poll every 5 to 10 seconds for long-running tasks (F035)"
+  add_ons:
+    - "POST /fetch with schema adds a flat 0.001 USD per request (F001, F084)"
+  non_http_channels:
+    - "x402 payment: all x402-enabled endpoints billed at a flat 0.01 USD per request (F101 for v1/fetch, F102 for v1/search)"
+    - "x402 payment operations: v1/fetch (F030), v1/search (F032)"
+  unattributed_prices:
+    - "0.25 USD per 1,000 queries, no endpoint stated (F068)"
+    - "0.25 CPM for RL volumes, per 1,000 queries, no endpoint stated (F069)"
+  operations_not_tied_to_a_unit:
+    - "extract (closed beta, F002, F010, F014, F015, F022; many rows, F003)"
+    - "credits balance: v1/credits/balance (F009)"
+    - "pause, play, rewind (F004, F005, F007)"
+    - "v1/tasks (F012), v1/tasks/:id (F013), tasks list GET (F019), GET tasks/:id (F020)"
+    - "GET research list (F017), GET research/:id (F018, F021), POST research (F006, F011, F024)"
+    - "GET extract/:id (F016), GET extract list (F002, F014)"

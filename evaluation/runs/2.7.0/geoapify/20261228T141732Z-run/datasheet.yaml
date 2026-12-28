@@ -1,0 +1,329 @@
+associated_saas: Geoapify
+type: api_first                 # no fact states the type; api_first chosen as the closest fit
+url: https://www.geoapify.com/pricing/
+syntax_version: 0.3
+date: 2026-12-14
+currency: EUR                   # F158, F159, F160, F161, F162, F164
+consumption_units: [credits, requests, addresses]
+
+capacity:
+  quota_credits_daily_free:
+    value: 3000                 # F172, F174, F176
+    unit: credits
+    period: {value: 1, unit: DAY}   # F176
+  quota_credits_daily_api_ten:
+    value: 10000                # F165
+    unit: credits
+    period: {value: 1, unit: DAY}   # F165
+  quota_credits_daily_api_twenty_five:
+    value: 25000                # F167
+    unit: credits
+    period: {value: 1, unit: DAY}   # F167
+  quota_credits_daily_api_fifty:
+    value: 50000                # F169
+    unit: credits
+    period: {value: 1, unit: DAY}   # F169
+  quota_credits_daily_api_hundred:
+    value: 100000               # F166
+    unit: credits
+    period: {value: 1, unit: DAY}   # F166
+  quota_credits_daily_api_two_hundred_fifty:
+    value: 250000               # F168
+    unit: credits
+    period: {value: 1, unit: DAY}   # F168
+  quota_requests_geocode_search_daily_free:
+    value: 3000                 # F171, F180
+    unit: requests
+    period: {value: 1, unit: DAY}   # F171
+  quota_requests_ipinfo_daily_free:
+    value: 3000                 # F173
+    unit: requests
+    period: {value: 1, unit: DAY}   # F173
+  quota_requests_autocomplete_daily_free:
+    value: 3000                 # F179
+    unit: requests
+    period: {value: 1, unit: DAY}   # F179
+  quota_addresses_daily_free:
+    value: 3000                 # F175
+    unit: addresses
+    period: {value: 1, unit: DAY}   # F175
+
+max_power:
+  rate_requests_second_free:
+    value: 5                    # F191
+    unit: requests
+    period: {value: 1, unit: SECOND}   # F191
+  rate_requests_second_api_ten:
+    value: 12                   # F186
+    unit: requests
+    period: {value: 1, unit: SECOND}   # F186
+  rate_requests_second_api_twenty_five:
+    value: 15                   # F188
+    unit: requests
+    period: {value: 1, unit: SECOND}   # F188
+  rate_requests_second_api_fifty:
+    value: 20                   # F190
+    unit: requests
+    period: {value: 1, unit: SECOND}   # F190
+  rate_requests_second_api_hundred:
+    value: 25                   # F187
+    unit: requests
+    period: {value: 1, unit: SECOND}   # F187
+  rate_requests_second_api_two_hundred_fifty:
+    value: 30                   # F189
+    unit: requests
+    period: {value: 1, unit: SECOND}   # F189
+
+plans:
+  Free plan:
+    price: 0                    # F163
+    quota: quota_credits_daily_free       # F176
+    rate: rate_requests_second_free       # F191
+    endpoints:
+      v1/batch:
+        workload: {unit: credits, min: 1, max: 1, description: "1 credit to create a job and 1 credit per status or result request"}  # F045, F192, F194, F022, F025, F364, F368
+      v1/batch/geocode/search:
+        workload: {unit: credits, min: 0.5, max: null, description: "0.5 credits per address; up to 1000 addresses per batch (F286)"}  # F001, F195, F024, F285, F286
+      v1/geocode/search:
+        quota: quota_requests_geocode_search_daily_free   # F171
+        workload: {unit: credits, min: 1, max: 1, description: "one API call costs 1 credit"}  # F003, F203
+      v1/geocode/reverse:
+        quota: quota_addresses_daily_free                 # F175
+        workload: {unit: credits, min: 1, max: 1, description: "one request costs 1 credit"}  # F002, F202
+      v1/geocode/autocomplete:
+        quota: quota_requests_autocomplete_daily_free     # F179
+        workload: {unit: credits, min: 1, max: 1, description: "each request costs 1 credit, however many suggestions it returns"}  # F023, F261
+      v1/geodata/elevation:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit for 1-100 locations, 2 for 101-200 (F360); batch halves the cost (F004, F204); max 1000 locations per request (F287); formula conflict, see conflicts"}  # F360, F005, F004, F287
+      v1/geometry:
+        workload: {unit: credits, min: 1, max: null, description: "one credit per geometry pair; credit count conflicts, see conflicts"}  # F006, F206
+      v1/geometry/operation:
+        workload: {unit: credits, min: 1, max: 1, description: "1 credit per POST regardless of operation"}  # F046, F262, F263
+      v1/isoline:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per 5 minutes of isochrone or 5 km of isodistance; several ranges count the largest one; conflicts for isochrone and isodistance, see conflicts"}  # F209, F211, F212, F036, F213
+      v1/routing:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per waypoint pair or route leg; route_details and elevation add 1 per waypoint pair; each avoid toggle, avoid polygon adds 1; 1 credit per 500 km of route length"}  # F017, F018, F238, F016, F237, F014, F235, F013, F234, F233, F020, F239
+      v1/routematrix:
+        workload: {unit: credits, min: 1, max: null, description: "cost = max(sources, targets) x min(sources, targets, 10); 1 credit per 500 km of returned distance; batch priority multiplier 0.5 to 1"}  # F010, F230, F231, F232, F009
+      v1/routeplanner:
+        workload: {unit: credits, min: 1, max: null, description: "n x min(n, 10) for n unique locations; avoid options add 1 each; batch jobs halved"}  # F052, F054, F050, F268, F269, F270, F051
+      v1/mapmatching:
+        workload: {unit: credits, min: 1, max: null, description: "base charge max(1, ceil(waypoints/100)), conflict; 1 credit per 100 snapped waypoints; 1 credit per geocoded step; batch halved; max 1000 points"}  # F049, F267, F266, F042, F048, F265, F264, F337
+      v2/places:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 places returned; max 500 places per request"}  # F021, F260, F366, F319
+      v2/place-details:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit base request plus requested features; 1 credit per 20 places returned for area features"}  # F252, F254, F255, F256, F258, F259, F257
+      v1/postcode/search:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 postcodes returned"}  # F039, F367
+      v1/postcode/list:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 postcodes returned"}  # F039, F367
+      v1/boundaries/consists-of:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 boundaries returned; 1 extra credit per non-point geometry"}  # F196, F197, F198, F274
+      v1/boundaries/part-of:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 boundaries returned; 1 extra credit per non-point geometry"}  # F199, F200, F201, F274
+      v1/boundaries/near-by:
+        workload: {unit: credits, min: 0, max: null, description: "priced per 20 returned boundaries"}  # F273, F274, F064
+      v1/boundaries/parent-of:
+        workload: {unit: credits, min: 0, max: null, description: "priced per 20 returned boundaries"}  # F273, F274, F065
+      v1/staticmap:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per static map request and 1 credit per map marker"}  # F241, F244, F362, F363
+      v1/tile/osm-bright-grey/{z}/{x}/{y}.png:
+        workload: {unit: credits, min: 0.25, max: 0.25, description: "0.25 credits per map tile request"}  # F245, F365
+      v1/tile/{style}/{z}/{x}/{y}.png:
+        workload: {unit: credits, min: 0.25, max: 0.25, description: "0.25 credits per map tile request"}  # F246, F365
+      v2/icon:
+        workload: {unit: credits, min: 1, max: 1, description: "1 API call = 1 credit, HEAD included"}  # F250, F249
+      v1/ipinfo:
+        quota: quota_requests_ipinfo_daily_free           # F173
+        workload: {unit: credits, min: 1, max: 1, description: "each call is 1 credit"}  # F208, F361
+      v1/timezone:
+        workload: {unit: credits, min: 1, max: 1, description: "1 credit per request"}  # F247
+      v1/timezone/transitions:
+        workload: {unit: credits, min: 1, max: 1, description: "1 credit per request"}  # F248
+      v1/mcp:
+        workload: {unit: credits, min: 0, max: null, description: "credits per tool call: 0 for initialize, notifications and tools/list; 1 to 4 for the other tools"}  # F214-F224
+
+  API 10:
+    price: 49                   # F158
+    quota: quota_credits_daily_api_ten    # F165
+    rate: rate_requests_second_api_ten    # F186
+    endpoints: &paid_endpoints
+      v1/batch:
+        workload: {unit: credits, min: 1, max: 1, description: "1 credit to create a job and 1 credit per status or result request"}  # F045, F192, F194, F022, F025, F364, F368
+      v1/batch/geocode/search:
+        workload: {unit: credits, min: 0.5, max: null, description: "0.5 credits per address; up to 1000 addresses per batch (F286)"}  # F001, F195, F024, F285, F286
+      v1/geocode/search:
+        workload: {unit: credits, min: 1, max: 1, description: "one API call costs 1 credit"}  # F003, F203
+      v1/geocode/reverse:
+        workload: {unit: credits, min: 1, max: 1, description: "one request costs 1 credit"}  # F002, F202
+      v1/geocode/autocomplete:
+        workload: {unit: credits, min: 1, max: 1, description: "each request costs 1 credit, however many suggestions it returns"}  # F023, F261
+      v1/geodata/elevation:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit for 1-100 locations, 2 for 101-200 (F360); batch halves the cost (F004, F204); max 1000 locations per request (F287); formula conflict, see conflicts"}  # F360, F005, F004, F287
+      v1/geometry:
+        workload: {unit: credits, min: 1, max: null, description: "one credit per geometry pair; credit count conflicts, see conflicts"}  # F006, F206
+      v1/geometry/operation:
+        workload: {unit: credits, min: 1, max: 1, description: "1 credit per POST regardless of operation"}  # F046, F262, F263
+      v1/isoline:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per 5 minutes of isochrone or 5 km of isodistance; several ranges count the largest one; conflicts for isochrone and isodistance, see conflicts"}  # F209, F211, F212, F036, F213
+      v1/routing:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per waypoint pair or route leg; route_details and elevation add 1 per waypoint pair; each avoid toggle, avoid polygon adds 1; 1 credit per 500 km of route length"}  # F017, F018, F238, F016, F237, F014, F235, F013, F234, F233, F020, F239
+      v1/routematrix:
+        workload: {unit: credits, min: 1, max: null, description: "cost = max(sources, targets) x min(sources, targets, 10); 1 credit per 500 km of returned distance; batch priority multiplier 0.5 to 1"}  # F010, F230, F231, F232, F009
+      v1/routeplanner:
+        workload: {unit: credits, min: 1, max: null, description: "n x min(n, 10) for n unique locations; avoid options add 1 each; batch jobs halved"}  # F052, F054, F050, F268, F269, F270, F051
+      v1/mapmatching:
+        workload: {unit: credits, min: 1, max: null, description: "base charge max(1, ceil(waypoints/100)), conflict; 1 credit per 100 snapped waypoints; 1 credit per geocoded step; batch halved; max 1000 points"}  # F049, F267, F266, F042, F048, F265, F264, F337
+      v2/places:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 places returned; max 500 places per request"}  # F021, F260, F366, F319
+      v2/place-details:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit base request plus requested features; 1 credit per 20 places returned for area features"}  # F252, F254, F255, F256, F258, F259, F257
+      v1/postcode/search:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 postcodes returned"}  # F039, F367
+      v1/postcode/list:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 postcodes returned"}  # F039, F367
+      v1/boundaries/consists-of:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 boundaries returned; 1 extra credit per non-point geometry"}  # F196, F197, F198, F274
+      v1/boundaries/part-of:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per 20 boundaries returned; 1 extra credit per non-point geometry"}  # F199, F200, F201, F274
+      v1/boundaries/near-by:
+        workload: {unit: credits, min: 0, max: null, description: "priced per 20 returned boundaries"}  # F273, F274, F064
+      v1/boundaries/parent-of:
+        workload: {unit: credits, min: 0, max: null, description: "priced per 20 returned boundaries"}  # F273, F274, F065
+      v1/staticmap:
+        workload: {unit: credits, min: 1, max: null, description: "1 credit per static map request and 1 credit per map marker"}  # F241, F244, F362, F363
+      v1/tile/osm-bright-grey/{z}/{x}/{y}.png:
+        workload: {unit: credits, min: 0.25, max: 0.25, description: "0.25 credits per map tile request"}  # F245, F365
+      v1/tile/{style}/{z}/{x}/{y}.png:
+        workload: {unit: credits, min: 0.25, max: 0.25, description: "0.25 credits per map tile request"}  # F246, F365
+      v2/icon:
+        workload: {unit: credits, min: 1, max: 1, description: "1 API call = 1 credit, HEAD included"}  # F250, F249
+      v1/ipinfo:
+        workload: {unit: credits, min: 1, max: 1, description: "each call is 1 credit"}  # F208, F361
+      v1/timezone:
+        workload: {unit: credits, min: 1, max: 1, description: "1 credit per request"}  # F247
+      v1/timezone/transitions:
+        workload: {unit: credits, min: 1, max: 1, description: "1 credit per request"}  # F248
+      v1/mcp:
+        workload: {unit: credits, min: 0, max: null, description: "credits per tool call: 0 for initialize, notifications and tools/list; 1 to 4 for the other tools"}  # F214-F224
+
+  API 25:
+    price: 89                   # F160
+    quota: quota_credits_daily_api_twenty_five   # F167
+    rate: rate_requests_second_api_twenty_five   # F188
+    endpoints: *paid_endpoints
+
+  API 50:
+    price: 149                  # F162
+    quota: quota_credits_daily_api_fifty         # F169
+    rate: rate_requests_second_api_fifty         # F190
+    endpoints: *paid_endpoints
+
+  API 100:
+    price: 249                  # F159
+    quota: quota_credits_daily_api_hundred       # F166
+    rate: rate_requests_second_api_hundred       # F187
+    endpoints: *paid_endpoints
+
+  API 250:
+    price: 499                  # F161
+    quota: quota_credits_daily_api_two_hundred_fifty   # F168
+    rate: rate_requests_second_api_two_hundred_fifty   # F189
+    endpoints: *paid_endpoints
+
+  Custom:
+    price: custom               # F164, F170; starting price in extensions
+    endpoints: *paid_endpoints
+
+conflicts:
+  - field: boundaries per 20 results cost
+    values:
+      - {value: 1, facts: [F027]}
+      - {value: custom, facts: [F027]}
+  - field: geodata elevation credits per request (location blocks)
+    values:
+      - {value: "min 1", facts: [F205]}
+      - {value: "min 1, max 10", facts: [F205]}
+  - field: geometry credits per request (geometry pairs)
+    values:
+      - {value: "NUMBER_OF_GEOMETRIES - 1 (no value stated)", facts: [F206]}
+      - {value: 3, facts: [F206]}
+  - field: isoline credits for isochrone
+    values:
+      - {value: 1, facts: [F209]}
+      - {value: 6, facts: [F209]}
+  - field: isoline credits for isodistance
+    values:
+      - {value: 1, facts: [F210]}
+      - {value: 10, facts: [F210]}
+  - field: staticmap map tiles credits (metric split)
+    values:
+      - {value: 0.25, facts: [F242]}
+      - {value: custom, facts: [F242]}
+  - field: place details isochrone credits
+    values:
+      - {value: 1, facts: [F257]}
+      - {value: 2, facts: [F257]}
+  - field: mapmatching base charge
+    values:
+      - {value: "max(1, ceil(waypoints/100))", facts: [F267]}
+      - {value: 1, facts: [F267]}
+  - field: MCP places limit (metric split)
+    values:
+      - {value: 100, facts: [F298]}
+      - {value: 1000, facts: [F298]}
+
+extensions:
+  monthly_quota:
+    - {plan: Free plan, value: 90000, unit: credits, period: MONTH, facts: [F177]}
+    - {plan: Free plan, value: 90000, unit: requests, period: MONTH, text: "address autocomplete requests per month", facts: [F179]}
+  daily_request_quota:
+    - {plan: Free plan, value: 3000, unit: requests, period: DAY, text: "up to 3000 requests per day, no endpoint stated", facts: [F178]}
+  custom_plan_quota:
+    - {plan: Custom, value: unlimited, unit: credits, period: DAY, text: "unmetered credits per day", facts: [F170]}
+  unmetered_tariffs:
+    - {plan: unmetered tariffs, price: 700, currency: EUR, period: MONTH, text: "from 700 EUR per month", facts: [F164]}
+    - {plan: unmetered tariffs, value: unlimited, unit: requests, text: "dedicated API server with unmetered geocoding", facts: [F181]}
+  free_commercial_use:
+    - {plan: Free plan, text: "free for commercial projects within usage and feature limits", facts: [F163]}
+  rate_notes:
+    - {value: 30, unit: requests per second, text: "general maximum for Places and Geocoding", facts: [F182, F184]}
+    - {value: 30, unit: requests per second, text: "paid plans; 5 on Free plan", facts: [F183]}
+    - {value: 50, unit: requests per second, text: "from a single EC2 instance", facts: [F185]}
+  batch_rules:
+    - {text: "batch priority multiplies credits, from 0.5 to 1", facts: [F009, F193, F026]}
+    - {text: "batch counts each API call in the batch with coefficient 0.5", facts: [F024]}
+  request_limits:
+    - {endpoint: v1/batch, value: 1000, unit: inputs per batch, facts: [F285]}
+    - {endpoint: v1/batch/geocode/search, value: 1000, unit: addresses per batch, facts: [F286, F341, F342]}
+    - {endpoint: v1/geodata/elevation, value: 1000, unit: locations per request, facts: [F287]}
+    - {endpoint: v1/isoline, plan: Free plan, text: "isochrone up to 15 min, isodistance up to 10 km", facts: [F356, F357, F358, F359]}
+    - {endpoint: v1/isoline, plan: API 10, text: "isochrone up to 30 min, isodistance up to 20 km", facts: [F344, F345]}
+    - {endpoint: v1/isoline, plan: API 25, text: "isochrone up to 30 min, isodistance up to 20 km", facts: [F348, F349]}
+    - {endpoint: v1/isoline, plan: API 50, text: "isochrone up to 60 min, isodistance up to 60 km", facts: [F352, F353]}
+    - {endpoint: v1/isoline, plan: API 100, text: "isochrone up to 60 min, isodistance up to 60 km", facts: [F346, F347]}
+    - {endpoint: v1/isoline, plan: API 250, text: "isochrone up to 60 min, isodistance up to 60 km", facts: [F350, F351]}
+    - {endpoint: v1/isoline, plan: Custom, text: "isochrone up to 120 min, isodistance up to 200 km", facts: [F354, F355]}
+    - {endpoint: v1/isoline, text: "plan maximums: 60 min, 3600 s, 60 km, 60000 m", facts: [F288, F289, F290, F291]}
+    - {endpoint: v1/routematrix, text: "up to 1000 pairs; 2000 pairs in batch or synchronous", facts: [F302, F304, F305, F306, F324]}
+    - {endpoint: v1/routematrix, text: "sum of distances up to 300,000 km; 1,000,000 km in batch", facts: [F303, F307, F325]}
+    - {endpoint: v1/routematrix, text: "sources between 1 and 1000", facts: [F343]}
+    - {endpoint: v1/staticmap, text: "up to 4096 px, scale 1 or 2 by default, 100 markers GET or 150 POST, URL 2048 characters", facts: [F308, F309, F310, F311, F312, F313]}
+    - {endpoint: v1/postcode/list, text: "up to 500 results per request", facts: [F300, F301]}
+    - {endpoint: v1/timezone/transitions, text: "interval up to 366 days", facts: [F314]}
+    - {endpoint: v1/mcp, text: "country codes up to 10; results 1 to 10; ranges up to 10; geometries 1 to 100; avoid features up to 3", facts: [F292, F293, F294, F295, F296, F297, F299]}
+    - {endpoint: v2/places, text: "up to 500 places; 10,000 source positions, 100 polygon rings, 102,400 bytes inline geometry; categories and conditions 1 to 100", facts: [F316, F317, F318, F319, F320, F321, F322]}
+    - {endpoint: v2/place-details, text: "each place feature returns up to 100 places", facts: [F315]}
+    - {endpoint: GET v1/geocode/autocomplete, text: "suggestions 1 to 100", facts: [F323]}
+    - {endpoint: POST v1/geometry/operation, text: "points 1 to 1000 for clusters, convex, concave, tin, voronoi, points within polygon; polygons 2 to 100 for union, intersection, difference; 1 to 100 geometries for envelope", facts: [F326, F327, F328, F329, F330, F331, F332, F333, F334, F335, F336]}
+    - {endpoint: POST v1/mapmatching, text: "up to 1000 points", facts: [F337]}
+    - {endpoint: POST v1/routeplanner, text: "up to 1000 locations for batch; 300 for synchronous", facts: [F338, F339, F340]}
+  shared_plan:
+    - {text: "API keys in the same project share the plan and quota", facts: [F038]}
+  consumption_notes:
+    - {text: "avoid toggles and polygons add 1 credit each; excluded countries add 1 each; avoid locations add 1 per 20 locations", facts: [F008, F013, F225, F226, F227, F228, F229]}
+    - {text: "optimize_stops with more than three waypoints adds a matrix cost; Route Optimization counts all locations", facts: [F236, F055]}
+    - {text: "map tiles count as the number of tiles divided by 4; see conflicts", facts: [F035, F242]}
+    - {text: "white labeling carries no extra cost", facts: [F044]}
+    - {text: "marker icons generated and stored locally have no usage limit", facts: [F032]}
+    - {text: "advanced routing options can increase cost", facts: [F012]}

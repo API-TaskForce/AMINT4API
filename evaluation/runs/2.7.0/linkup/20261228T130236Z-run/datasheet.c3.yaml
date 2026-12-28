@@ -1,0 +1,122 @@
+associated_saas: Linkup
+type: api_first  # no fact states the type; chosen only because the schema requires one of the three values
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F001, F060
+consumption_units: [usd_credits, queries, poll_requests]
+# usd_credits: money spent on usage prices (per request, per call)
+# queries: search and fetch queries per second (rate limit)
+# poll_requests: task status polling requests
+
+capacity: {}  # no fact gives a quota
+
+max_power:
+  rate_queries_pay_as_you_go:
+    value: 10  # F038, F039
+    unit: queries
+    period: {value: 1, unit: SECOND}
+  rate_queries_enterprise:
+    value: 10  # F038, F039 (no plan stated, so every plan)
+    unit: queries
+    period: {value: 1, unit: SECOND}
+  rate_poll_requests_task_polling_pay_as_you_go:
+    value: 1  # F034, F035, F037, F040
+    unit: poll_requests
+    period: {value: 1, unit: SECOND}
+  rate_poll_requests_task_polling_enterprise:
+    value: 1  # F034, F035, F037, F040 (no plan stated, so every plan)
+    unit: poll_requests
+    period: {value: 1, unit: SECOND}
+
+plans:
+  pay_as_you_go:
+    price: 0  # no fee, pay per use; usage prices F060-F063, F066-F067, F085-F092, F103-F106
+    endpoints:
+      v1/fetch:
+        rate: rate_queries_pay_as_you_go  # F038
+        workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "Price of one request. Min $0.001 for standard no-JS markdown (F071, F099); max $0.011 for pro with JS and schema (F073, F094). Schema add-on $0.001 is in extensions (F001)."}  # F071, F099, F073, F094
+        js_rendering:  # mode alias
+          workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "Call with JS rendering, $0.005 per call."}  # F070
+        no_js:  # mode alias
+          workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "Call without JS, $0.001 per call."}  # F071
+      v1/search:
+        rate: rate_queries_pay_as_you_go  # F039
+        workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "Price of one search request. Min $0.005 for fast searchResults (F066, F089, F090); max $0.055 for deep sourcedAnswer/structured (F087, F088)."}  # F066, F089, F090, F087, F088
+      v1/research:
+        workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "Price of one research request by reasoning level: S $0.25 (F062, F105) up to XL $2.50 (F063, F106)."}  # F011, F062, F105, F063, F106
+      v1/tasks:
+        workload: {unit: usd_credits, min: 0.001, max: null, description: "Price of one call submitted as a task, same as the matching call. Fetch task prices in aliases; search task prices F086, F088, F090, F092."}  # F012, F027, F042
+        fetch_pro_js:  # mode alias
+          workload: {unit: usd_credits, min: 0.01, max: 0.01, description: "Fetch task, mode pro with JS, $0.01."}  # F074
+        fetch_pro_no_js:  # mode alias
+          workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "Fetch task, mode pro without JS, $0.005."}  # F077
+        fetch_standard_js:  # mode alias
+          workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "Fetch task, mode standard with JS, $0.005."}  # F080
+        fetch_standard_no_js:  # mode alias
+          workload: {unit: usd_credits, min: 0.001, max: 0.001, description: "Fetch task, mode standard without JS, $0.001."}  # F083
+      v1/extract/:id:
+        task_polling: {rate: rate_poll_requests_task_polling_pay_as_you_go}  # F034
+      v1/research/:id:
+        task_polling: {rate: rate_poll_requests_task_polling_pay_as_you_go}  # F035
+      v1/tasks/:id:
+        task_polling: {rate: rate_poll_requests_task_polling_pay_as_you_go}  # F037, F040, F013
+  Enterprise:
+    price: custom  # F033
+    endpoints:
+      v1/fetch: {rate: rate_queries_enterprise}  # F038
+      v1/search: {rate: rate_queries_enterprise}  # F039
+      v1/extract/:id: {task_polling: {rate: rate_poll_requests_task_polling_enterprise}}  # F034
+      v1/research/:id: {task_polling: {rate: rate_poll_requests_task_polling_enterprise}}  # F035
+      v1/tasks/:id: {task_polling: {rate: rate_poll_requests_task_polling_enterprise}}  # F037, F040
+
+conflicts:
+  - field: search exclude domains limit (POST /search)
+    values:
+      - {value: 100, facts: [F047]}
+      - {value: unlimited, facts: [F047]}
+
+extensions:
+  request_limits:
+    - {endpoint: research, field: include domains, value: 100, facts: [F041]}
+    - {endpoint: v1/research, field: include domains, value: 100, facts: [F043]}
+    - {endpoint: POST /search, field: include domains, value: 100, facts: [F048]}
+    - {endpoint: v1/search, field: include domains, value: 100, facts: [F055]}
+    - {endpoint: v1/search, field: results, value: 20, facts: [F056]}
+    - {endpoint: POST /search standard depth, field: query urls, value: 1, note: "deep accepts several", facts: [F049]}
+    - {endpoint: POST /fetch, field: HTML size MB, value: 20, facts: [F045]}
+    - {endpoint: POST /fetch, field: PDF size MB, value: 100, facts: [F046]}
+    - {endpoint: v1/fetch, field: HTML size MB, value: 20, facts: [F051, F054]}
+    - {endpoint: v1/fetch, field: PDF size MB, value: 100, facts: [F053, F054]}
+    - {endpoint: v1/fetch, field: url per request, value: 1, facts: [F052]}
+    - {endpoint: tasks, field: tasks per submission, value: 100, facts: [F042, F044, F050, F057, F058, F059]}
+  addon_prices:
+    - {endpoint: POST /fetch, context: with_schema, price: 0.001, per: request, facts: [F001, F084]}
+  usage_prices_by_mode:
+    - {endpoint: v1/fetch, mode: "standard no-JS markdown", price: 0.001, facts: [F081, F099]}
+    - {endpoint: v1/fetch, mode: "standard no-JS schema", price: 0.002, facts: [F082, F100]}
+    - {endpoint: v1/fetch, mode: "standard JS markdown", price: 0.005, facts: [F078, F097]}
+    - {endpoint: v1/fetch, mode: "standard JS schema", price: 0.006, facts: [F079, F098]}
+    - {endpoint: v1/fetch, mode: "pro no-JS markdown", price: 0.005, facts: [F075, F095]}
+    - {endpoint: v1/fetch, mode: "pro no-JS schema", price: 0.006, facts: [F076, F096]}
+    - {endpoint: v1/fetch, mode: "pro JS markdown", price: 0.01, facts: [F072, F093]}
+    - {endpoint: v1/fetch, mode: "pro JS schema", price: 0.011, facts: [F073, F094]}
+    - {endpoint: v1/search, mode: "fast searchResults", price: 0.005, facts: [F066, F089]}
+    - {endpoint: v1/search, mode: "fast sourcedAnswer/structured", price: 0.006, facts: [F067, F091]}
+    - {endpoint: v1/search, mode: "deep searchResults", price: 0.05, facts: [F064, F085, F086]}
+    - {endpoint: v1/search, mode: "deep sourcedAnswer/structured", price: 0.055, facts: [F065, F087, F088]}
+    - {endpoint: v1/research, mode: "reasoning S", price: 0.25, facts: [F062, F105]}
+    - {endpoint: v1/research, mode: "reasoning M", price: 0.5, facts: [F061, F104]}
+    - {endpoint: v1/research, mode: "reasoning L", price: 1.5, facts: [F060, F103]}
+    - {endpoint: v1/research, mode: "reasoning XL", price: 2.5, facts: [F063, F106]}
+  alternative_payment_channel:
+    - {note: "x402 payment: flat $0.01 per request on x402-enabled endpoints", endpoint: v1/fetch, price: 0.01, facts: [F030, F101]}
+    - {endpoint: v1/search, price: 0.01, facts: [F032, F102]}
+  volume_prices:
+    - {context: rl_volumes, price: 0.25, per: 1000 queries, facts: [F069]}
+    - {price: 0.25, per: 1000 queries, note: "no context or endpoint stated", facts: [F068]}
+  throughput:
+    - {value: 1000000, unit: queries, period: "1 SECOND", note: "no plan or endpoint stated; not written in max_power", facts: [F036]}
+  operations_without_unit:
+    note: "operations with no price, limit or quota tied to a unit; left out of endpoints"
+    facts: [F002, F003, F004, F005, F007, F008, F009, F010, F014, F015, F016, F017, F018, F019, F020, F021, F022, F023, F024, F025, F026, F028, F029, F031, F013]

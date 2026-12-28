@@ -1,0 +1,77 @@
+associated_saas: Linkup
+type: api_first  # F125, F126, F127 (usage-based prices, no subscription plan)
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F034, F063, F086
+consumption_units: [usd_credits, queries, requests]
+
+capacity:
+  quota_usd_credits_eligible_accounts_pay_as_you_go:
+    value: 20  # F034
+    unit: usd_credits
+    period: {value: 1, unit: MONTH}  # F034
+
+max_power:
+  rate_queries_non_payment:
+    value: 10  # F037, F038
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F037, F038
+  rate_requests:
+    value: 1  # F040
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F040
+  rate_requests_poll_task_status:
+    value: 1  # F039, F041, F043
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F039, F041, F043
+
+plans:
+  Pay as you go:
+    price: 0  # F125, F126, F127 (no fixed fee, per-use prices only)
+    quota: quota_usd_credits_eligible_accounts_pay_as_you_go  # F034 (quota of the whole plan, consumed by every endpoint below)
+    endpoints:
+      v1/fetch: {workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "price per call; mode, JS and schema prices in aliases below; x402 flat price in extensions"}, non_x402_requests: {rate: rate_queries_non_payment}, standard_no_js: {workload: {unit: usd_credits, min: 0.001, max: 0.002, description: "standard, no JS: $0.001 markdown, $0.002 with schema"}}, standard_with_js: {workload: {unit: usd_credits, min: 0.005, max: 0.006, description: "standard, with JS: $0.005 markdown, $0.006 with schema"}}, pro_no_js: {workload: {unit: usd_credits, min: 0.005, max: 0.006, description: "pro, no JS: $0.005 markdown, $0.006 with schema"}}, pro_with_js: {workload: {unit: usd_credits, min: 0.01, max: 0.011, description: "pro, with JS: $0.01 markdown, $0.011 with schema"}}}  # operations F012, F013, F031, F014; workload F063, F080, F125; rate F037; standard_no_js F072, F073, F074, F075, F110, F112; standard_with_js F076, F077, F078, F079, F111; pro_no_js F064, F065, F066, F067, F108; pro_with_js F068, F069, F070, F071, F109; schema add-on F001
+      v1/search: {workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "price per call by depth and output type; x402 flat price in extensions"}, non_x402_requests: {rate: rate_queries_non_payment}, deep_search_results: {workload: {unit: usd_credits, min: 0.05, max: 0.05, description: "deep depth, searchResults output: $0.05 per call"}}, deep_sourced_answer_or_structured: {workload: {unit: usd_credits, min: 0.055, max: 0.055, description: "deep depth, sourcedAnswer or structured output: $0.055 per call"}}, flash_fast_standard_search_results: {workload: {unit: usd_credits, min: 0.005, max: 0.005, description: "flash, fast or standard depth, searchResults output: $0.005 per call"}}, flash_fast_standard_sourced_answer_or_structured: {workload: {unit: usd_credits, min: 0.006, max: 0.006, description: "flash, fast or standard depth, sourcedAnswer or structured output: $0.006 per call"}}}  # operations F017, F018, F019; workload F090, F088, F127; rate F038; deep_search_results F086, F087, F121, F095; deep_sourced_answer_or_structured F088, F089, F122, F096, F097; flash_fast_standard_search_results F090, F091, F123, F098, F101, F105; flash_fast_standard_sourced_answer_or_structured F092, F093, F124, F099, F100, F102, F103, F106, F107
+      v1/research: {workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "price per call by reasoning depth S, M, L, XL"}, reasoning_depth_s: {workload: {unit: usd_credits, min: 0.25, max: 0.25, description: "depth S: $0.25 per call"}}, reasoning_depth_m: {workload: {unit: usd_credits, min: 0.5, max: 0.5, description: "depth M: $0.50 per call"}}, reasoning_depth_l: {workload: {unit: usd_credits, min: 1.5, max: 1.5, description: "depth L: $1.50 per call"}}, reasoning_depth_xl: {workload: {unit: usd_credits, min: 2.5, max: 2.5, description: "depth XL: $2.50 per call"}}}  # operations F015, F032; workload F126, F082-F085, F113-F120; reasoning_depth_s F084, F117, F118; reasoning_depth_m F083, F115, F116; reasoning_depth_l F082, F113, F114; reasoning_depth_xl F085, F119, F120
+      v1/research/:id: {rate: rate_requests, poll_task_status: {rate: rate_requests_poll_task_status}}  # operation F016, F027; rate F040, F041
+      v1/tasks: {workload: {unit: usd_credits, min: 0.001, max: null, description: "price of one task by type: fetch $0.001 to $0.011 (F108-F112), search $0.005 to $0.055 (F121-F124), research $0.25 to $2.50 (F114-F120); up to 100 calls per request (F056); up to 100 tasks per POST call, array length 1-100 (F057, F058, F062); up to 100 fetch calls per batch (F059)"}}  # operations F020, F021, F028, F033; workload F110, F108-F124; limits F056, F057, F058, F059, F062
+      v1/extract/:id: {poll_task_status: {rate: rate_requests_poll_task_status}}  # F025, F039
+
+conflicts:
+  - field: domains limit of v1/search
+    values:
+      - {value: 100, facts: [F054]}  # chosen value, used in extensions request_limits
+      - {value: unlimited, facts: [F054]}
+
+extensions:
+  free_allowances_without_period:
+    - {description: "4,000 free queries on Pay as you go, no period stated", value: 4000, unit: queries, facts: [F035]}
+    - {description: "$20 credit when signing up with a professional email, one time, no period stated", value: 20, unit: usd_credits, context: professional_email_signup, facts: [F036]}
+  add_on_prices:
+    - {description: "schema add-on: flat $0.001 per fetch call on top of the markdown price (already included in the aliases above)", endpoint: v1/fetch, facts: [F001, F112]}
+  prices_other:
+    - {description: "RL volumes: $0.25 CPM, priced per 1,000 queries for RL volumes; not a plan", value: 0.25, unit: usd_credits, per: 1000, facts: [F104]}
+  x402_channel:
+    - {description: "x402 payment channel: flat $0.01 per request on v1/fetch and v1/search", endpoints: [v1/fetch, v1/search], facts: [F014, F019, F081, F094]}
+  rates_outside_plans:
+    - {description: "up to 1M queries per second, throughput for frontier-lab training runs; not a plan", value: 1000000, unit: queries, period: {value: 1, unit: SECOND}, facts: [F042]}
+  consumption_rules:
+    - {description: "no credit subtracted when a request errors", facts: [F002]}
+  request_limits:
+    - {endpoint: v1/fetch, description: "HTML up to 20 MB, PDF up to 100 MB; larger returns 400", facts: [F044, F045, F046, F047, F049, F050]}
+    - {endpoint: v1/fetch, description: "one url per request", value: 1, facts: [F048]}
+    - {endpoint: v1/search, description: "default results 10 when max_results not set", value: 10, facts: [F052]}
+    - {endpoint: v1/search, description: "default results 20 before 2026-12-01 when max_results not set", value: 20, facts: [F053]}
+    - {endpoint: v1/search, description: "domains: up to 100 (chosen value, see conflicts)", value: 100, facts: [F054, F061]}
+    - {endpoint: v1/search, description: "standard depth scrapes at most one URL per call", value: 1, facts: [F055]}
+    - {endpoint: v1/research, description: "up to 100 trusted domains", value: 100, facts: [F051, F060]}
+    - {endpoint: v1/tasks, description: "up to 100 Search/Fetch/Research calls per request", value: 100, facts: [F056]}
+    - {endpoint: v1/tasks, description: "up to 100 tasks per POST /tasks call; required array length 1-100", value: 100, facts: [F057, F058, F062]}
+    - {endpoint: v1/tasks, description: "up to 100 fetch calls per batch submission", value: 100, facts: [F059]}
+  closed_beta_extract:
+    - {description: "POST extract creates an asynchronous task; metric is 'credits', not mapped to a unit of this datasheet; closed beta", endpoint: v1/extract, facts: [F008, F010, F030, F007]}
+    - {description: "GET extract lists all extract tasks; closed beta", endpoint: v1/extract, facts: [F009, F024]}
+    - {description: "GET extract/:id retrieves one extract task; closed beta", endpoint: v1/extract/:id, facts: [F025, F011]}
+  operations_not_tied_to_unit:
+    - {description: "operations with no unit or price fact; no quota counts requests in general", endpoints: [pause, play, rewind, v1/credits/balance, v1/tasks/:id], facts: [F003, F004, F005, F006, F022, F023, F029]}

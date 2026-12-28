@@ -1,0 +1,91 @@
+associated_saas: Linkup
+type: api_first  # no fact states the type; chosen because the only commercial option is pay as you go, paid per use (F030, F049)
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units: [queries, requests, usd_credits]
+
+capacity: {}   # the query allowance of pay as you go has no period (F030), see extensions
+
+max_power:
+  rate_queries_pay_as_you_go:
+    value: 10  # F031
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F031
+  rate_requests_pay_as_you_go:
+    value: 1  # F032
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F032
+
+plans:
+  pay as you go:
+    price: 0  # F030, F049, F059: no fixed fee, paid per use
+    endpoints:
+      v1/search:
+        rate: rate_queries_pay_as_you_go  # F031
+        workload: {unit: queries, min: 1, max: 1, description: "one query per request, F030, F031"}
+      v1/fetch:
+        rate: rate_queries_pay_as_you_go  # F031
+        workload: {unit: queries, min: 1, max: 1, description: "one query per request, F030, F031; one url per request (F037)"}
+      v1/research:
+        workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "price per call by reasoning depth S, M, L, XL: $0.25 to $2.50 (F059, F062, F061, F060, F063)"}  # F059, F060, F061, F062, F063
+      v1/extract/:id:
+        rate: rate_requests_pay_as_you_go  # F032
+
+conflicts: []
+
+extensions:
+  free_allowance:
+    - {plan: pay as you go, metric: queries, value: 4000, period: not stated, note: "Run 4,000 queries for free; no period, so not in capacity"}  # F030
+
+  search_fetch_prices_per_request:
+    - {endpoint: v1/fetch, range_usd: "0.001 to 0.006", facts: [F049]}
+    - {endpoint: v1/fetch, mode: pro, js: true, markdown: 0.01, schema: 0.011, facts: [F050, F051]}
+    - {endpoint: v1/fetch, mode: pro, js: false, markdown: 0.005, schema: 0.006, facts: [F052, F053]}
+    - {endpoint: v1/fetch, mode: standard, js: true, markdown: 0.005, schema: 0.006, facts: [F054, F055]}
+    - {endpoint: v1/fetch, mode: standard, js: false, markdown: 0.001, schema: 0.002, facts: [F056, F057]}
+    - {endpoint: v1/fetch, add_on_with_schema_usd: 0.001, facts: [F001, F080]}
+    - {endpoint: v1/search, range_usd: "0.005 to 0.006", facts: [F068]}
+    - {endpoint: v1/search, depth: deep, answer_or_structured: 0.055, search_results: 0.05, facts: [F064, F065]}
+    - {endpoint: v1/search, depth: flash/fast/standard, answer_or_structured: 0.006, search_results: 0.005, facts: [F066, F067]}
+
+  price_per_1000_queries:
+    - {context: deep, answer_or_structured: 55, search_results: 50, facts: [F070, F071]}
+    - {context: flash/fast, answer_or_structured: 6, search_results: 5, facts: [F072, F073]}
+    - {context: rl_volumes, usd_per_1000: 0.25, facts: [F074, F075]}
+
+  x402_payment_channel:
+    - {endpoints: [v1/fetch, v1/search], flat_usd_per_request: 0.01, facts: [F058, F069, F013, F018]}
+
+  research_depth_prices:
+    - {depth: S, per_call_usd: 0.25, facts: [F062, F085, F086]}
+    - {depth: M, per_call_usd: 0.5, facts: [F061, F083, F084]}
+    - {depth: L, per_call_usd: 1.5, facts: [F060, F081, F082]}
+    - {depth: XL, per_call_usd: 2.5, facts: [F063, F087, F088]}
+
+  batch_task_prices:
+    - {endpoint: POST /v1/fetch, mode: pro, js: true, usd_per_task: 0.01, facts: [F076]}
+    - {endpoint: POST /v1/fetch, mode: pro, js: false, usd_per_task: 0.005, facts: [F077]}
+    - {endpoint: POST /v1/fetch, mode: standard, js: true, usd_per_task: 0.005, facts: [F078]}
+    - {endpoint: POST /v1/fetch, mode: standard, js: false, usd_per_task: 0.001, facts: [F079]}
+    - {endpoint: POST /v1/search, depth: deep, answer_or_structured: 0.055, search_results: 0.05, facts: [F089, F090]}
+    - {endpoint: POST /v1/search, depth: flash/fast/standard, answer_or_structured: 0.006, search_results: 0.005, facts: [F091, F092]}
+    - {endpoint: POST /v1/research, depth: S/M/L/XL, usd_per_task: "0.25/0.5/1.5/2.5", facts: [F082, F084, F086, F088]}
+
+  request_limits:
+    - {endpoint: v1/fetch, html_page_max_mb: 20, facts: [F035, F036]}
+    - {endpoint: v1/fetch, pdf_document_max_mb: 100, facts: [F038, F039]}
+    - {endpoint: v1/fetch, urls_per_request: 1, facts: [F037]}
+    - {endpoint: v1/search, standard_depth_urls: 1, deep_depth: "several urls", facts: [F041]}
+    - {endpoint: v1/search, include_domains_max: 100, exclude_domains_max: unlimited, facts: [F042, F043]}
+    - {endpoint: v1/research, include_domains_max: 100, facts: [F040]}
+    - {endpoint: v1/tasks, calls_per_batch_max: 100, facts: [F044, F045, F047, F048]}
+    - {endpoint: v1/tasks, request_body_array_length: "1 to 100", facts: [F046]}
+
+  request_consumption:
+    - {endpoint: v1/tasks, failed_task_credits_deducted: 0, unit: credits, facts: [F034]}
+    - {endpoint: v1/extract, credits_used_per_task_reported_by_api: true, unit: credits, note: "no plan sells credits", facts: [F009, F007]}
+
+  polling:
+    - {context: task_polling, rate_requests_per_second: 1, endpoint: not stated, facts: [F033]}

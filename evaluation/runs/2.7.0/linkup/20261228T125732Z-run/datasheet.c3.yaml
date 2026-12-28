@@ -1,0 +1,103 @@
+associated_saas: Linkup
+type: api_first  # F002-F092: API endpoints and per-call prices only; no subscription plan facts
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F049, F059, F070
+consumption_units: [queries, requests, usd_credits]
+
+capacity: {}  # F030 gives a free allowance of queries but no period; see extensions
+
+max_power:
+  rate_queries_pay_as_you_go:
+    value: 10  # F031
+    unit: queries
+    period: {value: 1, unit: SECOND}  # F031
+  rate_requests_pay_as_you_go:
+    value: 1  # F032, F033
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F032, F033
+
+plans:
+  pay_as_you_go:
+    price: 0  # F030, F049, F059: usage-only option with no fixed fee
+    endpoints:
+      v1/search:
+        rate: rate_queries_pay_as_you_go  # F031
+        workload: {unit: queries, min: 1, max: 1, description: "One query per request; a request counts as one query (F030, F031, F016, F017)."}
+      v1/fetch:
+        rate: rate_queries_pay_as_you_go  # F031
+        workload: {unit: queries, min: 1, max: 1, description: "One query per request; accepts one url per request (F031, F037, F012)."}
+      v1/research:
+        workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "Price of one research call: $0.25 to $2.50 by reasoning depth (F059, F062, F063, F081-F088)."}  # F059, F062, F063
+      v1/extract/:id:
+        rate: rate_requests_pay_as_you_go  # F032, F033
+
+conflicts: []  # no fact carries "conflict": true, plan_sizes or metric_split
+
+extensions:
+  free_allowance:
+    - {item: "pay_as_you_go quota: 4,000 queries free, no period stated", value: 4000, unit: queries, facts: [F030]}
+  search_fetch_prices_per_request:
+    - {endpoint: v1/fetch, mode: "pro, js, markdown", price: 0.01, facts: [F050, F076]}
+    - {endpoint: v1/fetch, mode: "pro, js, with schema", price: 0.011, facts: [F051]}
+    - {endpoint: v1/fetch, mode: "pro, no js, markdown", price: 0.005, facts: [F052, F077]}
+    - {endpoint: v1/fetch, mode: "pro, no js, with schema", price: 0.006, facts: [F053]}
+    - {endpoint: v1/fetch, mode: "standard, js, markdown", price: 0.005, facts: [F054, F078]}
+    - {endpoint: v1/fetch, mode: "standard, js, with schema", price: 0.006, facts: [F055]}
+    - {endpoint: v1/fetch, mode: "standard, no js, markdown", price: 0.001, facts: [F056, F079]}
+    - {endpoint: v1/fetch, mode: "standard, no js, with schema", price: 0.002, facts: [F057]}
+    - {endpoint: v1/fetch, range: "0.001 to 0.006 per request", facts: [F049]}
+    - {endpoint: v1/fetch, schema_addon: 0.001, facts: [F001, F080]}
+    - {endpoint: "v1/fetch, v1/search", x402_payment_flat_price: 0.01, facts: [F058, F069, F013, F018]}
+  search_prices_per_request:
+    - {endpoint: v1/search, depth: deep, output: "sourcedAnswer or structured", price: 0.055, facts: [F064, F089]}
+    - {endpoint: v1/search, depth: deep, output: searchResults, price: 0.05, facts: [F065, F090]}
+    - {endpoint: v1/search, depth: "flash, fast, standard", output: "sourcedAnswer or structured", price: 0.006, facts: [F066, F091]}
+    - {endpoint: v1/search, depth: "flash, fast, standard", output: searchResults, price: 0.005, facts: [F067, F092]}
+    - {endpoint: v1/search, range: "0.005 to 0.006 per request", facts: [F068]}
+  search_fetch_prices_per_thousand_queries:
+    - {depth: deep, output: sourcedAnswer_or_structured, price_per_1000: 55, facts: [F070]}
+    - {depth: deep, output: searchResults, price_per_1000: 50, facts: [F071]}
+    - {depth: flash_fast_standard, output: sourcedAnswer_or_structured, price_per_1000: 6, facts: [F072]}
+    - {depth: flash_fast_standard, output: searchResults, price_per_1000: 5, facts: [F073]}
+    - {note: "per 1,000 queries, general", price_per_1000: 0.25, facts: [F074]}
+    - {note: "RL volumes, per 1,000 queries", price_per_1000: 0.25, facts: [F075]}
+  research_prices_by_depth:
+    - {depth: S, price_per_call: 0.25, facts: [F062, F085, F086]}
+    - {depth: M, price_per_call: 0.5, facts: [F061, F083, F084]}
+    - {depth: L, price_per_call: 1.5, facts: [F060, F081, F082]}
+    - {depth: XL, price_per_call: 2.5, facts: [F063, F087, F088]}
+  tasks_prices_per_task:
+    - {item: "fetch, pro, js", price: 0.01, facts: [F076]}
+    - {item: "fetch, pro, no js", price: 0.005, facts: [F077]}
+    - {item: "fetch, standard, js", price: 0.005, facts: [F078]}
+    - {item: "fetch, standard, no js", price: 0.001, facts: [F079]}
+  request_limits:
+    - {endpoint: v1/fetch, item: "html page size", limit_mb: 20, facts: [F035, F036]}
+    - {endpoint: v1/fetch, item: "pdf size", limit_mb: 100, facts: [F035, F038, F039]}
+    - {endpoint: v1/research, item: "domains in includeDomains", limit: 100, facts: [F040, F043]}
+    - {endpoint: v1/search, item: "urls in standard depth", limit: 1, facts: [F041]}
+    - {endpoint: v1/search, item: "domains in includeDomains", limit: 100, facts: [F043]}
+    - {endpoint: v1/search, item: "domains in excludeDomains", limit: unlimited, facts: [F042]}
+    - {endpoint: v1/tasks, item: "fetch calls per batch submission", limit: 100, facts: [F044, F045, F047, F048]}
+    - {endpoint: v1/tasks, item: "elements in request body array", range: "1 to 100", facts: [F046]}
+  consumption_rules:
+    - {endpoint: v1/tasks, rule: "No credit deducted for failed tasks", facts: [F034]}
+  rate_notes:
+    - {endpoint: "v1/extract/:id", note: "Poll every 30 seconds for long-running tasks", facts: [F032]}
+    - {context: task_polling, rate: "1 request per second, no endpoint stated", facts: [F033]}
+  closed_beta_extract:
+    - {endpoints: [v1/extract, v1/extract/:id], status: "closed beta; operations listed, no price stated", facts: [F006, F007, F010, F021, F022, F027, F009]}
+  account_operations:
+    - {endpoint: v1/credits/balance, note: "retrieve current credits balance", facts: [F005]}
+  operations_without_unit:
+    - {endpoint: v1/research/:id, facts: [F015, F024]}
+    - {endpoint: v1/research, method: GET, facts: [F023]}
+    - {endpoint: v1/tasks, facts: [F019, F029]}
+    - {endpoint: "v1/tasks/:id", method: GET, facts: [F020, F025, F026]}
+    - {endpoint: "/pause, /play, /rewind", facts: [F002, F003, F004]}
+  operations_fetch_search_paths:
+    - {endpoint: v1/extract, method: POST, facts: [F008, F011]}
+    - {endpoint: v1/fetch, facts: [F012, F013]}
+    - {endpoint: v1/search, facts: [F016, F018]}

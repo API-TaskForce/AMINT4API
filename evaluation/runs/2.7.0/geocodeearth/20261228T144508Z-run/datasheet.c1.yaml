@@ -1,0 +1,82 @@
+associated_saas: Geocode Earth
+type: api_first  # no fact states the type; api_first chosen by assumption
+url: https://geocode.earth/
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F009, F010, F011 (prices written with $)
+consumption_units: [requests]
+
+capacity:
+  quota_requests_advanced:
+    value: 2000000  # F012
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F012
+  quota_requests_basic:
+    value: 400000  # F013
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F013
+  quota_requests_lite:
+    value: 150000  # F014
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F014
+
+max_power:
+  rate_requests_advanced:
+    value: 20  # F015
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F015
+  rate_requests_basic:
+    value: 10  # F016
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F016
+  rate_requests_lite:
+    value: 10  # F017
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F017
+
+plans:
+  Advanced:
+    price: 500  # F009
+    period: {value: 1, unit: MONTH}  # F009
+    quota: quota_requests_advanced  # F012
+    rate: rate_requests_advanced  # F015
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F003, F012)"}}  # F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F004, F012); 404 responses for records without geometry are not counted (F001)"}}  # F004
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F005, F012)"}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F006, F012)"}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F007, F012)"}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F008, F012)"}}  # F008
+  Basic:
+    price: 200  # F010
+    period: {value: 1, unit: MONTH}  # F010
+    quota: quota_requests_basic  # F013
+    rate: rate_requests_basic  # F016
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F003, F013)"}}  # F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F004, F013); 404 responses for records without geometry are not counted (F001)"}}  # F004
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F005, F013)"}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F006, F013)"}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F007, F013)"}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F008, F013)"}}  # F008
+  Lite:
+    price: 100  # F011
+    period: {value: 1, unit: MONTH}  # F011
+    quota: quota_requests_lite  # F014
+    rate: rate_requests_lite  # F017
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F003, F014)"}}  # F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F004, F014); 404 responses for records without geometry are not counted (F001)"}}  # F004
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F005, F014)"}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F006, F014)"}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F007, F014)"}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "one request counted towards the requests quota (F008, F014)"}}  # F008
+
+conflicts: []
+
+extensions:
+  consumption_rules:
+    - {rule: "requests to v1/geometry for a record with no geometry return HTTP 404 and are not counted towards request quotas", facts: [F001]}
+    - {rule: "OPTIONS requests are not billable and do not count towards plan limits", facts: [F002]}
+  request_limits:
+    - {limit: "maximum number of results per request, changed with the size parameter", metric: results, value: 40, facts: [F018]}

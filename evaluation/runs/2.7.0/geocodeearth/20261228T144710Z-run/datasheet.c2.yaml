@@ -1,0 +1,99 @@
+associated_saas: Geocode Earth
+type: api_first  # no fact states the SaaS type; api_first is the closest fit
+url: https://geocode.earth/
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F009, F010, F011 (prices in $)
+consumption_units: [requests]
+
+capacity:
+  quota_requests_advanced:
+    value: 2000000  # F012
+    unit: requests  # F012
+    period: {value: 1, unit: MONTH}  # F012
+  quota_requests_basic:
+    value: 400000  # F013
+    unit: requests  # F013
+    period: {value: 1, unit: MONTH}  # F013
+  quota_requests_lite:
+    value: 150000  # F015
+    unit: requests  # F015
+    period: {value: 1, unit: MONTH}  # F015
+  quota_requests_custom:
+    value: custom  # F014
+    unit: requests  # F014
+    period: {value: 1, unit: MONTH}  # F014
+
+max_power:
+  rate_requests_advanced:
+    value: 20  # F016
+    unit: requests  # F016
+    period: {value: 1, unit: SECOND}  # F016
+  rate_requests_basic:
+    value: 10  # F017
+    unit: requests  # F017
+    period: {value: 1, unit: SECOND}  # F017
+  rate_requests_lite:
+    value: 10  # F018
+    unit: requests  # F018
+    period: {value: 1, unit: SECOND}  # F018
+
+plans:
+  Advanced:
+    price: 500  # F009
+    period: {value: 1, unit: MONTH}  # F009
+    quota: quota_requests_advanced  # F012
+    rate: rate_requests_advanced  # F016
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F003)."}}  # F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F004)."}}  # F004
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F005)."}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F006)."}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F007)."}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F008)."}}  # F008
+  Basic:
+    price: 200  # F010
+    period: {value: 1, unit: MONTH}  # F010
+    quota: quota_requests_basic  # F013
+    rate: rate_requests_basic  # F017
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F003)."}}  # F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F004)."}}  # F004
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F005)."}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F006)."}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F007)."}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F008)."}}  # F008
+  Lite:
+    price: 100  # F011
+    period: {value: 1, unit: MONTH}  # F011
+    quota: quota_requests_lite  # F015
+    rate: rate_requests_lite  # F018
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F003)."}}  # F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F004)."}}  # F004
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F005)."}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F006)."}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F007)."}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F008)."}}  # F008
+  Custom:
+    price: custom  # F014
+    quota: quota_requests_custom  # F014
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F003)."}}  # F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F004)."}}  # F004
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F005)."}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F006)."}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F007)."}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "One request per call to this operation (F008)."}}  # F008
+
+conflicts: []
+
+extensions:
+  billing_exclusions:
+    - {rule: "HTTP 404 response from v1/geometry for a record with no geometry does not count towards request quotas", facts: [F001]}
+    - {rule: "OPTIONS (CORS preflight) requests are not billable and do not count towards plan limits", facts: [F002]}
+  request_limits:
+    - {endpoint: v1/autocomplete, metric: results, max_per_request: 40, facts: [F019]}
+    - {endpoint: v1/reverse, metric: results, max_per_request: 40, facts: [F020]}
+  custom_plan_minimum:
+    - {plan: Custom, metric: requests, period: {value: 1, unit: MONTH}, minimum: 50000000, facts: [F014]}

@@ -1,0 +1,114 @@
+associated_saas: Linkup
+type: api_first
+url: https://www.linkup.so/pricing
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD
+consumption_units: [usd_credits, queries, requests]
+
+capacity:
+  quota_usd_credits_eligible_accounts_pay_as_you_go:
+    value: 20.0                          # F034
+    unit: usd_credits
+    period: {value: 1, unit: MONTH}      # F034
+
+max_power:
+  rate_queries_pay_as_you_go:
+    value: 1000000                       # F042
+    unit: queries
+    period: {value: 1, unit: SECOND}     # F042
+  rate_queries_non_payment_requests_pay_as_you_go:
+    value: 10                            # F037, F038 (non_x402_requests: requests not paid per x402)
+    unit: queries
+    period: {value: 1, unit: SECOND}     # F037, F038
+  rate_requests_poll_task_status_pay_as_you_go:
+    value: 1                             # F039, F040, F041, F043
+    unit: requests
+    period: {value: 1, unit: SECOND}     # F039, F040, F041, F043
+
+plans:
+  Pay as you go:
+    price: 0                             # no fixed fee, paid per use (F125, F126, F127)
+    quota: quota_usd_credits_eligible_accounts_pay_as_you_go
+    rate: rate_queries_pay_as_you_go     # F042
+    endpoints:
+      "v1/fetch":
+        workload: {unit: usd_credits, min: 0.001, max: 0.011, description: "Price of one call by mode, JS and schema (see extensions.fetch_prices_by_mode). One URL per request (F048). Stated range F125 is discussed in conflicts."}  # F063, F070, F071, F048, F125
+        non_x402_requests:
+          rate: rate_queries_non_payment_requests_pay_as_you_go  # F037
+      "v1/search":
+        workload: {unit: usd_credits, min: 0.005, max: 0.055, description: "Price of one call by type (see extensions.search_prices_by_type). Max results and domains in extensions.request_limits."}  # F090, F088, F127
+        non_x402_requests:
+          rate: rate_queries_non_payment_requests_pay_as_you_go  # F038
+      "v1/research":
+        workload: {unit: usd_credits, min: 0.25, max: 2.5, description: "Price of one call by reasoning depth S, M, L, XL (see extensions.research_prices_by_depth)."}  # F084, F085, F126
+      "v1/research/:id":
+        rate: rate_requests_poll_task_status_pay_as_you_go   # F040, F041
+      "v1/extract/:id":
+        rate: rate_requests_poll_task_status_pay_as_you_go   # F039
+
+conflicts:
+  - field: search domains per request
+    values:
+      - {value: 100, facts: [F054]}
+      - {value: unlimited, facts: [F054]}
+  - field: fetch per-request price maximum
+    values:
+      - {value: 0.006, facts: [F125]}
+      - {value: 0.011, facts: [F070, F071]}
+
+extensions:
+  account_credits:
+    - {description: "One-time $20 credit on first sign-up with a professional email address", facts: [F036]}
+    - {description: "4,000 free queries on Pay as you go; no period stated, so no capacity key", facts: [F035]}
+  consumption_rules:
+    - {description: "No credit is subtracted when a request errors", facts: [F002]}
+  add_ons:
+    - {description: "Adding a schema to fetch costs a flat $0.001 per call on top of the call price", facts: [F001, F112]}
+  fetch_prices_by_mode:
+    - {description: "standard, no JS, markdown only: $0.001 per call", facts: [F063, F072, F073]}
+    - {description: "standard, no JS, with schema: $0.002 per call", facts: [F074, F075]}
+    - {description: "standard, with JS, markdown only: $0.005 per call", facts: [F076, F077, F080]}
+    - {description: "standard, with JS, with schema: $0.006 per call", facts: [F078, F079]}
+    - {description: "pro, no JS, markdown only: $0.005 per call", facts: [F064, F065]}
+    - {description: "pro, no JS, with schema: $0.006 per call", facts: [F066, F067]}
+    - {description: "pro, with JS, markdown only: $0.01 per call", facts: [F068, F069]}
+    - {description: "pro, with JS, with schema: $0.011 per call", facts: [F070, F071]}
+    - {description: "task-based fetch prices (same amounts as per-call prices, with schema add-on)", facts: [F108, F109, F110, F111, F112]}
+  fetch_stated_range:
+    - {description: "Pricing page states a fetch range of $0.001 to $0.006 per request", facts: [F125]}
+  research_prices_by_depth:
+    - {description: "reasoning depth S: $0.25 per call", facts: [F084, F117, F118]}
+    - {description: "reasoning depth M: $0.50 per call", facts: [F083, F115, F116]}
+    - {description: "reasoning depth L: $1.50 per call", facts: [F082, F113, F114]}
+    - {description: "reasoning depth XL: $2.50 per call", facts: [F085, F119, F120]}
+  search_prices_by_type:
+    - {description: "deep, search results: $0.05 per call", facts: [F086, F087, F121]}
+    - {description: "deep, sourced answer or structured: $0.055 per call", facts: [F088, F089, F122]}
+    - {description: "flash, fast or standard, search results: $0.005 per call", facts: [F090, F091, F123]}
+    - {description: "flash, fast or standard, sourced answer or structured: $0.006 per call", facts: [F092, F093, F124]}
+  search_prices_per_1000_queries:
+    - {description: "deep, search results: $50 per 1,000", facts: [F095]}
+    - {description: "deep, sourced answer or structured: $55 per 1,000", facts: [F096, F097]}
+    - {description: "fast, search results: $5 per 1,000", facts: [F098]}
+    - {description: "fast, sourced answer or structured: $6 per 1,000", facts: [F099, F100]}
+    - {description: "flash, search results: $5 per 1,000", facts: [F101]}
+    - {description: "flash, sourced answer or structured: $6 per 1,000", facts: [F102, F103]}
+    - {description: "standard, search results: $5 per 1,000", facts: [F105]}
+    - {description: "standard, sourced answer or structured: $6 per 1,000", facts: [F106, F107]}
+    - {description: "RL volumes: $0.25 CPM", facts: [F104]}
+  x402_payment:
+    - {description: "x402-enabled endpoints billed at a flat $0.01 per request (fetch, search)", facts: [F081, F094, F014, F019]}
+  request_limits:
+    - {description: "fetch: HTML up to 20 MB, PDF up to 100 MB; larger returns a 400 error", facts: [F044, F045, F046, F047, F049, F050]}
+    - {description: "fetch: one URL per request", facts: [F048]}
+    - {description: "research: up to 100 trusted domains (recommended maximum)", facts: [F051, F060]}
+    - {description: "search: up to 10 results when max_results is not set", facts: [F052]}
+    - {description: "search: up to 20 results when max_results is not set, before December 1, 2026", facts: [F053]}
+    - {description: "search: domains maximum 100", facts: [F054, F061]}
+    - {description: "search standard depth: at most one URL per call", facts: [F055]}
+    - {description: "tasks batch: up to 100 Search/Fetch/Research calls, tasks per submission up to 100", facts: [F056, F057, F058, F059, F062]}
+  extract_closed_beta:
+    - {description: "[BETA] extract tasks consume credits (metric credits); no price, allowance or workload stated", facts: [F007, F008, F009, F010, F011, F024, F025, F030]}
+  operations_without_consumption_fact:
+    - {description: "operations with no unit tied by any fact: pause, play, rewind, credits balance, tasks operations", facts: [F003, F004, F005, F006, F020, F021, F022, F023, F028, F029, F033]}

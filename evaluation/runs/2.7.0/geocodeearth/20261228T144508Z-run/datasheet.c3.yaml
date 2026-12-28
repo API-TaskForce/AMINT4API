@@ -1,0 +1,82 @@
+associated_saas: Geocode Earth
+type: api_first  # no fact states the type; chosen because the API is sold by request quotas
+url: https://geocode.earth/
+syntax_version: 0.3
+date: 2026-12-14
+currency: USD  # F009, F010, F011
+consumption_units: [requests]
+
+capacity:
+  quota_requests_total_advanced:
+    value: 2000000  # F012
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F012
+  quota_requests_total_basic:
+    value: 400000  # F013
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F013
+  quota_requests_total_lite:
+    value: 150000  # F014
+    unit: requests
+    period: {value: 1, unit: MONTH}  # F014
+
+max_power:
+  rate_requests_total_advanced:
+    value: 20  # F015
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F015
+  rate_requests_total_basic:
+    value: 10  # F016
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F016
+  rate_requests_total_lite:
+    value: 10  # F017
+    unit: requests
+    period: {value: 1, unit: SECOND}  # F017
+
+plans:
+  Advanced:
+    price: 500  # F009
+    period: {value: 1, unit: MONTH}  # F009
+    quota: quota_requests_total_advanced  # F012
+    rate: rate_requests_total_advanced  # F015
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F003)."}}  # F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F004). A request for a record with no geometry returns HTTP 404 and is not counted (F001)."}}  # F004, F001
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F005)."}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F006)."}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F007)."}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F008)."}}  # F008
+  Basic:
+    price: 200  # F010
+    period: {value: 1, unit: MONTH}  # F010
+    quota: quota_requests_total_basic  # F013
+    rate: rate_requests_total_basic  # F016
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F003)."}}  # F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F004). A request for a record with no geometry returns HTTP 404 and is not counted (F001)."}}  # F004, F001
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F005)."}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F006)."}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F007)."}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F008)."}}  # F008
+  Lite:
+    price: 100  # F011
+    period: {value: 1, unit: MONTH}  # F011
+    quota: quota_requests_total_lite  # F014
+    rate: rate_requests_total_lite  # F017
+    endpoints:
+      v1/autocomplete: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F003)."}}  # F003
+      v1/geometry: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F004). A request for a record with no geometry returns HTTP 404 and is not counted (F001)."}}  # F004, F001
+      v1/place: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F005)."}}  # F005
+      v1/reverse: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F006)."}}  # F006
+      v1/search: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F007)."}}  # F007
+      v1/search/structured: {workload: {unit: requests, min: 1, max: 1, description: "One request consumes one request unit (operation F008)."}}  # F008
+
+conflicts: []
+
+extensions:
+  consumption_rules:
+    - {rule: "Requests to the geometry endpoint for a record with no geometry (HTTP 404) do not count towards any request quota.", facts: [F001]}
+    - {rule: "OPTIONS requests are not billable and do not count towards plan limits.", facts: [F002]}
+  request_limits:
+    - {rule: "Results per request: maximum 40, changed with the size parameter.", facts: [F018]}

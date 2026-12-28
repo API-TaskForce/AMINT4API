@@ -1,0 +1,191 @@
+associated_saas: SMTP2GO
+type: full_saas  # no fact states the SaaS type
+url: https://www.smtp2go.com/pricing/
+syntax_version: 0.3
+date: 2026-12-13
+currency: USD  # F002, F080, F081
+consumption_units: [emails, requests]
+
+capacity:
+  quota_emails_monthly_free_plan:
+    value: 1000  # F096
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F096
+  quota_emails_daily_free_plan:
+    value: 200  # F095, F096
+    unit: emails
+    period: {value: 1, unit: DAY}  # F095, F096
+  quota_emails_hourly_no_verified_domains_free_plan:
+    value: 25  # F094
+    unit: emails
+    period: {value: 1, unit: HOUR}  # F094
+  quota_emails_monthly_starter:
+    value: 10000  # F105
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F105
+    overage_cost: {price: 1.2, value: 1000}  # F081
+  quota_emails_monthly_professional:
+    value: 100000  # F101
+    unit: emails
+    period: {value: 1, unit: MONTH}  # F101
+    overage_cost: {price: 0.85, value: 1000}  # F080
+  quota_emails_daily_not_approved_starter:
+    value: 1000  # F089
+    unit: emails
+    period: {value: 1, unit: DAY}  # F089
+  quota_emails_daily_not_approved_professional:
+    value: 1000  # F089
+    unit: emails
+    period: {value: 1, unit: DAY}  # F089
+  quota_emails_daily_not_approved_premier:
+    value: 1000  # F089
+    unit: emails
+    period: {value: 1, unit: DAY}  # F089
+
+max_power:
+  rate_emails_account:
+    value: 200000  # F111, F118, F119
+    unit: emails
+    period: {value: 1, unit: HOUR}  # F111, F118, F119
+  rate_emails_no_verified_domains_free_plan:
+    value: 25  # F116, F117
+    unit: emails
+    period: {value: 1, unit: HOUR}  # F116, F117
+  rate_requests_activity_search:
+    value: 60  # F107, F108
+    unit: requests
+    period: {value: 1, unit: MIN}  # F107, F108
+  rate_requests_activity_search_post:
+    value: 60  # F112
+    unit: requests
+    period: {value: 1, unit: MIN}  # F112
+  rate_requests_email_search_post:
+    value: 20  # F113
+    unit: requests
+    period: {value: 1, unit: MIN}  # F113
+  rate_requests_subaccount_add_post:
+    value: 50  # F114, F115
+    unit: requests
+    period: {value: 1, unit: HOUR}  # F114, F115
+  rate_requests_api_keys_add:
+    value: 5  # F109
+    unit: requests
+    period: {value: 1, unit: MIN}  # F109
+
+plans:
+  Free Plan:
+    price: 0  # F082
+    period: {value: 1, unit: MONTH}  # F082
+    quota: quota_emails_monthly_free_plan  # F096
+    rate: rate_emails_account  # F111
+    endpoints:
+      activity/search: {rate: rate_requests_activity_search}  # F107, F108
+      v3/activity/search: {rate: rate_requests_activity_search_post}  # F112
+      v3/email/search: {rate: rate_requests_email_search_post}  # F113
+      v3/subaccount/add: {rate: rate_requests_subaccount_add_post}  # F114, F115
+      v3/api_keys/add: {rate: rate_requests_api_keys_add}  # F109
+      email/send: {quota: [quota_emails_daily_free_plan], workload: {unit: emails, min: 1, max: null, description: "F010, F120: one email per recipient; F122, F123, F124: up to 100 addresses each in bcc, cc and to; F129, F130, F133: up to 100 recipients per field"}, no_verified_sender_domains: {rate: rate_emails_no_verified_domains_free_plan, quota: quota_emails_hourly_no_verified_domains_free_plan}}  # F031, F010, F120, F095, F094, F116, F117, F122, F123, F124, F129, F130, F133
+      v3/email/send: {quota: [quota_emails_daily_free_plan], workload: {unit: emails, min: 1, max: null, description: "F010, F120: one email per recipient; F129, F130, F133: up to 100 recipients per field"}, no_verified_sender_domains: {rate: rate_emails_no_verified_domains_free_plan, quota: quota_emails_hourly_no_verified_domains_free_plan}}  # F067, F010, F120, F095, F094, F116, F117, F129, F130, F133
+      v3/email/batch: {quota: [quota_emails_daily_free_plan], workload: {unit: emails, min: 1, max: 1000, description: "F126: batch of up to 1,000 emails; F010, F120: one email per recipient"}, no_verified_sender_domains: {rate: rate_emails_no_verified_domains_free_plan, quota: quota_emails_hourly_no_verified_domains_free_plan}}  # F066, F126, F010, F120, F095, F094, F116, F117
+
+  Starter:
+    price: 15  # F086
+    period: {value: 1, unit: MONTH}  # F086
+    quota: quota_emails_monthly_starter  # F105
+    rate: rate_emails_account  # F111
+    endpoints:
+      activity/search: {rate: rate_requests_activity_search}  # F107, F108
+      v3/activity/search: {rate: rate_requests_activity_search_post}  # F112
+      v3/email/search: {rate: rate_requests_email_search_post}  # F113
+      v3/subaccount/add: {rate: rate_requests_subaccount_add_post}  # F114, F115
+      v3/api_keys/add: {rate: rate_requests_api_keys_add}  # F109
+      email/send: {workload: {unit: emails, min: 1, max: null, description: "F010, F120: one email per recipient; F122, F123, F124: up to 100 addresses each in bcc, cc and to; F129, F130, F133: up to 100 recipients per field"}, account_not_approved: {quota: quota_emails_daily_not_approved_starter}}  # F031, F010, F120, F122, F123, F124, F129, F130, F133, F089
+      v3/email/send: {workload: {unit: emails, min: 1, max: null, description: "F010, F120: one email per recipient; F129, F130, F133: up to 100 recipients per field"}, account_not_approved: {quota: quota_emails_daily_not_approved_starter}}  # F067, F010, F120, F129, F130, F133, F089
+      v3/email/batch: {workload: {unit: emails, min: 1, max: 1000, description: "F126: batch of up to 1,000 emails; F010, F120: one email per recipient"}, account_not_approved: {quota: quota_emails_daily_not_approved_starter}}  # F066, F126, F010, F120, F089
+
+  Professional:
+    price: 75  # F084
+    period: {value: 1, unit: MONTH}  # F084
+    quota: quota_emails_monthly_professional  # F101
+    rate: rate_emails_account  # F111, F119
+    endpoints:
+      activity/search: {rate: rate_requests_activity_search}  # F107, F108
+      v3/activity/search: {rate: rate_requests_activity_search_post}  # F112
+      v3/email/search: {rate: rate_requests_email_search_post}  # F113
+      v3/subaccount/add: {rate: rate_requests_subaccount_add_post}  # F114, F115
+      v3/api_keys/add: {rate: rate_requests_api_keys_add}  # F109
+      email/send: {workload: {unit: emails, min: 1, max: null, description: "F010, F120: one email per recipient; F122, F123, F124: up to 100 addresses each in bcc, cc and to; F129, F130, F133: up to 100 recipients per field"}, account_not_approved: {quota: quota_emails_daily_not_approved_professional}}  # F031, F010, F120, F122, F123, F124, F129, F130, F133, F089
+      v3/email/send: {workload: {unit: emails, min: 1, max: null, description: "F010, F120: one email per recipient; F129, F130, F133: up to 100 recipients per field"}, account_not_approved: {quota: quota_emails_daily_not_approved_professional}}  # F067, F010, F120, F129, F130, F133, F089
+      v3/email/batch: {workload: {unit: emails, min: 1, max: 1000, description: "F126: batch of up to 1,000 emails; F010, F120: one email per recipient"}, account_not_approved: {quota: quota_emails_daily_not_approved_professional}}  # F066, F126, F010, F120, F089
+
+  Premier:
+    price: custom  # F099
+    rate: rate_emails_account  # F111, F118
+    endpoints:
+      activity/search: {rate: rate_requests_activity_search}  # F107, F108
+      v3/activity/search: {rate: rate_requests_activity_search_post}  # F112
+      v3/email/search: {rate: rate_requests_email_search_post}  # F113
+      v3/subaccount/add: {rate: rate_requests_subaccount_add_post}  # F114, F115
+      v3/api_keys/add: {rate: rate_requests_api_keys_add}  # F109
+      email/send: {workload: {unit: emails, min: 1, max: null, description: "F010, F120: one email per recipient; F122, F123, F124: up to 100 addresses each in bcc, cc and to; F129, F130, F133: up to 100 recipients per field"}, account_not_approved: {quota: quota_emails_daily_not_approved_premier}}  # F031, F010, F120, F122, F123, F124, F129, F130, F133, F089
+      v3/email/send: {workload: {unit: emails, min: 1, max: null, description: "F010, F120: one email per recipient; F129, F130, F133: up to 100 recipients per field"}, account_not_approved: {quota: quota_emails_daily_not_approved_premier}}  # F067, F010, F120, F129, F130, F133, F089
+      v3/email/batch: {workload: {unit: emails, min: 1, max: 1000, description: "F126: batch of up to 1,000 emails; F010, F120: one email per recipient"}, account_not_approved: {quota: quota_emails_daily_not_approved_premier}}  # F066, F126, F010, F120, F089
+
+conflicts:
+  - field: monthly email quota of Starter (plan size; chosen value is the smallest size)
+    values:
+      - {value: 10000, facts: [F105]}
+      - {value: 50000, facts: [F105]}
+  - field: emails counted by template test send
+    values:
+      - {value: "emails", facts: [F014]}
+      - {value: "email allowance (custom)", facts: [F014]}
+  - field: monthly email quota with no plan (ranges 1,000 to 3,000,000 and 10,000 to 5,000,000)
+    values:
+      - {value: 3000000, facts: [F092]}
+      - {value: custom, facts: [F092]}
+
+extensions:
+  prices_by_billing_period:
+    - {plan: Free Plan, price: 0, period: YEAR, facts: [F083]}
+    - {plan: Starter, price: 150, period: YEAR, facts: [F087]}
+    - {plan: Professional, price: 750, period: YEAR, facts: [F085]}
+  addon_prices:
+    - {item: additional dedicated IP, price: 19, currency: USD, period: MONTH, per: IP, plans: "all plans (F001, F002, F003); Premier (F005); Professional (F006)", facts: [F001, F002, F003, F005, F006]}
+    - {item: dedicated IP for subaccount with limit of 100,000 emails or more, price: 19, currency: USD, period: MONTH, facts: [F004]}
+    - {item: email archiving, price: 0.5, currency: USD, per: GB, period: MONTH, plan: Standard subscriptions, facts: [F007]}
+  overage_multiples:
+    - {plan: paid plans, max_multiple_of_plan_limit: 3, facts: [F097]}
+    - {plan: Starter, max_multiple_of_plan_limit: 3, facts: [F103]}
+    - {plan: Professional, max_multiple_of_plan_limit: 3, facts: [F100]}
+    - {plan: Premier, max_multiple_of_plan_limit: 3, billed_in: 1000 emails, facts: [F098]}
+    - {context: email_overage_paid_fully_activated, max_multiple_of_plan_limit: 3, period: MONTH, facts: [F091]}
+  overage_cap:
+    - {plan: Starter, context: email_overage_fully_activated, value: 150000, unit: emails, period: MONTH, facts: [F104]}
+  plan_size_ranges:
+    - {plan: Starter, range: "10,000 to 50,000 emails per month", facts: [F106]}
+    - {plan: Professional, range: "100,000 to 3,000,000 emails", facts: [F102]}
+    - {plan: Premier, range: "3,000,000 and up, custom", min: 3000000, facts: [F099]}
+  account_message_limits:
+    - {context: account_fully_activated, metric: messages, value: 10000, period: MONTH, facts: [F088]}
+    - {context: account_not_approved, metric: messages, value: 50, period: MONTH, facts: [F090]}
+    - {context: sms_in_subaccounts_if_enabled, metric: messages, value: custom, facts: [F093]}
+  concurrency:
+    - {metric: concurrent connections per IP address, value: 40, facts: [F008, F009]}
+    - {metric: emails per connection, value: 5000, facts: [F008]}
+  request_size_limits:
+    - {metric: attachment MB per email (SMTP or API), value: 50, facts: [F128]}
+    - {metric: MB per email via API including content, attachments and headers, value: 50, facts: [F131]}
+  request_limits:
+    - {endpoint: activity/search, metric: events per request, value: 1000, facts: [F121]}
+    - {endpoint: sms send, metric: numbers or recipients per request, value: 100, plan: paid plans, facts: [F125, F127, F132, F134]}
+  paid_plan_operations:
+    - {endpoints: [archive/email, archive/search, sms/send, sms/view-received, subaccount/add, subaccount/close, subaccount/edit, subaccount/reopen, subaccounts/search], context: paid_plan, facts: [F021, F022, F040, F041, F048, F049, F050, F051, F052]}
+  consumption_rules:
+    - {rule: "each recipient counts as one email from the plan's monthly quota", facts: [F010, F120]}
+    - {rule: "each recipient counts as one email (custom value, no period)", facts: [F011]}
+    - {rule: "subaccount at its set limit may go up to 10% over; then sending is stopped", context: subaccount_monthly_limit_reached, facts: [F012]}
+    - {rule: "subaccount email usage is assigned to the master account for billing", context: subaccount_usage, facts: [F013]}
+    - {rule: "extra emails not permitted", plan: Free Plan, context: email_overage, facts: [F015]}
+  api_keys:
+    - {rule: "rate limit per API key defaults to unlimited", context: default_api_key_rate_limit, value: unlimited, facts: [F110]}
