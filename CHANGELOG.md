@@ -1,6 +1,6 @@
 # Changelog
 
-## [2.6.1] - unreleased
+## [2.6.1] - 2026-12-30
 
 The pipeline of v2.6.0 as a package, for the A-MINT4API service. Same prompts, settings, requests to the
 model and Datasheets (D44).

@@ -17,12 +17,13 @@ From 2.6.1 on, the pipeline is a package that works without this repository. It 
 version of the paper.
 
 ```
-pip install "amint4api @ git+https://github.com/API-TaskForce/AMINT4API@v2.6.1"
+pip install https://github.com/API-TaskForce/AMINT4API/releases/download/v2.6.1/amint4api-2.6.1-py3-none-any.whl
 python -m playwright install chromium
 amint4api datasheet --name "Example API" --url https://example.com/pricing --workdir out --max-cost 1
 ```
 
-It needs `ANTHROPIC_API_KEY` in the environment, and each extraction costs money. From Python:
+Install the wheel of the release and not the repository, which also holds hundreds of MB of the
+experiment. It needs `ANTHROPIC_API_KEY` in the environment, and each extraction costs money. From Python:
 
 ```python
 from amint4api import extract_datasheet
