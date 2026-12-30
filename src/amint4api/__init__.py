@@ -4,8 +4,9 @@ __version__ = "2.6.1.dev0"
 BASE_VERSION = "2.6.0"      # the version of the paper, with the same prompts and behaviour
 
 from .api import ExtractionResult, extract_datasheet  # noqa: E402  (the version is needed first)
-from .errors import (ExtractionError, InvalidCredential, InvalidInput, NoSourcesFound,  # noqa: E402
-                     ProviderError)
+from .control import Progress  # noqa: E402
+from .errors import (Cancelled, ExtractionError, InvalidCredential, InvalidInput, LimitReached,  # noqa: E402
+                     NoSourcesFound, ProviderError)
 
-__all__ = ["ExtractionError", "ExtractionResult", "InvalidCredential", "InvalidInput", "NoSourcesFound",
-           "ProviderError", "extract_datasheet"]
+__all__ = ["Cancelled", "ExtractionError", "ExtractionResult", "InvalidCredential", "InvalidInput", "LimitReached",
+           "NoSourcesFound", "Progress", "ProviderError", "extract_datasheet"]

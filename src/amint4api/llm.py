@@ -117,6 +117,8 @@ class LLMClient:
         start = time.time()
         try:
             for _ in range(max_pause_turns + 1):
+                if self.s.control:
+                    self.s.control.check()
                 resp = self.client.messages.create(**self._params(messages, system, tools))
                 rec.requests += 1
                 u = resp.usage
@@ -133,6 +135,8 @@ class LLMClient:
                             rec.server_tool_use[k] = rec.server_tool_use.get(k, 0) + v
                 cost, prompt_tokens, long_tier = _request_cost(self.s.model, u)
                 rec.cost_usd += cost
+                if self.s.control:
+                    self.s.control.spend(cost)
                 rec.max_request_input_tokens = max(rec.max_request_input_tokens, prompt_tokens)
                 rec.long_tier_requests += int(long_tier)
                 rec.stop_reason = resp.stop_reason

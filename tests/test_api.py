@@ -14,7 +14,7 @@ import recording  # noqa: E402
 import synthetic  # noqa: E402
 
 import amint4api  # noqa: E402
-from amint4api import api, crawl, llm, pipeline, snapshot  # noqa: E402
+from amint4api import api, cli, crawl, llm, pipeline, safe_network, snapshot  # noqa: E402
 from amint4api.config import Settings  # noqa: E402
 
 NAME, URL, KEY = synthetic.API["name"], synthetic.API["seed_url"], "sk-test-0123456789"
@@ -88,6 +88,39 @@ def test_an_unreadable_answer_is_a_failed_call(tmp_path, monkeypatch):
 def test_same_datasheet_as_v260(tmp_path):
     expected = recording.read_gz(Path(recording.__file__).parent / "cases/synthetic/expected.json.gz")
     assert extract(tmp_path / "job").datasheet == expected["run/datasheet.yaml"]
+
+
+def test_the_network_is_protected_only_during_the_extraction(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(crawl, "fetch", lambda *a: seen.append(safe_network.current()) or synthetic.fetch(*a))
+    extract(tmp_path / "job")
+    assert seen and all(seen) and safe_network.current() is None
+
+
+# ---------------------------------------------------------------- command line
+
+def command(tmp_path, *extra, url=URL):
+    return cli.main(["datasheet", "--name", NAME, "--url", url, "--workdir", str(tmp_path / "job"), *extra])
+
+
+def test_command(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", KEY)
+    command(tmp_path)
+    out = capsys.readouterr().out
+    assert "Valid: True" in out and "conflicts: 1" in out and "INCOMPLETE" in out
+    assert "failed call: S4 https://acme.test/docs/api OverloadedError" in out and KEY not in out
+    assert (tmp_path / "job" / "datasheet.yaml").exists()
+
+
+def test_command_exit_codes(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", KEY)
+    with pytest.raises(SystemExit) as e:
+        command(tmp_path, url="http://127.0.0.1/")
+    assert e.value.code == 1 and "InvalidInput" in capsys.readouterr().err
+    monkeypatch.setattr(synthetic, "_datasheet", lambda *a, **k: "```yaml\nplans: {}\n```")
+    with pytest.raises(SystemExit) as e:
+        command(tmp_path)
+    assert e.value.code == 2 and "Valid: False" in capsys.readouterr().out
 
 
 # ---------------------------------------------------------------- working folder and key

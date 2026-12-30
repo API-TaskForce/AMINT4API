@@ -3,19 +3,23 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import os
 import re
+import threading
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
 
 import anthropic
 
-from . import BASE_VERSION, __version__
+from . import BASE_VERSION, __version__, safe_network
 from .config import Settings
-from .control import Control
+from .control import CancelStop, Control, LimitStop, Progress
 from .domains import official_domain
-from .errors import ExtractionError, InvalidCredential, InvalidInput, NoSourcesFound, ProviderError
+from .errors import (Cancelled, ExtractionError, InvalidCredential, InvalidInput, LimitReached, NoSourcesFound,
+                     ProviderError)
 from .llm import LLMClient
 from .pipeline import run_pipeline
 
@@ -44,27 +48,40 @@ class ExtractionResult:
 
 
 def extract_datasheet(name: str, url: str, workdir: str | Path, *, domains: list[str] | None = None,
-                      api_key: str | None = None) -> ExtractionResult:
+                      api_key: str | None = None, max_cost_usd: float | None = None,
+                      on_progress: Callable[[Progress], None] | None = None,
+                      cancel: threading.Event | None = None) -> ExtractionResult:
     """Generate the Datasheet of an API from its public documentation.
 
     `workdir` must be new or empty, and holds every file. `domains` are the official domains of the
     API; by default, the domain of `url`. `api_key` is the key of the model provider; by default,
     ANTHROPIC_API_KEY. It blocks for some minutes and cannot run inside an asyncio loop.
+
+    With `max_cost_usd`, no request is sent once that cost is reached; the ones in progress finish and
+    are paid. `on_progress` is called when each stage starts and finishes. Setting `cancel` stops the
+    extraction before its next request.
     """
     api = _api(name, url, domains)
     workdir = _workdir(workdir)
+    _check_limit(max_cost_usd)
     _no_asyncio_loop()
     key = api_key or os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         raise InvalidCredential("The key of the model provider is missing.")
     settings = Settings()
-    settings.llm.control = Control(api_key=key)
+    control = Control(api_key=key, max_cost_usd=max_cost_usd, on_progress=on_progress, cancel=cancel)
+    settings.llm.control = control
     _check_access(settings)
     workdir.mkdir(parents=True, exist_ok=True)
     try:
-        run_pipeline(api, settings, workdir=workdir)
+        with safe_network.protected():
+            run_pipeline(api, settings, workdir=workdir)
+    except LimitStop:
+        raise LimitReached(f"The spending limit of {max_cost_usd} USD was reached.", _spent(control)) from None
+    except CancelStop:
+        raise Cancelled("The extraction was cancelled.", _spent(control)) from None
     except ExtractionError as exc:
-        exc.cost_usd = _cost(workdir)
+        exc.cost_usd = _spent(control)
         failed = _failed_calls(workdir)
         if isinstance(exc, NoSourcesFound) and failed and not exc.failed_pages:
             # Nothing was found because the calls failed, not because there is nothing.
@@ -73,7 +90,7 @@ def extract_datasheet(name: str, url: str, workdir: str | Path, *, domains: list
     except Exception as exc:
         if getattr(exc, "call_record", None) is None:      # not a call to the model: a fault
             raise
-        raise ProviderError(f"The model provider failed: {type(exc).__name__}: {exc}", _cost(workdir)) from exc
+        raise ProviderError(f"The model provider failed: {type(exc).__name__}: {exc}", _spent(control)) from exc
     return _result(workdir)
 
 
@@ -124,6 +141,12 @@ def _workdir(workdir: str | Path) -> Path:
     return path
 
 
+def _check_limit(max_cost_usd: float | None) -> None:
+    if max_cost_usd is not None and (isinstance(max_cost_usd, bool) or not isinstance(max_cost_usd, (int, float))
+                                     or not math.isfinite(max_cost_usd) or max_cost_usd <= 0):
+        raise InvalidInput("The spending limit must be a number greater than 0.")
+
+
 def _no_asyncio_loop() -> None:
     try:
         asyncio.get_running_loop()
@@ -148,8 +171,8 @@ def _read(path: Path, default=None):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
-def _cost(workdir: Path) -> float:
-    return _read(workdir / "run.json", {}).get("totals", {}).get("cost_usd", 0.0)
+def _spent(control: Control) -> float:
+    return round(control.spent, 6)
 
 
 def _pages(workdir: Path) -> list[dict]:

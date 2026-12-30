@@ -158,8 +158,11 @@ def run_pipeline(api: dict, settings: Settings, pool_date: str | None = None, la
         src = next_discovery(api["slug"], EVALUATION_DIR / "snapshots" / api["slug"] / pool_date) if reuse_discovery else None
     run = Run(api["slug"], settings, label=label, folder=workdir)
     root = workdir or EVALUATION_DIR
+    control = settings.llm.control
+    report = control.report if control else lambda stage, state: None
     out: dict = {}
     try:
+        report("discovery", "started")
         if srcs and len(srcs) > 1:                        # S1, the union of several reused runs (v2.3.0)
             maps = [json.loads((d / "sourcemap.json").read_text(encoding="utf-8")) for d in srcs]
             sm = union_sourcemaps(maps, [d.name for d in srcs])
@@ -184,6 +187,8 @@ def run_pipeline(api: dict, settings: Settings, pool_date: str | None = None, la
             sm = discover_union(api, settings, run)       # S1 (passes, v2.3.0)
         if workdir:
             _need(sm["sources"], "no page about the API was found")
+        report("discovery", "finished")
+        report("snapshot", "started")
         t0 = time.time()
         if pool_date:                                     # S2, pool mode
             snap = EVALUATION_DIR / "snapshots" / api["slug"] / pool_date
@@ -202,16 +207,25 @@ def run_pipeline(api: dict, settings: Settings, pool_date: str | None = None, la
             pages = json.loads((snap / "index.json").read_text(encoding="utf-8"))["pages"]
             _need(any("error" not in p for p in pages), "no page could be read",
                   [{"url": p["url"], "reason": p["error"]} for p in pages if "error" in p])
+        report("snapshot", "finished")
+        report("routing", "started")
         routing = route(snap, settings, run, only=ids)    # S3
         if workdir:
             _need(routing["stats"]["kept"], "no page has information about plans or limits")
+        report("routing", "finished")
+        report("extraction", "started")
         extract(routing, snap, settings, run)             # S4
         if workdir:
             _need(load_facts(run.dir)[0], "no fact about plans or limits was found")
+        report("extraction", "finished")
+        report("merge", "started")
         run_merge(run.dir, settings, run)                 # S5
+        report("merge", "finished")
+        report("generation", "started")
         registry = json.loads((run.dir / "registry.json").read_text(encoding="utf-8"))
         snap_date = json.loads((snap / "index.json").read_text(encoding="utf-8")).get("date", snap.name)
         out["generation"] = generate(registry, api, snap_date, settings, run)   # S6
+        report("generation", "finished")
     finally:
         run.close()                                       # S7
     return run, out

@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.6.1] - unreleased
+
+The pipeline of v2.6.0 as a package, for the A-MINT4API service. Same prompts, settings, requests to the
+model and Datasheets (D44).
+
+- `extract_datasheet()` and the command `amint4api datasheet`: any API, from its name and URL.
+- The prompts and schemas are inside the package (`src/amint4api/`), byte for byte the same.
+- Each extraction has its own folder, key, spending limit, progress and cancellation.
+- The result lists the calls and pages that failed. v2.6.0 went on without saying so.
+- The extraction cannot reach private or internal addresses.
+- `tests/equivalence`: recorded extractions of v2.6.0, replayed without network or cost.
+- Exact dependency versions in `constraints.txt`, and tests in GitHub Actions.
+
 ## [2.4.0] - 2026-12-14
 
 Frozen with the code of 2.4.0.dev3 (only the version string changes): the multi-domain, domain-agnostic

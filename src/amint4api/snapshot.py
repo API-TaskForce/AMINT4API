@@ -17,6 +17,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 from markdownify import markdownify
 
+from . import safe_network
 from .config import EVALUATION_DIR
 from .crawl import fetch
 from .urls import with_www
@@ -208,7 +209,8 @@ def render_pages(pages: list[dict], out_dir: Path) -> None:
         raise RuntimeError("S2 renders pages with Playwright: run `pip install playwright` and "
                            "`python -m playwright install chromium`") from exc
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        proxy = safe_network.current()
+        browser = pw.chromium.launch(**(proxy.browser_options() if proxy else {}))
         ctx = browser.new_context(viewport={"width": 1366, "height": 900})   # the browser's own user agent
         page = ctx.new_page()
         for entry in pages:

@@ -11,6 +11,7 @@ import urllib.request
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
+from . import safe_network
 from .urls import normalize_url, on_domains
 
 USER_AGENT = "amint4api/2.0 (research prototype; +https://github.com/API-TaskForce/AMINT4API)"
@@ -21,8 +22,10 @@ LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>", re.I)
 
 def fetch(url: str, timeout: float = 20.0) -> tuple[int, str]:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    proxy = safe_network.current()
+    open_url = proxy.opener.open if proxy else urllib.request.urlopen
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with open_url(req, timeout=timeout) as resp:
             raw = resp.read(10_000_000)
             charset = resp.headers.get_content_charset() or "utf-8"
             return resp.status, raw.decode(charset, errors="replace")

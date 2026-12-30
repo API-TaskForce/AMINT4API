@@ -22,6 +22,14 @@ class ProviderError(ExtractionError):
     """The model provider failed and there is no result to return."""
 
 
+class LimitReached(ExtractionError):
+    """The spending limit was reached. The requests in progress finished, so the cost can pass it."""
+
+
+class Cancelled(ExtractionError):
+    """The caller cancelled the extraction."""
+
+
 class NoSourcesFound(ExtractionError):
     """No page with information about the plans or limits of the API could be read."""
 
