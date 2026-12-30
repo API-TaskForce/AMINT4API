@@ -47,7 +47,7 @@ Fixed settings (declared in the paper):
 - **Crawl (optional, `--crawl`, decision D9).** Code collects the links of the seed page and
   the URLs of the sitemaps (from robots.txt, or /sitemap.xml) of every official host linked
   from it. One LLM call per batch of URLs selects the relevant ones by their path only, with a
-  prompt built on the ACM concepts (`prompts/discovery/crawl.md`). Selected URLs must be in the
+  prompt built on the ACM concepts (`src/amint4api/prompts/discovery/crawl.md`). Selected URLs must be in the
   candidate list. The crawl result is merged like a fourth agent.
 - **Merge (code).** Normalise each URL (lower-case host, drop fragment, tracking
   parameters and trailing slash), remove duplicates and join their categories.
@@ -88,7 +88,7 @@ Fixed settings (declared in the paper):
 - **Mode B, `content`.** One cheap LLM call per page reads the cleaned text and returns
   the blocks it contains. Rule: if in doubt, include the block.
 - **Implemented:** mode B, `python -m amint4api.cli route <api>` on the latest snapshot. One
-  call per page (`prompts/routing/classify.md`, ACM concepts, no real examples), 8 in parallel.
+  call per page (`src/amint4api/prompts/routing/classify.md`, ACM concepts, no real examples), 8 in parallel.
   A block counts only with a concrete fact, and each block brings a literal quote that code
   checks against the page. A page that cannot be classified is kept for every extractor.
 - **Output.** `routing.json`: for each extractor, the list of page ids; per page, its blocks and
@@ -111,7 +111,7 @@ Four extractors, with prompts derived from the v1 skills:
 - **Order.** E1 runs first. Its list of plans is passed to E2, E3 and E4 as a fixed
   vocabulary, so that all of them name the plans in the same way. E2, E3 and E4 run
   in parallel.
-- **Output.** Structured output that follows `schemas/facts.schema.json`. Each fact has:
+- **Output.** Structured output that follows `src/amint4api/schemas/facts.schema.json`. Each fact has:
   `id`, `field`, `scope` (`global`, `plan:<name>`, `endpoint:<path>`, optionally
   `alias:<name>`), `value`, `unit`, `period`, `evidence` (a literal quote),
   `source_url` and `confidence`.
@@ -123,7 +123,7 @@ Four extractors, with prompts derived from the v1 skills:
      the Datasheet. This is the main protection against invented values.
 - **Implemented:** `python -m amint4api.cli extract <api>` on the latest routing run. One
   call per page and extractor (only the extractors of the page's blocks), 8 in parallel, so no
-  call gets near the 100K price tier. Prompts in `prompts/extraction/` take the scope of the v1
+  call gets near the 100K price tier. Prompts in `src/amint4api/prompts/extraction/` take the scope of the v1
   extractor skills, rewritten with the ACM concepts and no real examples. Fact kinds: E1
   `plan_price`, `overage_price`, `addon_price`; E2 `quota`, `consumption_rule`; E3 `rate`,
   `burst`, `concurrency`; E4 `request_consumption`, `request_limit`. Results per pagination
@@ -135,7 +135,7 @@ Four extractors, with prompts derived from the v1 skills:
 - **Input.** The facts of the latest extraction run. Unverified facts (quote not found in
   the page), facts of the wrong kind and facts with errors are dropped.
 - **Canonical names (LLM, one call).** S4 writes endpoints, metrics and contexts in free
-  text. One call (`prompts/merge/canonicalize.md`) maps every distinct string to a
+  text. One call (`src/amint4api/prompts/merge/canonicalize.md`) maps every distinct string to a
   canonical name: `METHOD /path`, `ALL`, `ALL_EXCEPT:`, `CHANNEL:` for endpoints; plural
   lower-case metrics; snake_case contexts, `none` or `informational`. A string the model
   leaves unmapped keeps its own name in lower case. Output: `canonical_names.json`.
@@ -157,7 +157,7 @@ Four extractors, with prompts derived from the v1 skills:
   value. Quotas marked `maximum_purchasable_volume` go to `extensions`.
 - **Generation (LLM).** Haiku receives the registry (one JSON line per fact) and the
   ACM2YAML 0.3 structure written without examples from real APIs
-  (`prompts/generation/datasheet.md`). It writes the YAML with a `# Fxxx` comment after
+  (`src/amint4api/prompts/generation/datasheet.md`). It writes the YAML with a `# Fxxx` comment after
   every value, so each value can be traced to its facts.
 - **Validation (code).**
   1. The YAML parses and has the header fields; `type` is a valid value.
@@ -239,3 +239,4 @@ A `run` folder (command `run`) holds every file above for S1–S6 of one run.
 | D40 | Evaluation set of v2.6.0 | Decided 18 Dec by the author, after freezing v2.6.0 (D39) and before any exploration, S1 run or pipeline output of these APIs. The 0.76 of v2.6.0 comes from the 17 APIs it was tuned on (D27-D38, many changes motivated by one API), and the only held-out result so far is v2.4.0 (0.53), so v2.6.0 needs APIs it has never seen. (1) **Set: one API per domain**, never run by any version: SendLayer (email), WebSearchAPI.ai (web search), Xweather (weather) and one geocoding API (below). Criteria 1-6 of `evaluation/apis.yaml` unchanged; candidates screened on 18 Dec on each provider's pricing page and one documentation page; those left out and why are written in `apis.yaml`. Only geocoding had two passing candidates; Maps.co was drawn with `random.Random(20261218)` and Geocodify was the reserve. The exploration of Maps.co found no limit figure outside its plans and home pages (criterion 3), so **Geocodify replaced it** the same evening, before any S1 run; the evaluation set is SendLayer, WebSearchAPI.ai, Xweather and Geocodify. SERPHouse, first chosen for web search, failed criterion 6 when its pricing page was read (\"60 Concurrency\" on every plan) and was replaced before any exploration. A new image domain (Unsplash, Pexels) was considered and dropped: both are free APIs with no price (criterion 1). (2) **Protocol**: D12/D15 as in the v2.4.0 evaluation - independent exploration committed before S1, S1 x3, pool, judgement, reference, independent review, three runs in series with v2.6.0, score, adjudication (D13). No change to `src/` or `prompts/` until the four are scored; a fault found here is reported, not fixed (as SerpApi's S2 fault in v2.4.0). (3) **Reporting**: results per API, descriptive; with one API per domain no domain mean is computed, and the acceptance rule of D27 does not apply (this is not tuning). Risk declared: four APIs is a small held-out set, chosen after tuning. Xweather's offer depends on the visitor's region (D26: the reference follows the page as rendered from Spain). |
 | D41 | Experiment of the JCIS 2027 paper frozen at v2.6.0 | Decided 21 Dec by the author, after the D40 evaluation (12 runs, mean of the API means 0.64, 12/12 valid; development 0.74; held-out v2.4.0 0.53). The paper reports v2.6.0: development results (17 APIs, D39) and the held-out evaluation (4 APIs, D40), with the causes found in the adjudication (S1 miss of the API pages of WebSearchAPI.ai, S2 loss of pages with several `<article>`, workload maxima and endpoint actions in Xweather) as limitations and identified improvements. No further version and no new evaluation set before the submission (4 Feb 2027): a fix inspired by the four evaluation APIs makes them development APIs of the next version, which would need a new held-out set with the whole protocol. Improvements go to future work (camera-ready or thesis), measured on a new held-out set. |
 | D4 | Extra blocks of the v1 generator (`shared_limits`, `cooling_period`, `segmentation`, `extra_fields`) | Drop them (not in the 0.3 spec), or add them to the spec |
+| D44 | Pipeline as a package (v2.6.1) | Decided 30 Dec by the author, for the A-MINT4API service; specification 001 of `API-TaskForce/amint4api-service`. v2.6.0 with the same prompts, settings, requests and Datasheets, checked by replaying recorded extractions (`tests/equivalence`: one synthetic case and Geocodify). New: one public function, a folder, key, spending limit, progress and cancellation per extraction, a list of what failed, and no access to private addresses. The paper keeps v2.6.0 (D41). Its runs are not repeated with 2.6.1. D40 and D41 are about the evaluation of the paper, and D42 and D43 are in other branches |

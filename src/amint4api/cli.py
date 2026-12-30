@@ -1,5 +1,9 @@
 """Command line.
 
+    amint4api datasheet --name "Example API" --url https://example.com/pricing --workdir out
+
+The other commands are the ones of the experiment, and need a source checkout:
+
     python -m amint4api.cli discover mailersend
 """
 from __future__ import annotations
@@ -19,7 +23,7 @@ from .extraction import extract
 from .generation import generate
 from .merge import run_merge
 from .pipeline import run_pipeline
-from . import __version__
+from . import ExtractionError, __version__, extract_datasheet
 from .recall import routing_recall
 from .routing import route
 from .score import score_files, table
@@ -269,6 +273,30 @@ def _score_one(slug: str, gen_dir: Path) -> None:
     print(f"Score file: {out}")
 
 
+def datasheet_cmd(name: str, url: str, workdir: str, domains: list[str] | None, max_cost: float | None) -> None:
+    """Exit code: 0 with a valid Datasheet, 2 with an invalid one, 1 with an error."""
+    try:
+        r = extract_datasheet(name, url, workdir, domains=domains, max_cost_usd=max_cost, on_progress=lambda p: print(
+            f"{p.stage} {p.state}  ${p.cost_usd:.4f}", flush=True))
+    except ExtractionError as exc:
+        print(f"{type(exc).__name__}: {exc}\nCost: ${exc.cost_usd:.4f}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Datasheet: {Path(workdir).resolve() / 'datasheet.yaml'} (generated: review it before using it)")
+    print(f"Valid: {r.valid}  facts: {len(r.facts)}  conflicts: {len(r.conflicts)}")
+    for e in r.errors:
+        print(f"    error: {e}")
+    if r.incomplete:
+        print("INCOMPLETE: some information could not be read.")
+    for f in r.failed_calls:
+        print(f"    failed call: {f['stage']} {f['url'] or ''} {f['reason'][:300]}")
+    for f in r.failed_pages:
+        print(f"    failed page: {f['url']} {f['reason']}")
+    print(f"Cost: ${r.cost_usd:.4f}  time: {r.seconds:.0f}s  version: {r.package_version} (from {r.base_version})  "
+          f"model: {r.model}")
+    if not r.valid:
+        sys.exit(2)
+
+
 def main(argv: list[str] | None = None) -> None:
     load_dotenv()
     p = argparse.ArgumentParser(prog="amint4api")
@@ -310,7 +338,15 @@ def main(argv: list[str] | None = None) -> None:
     po.add_argument("--from", dest="from_pool", metavar="NAME",
                     help="take the S1 runs of that earlier pool (any version) instead of this version's")
     po.add_argument("--name", metavar="NAME", help="folder name of the new pool (default: today's date)")
+    ds = sub.add_parser("datasheet", help="generate the Datasheet of any API from its name and URL")
+    ds.add_argument("--name", required=True)
+    ds.add_argument("--url", required=True, help="pricing page")
+    ds.add_argument("--workdir", required=True, help="new or empty folder for every file")
+    ds.add_argument("--domain", action="append", help="official domain; repeat it for several (default: the one of the URL)")
+    ds.add_argument("--max-cost", type=float, metavar="USD", help="stop when this cost is reached")
     args = p.parse_args(argv)
+    if args.cmd == "datasheet":
+        return datasheet_cmd(args.name, args.url, args.workdir, args.domain, args.max_cost)
     if args.cmd == "pool":
         return pool_cmd(args.api, args.from_pool, args.name)
     if args.cmd == "run":

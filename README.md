@@ -11,7 +11,31 @@ of an API in ACM2YAML.
 | v1 | `v1-skills/` | Ten Claude Skills run by hand. Used in the TFM. |
 | v2 | `src/` | Programmatic pipeline through the Claude API (frozen as v2.0.0 for the evaluation). See `docs/architecture.md` and `docs/evaluation.md`. |
 
-## v2 quick start
+## Use it with any API
+
+From 2.6.1 on, the pipeline is a package that works without this repository. It behaves as v2.6.0, the
+version of the paper.
+
+```
+pip install https://github.com/API-TaskForce/AMINT4API/releases/download/v2.6.1/amint4api-2.6.1-py3-none-any.whl
+python -m playwright install chromium
+amint4api datasheet --name "Example API" --url https://example.com/pricing --workdir out --max-cost 1
+```
+
+Install the wheel of the release and not the repository, which also holds hundreds of MB of the
+experiment. It needs `ANTHROPIC_API_KEY` in the environment, and each extraction costs money. From Python:
+
+```python
+from amint4api import extract_datasheet
+
+result = extract_datasheet("Example API", "https://example.com/pricing", "out", max_cost_usd=1)
+print(result.datasheet, result.valid, result.incomplete, result.cost_usd)
+```
+
+A generated Datasheet is a draft: `result.facts` has the page and the quote behind each value, so that a
+person can review it.
+
+## The experiment: v2 quick start
 
 ```
 python -m venv .venv

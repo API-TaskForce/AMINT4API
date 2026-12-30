@@ -4,10 +4,16 @@ from __future__ import annotations
 import os
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING, ClassVar
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-PROMPTS_DIR = REPO_ROOT / "prompts"
-SCHEMAS_DIR = REPO_ROOT / "schemas"
+if TYPE_CHECKING:
+    from .control import Control
+
+PACKAGE_DIR = Path(__file__).resolve().parent
+PROMPTS_DIR = PACKAGE_DIR / "prompts"
+SCHEMAS_DIR = PACKAGE_DIR / "schemas"
+# Only for the experiment, which runs from a source checkout. The installed package has neither.
+REPO_ROOT = PACKAGE_DIR.parents[1]
 EVALUATION_DIR = REPO_ROOT / "evaluation"
 
 # Prices in USD per million tokens. Source: Claude pricing page, checked 2026-12-09.
@@ -36,6 +42,9 @@ class LLMSettings:
     max_tokens: int = 64_000
     http_timeout_s: float = 600.0
     http_max_retries: int = 2
+    # Set on the instance by extract_datasheet(). A ClassVar is not a field, so the key it holds never
+    # reaches as_dict() nor run.json.
+    control: ClassVar[Control | None] = None
 
 
 @dataclass

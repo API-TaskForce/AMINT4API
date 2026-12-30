@@ -1,0 +1,67 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The runs and snapshots of the experiment (hundreds of MB) are not needed by the tests.
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evaluation/runs/
+            !/evaluation/snapshots/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: constraints.txt
+      - run: python -m pip install -e .[dev] -c constraints.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m pytest
+        env:
+          REQUIRE_BROWSER: "1"
+
+  package:
+    # The package, installed far from the repository: it must bring everything it needs.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evaluation/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip wheel . --no-deps -w "$RUNNER_TEMP/wheel"
+      - name: Install it in a new environment and test it there
+        run: |
+          python -m venv "$RUNNER_TEMP/env"
+          mkdir "$RUNNER_TEMP/away"
+          cp -r tests "$RUNNER_TEMP/away/"
+          "$RUNNER_TEMP/env/bin/pip" install "$RUNNER_TEMP"/wheel/*.whl "pytest>=8.0" -c constraints.txt
+          rm -rf src
+          cd "$RUNNER_TEMP/away"
+          ../env/bin/python -m playwright install --with-deps chromium
+          ../env/bin/amint4api datasheet --help
+          ../env/bin/python -m pytest tests/equivalence tests/test_package.py tests/test_api.py tests/test_domains.py tests/test_safe_network.py
+        env:
+          REQUIRE_BROWSER: "1"
