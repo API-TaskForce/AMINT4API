@@ -23,7 +23,7 @@ as code: every result must be reproducible from a clean commit and every decisio
   ACM, the model is extended, not the prompt.
 - APIs with `split: evaluation` in `evaluation/apis.yaml` are never used to tune anything. An API
   whose output has been seen cannot be an evaluation API of a later version.
-- A change to `prompts/` or `src/` is a new version (SemVer; `.devN` while tuning). Never compare
+- A change to `src/` (code, `src/amint4api/prompts/` or `src/amint4api/schemas/`) is a new version (SemVer; `.devN` while tuning). Never compare
   runs across a prompt change without saying so. Frozen versions are git tags (`v2.3.0`).
 - Runs go to `evaluation/runs/<version>/<api>/<run-id>/` and are committed; scores to
   `evaluation/scores/<version>/<api>/` (`evaluation/tools/score_all.py <api> <version>`).

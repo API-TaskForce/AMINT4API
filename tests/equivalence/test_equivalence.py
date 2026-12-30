@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import recording  # noqa: E402
 
-from amint4api import generation, routing  # noqa: E402
+from amint4api import api, generation, routing  # noqa: E402
 
 CASES = sorted(p.parent for p in (Path(__file__).resolve().parent / "cases").glob("*/case.json"))
 SYNTHETIC = next(c for c in CASES if c.name == "synthetic")
@@ -33,6 +33,19 @@ def test_same_requests_and_same_files(case):
     expected, got, unused = recording.replay(case)
     assert recording.differences(expected, got) == []
     assert unused == 0                        # it asked for everything v2.6.0 asked for
+
+
+@pytest.mark.parametrize("case", CASES, ids=lambda c: c.name)
+def test_same_result_through_the_public_function(case, monkeypatch):
+    if case is SYNTHETIC:                     # `.test` is a reserved name, not a public domain
+        monkeypatch.setattr(api, "official_domain", lambda url: "acme.test")
+    expected, got, unused = recording.replay(case, standalone=True)
+    for out in (expected, got):               # the slug comes from the name, not from apis.yaml
+        for data in out.values():
+            if isinstance(data, dict):
+                data.pop("api", None)
+    assert recording.differences(expected, got) == []
+    assert unused == 0
 
 
 # ---------------------------------------------------------------- the test detects changes

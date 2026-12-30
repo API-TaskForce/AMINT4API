@@ -195,6 +195,8 @@ def outputs(run_dir: Path, snapshot_dir: Path) -> dict:
     for label, root in (("run", run_dir), ("snapshot", snapshot_dir)):
         for path in sorted(p for p in root.rglob("*") if p.is_file()):
             name = f"{label}/{path.relative_to(root).as_posix()}"
+            if label == "run" and snapshot_dir in path.parents:
+                continue
             if path.suffix == ".json":
                 data = _strip(json.loads(path.read_text(encoding="utf-8")))
                 if name == "run/run.json":        # threads finish in any order
@@ -240,8 +242,9 @@ def replaced(*changes):
             setattr(o, n, v)
 
 
-def run_case(api: dict, date: str, *, client, fetch, render_pages, apply_render=None) -> dict:
-    """The complete pipeline, in a temporary folder, with the given model, pages and date."""
+def run_case(api: dict, date: str, *, client, fetch, render_pages, apply_render=None, standalone=False) -> dict:
+    """The complete pipeline, in a temporary folder, with the given model, pages and date. With
+    `standalone`, through extract_datasheet() (2.6.1) instead of the function of the experiment."""
     work = Path(tempfile.mkdtemp(prefix="amint4api-"))
     real_snapshot = pipeline.snapshot
     try:
@@ -252,9 +255,14 @@ def run_case(api: dict, date: str, *, client, fetch, render_pages, apply_render=
                       (snapshot, "apply_render", apply_render or snapshot.apply_render),
                       (pipeline, "snapshot", lambda *a, **k: real_snapshot(*a, **{**k, "date": date})),
                       *((m, "EVALUATION_DIR", work) for m in (pipeline, runlog, snapshot))):
-            run, _ = pipeline.run_pipeline(dict(api), Settings())
-        meta = json.loads((run.dir / "run.json").read_text(encoding="utf-8"))
-        return outputs(run.dir, work / meta["snapshot"])
+            if standalone:
+                from amint4api import extract_datasheet
+                extract_datasheet(api["name"], api["seed_url"], work, domains=api["domains"], api_key="replay")
+                run_dir = work
+            else:
+                run_dir = pipeline.run_pipeline(dict(api), Settings())[0].dir
+        meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+        return outputs(run_dir, work / meta["snapshot"])
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -284,11 +292,13 @@ def record(case: Path, api: dict, date: str) -> dict:
     return expected
 
 
-def replay(case: Path) -> tuple[dict, dict, int]:
+def replay(case: Path, standalone: bool = False) -> tuple[dict, dict, int]:
     """(expected outputs, outputs of the installed version, recorded answers it did not ask for)."""
     meta = json.loads((case / "case.json").read_text(encoding="utf-8"))
     pages = read_gz(case / "pages.json.gz")
     messages = ReplayMessages(read_gz(case / "model.json.gz"))
-    got = run_case(meta["api"], meta["date"], client=lambda **kw: SimpleNamespace(messages=messages),
-                   fetch=replay_fetch(pages["fetched"]), render_pages=replay_render(pages["rendered"]))
+    models = SimpleNamespace(retrieve=lambda model: None)      # the check of the key, new in 2.6.1
+    got = run_case(meta["api"], meta["date"], client=lambda **kw: SimpleNamespace(messages=messages, models=models),
+                   fetch=replay_fetch(pages["fetched"]), render_pages=replay_render(pages["rendered"]),
+                   standalone=standalone)
     return read_gz(case / "expected.json.gz"), got, messages.unused()

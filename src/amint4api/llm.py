@@ -76,8 +76,12 @@ class LLMClient:
     def __init__(self, settings: LLMSettings):
         self.s = settings
         self.client = Anthropic(
-            api_key=api_key(), timeout=settings.http_timeout_s, max_retries=settings.http_max_retries
+            api_key=settings.control.api_key if settings.control else api_key(), timeout=settings.http_timeout_s, max_retries=settings.http_max_retries
         )
+
+    def check_access(self) -> None:
+        """Ask the provider for the model (free): it raises if the key or the model are not valid."""
+        self.client.models.retrieve(self.s.model)
 
     def _params(self, messages: list, system: str | None, tools: list | None) -> dict:
         params: dict[str, Any] = {
